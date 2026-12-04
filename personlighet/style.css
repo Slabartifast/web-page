@@ -117,6 +117,14 @@
 .pt-select-label{display:block;font-size:1.1rem;font-weight:750;margin-bottom:.7rem}
 #personality-app .pt-reference-picker select{display:block;appearance:none;width:100%;max-width:100%;padding:.9rem 2.5rem .9rem 1rem;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23245766' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 1rem center;border:1px solid #92aebd;border-radius:9px;color:var(--pt-ink);font:inherit;min-height:48px}
 .pt-reference-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem 1rem;margin:1.3rem 0 .6rem;font-size:.875rem}
+.pt-sample-guide{border-top:1px solid #c5d7df;border-bottom:1px solid #c5d7df;margin-top:1rem}
+#personality-app .pt-sample-guide summary{font-size:.95rem;padding:.9rem 0;color:#245766}
+.pt-sample-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:1rem 0}
+.pt-sample-grid article{padding:1rem;background:#fff;border:1px solid #d3dfe5;border-radius:9px}
+#personality-app .pt-sample-grid h4{font-size:1rem;letter-spacing:-.02em;margin-bottom:.4rem}
+#personality-app .pt-sample-grid p{font-size:.875rem;margin:.5rem 0}
+#personality-app .pt-sample-grid .pt-sample-n{font-weight:650;color:#245766}
+@media(max-width:720px){.pt-sample-grid{grid-template-columns:1fr}}
 .pt-profile-legend{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;font-size:.875rem;margin-top:2rem}
 .pt-profile-legend>span{display:flex;align-items:center;gap:.65rem}
 .pt-own-key{display:inline-block;width:13px;height:13px;border-radius:50%;background:#087f8c}

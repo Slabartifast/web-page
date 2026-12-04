@@ -1,5 +1,5 @@
-import {getItems, ORDER, VERSION} from './data.mjs?v=2026-12-04.2';
-import {compare} from './comparison.mjs?v=2026-12-04.2';
+import {getItems, ORDER, VERSION} from './data.mjs?v=2026-12-04.3';
+import {compare} from './comparison.mjs?v=2026-12-04.3';
 export const mean = xs => xs.reduce((a,b)=>a+b,0)/xs.length;
 export function score(mode, answers) {
  const items=getItems(mode);

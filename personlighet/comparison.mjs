@@ -1,5 +1,5 @@
-import data from './references.mjs?v=2026-12-04.2';
-import {REFERENCE,ORDER} from './data.mjs?v=2026-12-04.2';
+import data from './references.mjs?v=2026-12-04.3';
+import {REFERENCE,ORDER} from './data.mjs?v=2026-12-04.3';
 export {data as referenceData};
 // All statistics use keyed ITEM MEANS on the original 1–5 response metric.
 export const GROUPS=[...data.groups.map(g=>({...g,source:data.source.url,sourceTitle:data.source.title,method:'Egen aggregering av Johnsons rådata',scale:'Engelsk 1–5',independent:false})),
@@ -7,6 +7,15 @@ export const GROUPS=[...data.groups.map(g=>({...g,source:data.source.url,sourceT
  {id:'danish-study',label:'Danmark · veterinærstudie (2019)',n:525,ageMean:25.54,womenPercent:91,years:null,note:'Veterinærstudenter og nyutdannede, 20–56 år, 91 % kvinner. Egen datainnsamling på dansk; ikke representativt for Danmark.',source:'https://doi.org/10.1080/19012276.2018.1470553',sourceTitle:'Vedel, Gøtzsche-Astrup & Holm (2019), tabell 4',method:'Publisert tabell 4; faktorsummer delt på 24',scale:'Dansk 1–5',independent:true,modes:{long:{N:{mean:66/24,sd:15.7/24,alpha:.89},E:{mean:83.5/24,sd:14/24,alpha:.89},O:{mean:80.1/24,sd:12.1/24,alpha:.81},A:{mean:97/24,sd:8.7/24,alpha:.75},C:{mean:88.9/24,sd:12/24,alpha:.85}}}}
 ];
 export const availableGroups=mode=>GROUPS.filter(g=>g.modes[mode]);
+export const SAMPLE_GUIDE={
+ norway:{who:'Voksne som oppga Norge og tok testen på engelsk.',difference:'Mer lokalt sammenligningsgrunnlag, men det minste landutvalget blant valgene her. Ikke et representativt Norge.'},
+ nordic:{who:'Deltakere fra Norge, Sverige, Danmark, Finland og Island, samlet.',difference:'Flere observasjoner enn Norge alene. Landene teller etter antall svar, ikke etter folketall; dette er ikke en nordisk befolkningsnorm.'},
+ usa:{who:'Voksne som oppga USA og tok testen frivillig på nettet.',difference:'Det største enkeltlandsutvalget. Mange svar gir stabile utvalgsestimater, men fjerner ikke skjev rekruttering eller kulturforskjeller.'},
+ uk:{who:'Voksne som oppga Storbritannia i samme engelskspråklige undersøkelse.',difference:'Et relativt stort alternativ til USA, beregnet med samme alders- og fullstendighetskrav.'},
+ international:{who:'Alle inkluderte voksne i det historiske nettmaterialet, på tvers av land.',difference:'Størst totalt, men omtrent 72 % oppga USA. Det er et deltakervektet nettutvalg, ikke et verdensgjennomsnitt.'},
+ 'usa-published':{who:'Amerikanske deltakere, 19–69 år, analysert i en publisert studie.',difference:'Publiserte referansetall for hele testen, med en annen avgrensning enn våre beregninger. Overlapper rådataene; ikke en ny, uavhengig undersøkelse.'},
+ 'danish-study':{who:'Danske veterinærstudenter og nyutdannede, 20–56 år; 91 % kvinner.',difference:'En uavhengig studie på dansk, men et smalt fag- og kjønnsutvalg. Passer særlig til å se hvor mye valg av referanse kan bety.'}
+};
 export const toFive=value=>1+(value-1)*4/6;
 export const toSeven=value=>1+(value-1)*6/4;
 export function compare(mode,factor,value,id,personal=null){
