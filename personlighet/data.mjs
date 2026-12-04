@@ -1,6 +1,22 @@
 // IPIP items are public domain. Norwegian wording is a new, unvalidated adaptation.
 // The minus sign marks reverse-keyed items; IDs are stable across releases.
-export const VERSION = '2026-12-04.1';
+export const VERSION = '2026-12-04.2';
+// One original item per supplied facet; three positive and three reversed per domain.
+// Selected for facet breadth and balanced direction before computing reference statistics.
+// This is a new subset, not a published or separately validated IPIP-30 instrument.
+export const SHORT_SELECTION = {
+ E1:0,E2:2,E3:3,E4:3,E5:0,E6:0,
+ N1:0,N2:3,N3:0,N4:3,N5:1,N6:0,
+ C1:0,C2:3,C3:0,C4:1,C5:3,C6:2,
+ O1:0,O2:1,O3:2,O4:0,O5:1,O6:3,
+ A1:0,A2:0,A3:1,A4:1,A5:3,A6:0
+};
+export function sourceItemNumber(facet, repeat) {
+ // The facet key lists these two positive pairs in a different order from the
+ // administered questionnaire: work hard=20 / do more=50; help=14 / concern=44.
+ const originalRepeat=facet==='C4'?[1,0,3,2][repeat]:facet==='A3'?[1,0,2,3][repeat]:repeat;
+ return originalRepeat*30+(Number(facet[1])-1)*5+['N','E','O','A','C'].indexOf(facet[0])+1;
+}
 export const RESPONSE_LABELS = ['I svært liten grad', 'I liten grad', 'I litt liten grad', 'Verken eller', 'I litt stor grad', 'I stor grad', 'I svært stor grad'];
 export const ORDER = ['E', 'N', 'C', 'O', 'A'];
 export const FACTORS = {
@@ -11,7 +27,8 @@ export const FACTORS = {
  A: {name:'Medmenneskelighet', subtitle:'Tillit, omtanke og samarbeid', color:'#35754d', poles:['Mer kritisk og utfordrende','Mer tillitsfull og imøtekommende'], low:'Du beskriver en mer kritisk og direkte stil i møte med andre. Du kan være villig til å utfordre forslag og ivareta egne interesser. Tydelige begrunnelser og oppmerksomhet på andres reaksjoner kan gjøre uenighet mer konstruktiv.', high:'Du beskriver en tillitsfull og samarbeidsorientert stil. Du kan legge vekt på hensyn og å hjelpe andre. Det kan samtidig være nyttig å øve på grenser og si fra når du er uenig.', middle:'Du beskriver en balanse mellom hensyn til andre og det å stå på ditt. Du kan være samarbeidsvillig uten alltid å gi etter. Tillit og relasjonen kan påvirke hvilken side som kommer fram.', tip:'Tenk på en nylig uenighet. Fikk både ditt eget behov og den andres perspektiv plass i samtalen?'}
 };
 
-// One short-form statement per supplied facet. Not a validated short IPIP inventory.
+// Supplied facet descriptions retained in column 3 for the version-1 legacy report.
+// Column 4 contains the translated original IPIP-NEO-120 items.
 export const FACETS = [
  ['E1','Varme','Jeg er vennlig og imøtekommende og viser interesse for andre.',[
   'Jeg får lett nye venner.','Jeg føler meg vel sammen med andre.','-Jeg unngår kontakt med andre.','-Jeg holder andre på avstand.']],
@@ -82,8 +99,9 @@ export function getItems(mode) {
  for(let repeat=0;repeat<(mode==='short'?1:4);repeat++) {
   for(let facet=1;facet<=6;facet++) for(const factor of ORDER) {
    const row=FACETS.find(f=>f[0]===factor+facet);
-   const raw=mode==='short'?row[2]:row[3][repeat];
-   items.push({id:`${mode}-${row[0]}-${repeat+1}`,factor,facet:row[0],reverse:raw.startsWith('-'),text:raw.replace(/^-/,'')});
+   const selected=mode==='short'?SHORT_SELECTION[row[0]]:repeat;
+   const raw=row[3][selected];
+   items.push({id:`${mode}-${row[0]}-${selected+1}`,factor,facet:row[0],sourceNumber:sourceItemNumber(row[0],selected),reverse:raw.startsWith('-'),text:raw.replace(/^-/,'')});
   }
  }
  return items;

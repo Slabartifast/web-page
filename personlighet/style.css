@@ -113,6 +113,23 @@
 .pt-under-test .pt-small{max-width:760px}
 .pt-results{padding:clamp(1.5rem,4vw,3.5rem)}
 .pt-reference{border:1px solid #b3c6d4;border-radius:12px;padding:0 1.4rem .5rem;background:#edf3f8;margin:1.5rem 0}
+.pt-reference-picker{padding:1.5rem}
+.pt-select-label{display:block;font-size:1.1rem;font-weight:750;margin-bottom:.7rem}
+#personality-app .pt-reference-picker select{display:block;appearance:none;width:100%;max-width:100%;padding:.9rem 2.5rem .9rem 1rem;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23245766' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 1rem center;border:1px solid #92aebd;border-radius:9px;color:var(--pt-ink);font:inherit;min-height:48px}
+.pt-reference-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem 1rem;margin:1.3rem 0 .6rem;font-size:.875rem}
+.pt-profile-legend{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;font-size:.875rem;margin-top:2rem}
+.pt-profile-legend>span{display:flex;align-items:center;gap:.65rem}
+.pt-own-key{display:inline-block;width:13px;height:13px;border-radius:50%;background:#087f8c}
+.pt-reference-key{display:inline-block;width:12px;height:12px;transform:rotate(45deg);background:#fff;border:2px solid #794d0d}
+.pt-result-track .pt-reference-marker{position:absolute;top:50%;width:18px;height:18px;transform:translate(-50%,-50%) rotate(45deg);background:#fff7df;border:2px solid #794d0d;box-shadow:0 0 0 2px white;z-index:1}
+.pt-result-track i{z-index:2}
+.pt-person-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.5rem}
+.pt-person-inputs label{display:block;font-size:.875rem;font-weight:650;margin:0}
+#personality-app .pt-person-inputs input{display:block;font:inherit;font-size:1rem;color:var(--pt-ink);border:1px solid #92aebd;border-radius:7px;width:100%;padding:.7rem;margin:.4rem 0 0;background:#fff;min-height:44px}
+.pt-person-form .pt-error:empty{display:none}
+.pt-person-form button{margin-top:1rem!important}
+.pt-legacy{margin:1.5rem clamp(1.5rem,4vw,3.5rem)}
+@media(max-width:720px){.pt-reference-picker{padding:1.1rem}.pt-person-inputs{grid-template-columns:1fr 1fr}.pt-person-inputs label{overflow-wrap:anywhere}.pt-reference-meta{flex-direction:column}}
 .pt-result-list{display:grid;gap:1.25rem;margin:2rem 0}
 .pt-result-card{background:#fff;border:1px solid var(--pt-line);border-top:4px solid var(--trait);border-radius:14px;padding:clamp(1.25rem,3vw,2rem);break-inside:avoid}
 .pt-result-heading{display:flex;justify-content:space-between;align-items:center;gap:1.5rem}
