@@ -785,6 +785,16 @@
 
   window.addEventListener("DOMContentLoaded", () => {
     const game = createGame();
+    window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent ||
+          event.data?.type !== "community-request-fish-score") return;
+      window.parent.postMessage({
+        type: "community-fish-score",
+        name: String(event.data.name || "").slice(0, 20),
+        score: Math.round(Number(game.state.stats?.bestDayRevenue) || 0),
+        devMode: Boolean(game.state.devFreeUpgrades)
+      }, window.location.origin);
+    });
     attachActions(game);
     App.initializeUI(game);
     installInput(game);
