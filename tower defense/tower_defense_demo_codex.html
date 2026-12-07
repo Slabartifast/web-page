@@ -13791,6 +13791,7 @@ function handleTownClick(screenX, screenY) {
           const scores = loadHighScoresV41();
           scores.push({ name, wave, difficulty: state.difficultyKey || 'normal', date: Date.now() });
           saveHighScoresV41(scores);
+          if (window.parent !== window) window.parent.postMessage({ type: 'community-tower-score', name, wave, difficulty: state.difficultyKey || 'normal' }, window.location.origin);
           state.v41Result.name = name;
           state.v41Result.saved = true;
           state.v41Result.message = 'Saved to high scores';
