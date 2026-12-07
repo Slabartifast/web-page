@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ole Aasvik | verdens beste side</title>
-  <link rel="stylesheet" href="personlighet/style.css?v=2026-12-04.3" />
+  <link rel="stylesheet" href="personlighet/style.css?v=2026-12-07.1" />
   <script type="module" src="personlighet/app.mjs?v=2026-12-04.3"></script>
   <style>
     :root {
@@ -744,7 +744,7 @@
       <section id="oppdagelser" class="container">
         <h2>Oles oppsiktsvekkende oppdagelser</h2>
         <blockquote class="discover-intro"><p id="discover-quote">«Et godt spørsmål er en nøkkel som ennå ikke vet hvilken dør den passer i.»</p><cite>Fra sitatkrukka</cite></blockquote>
-        <div class="discover-tools"><label for="discover-topic">Tema</label><select id="discover-topic"><option value="alle">Alle tema</option></select><label for="discover-period">Arkiv</label><select id="discover-period"><option value="alle">Alle datoer</option></select><label for="discover-page-size">Vis innlegg</label><select id="discover-page-size" aria-label="Antall innlegg per side"><option value="10" selected>10 per side</option><option value="20">20 per side</option><option value="50">50 per side</option><option value="all">Alle</option></select><span id="discover-count" class="discover-count" aria-live="polite">84 innlegg</span></div>
+        <div class="discover-tools"><label for="discover-topic">Tema</label><select id="discover-topic"><option value="alle">Alle tema</option></select><label for="discover-period">Arkiv</label><select id="discover-period"><option value="alle">Alle datoer</option></select><label for="discover-sort">Sorter</label><select id="discover-sort" aria-label="Sorter oppdagelser"><option value="latest">Nyeste først</option><option value="likes">Mest likte</option></select><label for="discover-page-size">Vis innlegg</label><select id="discover-page-size" aria-label="Antall innlegg per side"><option value="10" selected>10 per side</option><option value="20">20 per side</option><option value="50">50 per side</option><option value="all">Alle</option></select><span id="discover-count" class="discover-count" aria-live="polite">84 innlegg</span></div>
         <details class="discover-archive"><summary>Arkiv</summary><div id="discover-archive-list"></div></details>
         <p id="discover-empty" class="discover-empty" hidden>Ingen innlegg med dette temaet i valgt periode.</p>
         <div class="discover-grid">
@@ -1052,6 +1052,8 @@
 
     const discoveryFilters = [document.getElementById('discover-topic'), document.getElementById('discover-period')];
     const discoveryPageSize = document.getElementById('discover-page-size');
+    const discoverySort = document.getElementById('discover-sort');
+    const discoveryGrid = document.querySelector('.discover-grid');
     const discoveryPosts = [...document.querySelectorAll('.discover-post')];
     const discoveryPages = document.getElementById('discover-pages');
     const discoveryPagination = document.getElementById('discover-pagination');
@@ -1085,7 +1087,8 @@
           event.preventDefault();
           discoveryFilters.forEach(filter => { filter.value = 'alle'; });
           const size = getDiscoveryPageSize();
-          discoveryPage = size === Infinity ? 1 : Math.floor(discoveryPosts.indexOf(post) / size) + 1;
+          const ordered = getOrderedDiscoveries();
+          discoveryPage = size === Infinity ? 1 : Math.floor(ordered.indexOf(post) / size) + 1;
           filterDiscoveries();
           history.replaceState(null, '', '#' + post.id);
           post.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1097,9 +1100,17 @@
     function getDiscoveryPageSize() {
       return discoveryPageSize.value === 'all' ? Infinity : Number(discoveryPageSize.value);
     }
+    function getOrderedDiscoveries() {
+      const sorted = [...discoveryPosts];
+      if (discoverySort.value === 'likes') {
+        sorted.sort((a, b) => Number(b.dataset.likeScore || 0) - Number(a.dataset.likeScore || 0)
+          || discoveryPosts.indexOf(a) - discoveryPosts.indexOf(b));
+      }
+      return sorted;
+    }
     function filterDiscoveries() {
       const topic = discoveryFilters[0].value, period = discoveryFilters[1].value;
-      const matches = discoveryPosts.filter(post =>
+      const matches = getOrderedDiscoveries().filter(post =>
         (topic === 'alle' || post.dataset.topic.split(' ').includes(topic)) &&
         (period === 'alle' || post.dataset.period === period)
       );
@@ -1108,6 +1119,7 @@
       discoveryPage = Math.min(Math.max(1, discoveryPage), pageCount);
       const start = size === Infinity ? 0 : (discoveryPage - 1) * size;
       const visible = new Set(matches.slice(start, start + size));
+      matches.forEach(post => discoveryGrid.append(post));
       discoveryPosts.forEach(post => { post.hidden = !visible.has(post); });
       document.getElementById('discover-count').textContent = matches.length + ' innlegg';
       document.getElementById('discover-empty').hidden = matches.length !== 0;
@@ -1135,9 +1147,10 @@
     }
     discoveryFilters.forEach(filter => filter.addEventListener('change', () => { discoveryPage = 1; filterDiscoveries(); }));
     discoveryPageSize.addEventListener('change', () => { discoveryPage = 1; filterDiscoveries(); });
+    discoverySort.addEventListener('change', () => { discoveryPage = 1; filterDiscoveries(); });
     if (initialDiscovery) {
       const size = getDiscoveryPageSize();
-      discoveryPage = size === Infinity ? 1 : Math.floor(discoveryPosts.indexOf(initialDiscovery) / size) + 1;
+      discoveryPage = size === Infinity ? 1 : Math.floor(getOrderedDiscoveries().indexOf(initialDiscovery) / size) + 1;
     }
     filterDiscoveries();
     if (initialDiscovery) requestAnimationFrame(() => document.getElementById(initialTab)?.scrollIntoView({ block: 'start' }));
@@ -1173,5 +1186,6 @@
         document.getElementById('publications').innerHTML = '<p>Kunne ikke laste publikasjoner akkurat nå.</p>';
       });
   </script>
+<script type="module" src="community.js?v=2026-12-07.1"></script>
 </body>
 </html>
