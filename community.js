@@ -45,7 +45,8 @@ async function refreshVotes() {
   votes.clear();
   data.forEach(row => votes.set(row.post_id, { up: Number(row.up_count), down: Number(row.down_count) }));
   posts.forEach(renderVote);
-  document.getElementById('discover-sort')?.dispatchEvent(new Event('change'));
+  const sort = document.getElementById('discover-sort');
+  if (sort?.value === 'likes') sort.dispatchEvent(new Event('change'));
 }
 async function loadOwnVotes() {
   const { data: sessionData } = await client.auth.getSession();
