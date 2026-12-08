@@ -3,3 +3,6 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 .compare-worlds .globe{height:auto!important;aspect-ratio:1}
+
+/* Explicit popup colours: native Windows menus may otherwise use a light popup. */
+select{color-scheme:dark;background-color:#091522;color:#f2eadb}select option,select optgroup{background-color:#091522;color:#f2eadb}select option:checked{background-color:#153e4b;color:#fff}.facts dd{max-width:175px;overflow-wrap:anywhere}.comparison-table td{overflow-wrap:anywhere}.comparison-table{table-layout:fixed}.comparison-table th:first-child{width:42%}@media(forced-colors:active){select,select option,select optgroup{background:Canvas;color:CanvasText}}
