@@ -114,7 +114,7 @@ async function renderBoard(game) {
   if (!board?.list) return;
   board.list.textContent = 'Henter toppliste …';
   try {
-    const { data, error } = await client.from('game_scores')
+    const { data, error } = await client.from('community_game_leaderboard')
       .select('player_name,score,created_at')
       .eq('game_id', game).eq('mode', boardModes[game])
       .order('score', { ascending: false }).order('created_at', { ascending: true }).limit(10);
