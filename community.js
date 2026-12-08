@@ -29,6 +29,7 @@ function renderVote(post) {
   const counts = votes.get(id) || { up: 0, down: 0 };
   const selected = ownVotes.get(id) || 0;
   post.dataset.likeScore = String(counts.up - counts.down);
+  post.dataset.ownVote = String(selected);
   const up = post.querySelector('[data-vote="1"]');
   const down = post.querySelector('[data-vote="-1"]');
   if (!up || !down) return;
@@ -46,7 +47,7 @@ async function refreshVotes() {
   data.forEach(row => votes.set(row.post_id, { up: Number(row.up_count), down: Number(row.down_count) }));
   posts.forEach(renderVote);
   const sort = document.getElementById('discover-sort');
-  if (sort?.value === 'likes') sort.dispatchEvent(new Event('change'));
+  if (['likes', 'least-liked', 'unrated'].includes(sort?.value)) sort.dispatchEvent(new Event('change'));
 }
 async function loadOwnVotes() {
   const { data: sessionData } = await client.auth.getSession();
@@ -56,6 +57,9 @@ async function loadOwnVotes() {
   if (error) throw error;
   data.forEach(row => ownVotes.set(row.post_id, row.value));
   posts.forEach(renderVote);
+  if (document.getElementById('discover-sort')?.value === 'unrated') {
+    document.getElementById('discover-sort').dispatchEvent(new Event('change'));
+  }
 }
 async function chooseVote(post, value) {
   const buttons = [...post.querySelectorAll('[data-vote]')];
