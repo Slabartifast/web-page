@@ -1,6 +1,10 @@
 // IPIP items are public domain. Norwegian wording is a new, unvalidated adaptation.
 // The minus sign marks reverse-keyed items; IDs are stable across releases.
+import {STUDY_ITEMS,STUDY_LABELS} from './study-2025.mjs?v=2026-12-08.1';
 export const VERSION = '2026-12-04.2';
+export const scaleLabels=mode=>mode==='study'?STUDY_LABELS:RESPONSE_LABELS;
+export const scaleMax=mode=>mode==='study'?5:7;
+export const modeName=mode=>mode==='study'?'Korttesten fra Aasvik mfl. (2025)':mode==='short'?'Kort IPIP-utvalg':'Lang IPIP-NEO-120';
 // One original item per supplied facet; three positive and three reversed per domain.
 // Selected for facet breadth and balanced direction before computing reference statistics.
 // This is a new subset, not a published or separately validated IPIP-30 instrument.
@@ -94,6 +98,7 @@ export const FACETS = [
 
 // Interleave E,N,C,O,A, then facets, then repetitions: five varied statements per page.
 export function getItems(mode) {
+ if(mode==='study')return STUDY_ITEMS.map(i=>({...i}));
  if (!['short','long'].includes(mode)) throw new Error('Ukjent testvariant');
  const items=[];
  for(let repeat=0;repeat<(mode==='short'?1:4);repeat++) {

@@ -4,6 +4,24 @@ import {VERSION, getItems, ORDER, sourceItemNumber} from './data.mjs';
 import {score, exploratoryZ, validateDraft} from './scoring.mjs';
 import {compare, availableGroups, referenceData, toSeven, validatePersonal} from './comparison.mjs';
 
+test('the study form uses its own five-point key and matching Norwegian reference',()=>{
+ const items=getItems('study');assert.equal(items.length,20);
+ for(const f of ORDER)assert.equal(items.filter(i=>i.factor===f).length,4);
+ for(const target of [1,3,5]){
+  const answers=Object.fromEntries(items.map(i=>[i.id,i.reverse?6-target:target]));
+  assert.deepEqual(Object.values(score('study',answers).factors),ORDER.map(()=>target));
+  assert.equal(score('study',answers).facets,null);
+ }
+ assert.equal(compare('study','E',3.06,'aasvik-2025').z,0);
+ assert.ok(Math.abs(compare('study','N',2.9,'aasvik-2025').z-1)<1e-12);
+ assert.equal(compare('short','E',4,'aasvik-2025'),null);
+ assert.equal(compare('study','E',4,'norway'),null);
+ assert.deepEqual(availableGroups('study').map(g=>g.id),['aasvik-2025']);
+ assert.equal(validatePersonal({E:6,N:3,C:3,O:3,A:3},5),null);
+ const draft={version:VERSION,mode:'study',page:0,answers:{'study-1':5}};
+ assert.ok(validateDraft(draft));assert.equal(validateDraft({...draft,answers:{'study-1':6}}),null);
+});
+
 test('the inventories contain the expected independent domain and facet coverage',()=>{
  for(const [mode,size,perDomain] of [['short',30,6],['long',120,24]]){
   const items=getItems(mode);assert.equal(items.length,size);assert.equal(new Set(items.map(i=>i.id)).size,size);

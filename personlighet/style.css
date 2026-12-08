@@ -217,3 +217,4 @@
 .community-board-list li span{display:inline-block;max-width:65%;overflow-wrap:anywhere}
 .community-board-list li strong{float:right;color:#115e5b}
 @media(max-width:600px){.community-board-list li strong{float:none;display:block}.community-board input{max-width:100%}}
+@media(min-width:1200px){.pt-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
