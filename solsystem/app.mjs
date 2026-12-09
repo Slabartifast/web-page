@@ -1,10 +1,10 @@
-import {renderMissions} from './missions.mjs?v=7';
-import {journeyEnd,locationFraction} from './navigation.mjs?v=7';
-import {orderedBodies,journeyPosition,overviewNote,moonJourneyNote} from './layout.mjs?v=7';
-import {renderScene} from './scenes.mjs?v=7';
-import {ease,travelDuration,coast} from './motion.mjs?v=7';
-import {physical,metricsNote,checked} from './physical.mjs?v=7';
-import {AU,C,bodies,moons,all,find,format as f,lightSeconds,time} from './data.mjs?v=7';
+import {renderMissions} from './missions.mjs?v=8';
+import {journeyEnd,locationFraction} from './navigation.mjs?v=8';
+import {orderedBodies,journeyPosition,overviewNote,moonJourneyNote} from './layout.mjs?v=8';
+import {renderScene} from './scenes.mjs?v=8';
+import {ease,travelDuration,coast} from './motion.mjs?v=8';
+import {physical,metricsNote,checked} from './physical.mjs?v=8';
+import {AU,C,bodies,moons,all,find,format as f,lightSeconds,time} from './data.mjs?v=8';
 const root=document.querySelector('#solar-app');
 let tab=new URLSearchParams(location.search).get('visning')==='ekspedisjoner'?'missions':'explore',selected='earth',view='overview',strict=false,kmPx=1000,center=AU,guide=-1,local=null,compareA='earth',compareB='jupiter',from='sun',to='earth',speed=60,elapsed=0,running=false,sceneDays=0,animate=false,last=0,canvas,ctx,hits=[],drag=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
