@@ -1,3 +1,4 @@
+import {rulerStep} from './navigation.mjs?v=6';
 import {AU,bodies,moons,find,format as f} from './data.mjs?v=4';
 import {orderedBodies,belts,overviewLayout,orbitRadius,journeyPosition,journeyObjects} from './layout.mjs?v=4';
 export function renderScene({ctx,w,h,view,selected,strict,kmPx,center,local,sceneDays,flight,hideSun,showMoons,orbitStrict,paint}){
@@ -7,9 +8,9 @@ export function renderScene({ctx,w,h,view,selected,strict,kmPx,center,local,scen
   return {label:'Felles diameterskala · avstander tilpasset plassen',scale:'Rull sideveis for å se alle. AE og kilometer finnes i faktapanelet. Små kuler har store klikkfelt.'};
  }
  if(view==='distance'){
-  const span=w*kmPx,left=center-span/2,step=10**Math.floor(Math.log10(span/4));
+  const span=w*kmPx,left=center-span/2,step=rulerStep(span,w,Math.max(115,ctx.measureText(f(center/AU,7)+' AE').width+30));
   ctx.strokeStyle='#274054';ctx.beginPath();ctx.moveTo(0,h*.79);ctx.lineTo(w,h*.79);ctx.stroke();
-  for(let k=Math.ceil(left/step)*step;k<left+span;k+=step){const x=(k-left)/kmPx;const precision=Math.max(2,Math.ceil(-Math.log10(step/AU))+1);text(f(k/AU,precision)+' AE',x,h*.87,'#849eb5');}
+  for(let k=Math.ceil(left/step)*step;k<left+span;k+=step){const x=(k-left)/kmPx;const precision=Math.max(2,Math.ceil(-Math.log10(step/AU))+1);const tick=f(k/AU,precision)+' AE',half=ctx.measureText(tick).width/2;if(x>=half+8&&x<=w-half-8)text(tick,x,h*.87,'#849eb5');}
   journeyObjects(showMoons).forEach((b,i)=>{const x=(journeyPosition(b)-left)/kmPx;
    const r=strict?b.diameter/2/kmPx:Math.max(3,Math.sqrt(b.diameter/139820)*40);
    if(x+r<0||x-r>w)return;
