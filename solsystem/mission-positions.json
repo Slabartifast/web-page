@@ -1,0 +1,40 @@
+{
+    "positions":  [
+                      {
+                          "source":  "https://ssd.jpl.nasa.gov/api/horizons.api?STEP_SIZE=\u00271d\u0027\u0026STOP_TIME=\u00272026-12-10\u0027\u0026EPHEM_TYPE=\u0027VECTORS\u0027\u0026CSV_FORMAT=\u0027YES\u0027\u0026OUT_UNITS=\u0027AU-D\u0027\u0026format=json\u0026VEC_TABLE=\u00272\u0027\u0026COMMAND=\u0027-31\u0027\u0026START_TIME=\u00272026-12-09\u0027\u0026CENTER=\u0027500%4010\u0027",
+                          "xyz":  [
+                                      -32.245496560970473,
+                                      -137.36702133603541,
+                                      99.387030671849445
+                                  ],
+                          "au":  172.58983882304747,
+                          "id":  "voyager1",
+                          "epoch":  "2026-12-09 00:00 TDB"
+                      },
+                      {
+                          "source":  "https://ssd.jpl.nasa.gov/api/horizons.api?STEP_SIZE=\u00271d\u0027\u0026STOP_TIME=\u00272026-12-10\u0027\u0026EPHEM_TYPE=\u0027VECTORS\u0027\u0026CSV_FORMAT=\u0027YES\u0027\u0026OUT_UNITS=\u0027AU-D\u0027\u0026format=json\u0026VEC_TABLE=\u00272\u0027\u0026COMMAND=\u0027-32\u0027\u0026START_TIME=\u00272026-12-09\u0027\u0026CENTER=\u0027500%4010\u0027",
+                          "xyz":  [
+                                      40.057781373064948,
+                                      -105.8365635268661,
+                                      -90.154275287027119
+                                  ],
+                          "au":  144.68516641396832,
+                          "id":  "voyager2",
+                          "epoch":  "2026-12-09 00:00 TDB"
+                      },
+                      {
+                          "source":  "https://ssd.jpl.nasa.gov/api/horizons.api?STEP_SIZE=\u00271d\u0027\u0026STOP_TIME=\u00272026-12-10\u0027\u0026EPHEM_TYPE=\u0027VECTORS\u0027\u0026CSV_FORMAT=\u0027YES\u0027\u0026OUT_UNITS=\u0027AU-D\u0027\u0026format=json\u0026VEC_TABLE=\u00272\u0027\u0026COMMAND=\u0027-98\u0027\u0026START_TIME=\u00272026-12-09\u0027\u0026CENTER=\u0027500%4010\u0027",
+                          "xyz":  [
+                                      21.058647780292539,
+                                      -62.77342888207712,
+                                      2.3101013815006488
+                                  ],
+                          "au":  66.251842150542686,
+                          "id":  "newhorizons",
+                          "epoch":  "2026-12-09 00:00 TDB"
+                      }
+                  ],
+    "center":  "Sun center (500@10)",
+    "model":  "JPL Horizons geometric vector distance, no light-time correction",
+    "epoch":  "2026-12-09 00:00 TDB"
+}

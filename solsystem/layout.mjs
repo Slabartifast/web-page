@@ -14,4 +14,4 @@ export const orbitRadius=(au,maxRadius)=>28+Math.log1p(au/.3)/Math.log1p(70/.3)*
 export function journeyPosition(body){return body.parent?bodies.find(b=>b.id===body.parent).au*AU+body.radius:body.au*AU;}
 export const journeyObjects=showMoons=>[...bodies,...(showMoons?moons:[])].sort((a,b)=>journeyPosition(a)-journeyPosition(b));
 export const overviewNote='Alle viste kuler har samme diameterskala. Avstandene mellom dem er tilpasset plassen, ikke i målestokk. Små objekter er derfor virkelig små; bruk knappene for å velge dem.';
-export const moonJourneyNote='Månene legges skjematisk på utsiden av moderplanetens store halvakse, med sin gjennomsnittlige baneradius som tillegg. Dette er en lokal avstandssammenligning, ikke månens faktiske solavstand. Vertikale forskyvninger gjør navnene lesbare.';
+export const moonJourneyNote='Månene legges skjematisk på utsiden av moderplanetens store halvakse, med sin gjennomsnittlige baneradius som tillegg. Dette er en lokal avstandssammenligning, ikke månens faktiske solavstand. De vertikale prikkstrekene er hjelpelinjer til avstandsaksen, ikke banehelning eller månebaner. Høydeforskjellene gjør navnene lesbare.';

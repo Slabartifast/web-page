@@ -1,6 +1,7 @@
-import {rulerStep} from './navigation.mjs?v=6';
+import {rulerStep} from './navigation.mjs?v=7';
 import {AU,bodies,moons,find,format as f} from './data.mjs?v=4';
 import {orderedBodies,belts,overviewLayout,orbitRadius,journeyPosition,journeyObjects} from './layout.mjs?v=4';
+const scatter=n=>{let x=Math.imul(n^0x9e3779b9,0x85ebca6b);x=Math.imul(x^(x>>>13),0xc2b2ae35);return ((x^(x>>>16))>>>0)/4294967296;};
 export function renderScene({ctx,w,h,view,selected,strict,kmPx,center,local,sceneDays,flight,hideSun,showMoons,orbitStrict,paint}){
  const text=(s,x,y,color='#c2d2df')=>{ctx.fillStyle=color;ctx.fillText(s,x,y);};
  if(view==='overview'){
@@ -9,6 +10,14 @@ export function renderScene({ctx,w,h,view,selected,strict,kmPx,center,local,scen
  }
  if(view==='distance'){
   const span=w*kmPx,left=center-span/2,step=rulerStep(span,w,Math.max(115,ctx.measureText(f(center/AU,7)+' AE').width+30));
+  for(const band of belts){const a=(band.inner*AU-left)/kmPx,b=(band.outer*AU-left)/kmPx,start=Math.max(0,a),end=Math.min(w,b);if(end<=start)continue;
+   const fog=ctx.createLinearGradient(0,h*.1,0,h*.76);fog.addColorStop(0,band.color+'00');fog.addColorStop(.45,band.color+'1d');fog.addColorStop(1,band.color+'03');ctx.fillStyle=fog;ctx.fillRect(start,h*.12,end-start,h*.64);
+   // A fixed, sparse illustrative distribution: zooming does not multiply particles.
+   for(let i=0;i<850;i++){const fraction=scatter(i+1),au=band.inner+(band.outer-band.inner)*fraction,x=(au*AU-left)/kmPx;if(x<0||x>w)continue;const y=h*(.18+.57*(scatter(i+10001)+scatter(i+20001)+scatter(i+30001))/3),r=i%7===0?2:1;ctx.fillStyle=band.color+'77';ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x,y-r*.7);ctx.lineTo(x+r,y);ctx.lineTo(x+r*.3,y+r);ctx.closePath();ctx.fill();}
+   // Faint background grain stays visible at local zoom; it is explicitly illustrative.
+   ctx.fillStyle=band.color+'26';for(let i=0;i<Math.min(55,Math.ceil((end-start)/14));i++){const x=start+((i*137)%991)/991*(end-start),y=h*(.27+((i*271)%983)/983*.35);ctx.fillRect(x,y,i%8===0?2:1,1);}
+   text(band.name+' · skjematisk område',Math.max(115,Math.min(w-115,(start+end)/2)),h*.18,band.color);
+  }
   ctx.strokeStyle='#274054';ctx.beginPath();ctx.moveTo(0,h*.79);ctx.lineTo(w,h*.79);ctx.stroke();
   for(let k=Math.ceil(left/step)*step;k<left+span;k+=step){const x=(k-left)/kmPx;const precision=Math.max(2,Math.ceil(-Math.log10(step/AU))+1);const tick=f(k/AU,precision)+' AE',half=ctx.measureText(tick).width/2;if(x>=half+8&&x<=w-half-8)text(tick,x,h*.87,'#849eb5');}
   journeyObjects(showMoons).forEach((b,i)=>{const x=(journeyPosition(b)-left)/kmPx;
@@ -16,7 +25,7 @@ export function renderScene({ctx,w,h,view,selected,strict,kmPx,center,local,scen
    if(x+r<0||x-r>w)return;
    const lane=b.parent?i%3:0,y=h*(b.parent ? .42+.08*lane : .48);
    if(b.parent){ctx.strokeStyle='#355364';ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(x,h*.71);ctx.lineTo(x,y+r+4);ctx.stroke();ctx.setLineDash([]);}
-   paint(b,x,y,r);text(b.name,Math.max(34,Math.min(w-34,x)),b.parent?h*(.58+.06*lane):h*.73,b.parent?'#8ad9d9':'#e5e6df');
+   paint(b,x,y,r);if(!b.parent||b.id===selected||b.radius/kmPx>60)text(b.name,Math.max(34,Math.min(w-34,x)),b.parent?h*(.58+.06*lane):h*.73,b.parent?'#8ad9d9':'#e5e6df');
   });
   return {label:strict?'Avstander og diametre i samme målestokk':'Lineære avstander · objekter forstørret',scale:`1 CSS-piksel = ${f(kmPx)} km · sentrum ${f(center/AU,6)} AE / ${f(center,0)} km${flight?' · På vei til '+find(flight.target).name:''}`};
  }

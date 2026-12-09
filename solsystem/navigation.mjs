@@ -1,4 +1,4 @@
-import {journeyObjects,journeyPosition} from './layout.mjs?v=6';
+import {journeyObjects,journeyPosition} from './layout.mjs?v=7';
 export const journeyEnd=Math.max(...journeyObjects(true).map(journeyPosition));
 export const locationFraction=km=>Math.max(0,Math.min(1,km/journeyEnd));
 // Round upwards to a 1/2/5 step so long AE labels have room at every zoom.
