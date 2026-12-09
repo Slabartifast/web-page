@@ -29,6 +29,6 @@ const mr=[
 ];
 export const moons=mr.map(([id,name,parent,diameter,radius,period,text])=>({id,name,parent,diameter,radius,period,text,type:'Måne',color:'#c6c9ce',texture:id==='moon'?'moon':null,source:'https://science.nasa.gov/solar-system/moons/'}));
 export const all=[...bodies,...moons];export const find=id=>all.find(b=>b.id===id);
-export const format=(n,d=1)=>n.toLocaleString('nb-NO',{maximumFractionDigits:d});
+export const format=(n,d=1)=>n.toLocaleString('nb-NO',{maximumFractionDigits:d,useGrouping:true}).replace(/[\u00a0\u202f]/g,' ');
 export const lightSeconds=km=>Math.abs(km)/C;
 export const time=s=>s<60?`${format(s,1)} sekunder`:s<3600?`${format(s/60,1)} minutter`:`${format(s/3600,2)} timer`;

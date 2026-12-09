@@ -9,7 +9,14 @@ export default {
       ],
       "au": 172.58983882304747,
       "id": "voyager1",
-      "epoch": "2026-12-09 00:00 TDB"
+      "epoch": "2026-12-09 00:00 TDB",
+      "earthAu": 173.3961226895507,
+      "earthXyz": [
+        -32.47484891113736,
+        -138.3250015575931,
+        99.38708918194753
+      ],
+      "earthSource": "https://ssd.jpl.nasa.gov/api/horizons.api?STEP_SIZE='1d'&STOP_TIME='2026-12-10'&EPHEM_TYPE='VECTORS'&CSV_FORMAT='YES'&OUT_UNITS='AU-D'&format=json&VEC_TABLE='2'&COMMAND='-31'&START_TIME='2026-12-09'&CENTER='500%40399'"
     },
     {
       "source": "https://ssd.jpl.nasa.gov/api/horizons.api?STEP_SIZE='1d'&STOP_TIME='2026-12-10'&EPHEM_TYPE='VECTORS'&CSV_FORMAT='YES'&OUT_UNITS='AU-D'&format=json&VEC_TABLE='2'&COMMAND='-32'&START_TIME='2026-12-09'&CENTER='500%4010'",
@@ -20,7 +27,14 @@ export default {
       ],
       "au": 144.68516641396832,
       "id": "voyager2",
-      "epoch": "2026-12-09 00:00 TDB"
+      "epoch": "2026-12-09 00:00 TDB",
+      "earthAu": 145.32433084493312,
+      "earthXyz": [
+        39.82842902289805,
+        -106.7945437484239,
+        -90.15421677692906
+      ],
+      "earthSource": "https://ssd.jpl.nasa.gov/api/horizons.api?STEP_SIZE='1d'&STOP_TIME='2026-12-10'&EPHEM_TYPE='VECTORS'&CSV_FORMAT='YES'&OUT_UNITS='AU-D'&format=json&VEC_TABLE='2'&COMMAND='-32'&START_TIME='2026-12-09'&CENTER='500%40399'"
     },
     {
       "source": "https://ssd.jpl.nasa.gov/api/horizons.api?STEP_SIZE='1d'&STOP_TIME='2026-12-10'&EPHEM_TYPE='VECTORS'&CSV_FORMAT='YES'&OUT_UNITS='AU-D'&format=json&VEC_TABLE='2'&COMMAND='-98'&START_TIME='2026-12-09'&CENTER='500%4010'",
@@ -31,7 +45,14 @@ export default {
       ],
       "au": 66.25184215054269,
       "id": "newhorizons",
-      "epoch": "2026-12-09 00:00 TDB"
+      "epoch": "2026-12-09 00:00 TDB",
+      "earthAu": 67.0886644163906,
+      "earthXyz": [
+        20.82929543012565,
+        -63.73140910363484,
+        2.31015989159873
+      ],
+      "earthSource": "https://ssd.jpl.nasa.gov/api/horizons.api?STEP_SIZE='1d'&STOP_TIME='2026-12-10'&EPHEM_TYPE='VECTORS'&CSV_FORMAT='YES'&OUT_UNITS='AU-D'&format=json&VEC_TABLE='2'&COMMAND='-98'&START_TIME='2026-12-09'&CENTER='500%40399'"
     }
   ],
   "center": "Sun center (500@10)",
