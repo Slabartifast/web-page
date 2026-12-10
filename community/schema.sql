@@ -11,16 +11,18 @@ create table if not exists public.discovery_votes (
 );
 
 create table if not exists public.game_scores (
-  game_id text not null check (game_id in ('tower-defense', 'fiskespill')),
+  game_id text not null check (game_id in ('tower-defense', 'fiskespill', 'kulebane')),
   mode text not null check (
     (game_id = 'tower-defense' and mode in ('easy', 'normal', 'hard'))
     or (game_id = 'fiskespill' and mode = 'standard')
+    or (game_id = 'kulebane' and mode ~ '^level-(0[1-9]|10)-v2$')
   ),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   player_name text not null check (char_length(btrim(player_name)) between 1 and 20),
   score integer not null check (
     (game_id = 'tower-defense' and score between 1 and 1000)
     or (game_id = 'fiskespill' and score between 1 and 1000000)
+    or (game_id = 'kulebane' and score between 1 and 10000)
   ),
   created_at timestamptz not null default now(),
   primary key (game_id, mode, user_id)

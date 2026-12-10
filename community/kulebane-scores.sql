@@ -1,0 +1,12 @@
+-- Applied 2026-12-10: extend the existing shared board, preserving RLS,
+-- the keep-best trigger and the scores of the other games.
+alter table public.game_scores drop constraint game_scores_game_id_check, drop constraint game_scores_check, drop constraint game_scores_check1;
+alter table public.game_scores add constraint game_scores_game_id_check check (game_id in ('tower-defense','fiskespill','kulebane'));
+alter table public.game_scores add constraint game_scores_check check (
+(game_id='tower-defense' and mode in ('easy','normal','hard')) or
+(game_id='fiskespill' and mode='standard') or
+(game_id='kulebane' and mode ~ '^level-(0[1-9]|10)-v2$'));
+alter table public.game_scores add constraint game_scores_check1 check (
+(game_id='tower-defense' and score between 1 and 1000) or
+(game_id='fiskespill' and score between 1 and 1000000) or
+(game_id='kulebane' and score between 1 and 10000));

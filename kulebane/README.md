@@ -1,11 +1,21 @@
 # Kulebane 2000
 
-Et lite tegne- og fysikkspill med tre baner, fast start og målbøtte. All grafikk tegnes med Canvas 2D. Ingen eksterne biblioteker, bilder eller lydfiler. Selvstendig JavaScript-fysikk er valgt fordi spillet bare trenger én kule og statiske linjer; simuleringsmodellen er uavhengig av nettleseren og kan testes direkte.
+Ti oppgaver i Canvas 2D, med én kule og statiske linjer. Baner 1–3 introduserer ramper og faste hindringer. Bane 4 gir sprettflate; bane 6 gir katapult. Senere baner varierer retning, port, høyde og hindringer. Ingen tidsstraff, ubegrensede forsøk og tre hint per bane.
 
-Tegn med finger, penn eller mus. Tegning er låst mens kula er på tur. Man kan gå tilbake til tegnebordet eller slippe samme kule på nytt. Viskelær fjerner hele tegnestrøk; faste vegger kan ikke viskes bort. Tastatur på banen: piltaster flytter blyanten, mellomrom velger endepunkter, Shift gir små steg. Tegninger og løste baner lagres lokalt. Lagringsfeil hindrer ikke spilling.
+## Poeng og verktøy
 
-Fysikk: 900 × 560 modellkoordinater, 120 faste tidssteg per sekund med to delsteg, tyngdekraft, begrenset fart, friksjon og lav sprett mot linjer med avrundede ender. Kula må være inne i bøtta og bevege seg rolig i 0,3 sekunder for å registrere mål. Rullingens vinkel er en visuell tilnærming; dette er ikke full rigid-body-dynamikk.
+10 000 poeng ved mål minus ceil(total vegglengde / 2), 120 per sprettflate og 400 per katapult. Minst 1 poeng ved mål. Alle bruker de samme 900 × 560 modellkoordinatene uansett skjermstørrelse. Fast geometri koster ingenting. Sletting og angre oppdaterer kostnaden; mislykkede forsøk og hint koster ingenting.
 
-Banene er løst i nettleser gjennom vanlige tegnedrag. Automatisk test kjører løsningene ved to tidssteg og med små tegneavvik, og sjekker at uendrede baner ikke løses av seg selv. Nettlesertest dekker målmelding på alle tre baner, hint, angre, lagring/gjenåpning og innbygging på hovedsiden. Fysisk nettbrett/Safari er ikke testet.
+Sprettflate er en rett linje med normal restitutsjonsfaktor 1,35 ved treff over 65 hastighetsenheter; vanlige vegger har 0,23. Katapult tegnes fra en rund skål til en retningspil, lengde 25–120. Kula utløser skålen innen 26 modellpiksler. Fart = 320 + 3 × pilens lengde, i pilens retning. Én utløsning per katapult per slipp, synlig grå når brukt.
 
-Kjør: node --test --test-isolation=none kulebane/physics.test.mjs
+## Lagring og delt toppliste
+
+Tegninger, stjerner og lokale rekorder lagres per bane. Gamle tegninger fra trebanersversjonen leses fortsatt. Berøring, mus og tastatur støttes; Shift + piltaster finjusterer. Den valgfrie nettmodulen bruker samme Supabase-identitet, game_scores-tabell og community_game_leaderboard-visning som Tower Defense og fiskespillet. En beste rekord per anonym nettleseridentitet per bane, mode level-01-v2 til level-10-v2. Navn og deling krever et aktivt valg etter mål. Kallenavn anbefales. Feil på nettmodulen hindrer ikke spilling.
+
+community/kulebane-scores.sql er den anvendte utvidelsen av de tre eksisterende CHECK-begrensningene; RLS og keep-best-trigger er beholdt. Klientberegnede rekorder har samme tillitsmodell som nettstedets andre spill, ingen serververifisering av fysikken.
+
+## Kontroll
+
+node --test --test-isolation=none kulebane/*.test.mjs
+
+Alle ti oppgaver har løsningsfiksturer ved to tidssteg og med små tegneavvik. Tester dekker kollisjon ved høy fart, poeng, verktøyintroduksjon og aktivering. Nettleserkontroll dekker sprett, katapult, deling/lesing av rekord, gjenåpning og responsive bredder 390 og 768. Fysisk nettbrett/Safari er ikke testet.

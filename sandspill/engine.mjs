@@ -1,3 +1,4 @@
+import {transferHeat} from './heat.mjs?v=6';
 import {growPlants} from './plants.mjs?v=5';
 export const W=240,H=160;
 export const M={AIR:0,SAND:1,WATER:2,ROCK:3,SOIL:4,SEED:5,WOOD:6,FIRE:7,ICE:8,PLANT:9,STEAM:10,LAVA:11,OIL:12,GAS:13,SMOKE:14,SPARK:15,WALL:16,MUD:17};
@@ -5,7 +6,7 @@ export const materials=[
 [1,'Sand','⏳','#e9b75d','Sand faller, synker i vann og kan blåses av vinden.'],
 [2,'Vann','💧','#52b9ef','Vann renner, slukker ild og kjøler lava til stein.'],
 [3,'Grus','🪨','#99a7b7','Grus faller, slipper vann gjennom og kan slipes til sand. Bruk Vegg hvis du vil bygge noe som står fast.'],
-[16,'Vegg','🧱','#71828e','Vegg står fast. Bygg en skål, en tunnel eller et tak!'],
+[16,'Vegg','🧱','#71828e','Vegg står fast og leder varme. Tynne vegger varmes raskere enn tykke. Prøv en stekepanne over et bål!'],
 [4,'Jord','🌱','#a77650','Frø i jord spirer når vannet kommer nær.'],
 [5,'Frø','🌻','#d5e66d','Frø spirer i våt jord. Plantene drikker vann og vokser inn i det!'],
 [6,'Tre','🪵','#b48358','Tre står fast og brenner når ild eller lava kommer nær.'],
@@ -29,8 +30,7 @@ export class World{
  evaporate(x,y){this.set(x,y,this.random()<.85?M.STEAM:M.AIR);}
  ignite(x,y){const n=this.at(x,y);if([M.WOOD,M.PLANT,M.SEED,M.OIL,M.GAS].includes(n)){if(n===M.OIL)this.burnedOil++;if(n===M.GAS){this.burnedGas++;this.blow(x,y,9,(this.random()-.5)*1.5,-1);}this.set(x,y,M.FIRE);}}
  step(){const done=new Uint8Array(W*H);this.ticks++;const reverse=this.ticks%2;if(this.ticks%24===0)growPlants(this);
- // Heat drifts upward through air and conducts more slowly through solids.
- const next=this.nextHeat;next.fill(0);for(let i=0;i<W*H;i++){let t=this.heat[i];if(this.cells[i]===M.FIRE)t=Math.max(t,200);if(this.cells[i]===M.LAVA)t=650;this.wx[i]*=.91;this.wy[i]*=.91;if(t<.2)continue;let x=i%W,y=Math.floor(i/W);next[i]+=t*.35;if(y>0)next[i-W]+=t*(this.cells[i-W]===M.WALL?.02:.52);if(x>0)next[i-1]+=t*.045;if(x<W-1)next[i+1]+=t*.045;if(y<H-1)next[i+W]+=t*.015;}this.nextHeat=this.heat;this.heat=next;
+ transferHeat(this,W,H);
  const move=(x,y,nx,ny)=>{if(nx<0||nx>=W||ny<0||ny>=H)return false;let i=y*W+x,j=ny*W+nx,a=this.cells[i],b=this.cells[j];const gas=[M.GAS,M.SMOKE,M.STEAM,M.SPARK];let allowed=b===0||gas.includes(b)&&!gas.includes(a)&&a!==M.FIRE||([M.SAND,M.SEED,M.SOIL,M.ROCK,M.LAVA,M.MUD].includes(a)&&[M.WATER,M.OIL].includes(b))||(a===M.WATER&&b===M.OIL&&ny>=y)||(a===M.OIL&&b===M.WATER&&ny<y);if(!allowed)return false;this.cells[i]=b;this.cells[j]=a;[this.life[i],this.life[j]]=[this.life[j],this.life[i]];[this.cooling[i],this.cooling[j]]=[this.cooling[j],this.cooling[i]];done[i]=done[j]=1;return true;};
  for(let y=H-1;y>=0;y--)for(let xx=0;xx<W;xx++){let x=reverse?W-1-xx:xx,i=y*W+x,m=this.cells[i];if(!m||done[i])continue;if(this.openBottom&&y===H-1&&[M.SAND,M.WATER,M.ROCK,M.SOIL,M.SEED,M.OIL,M.LAVA,M.MUD].includes(m)){this.set(x,y,0);continue;}const d=this.random()<.5?-1:1,near=type=>dirs.some(([a,b])=>this.at(x+a,y+b)===type);
  if(m===M.WALL||m===M.WOOD){if(m===M.WOOD&&this.heat[i]>55)this.ignite(x,y);continue;}
@@ -46,7 +46,7 @@ export class World{
  if(m===M.GAS&&(near(M.FIRE)||this.heat[i]>60)){this.ignite(x,y);continue;}
  if(m===M.WATER&&this.ticks%3===0&&near(M.ROCK)){let soaked=false;for(const[dx,dy]of dirs){const j=(y+dy)*W+x+dx;if(this.at(x+dx,y+dy)===M.ROCK&&!this.cooling[j]){this.cooling[j]=1;this.set(x,y,0);soaked=true;break;}}if(soaked)continue;}
  if(m===M.WATER&&near(M.FIRE)){for(const[a,b]of dirs)if(this.at(x+a,y+b)===M.FIRE)this.set(x+a,y+b,M.SMOKE);if(this.random()<.15){this.evaporate(x,y);continue;}}
- if(m===M.WATER&&this.heat[i]>80){this.set(x,y,M.STEAM);continue;}
+ if(m===M.WATER&&this.heat[i]>80){this.evaporate(x,y);continue;}
  if(m===M.OIL&&(near(M.FIRE)||this.heat[i]>60)){this.ignite(x,y);continue;}
  // Wind affects light material, not rocks, ice, walls or rooted plants.
  if([M.SAND,M.SEED,M.SOIL,M.WATER,M.OIL,M.GAS,M.SMOKE,M.STEAM,M.SPARK].includes(m)){let wx=this.wx[i],wy=this.wy[i],threshold=[M.GAS,M.SMOKE,M.STEAM,M.SPARK].includes(m)?.15:.4;if(Math.max(Math.abs(wx),Math.abs(wy))>threshold&&this.random()<.8){if(move(x,y,x+(Math.abs(wx)>threshold?Math.sign(wx):0),y+(Math.abs(wy)>threshold?Math.sign(wy):0))){this.windMoved++;continue;}}}

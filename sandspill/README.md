@@ -43,3 +43,5 @@ Fordamping beholder ca. 85 % som damp, resten går ut av modellen. Damp kondense
 ## Tre oppdagelsesoppgaver
 
 Regn i rommet, Gjennom gruset og Fra vått til tørt. Måltekstene røper ikke verktøyet som trengs. Hint kommer i tre trinn og åpnes bare ved klikk. Seier baseres på registrert regndannelse, fuktighet i nedre gruslag og både dannet og tørket gjørme. Måltall og reaksjonsstatistikk lagres og kan angres. Vått grus tegnes blåere. Direkte ild eller lava kan tørke gjørme. Alle oppgaver er løst i simulering med tre tilfeldighetsfrø. Grusoppgaven er også fullført gjennom nettleserkontrollene.
+
+Varmeledning (v6): vegger leder varme lag for lag i fire retninger; større tykkelse gir tregere oppvarming. Luft transporterer varme oppover, mens faste stoffer og væsker lagrer og utveksler varme. Tre og jord isolerer mer. Varme vegger får en svak varm fargetone. Varmefeltet er en spillmodell, ikke grader Celsius. Eksisterende lagringer bruker allerede varmefeltet og trenger ingen migrering. Alle fordampingsveier beholder omtrent 85 % som damp.
