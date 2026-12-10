@@ -39,3 +39,7 @@ Kontrollert: 15 reaksjons-/utfordringstester og fire verdenstester; mobiloppsett
 Sammenhengende planter deler vann fra hele kroppen og nærliggende våt jord. Opptak kan samles over flere steg; fire vanndråper brukes per ny del. Én vekstoperasjon per koloni hvert 24. steg gir små kvister innen en kjegleform, opptil 34 celler høyde / 160 celler per sammenhengende koloni. Plantesaft lagres og valideres bakoverkompatibelt.
 
 Fordamping beholder ca. 85 % som damp, resten går ut av modellen. Damp kondenserer ved øvre kant og kalde tak. Gjentatte vannsykluser taper derfor vann. Ild nær vann blir røyk, ikke ny vanndamp fra selve ilden. Grus tar opp og slipper videre vann i små porer; våt jord blir gjørme som kan tørke. Varmt grus kan smelte, og vått grus kan langsomt slipes til sand. Varm olje kan bli gass; antent gass skaper et vindpuff. Alle reaksjoner er forenklede spillregler. Vulkanen har en åpen strøm mot havet og ingen skjult, utilgjengelig magmablokk.
+
+## Tre oppdagelsesoppgaver
+
+Regn i rommet, Gjennom gruset og Fra vått til tørt. Måltekstene røper ikke verktøyet som trengs. Hint kommer i tre trinn og åpnes bare ved klikk. Seier baseres på registrert regndannelse, fuktighet i nedre gruslag og både dannet og tørket gjørme. Måltall og reaksjonsstatistikk lagres og kan angres. Vått grus tegnes blåere. Direkte ild eller lava kan tørke gjørme. Alle oppgaver er løst i simulering med tre tilfeldighetsfrø. Grusoppgaven er også fullført gjennom nettleserkontrollene.

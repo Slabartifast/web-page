@@ -1,4 +1,4 @@
-import {M,W,H,scene} from './engine.mjs?v=4';
+import {M,W,H,scene} from './engine.mjs?v=5';
 export const worlds=[
  {id:'volcano',icon:'🌋',title:'Vulkanøya',description:'Et glødende fjell og et kjølig hav.',tips:['Kan du lede lavastrømmen ned til havet?','Prøv vann på den røde strømmen.','Kan du bygge en vei forbi vulkanen?']},
  {id:'garden-world',icon:'🌷',title:'Den lille hagen',description:'Bed, frø, trær og en dam.',tips:['Gi frøene litt vann, og vent.','Lag en bekk fra dammen til bedet.','Prøv vind over dammen.']},

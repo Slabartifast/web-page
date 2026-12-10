@@ -1,6 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {World,W,H,M,scene,progress,challenges} from './engine.mjs';
 export const rng=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
 export function solve(w,id,t){
+ if(id==='rain'&&t<100)for(let x=85;x<138;x+=8)w.disk(x,145,4,M.FIRE);
+ if(id==='filter'&&t<100)w.disk(120,124,8,M.WATER);
+ if(id==='mud-cycle'){if(t===0)for(let x=90;x<141;x+=4)w.disk(x,133,3,M.WATER);if(t>30&&t<250)for(let x=85;x<146;x+=6)w.disk(x,133,4,M.FIRE);}
  if(id==='garden'&&t<12)for(const x of[65,120,175])w.disk(x,137,4,M.WATER);
  if(id==='ice'&&t<60)for(let x=102;x<140;x+=6)w.disk(x,140,3,M.FIRE);
  if(id==='cup'&&t<20)w.disk(120,125,8,M.WATER);
