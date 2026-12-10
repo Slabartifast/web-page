@@ -1,6 +1,6 @@
-import {M,W,H,scene} from './engine.mjs?v=3';
+import {M,W,H,scene} from './engine.mjs?v=4';
 export const worlds=[
- {id:'volcano',icon:'🌋',title:'Vulkanøya',description:'Et glødende fjell og et kjølig hav.',tips:['Lag en liten åpning i fjellsiden med viskelæret.','Prøv vann på den røde strømmen.','Kan du bygge en vei forbi vulkanen?']},
+ {id:'volcano',icon:'🌋',title:'Vulkanøya',description:'Et glødende fjell og et kjølig hav.',tips:['Kan du lede lavastrømmen ned til havet?','Prøv vann på den røde strømmen.','Kan du bygge en vei forbi vulkanen?']},
  {id:'garden-world',icon:'🌷',title:'Den lille hagen',description:'Bed, frø, trær og en dam.',tips:['Gi frøene litt vann, og vent.','Lag en bekk fra dammen til bedet.','Prøv vind over dammen.']},
  {id:'river',icon:'🏞️',title:'Elva og demningen',description:'Et vannmagasin venter bak demningen.',tips:['Visk bort en liten bit av demningen.','Hva skjer om åpningen blir større?','Kan du lage en bro over elva?']},
  {id:'ice-world',icon:'🏔️',title:'Is og glør',description:'Et isfjell, et varmt basseng og plass til å prøve.',tips:['Legg litt is over det varme bassenget.','Prøv å bygge et tak og se hvor dråpene tar veien.','Åpne «Slik leker du» hvis du vil prøve åpen bunn.']}
@@ -10,10 +10,10 @@ const rect=(x,y,a,b,m)=>{for(let yy=y;yy<y+b;yy++)for(let xx=x;xx<x+a;xx++)w.set
 rect(0,156,W,4,M.WALL);
 if(id==='volcano'){
  for(let x=12;x<166;x++){let top=151-Math.max(0,92-Math.abs(x-90)*1.22);rect(x,Math.floor(top),1,156-Math.floor(top),M.WALL);}
- rect(78,60,26,22,M.AIR);rect(81,68,20,14,M.LAVA);rect(77,82,28,5,M.ROCK);
- rect(174,137,66,19,M.WATER);rect(167,135,5,21,M.WALL);rect(182,132,6,5,M.ICE);
- // A subterranean reservoir makes a second opening worth exploring.
- rect(67,111,45,31,M.LAVA);
+ rect(75,58,42,34,M.AIR);rect(75,90,42,3,M.WALL);rect(78,63,36,27,M.LAVA);
+ for(let n=0;n<61;n++){let x=110+n,y=Math.floor(78+n*.98);w.disk(x,y,3,M.AIR);}
+ for(let n=0;n<61;n++){let x=110+n,y=Math.floor(78+n*.98);w.set(x,y,M.LAVA);w.set(x,y+1,M.LAVA);}
+ rect(174,137,66,19,M.WATER);rect(182,132,6,5,M.ICE);
 }else if(id==='garden-world'){
  rect(12,142,117,14,M.WALL);rect(15,137,110,5,M.SOIL);for(const x of[28,60,92])w.set(x,136,M.SEED);
  rect(145,132,4,24,M.WALL);rect(217,132,4,24,M.WALL);rect(149,136,68,20,M.WATER);

@@ -33,3 +33,9 @@ Plantevekst: én aktiv vekstspiss per gren, maksimalt ett nytt segment omtrent h
 Lava: to kontaktende vannceller per størknet lavacelle i spillmodellen. Begge vanncellene blir damp. Delvis nedkjøling følger lavaen hvis den flytter seg. Dette er en spillbalanse, ikke et universelt masse- eller volumforhold for virkelig lava.
 
 Kontrollert: 15 reaksjons-/utfordringstester og fire verdenstester; mobiloppsett, verdensvalg, tips, hjelp, bunnvalg og lagring i nettleser.
+
+## Utvidelse 4
+
+Sammenhengende planter deler vann fra hele kroppen og nærliggende våt jord. Opptak kan samles over flere steg; fire vanndråper brukes per ny del. Én vekstoperasjon per koloni hvert 24. steg gir små kvister innen en kjegleform, opptil 34 celler høyde / 160 celler per sammenhengende koloni. Plantesaft lagres og valideres bakoverkompatibelt.
+
+Fordamping beholder ca. 85 % som damp, resten går ut av modellen. Damp kondenserer ved øvre kant og kalde tak. Gjentatte vannsykluser taper derfor vann. Ild nær vann blir røyk, ikke ny vanndamp fra selve ilden. Grus tar opp og slipper videre vann i små porer; våt jord blir gjørme som kan tørke. Varmt grus kan smelte, og vått grus kan langsomt slipes til sand. Varm olje kan bli gass; antent gass skaper et vindpuff. Alle reaksjoner er forenklede spillregler. Vulkanen har en åpen strøm mot havet og ingen skjult, utilgjengelig magmablokk.

@@ -1,12 +1,12 @@
-import {rulerStep} from './navigation.mjs?v=8';
-import {AU,bodies,moons,find,format as f} from './data.mjs?v=4';
-import {orderedBodies,belts,overviewLayout,orbitRadius,journeyPosition,journeyObjects} from './layout.mjs?v=4';
+import {rulerStep} from './navigation.mjs?v=10';
+import {AU,bodies,moons,find,format as f} from './data.mjs?v=10';
+import {orderedBodies,belts,overviewLayout,orbitRadius,journeyPosition,journeyObjects,labelLayout} from './layout.mjs?v=10';
 const scatter=n=>{let x=Math.imul(n^0x9e3779b9,0x85ebca6b);x=Math.imul(x^(x>>>13),0xc2b2ae35);return ((x^(x>>>16))>>>0)/4294967296;};
 export function renderScene({ctx,w,h,view,selected,strict,kmPx,center,local,sceneDays,flight,hideSun,showMoons,orbitStrict,paint}){
  const text=(s,x,y,color='#c2d2df')=>{ctx.fillStyle=color;ctx.fillText(s,x,y);};
  if(view==='overview'){
-  for(const p of overviewLayout(w,h,hideSun)){paint(p.body,p.x,p.y,p.r);text(p.body.name,p.x,h*.79);text(f(p.body.au,2)+' AE',p.x,h*.87,'#849eb5');}
-  return {label:'Felles diameterskala · avstander tilpasset plassen',scale:'Rull sideveis for å se alle. AE og kilometer finnes i faktapanelet. Små kuler har store klikkfelt.'};
+  overviewLayout(w,h,hideSun).forEach((p,i)=>{paint(p.body,p.x,p.y,p.r);const y=h*.74+(i%2)*40;text(p.body.name,p.x,y);text(f(p.body.au,2)+' AE',p.x,y+18,'#849eb5');});
+  return {label:'Felles diameterskala · avstander tilpasset plassen',scale:''};
  }
  if(view==='distance'){
   const span=w*kmPx,left=center-span/2,step=rulerStep(span,w,Math.max(115,ctx.measureText(f(center/AU,7)+' AE').width+30));
@@ -20,14 +20,8 @@ export function renderScene({ctx,w,h,view,selected,strict,kmPx,center,local,scen
   }
   ctx.strokeStyle='#274054';ctx.beginPath();ctx.moveTo(0,h*.79);ctx.lineTo(w,h*.79);ctx.stroke();
   for(let k=Math.ceil(left/step)*step;k<left+span;k+=step){const x=(k-left)/kmPx;const precision=Math.max(2,Math.ceil(-Math.log10(step/AU))+1);const tick=f(k/AU,precision)+' AE',half=ctx.measureText(tick).width/2;if(x>=half+8&&x<=w-half-8)text(tick,x,h*.87,'#849eb5');}
-  const nameBoxes=[];
-  journeyObjects(showMoons).forEach((b,i)=>{const x=(journeyPosition(b)-left)/kmPx;
-   const r=strict?b.diameter/2/kmPx:Math.max(3,Math.sqrt(b.diameter/139820)*40);
-   if(x+r<0||x-r>w)return;
-   const lane=b.parent?i%3:0,y=h*(b.parent ? .42+.08*lane : .48);
-   if(b.parent){ctx.strokeStyle='#355364';ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(x,h*.71);ctx.lineTo(x,y+r+4);ctx.stroke();ctx.setLineDash([]);}
-   paint(b,x,y,r);if(!b.parent||b.id===selected||b.radius/kmPx>60){const lx=Math.max(34,Math.min(w-34,x)),half=ctx.measureText(b.name).width/2+5,baseY=b.parent?h*(.58+.06*lane):h*.73;let ly=baseY;for(const offset of [0,-16,-32,-48]){const candidate=baseY+offset;if(!nameBoxes.some(box=>Math.abs(box.y-candidate)<14&&lx-half<box.right&&lx+half>box.left)){ly=candidate;break;}}nameBoxes.push({left:lx-half,right:lx+half,y:ly});text(b.name,lx,ly,b.parent?'#8ad9d9':'#e5e6df');}
-  });
+  const labels=[];journeyObjects(showMoons).forEach((b,i)=>{const x=(journeyPosition(b)-left)/kmPx,r=strict?b.diameter/2/kmPx:Math.max(3,Math.sqrt(b.diameter/139820)*40);if(x+r<0||x-r>w)return;const y=h*(b.parent ? .34+(i%3)*.10 : .48);paint(b,x,y,r);labels.push({name:b.name,x,parent:!!b.parent,selected:b.id===selected});});
+  labels.sort((a,b)=>Number(b.selected)-Number(a.selected));for(const p of labelLayout(labels,w,h,s=>ctx.measureText(s).width)){ctx.fillStyle='#040c16cf';ctx.fillRect(p.left-2,p.y-12,p.right-p.left+4,16);text(p.name,p.x,p.y,p.parent?'#8ad9d9':'#e5e6df');}
   return {label:strict?'Avstander og diametre i samme målestokk':'Lineære avstander · objekter forstørret',scale:`1 CSS-piksel = ${f(kmPx)} km · sentrum ${f(center/AU,6)} AE / ${f(center,0)} km${flight?' · På vei til '+find(flight.target).name:''}`};
  }
  if(view==='orbits'){
