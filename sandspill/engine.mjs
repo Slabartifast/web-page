@@ -1,44 +1,74 @@
 export const W=240,H=160;
-export const M={AIR:0,SAND:1,WATER:2,ROCK:3,SOIL:4,SEED:5,WOOD:6,FIRE:7,ICE:8,PLANT:9,STEAM:10};
+export const M={AIR:0,SAND:1,WATER:2,ROCK:3,SOIL:4,SEED:5,WOOD:6,FIRE:7,ICE:8,PLANT:9,STEAM:10,LAVA:11,OIL:12,GAS:13,SMOKE:14,SPARK:15,WALL:16};
 export const materials=[
- {id:1,name:'Sand',icon:'⏳',color:'#e9b75d',hint:'Sand faller og legger seg i hauger.'},
- {id:2,name:'Vann',icon:'💧',color:'#52b9ef',hint:'Vann renner ned og sprer seg til sidene.'},
- {id:3,name:'Stein',icon:'🪨',color:'#99a7b7',hint:'Stein står stille. Tegn en demning eller en skål!'},
- {id:4,name:'Jord',icon:'🌱',color:'#a77650',hint:'Legg et frø på jord og gi det vann.'},
- {id:5,name:'Frø',icon:'🌻',color:'#d5e66d',hint:'Frø trenger jord og vann for å spire her.'},
- {id:6,name:'Tre',icon:'🪵',color:'#b48358',hint:'Tre står stille, men kan brenne.'},
- {id:8,name:'Is',icon:'🧊',color:'#b2edf2',hint:'Is blir til vann når ild varmer den.'},
- {id:7,name:'Ild',icon:'🔥',color:'#ff9869',hint:'Ild sprer seg i tre. Vann slukker den.'},
- {id:0,name:'Viskelær',icon:'◌',color:'#eee9e0',hint:'Visk ut en tunnel eller gjør plass til noe nytt.'}
-];
+[1,'Sand','⏳','#e9b75d','Sand faller, synker i vann og kan blåses av vinden.'],
+[2,'Vann','💧','#52b9ef','Vann renner, slukker ild og kjøler lava til stein.'],
+[3,'Stein','🪨','#99a7b7','Stein faller og synker. Bruk Vegg hvis du vil bygge noe som står fast.'],
+[16,'Vegg','🧱','#71828e','Vegg står fast. Bygg en skål, en tunnel eller et tak!'],
+[4,'Jord','🌱','#a77650','Frø i jord spirer når vannet kommer nær.'],
+[5,'Frø','🌻','#d5e66d','Frø spirer i våt jord. Plantene drikker vann og vokser inn i det!'],
+[6,'Tre','🪵','#b48358','Tre står fast og brenner når ild eller lava kommer nær.'],
+[8,'Is','🧊','#b2edf2','Varme stiger! Is kan smelte over et bål, også uten å berøre flammen.'],
+[7,'Ild','🔥','#ff9869','Flammer, røyk og gnister stiger. Vann slukker bålet.'],
+[11,'Lava','🌋','#ff663b','Lava flyter sakte, varmer og tenner på tre. Vann lager stein og damp.'],
+[12,'Olje','🛢️','#bd8951','Olje flyter oppå vann og kan brenne.'],
+[13,'Gass','☁️','#c4afe9','Denne lekegassen er lettere enn luft og brennbar. Den stiger og fyller rom under tak.'],
+[99,'Vind','🌬️','#b6dcd4','Dra for å blåse i den retningen! Hold stille for å fortsette.'],
+[0,'Viskelær','◌','#eee9e0','Visk ut en tunnel eller gjør plass til noe nytt.']
+].map(([id,name,icon,color,hint])=>({id,name,icon,color,hint}));
+const dirs=[[0,-1],[-1,0],[1,0],[0,1]];
 export class World{
- constructor(random=Math.random){this.cells=new Uint8Array(W*H);this.life=new Uint16Array(W*H);this.random=random;this.ticks=0;this.grown=0;this.melted=0;}
- at(x,y){return x<0||x>=W||y<0||y>=H?M.ROCK:this.cells[y*W+x];}
- set(x,y,m){if(x<0||x>=W||y<0||y>=H)return;let i=y*W+x;this.cells[i]=m;this.life[i]=m===M.FIRE?50+Math.floor(this.random()*60):m===M.STEAM?180:0;}
- disk(x,y,r,m){for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++)if(j*j+k*k<=r*r&&(m===0||this.at(x+k,y+j)===0||m===3))this.set(x+k,y+j,m);}
- snapshot(){return {cells:Array.from(this.cells),life:Array.from(this.life),grown:this.grown,melted:this.melted};}
- restore(s){if(!s||s.cells?.length!==W*H||s.life?.length!==W*H||!s.cells.every(n=>Number.isInteger(n)&&n>=0&&n<=10)||!s.life.every(n=>Number.isInteger(n)&&n>=0&&n<=65535))throw Error('Ugyldig verden');this.cells.set(s.cells);this.life.set(s.life);this.grown=s.grown||0;this.melted=s.melted||0;}
- step(){const done=new Uint8Array(W*H);this.ticks++;let reverse=this.ticks%2;
- const move=(x,y,nx,ny)=>{if(nx<0||nx>=W||ny<0||ny>=H)return false;let i=y*W+x,j=ny*W+nx,a=this.cells[i],b=this.cells[j];if(b!==0&&!(b===M.WATER&&(a===M.SAND||a===M.SEED||a===M.SOIL)))return false;this.cells[i]=b;this.cells[j]=a;[this.life[i],this.life[j]]=[this.life[j],this.life[i]];done[i]=done[j]=1;return true;};
- for(let y=H-1;y>=0;y--)for(let xx=0;xx<W;xx++){let x=reverse?W-1-xx:xx,i=y*W+x,m=this.cells[i];if(!m||done[i])continue;let d=this.random()<.5?-1:1;
- const near=(type)=>[[0,1],[0,-1],[1,0],[-1,0]].some(([a,b])=>this.at(x+a,y+b)===type);
- if(m===M.SEED&&near(M.SOIL)&&near(M.WATER)){this.set(x,y,M.PLANT);this.life[i]=12;this.grown++;continue;}
- if(m===M.PLANT){if(this.life[i]>0&&this.ticks%8===0&&this.at(x,y-1)===0){const remaining=this.life[i]-1;this.set(x,y-1,M.PLANT);this.life[i]=0;this.life[i-W]=remaining;
- if(this.random()<.35&&this.at(x+d,y)===0)this.set(x+d,y,M.PLANT);
- }continue;}
- if(m===M.FIRE){if(near(M.WATER)){this.set(x,y,0);continue;}if(!this.life[i]--){this.set(x,y,0);continue;}for(const [a,b]of[[0,-1],[d,0],[0,1]]){let n=this.at(x+a,y+b);if((n===M.WOOD||n===M.PLANT||n===M.SEED)&&this.random()<.15)this.set(x+a,y+b,M.FIRE);if(n===M.ICE){this.set(x+a,y+b,M.WATER);this.melted++;}if(n===M.WATER&&this.random()<.03)this.set(x+a,y+b,M.STEAM);}continue;}
- if(m===M.STEAM){if(!this.life[i]--){this.set(x,y,M.WATER);continue;}move(x,y,x,y-1)||move(x,y,x+d,y-1)||move(x,y,x+d,y);continue;}
- if(m===M.SAND||m===M.SOIL||m===M.SEED){move(x,y,x,y+1)||move(x,y,x+d,y+1)||move(x,y,x-d,y+1);}
- if(m===M.WATER){if(near(M.FIRE)){for(const [a,b]of[[0,-1],[0,1],[-1,0],[1,0]])if(this.at(x+a,y+b)===M.FIRE)this.set(x+a,y+b,0);if(this.random()<.12){this.set(x,y,M.STEAM);continue;}}move(x,y,x,y+1)||move(x,y,x+d,y+1)||move(x,y,x-d,y+1)||move(x,y,x+d,y)||move(x,y,x-d,y);}
+ constructor(random=Math.random){this.cells=new Uint8Array(W*H);this.life=new Uint16Array(W*H);this.heat=new Float32Array(W*H);this.wx=new Float32Array(W*H);this.wy=new Float32Array(W*H);this.nextHeat=new Float32Array(W*H);this.random=random;this.ticks=0;this.grown=0;this.melted=0;this.quenched=0;this.burnedOil=0;this.burnedGas=0;this.windMoved=0;}
+ at(x,y){return x<0||x>=W||y<0||y>=H?M.WALL:this.cells[y*W+x];}
+ set(x,y,m){if(x<0||x>=W||y<0||y>=H)return;let i=y*W+x;this.cells[i]=m;this.life[i]=m===M.FIRE?50+Math.floor(this.random()*60):m===M.STEAM?220:m===M.SMOKE?90:m===M.SPARK?12:m===M.PLANT?18:0;}
+ disk(x,y,r,m){if(m===99){this.blow(x,y,r*3,2,0);return;}for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++)if(j*j+k*k<=r*r&&(m===0||this.at(x+k,y+j)===0||m===M.WALL))this.set(x+k,y+j,m);}
+ blow(x,y,r,dx,dy){const len=Math.hypot(dx,dy)||1;for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++){let xx=x+k,yy=y+j;if(xx<0||xx>=W||yy<0||yy>=H||k*k+j*j>r*r)continue;let i=yy*W+xx;if(this.cells[i]===M.WALL)continue;let force=2.8*(1-Math.hypot(k,j)/(r+1));this.wx[i]=dx/len*force;this.wy[i]=dy/len*force;}}
+ snapshot(){const s={cells:Array.from(this.cells),life:Array.from(this.life)};for(const k of['heat','wx','wy'])s[k]=Array.from(this[k],v=>Math.round(v*100)/100);for(const k of['grown','melted','quenched','burnedOil','burnedGas','windMoved'])s[k]=this[k];return s;}
+ restore(s){const valid=(a,max)=>Array.isArray(a)&&a.length===W*H&&a.every(n=>Number.isInteger(n)&&n>=0&&n<=max);if(!s||!valid(s.cells,16)||!valid(s.life,65535))throw Error('Ugyldig verden');for(const k of['heat','wx','wy'])if(s[k]&&(!Array.isArray(s[k])||s[k].length!==W*H||!s[k].every(n=>Number.isFinite(n)&&Math.abs(n)<=2000)))throw Error('Ugyldig felt');this.cells.set(s.cells);this.life.set(s.life);for(const k of['heat','wx','wy']){this[k].fill(0);if(s[k])this[k].set(s[k]);}for(const k of['grown','melted','quenched','burnedOil','burnedGas','windMoved'])this[k]=Number.isFinite(s[k])?Math.max(0,s[k]):0;}
+ ignite(x,y){const n=this.at(x,y);if([M.WOOD,M.PLANT,M.SEED,M.OIL,M.GAS].includes(n)){if(n===M.OIL)this.burnedOil++;if(n===M.GAS)this.burnedGas++;this.set(x,y,M.FIRE);}}
+ step(){const done=new Uint8Array(W*H);this.ticks++;const reverse=this.ticks%2;
+ // Heat drifts upward through air and conducts more slowly through solids.
+ const next=this.nextHeat;next.fill(0);for(let i=0;i<W*H;i++){let t=this.heat[i];if(this.cells[i]===M.FIRE)t=Math.max(t,200);if(this.cells[i]===M.LAVA)t=650;this.wx[i]*=.91;this.wy[i]*=.91;if(t<.2)continue;let x=i%W,y=Math.floor(i/W);next[i]+=t*.35;if(y>0)next[i-W]+=t*(this.cells[i-W]===M.WALL?.02:.52);if(x>0)next[i-1]+=t*.045;if(x<W-1)next[i+1]+=t*.045;if(y<H-1)next[i+W]+=t*.015;}this.nextHeat=this.heat;this.heat=next;
+ const move=(x,y,nx,ny)=>{if(nx<0||nx>=W||ny<0||ny>=H)return false;let i=y*W+x,j=ny*W+nx,a=this.cells[i],b=this.cells[j];const gas=[M.GAS,M.SMOKE,M.STEAM,M.SPARK];let allowed=b===0||gas.includes(b)&&!gas.includes(a)&&a!==M.FIRE||([M.SAND,M.SEED,M.SOIL,M.ROCK,M.LAVA].includes(a)&&[M.WATER,M.OIL].includes(b))||(a===M.WATER&&b===M.OIL&&ny>=y)||(a===M.OIL&&b===M.WATER&&ny<y);if(!allowed)return false;this.cells[i]=b;this.cells[j]=a;[this.life[i],this.life[j]]=[this.life[j],this.life[i]];done[i]=done[j]=1;return true;};
+ for(let y=H-1;y>=0;y--)for(let xx=0;xx<W;xx++){let x=reverse?W-1-xx:xx,i=y*W+x,m=this.cells[i];if(!m||done[i])continue;const d=this.random()<.5?-1:1,near=type=>dirs.some(([a,b])=>this.at(x+a,y+b)===type);
+ if(m===M.WALL||m===M.WOOD){if(m===M.WOOD&&this.heat[i]>55)this.ignite(x,y);continue;}
+ if(m===M.ICE){if(this.heat[i]>16||near(M.LAVA)||near(M.FIRE)){this.set(x,y,M.WATER);this.melted++;this.heat[i]*=.25;}continue;}
+ if(m===M.SEED){let soil=false,wet=false;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){soil ||= this.at(x+a,y+b)===M.SOIL;wet ||= this.at(x+a,y+b)===M.WATER;}if(soil&&wet){this.set(x,y,M.PLANT);this.grown++;continue;}}
+ if(m===M.PLANT){if(this.heat[i]>65){this.ignite(x,y);continue;}if(this.ticks%4===0){const wet=dirs.filter(([a,b])=>this.at(x+a,y+b)===M.WATER);if(wet.length){const [a,b]=wet[Math.floor(this.random()*wet.length)];this.set(x+a,y+b,M.PLANT);this.life[i]=18;this.grown++;}else if(this.life[i]>0){const options=[[0,-1],[d,-1],[-d,-1]];for(const[a,b]of options)if(this.at(x+a,y+b)===0){const left=this.life[i]-1;this.set(x+a,y+b,M.PLANT);this.life[i]=0;this.life[(y+b)*W+x+a]=left;break;}}}continue;}
+ if(m===M.LAVA){if(near(M.WATER)){this.set(x,y,M.ROCK);this.quenched++;for(const[a,b]of dirs)if(this.at(x+a,y+b)===M.WATER)this.set(x+a,y+b,M.STEAM);continue;}for(const[a,b]of dirs)this.ignite(x+a,y+b);if(this.ticks%3===0)move(x,y,x,y+1)||move(x,y,x+d,y+1)||move(x,y,x+d,y);continue;}
+ if(m===M.FIRE){if(near(M.WATER)){this.set(x,y,M.STEAM);continue;}if(this.life[i]===0){this.set(x,y,this.random()<.6?M.SMOKE:0);continue;}this.life[i]--;for(const[a,b]of dirs)if(this.random()<.28)this.ignite(x+a,y+b);if(this.at(x,y-1)===0&&this.random()<.12)this.set(x,y-1,this.random()<.65?M.SMOKE:M.SPARK);if(this.ticks%3===0)move(x,y,x,y-1)||move(x,y,x+d,y-1);continue;}
+ if(m===M.GAS&&(near(M.FIRE)||this.heat[i]>60)){this.ignite(x,y);continue;}
+ if(m===M.WATER&&near(M.FIRE)){for(const[a,b]of dirs)if(this.at(x+a,y+b)===M.FIRE)this.set(x+a,y+b,M.SMOKE);if(this.random()<.15){this.set(x,y,M.STEAM);continue;}}
+ if(m===M.WATER&&this.heat[i]>80){this.set(x,y,M.STEAM);continue;}
+ if(m===M.OIL&&(near(M.FIRE)||this.heat[i]>60)){this.ignite(x,y);continue;}
+ // Wind affects light material, not rocks, ice, walls or rooted plants.
+ if([M.SAND,M.SEED,M.SOIL,M.WATER,M.OIL,M.GAS,M.SMOKE,M.STEAM,M.SPARK].includes(m)){let wx=this.wx[i],wy=this.wy[i],threshold=[M.GAS,M.SMOKE,M.STEAM,M.SPARK].includes(m)?.15:.4;if(Math.max(Math.abs(wx),Math.abs(wy))>threshold&&this.random()<.8){if(move(x,y,x+(Math.abs(wx)>threshold?Math.sign(wx):0),y+(Math.abs(wy)>threshold?Math.sign(wy):0))){this.windMoved++;continue;}}}
+ if([M.GAS,M.SMOKE,M.STEAM,M.SPARK].includes(m)){if(m!==M.GAS){if(this.life[i]===0){this.set(x,y,m===M.STEAM?M.WATER:0);continue;}this.life[i]--;}if(y===0){if(m===M.STEAM)this.set(x,y,M.WATER);else this.set(x,y,0);continue;}move(x,y,x,y-1)||move(x,y,x+d,y-1)||move(x,y,x+d,y)||move(x,y,x-d,y);continue;}
+ if([M.SAND,M.ROCK,M.SOIL,M.SEED].includes(m)){move(x,y,x,y+1)||move(x,y,x+d,y+1)||move(x,y,x-d,y+1);continue;}
+ if([M.WATER,M.OIL].includes(m)){if(m===M.OIL&&this.at(x,y-1)===M.WATER){move(x,y,x,y-1);continue;}move(x,y,x,y+1)||move(x,y,x+d,y+1)||move(x,y,x-d,y+1)||move(x,y,x+d,y)||move(x,y,x-d,y);}
  }
  }
 }
-export const challenges=[{id:'garden',icon:'🌻',title:'Vekk hagen',text:'Frøene ligger klare i jorda. Gi dem vann og se hva som skjer!',tip:'Velg vann. Tegn forsiktig over de lyse frøene.',goal:3},{id:'ice',icon:'🧊',title:'Tin isen',text:'Kan du gjøre isen til vann? Prøv å varme den med ild.',tip:'Tegn ild inntil isen. Hva skjer med det nye vannet?',goal:50},{id:'cup',icon:'💧',title:'Fyll skålen',text:'Den tomme skålen vil ha vann. Klarer du å fylle den?',tip:'Velg vann og tegn inni skålen. Steinen holder vannet på plass.',goal:350}];
-export function progress(world,id){if(id==='garden')return world.grown;if(id==='ice')return world.melted;if(id==='cup'){let n=0;for(let y=110;y<145;y++)for(let x=80;x<160;x++)if(world.at(x,y)===M.WATER)n++;return n;}return 0;}
-export function scene(world,id='free'){world.cells.fill(0);world.life.fill(0);world.grown=world.melted=0;
- const rect=(x,y,w,h,m)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)world.set(i,j,m);};
+export const challenges=[
+{id:'garden',icon:'🌻',title:'Vekk hagen',text:'Gi frøene vann. Få en grønn hage med minst 25 plantedeler!',tip:'Hell vann rundt frøene. Plantene vokser også videre inn i vannet.',goal:25,tool:2},
+{id:'ice',icon:'🧊',title:'Varme stiger',text:'Tenn på veden under isen. Klarer varmen å smelte 50 isbiter?',tip:'Velg ild og tegn på den tomme plassen rett over veden.',goal:50,tool:7},
+{id:'cup',icon:'💧',title:'Fyll skålen',text:'Fyll skålen med vann. Veggene holder vannet på plass.',tip:'Tegn vann inne i skålen, nederst mellom veggene.',goal:350,tool:2},
+{id:'float',icon:'🛢️',title:'Olje på toppen',text:'Hell olje i vannkaret. Samle minst 80 oljedråper på toppen!',tip:'Tegn olje like over vannflaten. Se at olje flyter oppå vannet.',goal:80,tool:12},
+{id:'gas',icon:'☁️',title:'Fang en sky',text:'Slipp gass under taket og fyll rommet med en lilla sky.',tip:'Tegn gass midt under åpningen. Se hvordan den stiger opp!',goal:100,tool:13},
+{id:'wind',icon:'🌬️',title:'Sand på tur',text:'Blås sanden over til høyre side av verdenen.',tip:'Dra vinden mot høyre gjennom sandhaugen. Følg etter sanden med penselen!',goal:30,tool:99},
+{id:'lava',icon:'🌋',title:'Lag ny stein',text:'Kjøl ned lava med vann og lag minst 35 nye steinbiter.',tip:'Tegn vann over eller inntil den glødende lavaen.',goal:35,tool:2},
+{id:'flame',icon:'🔥',title:'Den lille oljelampa',text:'Tenn på oljen. La minst 35 oljedråper bli til flammer.',tip:'Tegn ild rett over oljen. Følg med på røyk og flammer!',goal:35,tool:7}
+];
+export function progress(w,id){if(id==='garden')return w.grown;if(id==='ice')return w.melted;if(id==='lava')return w.quenched;if(id==='flame')return w.burnedOil;let n=0;const boxes={cup:[80,110,160,145,M.WATER],float:[60,66,180,95,M.OIL],gas:[80,24,160,65,M.GAS],wind:[130,100,239,156,M.SAND]};const b=boxes[id];if(b)for(let y=b[1];y<b[3];y++)for(let x=b[0];x<b[2];x++)if(w.at(x,y)===b[4])n++;return n;}
+export function scene(w,id='free'){for(const k of['cells','life','heat','wx','wy'])w[k].fill(0);for(const k of['grown','melted','quenched','burnedOil','burnedGas','windMoved'])w[k]=0;
+ const rect=(x,y,a,b,m)=>{for(let j=y;j<y+b;j++)for(let i=x;i<x+a;i++)w.set(i,j,m);},cup=(x,y,width,height)=>{rect(x,y,4,height,M.WALL);rect(x+width-4,y,4,height,M.WALL);rect(x,y+height-4,width,4,M.WALL);};
  if(id==='garden'){rect(25,142,190,18,M.SOIL);for(let x of[65,120,175])rect(x,139,3,3,M.SEED);}
- else if(id==='ice'){rect(10,150,220,10,M.ROCK);rect(93,65,54,50,M.ICE);rect(85,115,70,4,M.ROCK);}
- else if(id==='cup'){rect(75,90,5,60,M.ROCK);rect(160,90,5,60,M.ROCK);rect(75,145,90,5,M.ROCK);}
- else if(id==='free'){rect(0,153,240,7,M.ROCK);for(let x=0;x<W;x++){let h=Math.round(7+12*Math.sin(x/45)**2);rect(x,153-h,1,h,M.SAND);}rect(25,137,35,5,M.SOIL);rect(31,134,2,3,M.SEED);rect(46,134,2,3,M.SEED);}
+ else if(id==='ice'){rect(0,154,240,6,M.WALL);rect(95,111,50,18,M.ICE);rect(99,142,42,12,M.WOOD);}
+ else if(id==='cup'){cup(75,90,90,60);}
+ else if(id==='float'){cup(55,62,130,88);rect(59,90,122,56,M.WATER);}
+ else if(id==='gas'){rect(76,20,88,4,M.WALL);rect(76,20,4,50,M.WALL);rect(160,20,4,50,M.WALL);}
+ else if(id==='wind'){rect(0,156,240,4,M.WALL);rect(70,140,25,16,M.SAND);}
+ else if(id==='lava'){cup(60,100,120,54);rect(65,125,110,25,M.LAVA);}
+ else if(id==='flame'){cup(75,125,90,30);rect(80,140,80,10,M.OIL);}
+ else if(id==='free'){rect(0,153,240,7,M.WALL);for(let x=0;x<W;x++){let h=Math.round(7+12*Math.sin(x/45)**2);rect(x,153-h,1,h,M.SAND);}rect(25,137,35,5,M.SOIL);rect(31,134,2,3,M.SEED);rect(46,134,2,3,M.SEED);}
 }

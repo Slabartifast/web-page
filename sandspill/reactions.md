@@ -1,0 +1,9 @@
+# Lekeregler
+
+Stein faller. Vegg er et nytt, fast byggemateriale. Eksisterende stein i gamle lagringer vil også falle.
+
+Olje flyter på vann og brenner. Lekegass stiger og brenner (ikke en påstand om alle gasser). Lava er en langsom, varm væske; vann kjøler den til stein og blir til damp. Røyk og gnister stiger og forsvinner. Damp kan kondensere til vann.
+
+Varmefeltet sprer varme oppover og litt til sidene. Frø spirer når jord og vann finnes innen to celler. Planter vokser gjennom vann og bruker det opp, og vokser en begrenset strekning i luft. Dette er spillregler inspirert av naturen, ikke vitenskapelig nøyaktige reaksjoner eller temperaturer.
+
+Vind tegnes ved å dra; retningen følger bevegelsen. Piler velger retning for å blåse på ett sted. Hold for å fortsette. Vindfeltet avtar gradvis.
