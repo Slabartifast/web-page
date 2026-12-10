@@ -1,5 +1,13 @@
 # Statusrapport – Tower Defense, 10. desember 2026
 
+## Tillegg: versjon 94 – byøkonomi og forskning
+
+Aktiv byøkonomi ligger nå i `tower-defense-economy.js`: jobber/rekruttering, boliggrenser og prognoser, daggryets produksjon, matforbruk og befolkningsvekst, reparasjoner og gullinntekt. `tower-defense-research.js` samler forskningskjøp, virkninger, nivåer/progresjon, produksjonsrater og forskningspoeng ved bølgeslutt. Tynne tilpasninger beholder eksisterende kallrekkefølge og dynamiske koblinger til senere regler.
+
+194 scenarier er fanget fra uendret versjon 93 og beskytter blant annet matgrenser, fulle boliger, skadde/døde bygg, alle forskningsvalg med og uten universitet/ressurser, gjentatt forskning til nivågrensen, rekruttering, vanskelighetsgrader og markedsinntekt. Disse inngår i målrettet økonomitest, full publiseringskontroll og GitHub-kontrollene. Spilleregler, priser, avrunding og lagringsformat er beholdt.
+
+Tegning av by-/forskningsskjermer og eldre inaktive produksjonslag er fortsatt i HTML-filen. Ingen balansering eller nye spillfunksjoner er lagt til i denne runden.
+
 ## Tillegg: versjon 93 – byggemenyer, hendelser, ressurser og lagring
 
 Byggemenyenes kategorier, katalogvalg, radiale menymodeller, kontekstvalg og handlinger er flyttet til `tower-defense-build-menu.js`. Den sentrale håndteringen av tastatur, peker, klikk, byskjerm/forskning, syntetiske trykk, 1100 ms-dobbelttrykkvern og spillmeny ligger i `tower-defense-input.js`. De gjenværende spesialiserte hendelsene registreres gjennom samme register, på sine opprinnelige plasser for å bevare rekkefølgen. Oppstartsfeil har fortsatt en separat tidlig lytter.

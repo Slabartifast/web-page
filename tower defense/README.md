@@ -20,6 +20,8 @@ Published game: https://slabartifast.github.io/web-page/tower%20defense/tower_de
 - `scripts/tower-defense-build-menu.js`: construction categories, live catalog choices, radial menu models, context routing and base menu action dispatch. Adapters keep later building types and research rules live.
 - `scripts/tower-defense-input.js`: keyboard, pointer and phase routing, town/research interactions, duplicate-action guards and the listener registry. Feature listeners register at their original positions to preserve capture/bubble order.
 - `scripts/tower-defense-resources.js`: shared resource balances, atomic purchases, rewards, refunds and signed production/upkeep changes. The `research` cost maps to `researchResource`, separately from research unlocks.
+- `scripts/tower-defense-economy.js`: jobs/recruitment, housing/forecast, active dawn production, food/upkeep/population growth, repair distribution and dawn gold calculation.
+- `scripts/tower-defense-research.js`: research access/purchases/effects/progress, gather-rate upgrades and dawn research awards. Historical adapters preserve effect and hook order.
 - `scripts/tower-defense-storage.js`: persisted keys, lazy browser storage access, safe raw/JSON operations and progression snapshots/save/load/clear. Existing data formats and keys are unchanged.
 - `styles/tower-defense.css`, `graphics/`: styling and assets.
 - `arkiv/`: historical versions, not the published game.
@@ -30,7 +32,7 @@ Movement uses a half-tile navigation lattice, checked segments and exact corner 
 
 ## Tests
 
-For concise development checks use `./scripts/check.ps1` (quick checks only), or add `-Suite ui`, `systems`, `combat`, `runtime`, or `full`. Configure the browser environment below for browser suites. Successful checks print one line each; failed checks retain a complete temporary log. Use targeted suites while editing, then the normal complete checks when publishing. `HANDOFF.md` records the current checkpoint for efficient continuation.
+For concise development checks use `./scripts/check.ps1` (quick checks only), or add `-Suite ui`, `systems`, `economy`, `combat`, `runtime`, or `full`. Configure the browser environment below for browser suites. Successful checks print one line each; failed checks retain a complete temporary log. Use targeted suites while editing, then the normal complete checks when publishing. `HANDOFF.md` records the current checkpoint for efficient continuation.
 
 Node.js 24 is used for these checks. No dependencies are needed for the routing suite:
 
@@ -48,6 +50,7 @@ node scripts/runtime-regression-test.cjs
 node scripts/combat-regression-test.cjs
 node scripts/ui-regression-test.cjs
 node scripts/systems-regression-test.cjs
+node scripts/economy-regression-test.cjs
 ```
 
 Resource, storage and listener behavior also have standalone tests with no browser dependency:
@@ -82,6 +85,8 @@ The surrounding website lives in `Slabartifast/web-page`. This local folder is n
 ./scripts/publish.ps1 -Message 'Describe the completed change'
 ```
 
-The script runs routing, syntax, standalone system tests and all four browser suites, updates the website checkout without rewriting remote history, copies the game files and the game's test workflow, commits them, and pushes `main`. Configure the browser variables above first. `-SkipBrowserTests` is available only for a revision whose browser suites have already passed. It refuses a dirty publication checkout or unreviewed remote changes to the game. Verify the Pages deployment separately; a successful push alone does not prove that the live page has updated.
+The script runs routing, syntax, standalone system tests and all five browser suites, updates the website checkout without rewriting remote history, copies the game files and the game's test workflow, commits them, and pushes `main`. Configure the browser variables above first. `-SkipBrowserTests` is available only for a revision whose browser suites have already passed. It refuses a dirty publication checkout or unreviewed remote changes to the game. Verify the Pages deployment separately; a successful push alone does not prove that the live page has updated.
 
 See `STATUS.md` for the 10 December 2026 audit and remaining work.
+
+Economy/research regression references freeze 194 scenarios from unchanged v93. Use the economy suite for targeted work. It covers dawn production, housing, jobs, recruitment, repairs, income and all research entries and levels. Recording requires TD_ECONOMY_REFERENCE_ROOT and --record; existing references must remain identical.

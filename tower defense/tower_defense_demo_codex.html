@@ -393,6 +393,8 @@
   <script src="scripts/tower-defense-pathing.js?v=91"></script>
   <script src="scripts/tower-defense-build-menu.js?v=93"></script>
   <script src="scripts/tower-defense-resources.js?v=93"></script>
+  <script src="scripts/tower-defense-economy.js?v=94"></script>
+  <script src="scripts/tower-defense-research.js?v=94"></script>
   <script src="scripts/tower-defense-storage.js?v=93"></script>
   <script src="scripts/tower-defense-input.js?v=93"></script>
   <script src="scripts/tower-defense-state.js"></script>
@@ -7307,7 +7309,7 @@ function handleTownClick(screenX, screenY) {
         finishWave = function finishWaveV9() {
           const waveIndex = state.nextWave - 1;
           const blueprint = waves[waveIndex];
-          const income = Math.round(((blueprint ? blueprint.endBonus : 0) * ECONOMY_TUNING.waveGoldScale) + state.base.marketLevel * ECONOMY_TUNING.marketWaveGold);
+          const income = window.TowerDefenseEconomy.dawnIncome(blueprint, state.base.marketLevel, ECONOMY_TUNING);
           const elapsed = state.score.activeWaveTime;
           state.score.waveTimes.push(elapsed);
           state.score.timeBonus += computeWaveTimeBonus(state.nextWave, blueprint, elapsed);
@@ -7873,7 +7875,7 @@ function handleTownClick(screenX, screenY) {
           pre: function finishWaveV10Pre() {
             finishWaveClearedV10 = state.nextWave;
             const blueprint = waves[finishWaveClearedV10 - 1];
-            finishWaveGoldIncomeV10 = Math.round(((blueprint ? blueprint.endBonus : 0) * ECONOMY_TUNING.waveGoldScale) + state.base.marketLevel * ECONOMY_TUNING.marketWaveGold);
+            finishWaveGoldIncomeV10 = window.TowerDefenseEconomy.dawnIncome(blueprint, state.base.marketLevel, ECONOMY_TUNING);
             finishWaveCampGoldV10 = ECONOMY_TUNING.campReward.gold;
             finishWaveTimeBeforeV10 = state.score.timeBonus;
           },
@@ -11112,44 +11114,27 @@ function handleTownClick(screenX, screenY) {
           if (!state.v33.ui) state.v33.ui = { townButtons: {}, researchButtons: [], actionButtons: [], idleButtons: {} };
         }
 
-        function assignedVillagersV33() {
-          ensureStateV33();
-          return Object.keys(V33.jobDefs).reduce((sum, key) => sum + Math.max(0, state.jobs[key] || 0), 0);
-        }
+        const jobsV94 = window.TowerDefenseEconomy.createTownJobs({
+          getState: () => state,
+          markDirty: () => { uiDirty = true; },
+          V33: V33,
+          ensureStateV33: (...a) => ensureStateV33(...a),
+          ECONOMY_TUNING: ECONOMY_TUNING,
+          RESOURCE_RUNTIME: RESOURCE_RUNTIME,
+          recordPurchase: (...a) => recordPurchase(...a),
+          rand: (...a) => rand(...a),
+          createFloater: (...a) => createFloater(...a),
+          createBanner: (...a) => createBanner(...a),
+          logMessage: (...a) => logMessage(...a)
+        });
 
-        function idleVillagersV33() {
-          ensureStateV33();
-          return Math.max(0, Math.floor(state.villagers || 0) - assignedVillagersV33());
-        }
+        function assignedVillagersV33() { return jobsV94.assignedVillagersV33(); }
 
-        function adjustJobV33(key, delta) {
-          ensureStateV33();
-          if (!V33.jobDefs[key]) return;
-          if (delta > 0 && idleVillagersV33() <= 0) {
-            createBanner('No idle villagers', 'rgba(221, 114, 96, 0.62)');
-            logMessage('No idle villagers available. Move someone from another job first.', 'bad');
-            return;
-          }
-          if (delta < 0 && (state.jobs[key] || 0) <= 0) return;
-          state.jobs[key] = Math.max(0, (state.jobs[key] || 0) + delta);
-          state.v33IdleConfirmedWave = null;
-          uiDirty = true;
-        }
+        function idleVillagersV33() { return jobsV94.idleVillagersV33(); }
 
-        function forecastV33() {
-          ensureStateV33();
-          const villagerUpkeep = Math.ceil((state.villagers || 0) * ((typeof ECONOMY_TUNING !== 'undefined' && ECONOMY_TUNING.villagerFoodUpkeep) || 1));
-          const foodProduced = (state.jobs.farmers || 0) * V33.jobDefs.farmers.per();
-          const woodProduced = (state.jobs.lumberjacks || 0) * V33.jobDefs.lumberjacks.per();
-          const stoneProduced = (state.jobs.quarryers || 0) * V33.jobDefs.quarryers.per();
-          const repairProduced = (state.jobs.builders || 0) * V33.jobDefs.builders.per();
-          const baseRepair = (state.jobs.builders || 0) * ((typeof ECONOMY_TUNING !== 'undefined' && ECONOMY_TUNING.baseRepairPerBuilder) || 8);
-          const researchProduced = (state.jobs.researchers || 0) * V33.researchPerVillager;
-          const foodSurplus = foodProduced - villagerUpkeep;
-          const projectedFood = Math.max(0, (state.food || 0) + foodSurplus);
-          const projectedNewVillagers = Math.floor(projectedFood / 60);
-          return { villagerUpkeep, foodProduced, woodProduced, stoneProduced, repairProduced, baseRepair, researchProduced, foodSurplus, projectedFood, projectedNewVillagers };
-        }
+        function adjustJobV33(key, delta) { return jobsV94.adjustJobV33(key, delta); }
+
+        function forecastV33() { return jobsV94.forecastV33(); }
 
         function drawIconV33(key, cx, cy, size, alpha = 1) {
           const iconKey = key === 'research' ? 'science' : key === 'villagers' ? 'villager' : key;
@@ -11643,33 +11628,19 @@ function handleTownClick(screenX, screenY) {
           uiDirty = true;
         };
 
-        function applyResearchV33(key) {
-          ensureStateV33();
-          const def = V33.researchCatalog[key];
-          if (!def || state.research[key]) return;
-          if (!canAffordV33({ research: def.cost })) {
-            logMessage(`Need ${def.cost} research for ${def.label}.`, 'bad');
-            return;
-          }
-          spendV33({ research: def.cost });
-          state.research[key] = true;
-          if (key === 'fletching') {
-            state.base.workshopLevel = Math.max(state.base.workshopLevel || 0, (state.base.workshopLevel || 0) + 1);
-          } else if (key === 'cavalry') {
-            state.player.maxSpeed += 18;
-          } else if (key === 'masonry') {
-            state.base.maxHp += 120;
-            state.base.hp = Math.min(state.base.maxHp, state.base.hp + 120);
-            state.base.wallLevel = Math.max(state.base.wallLevel || 0, (state.base.wallLevel || 0) + 1);
-          } else if (key === 'logistics') {
-            RESOURCE_RUNTIME.change({wood: 36});
-            RESOURCE_RUNTIME.change({stone: 28});
-            RESOURCE_RUNTIME.change({food: 24});
-          }
-          createBanner(`${def.label} researched`, 'rgba(121, 201, 140, 0.55)');
-          logMessage(`${def.label} researched using stored research.`, 'good');
-          uiDirty = true;
-        }
+        const legacyResearchV94 = window.TowerDefenseResearch.createLegacyResearch({
+          getState: () => state,
+          markDirty: () => { uiDirty = true; },
+          V33: V33,
+          ensureStateV33: (...a) => ensureStateV33(...a),
+          canAffordV33: (...a) => canAffordV33(...a),
+          spendV33: (...a) => spendV33(...a),
+          RESOURCE_RUNTIME: RESOURCE_RUNTIME,
+          createBanner: (...a) => createBanner(...a),
+          logMessage: (...a) => logMessage(...a)
+        });
+
+        function applyResearchV33(key) { return legacyResearchV94.applyResearchV33(key); }
         window.applyResearchV33 = applyResearchV33;
 
         function getTownLayoutV33() {
@@ -11830,44 +11801,7 @@ function handleTownClick(screenX, screenY) {
   ctx.restore();
 }
 
-        function hireSupportV33(typeKey) {
-          ensureStateV33();
-          const defs = { archer: { label: 'Follower archer', gold: 92, radius: 10 }, swordsman: { label: 'Town guard', gold: 84, radius: 12 } };
-          const def = defs[typeKey];
-          if (!def) return;
-          if (idleVillagersV33() <= 0) {
-            logMessage('Need 1 idle villager to recruit a town guard or follower archer.', 'bad');
-            return;
-          }
-          if ((state.gold || 0) < def.gold) {
-            logMessage(`Need ${def.gold} gold to recruit ${def.label}.`, 'bad');
-            return;
-          }
-          RESOURCE_RUNTIME.change({gold: -(def.gold)});
-          state.villagers = Math.max(0, (state.villagers || 0) - 1);
-          recordPurchase();
-          if (!Array.isArray(state.supportUnits)) state.supportUnits = [];
-          state.supportUnits.push({
-            id: `support-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-            type: typeKey,
-            x: state.base.x + Math.cos((state.supportUnits.length || 0) * 2.399963229728653) * ((state.base.radius || 95) + 46),
-            y: state.base.y + Math.sin((state.supportUnits.length || 0) * 2.399963229728653) * ((state.base.radius || 95) + 46),
-            radius: def.radius,
-            cooldown: rand(0, 0.3),
-            vx: 0,
-            vy: 0,
-            angle: state.player.visualAngle || -Math.PI / 2,
-            routeCells: [],
-            routeTimer: 0,
-            routeKey: null,
-            rallyBoost: 0,
-            _lastValidX: state.base.x,
-            _lastValidY: state.base.y
-          });
-          createFloater(def.label, state.base.x, state.base.y - 120, '#dbe9ff', 13);
-          logMessage(`${def.label} recruited. One idle villager joined the town watch.`, 'good');
-          uiDirty = true;
-        }
+        function hireSupportV33(typeKey) { return jobsV94.hireSupportV33(typeKey); }
 
         function drawResearchOverlayV33() {
           if (!state.v33ResearchOpen) return;
@@ -12155,29 +12089,21 @@ function handleTownClick(screenX, screenY) {
           }
         });
 
-        let finishWaveCompletedV33 = 0;
-        let finishWaveResearchGainV33 = 0;
+        const dawnResearchV94 = window.TowerDefenseResearch.createDawnResearch({
+          getState: () => state,
+          markDirty: () => { uiDirty = true; },
+          V33: V33,
+          ensureStateV33: (...a) => ensureStateV33(...a),
+          ensureWaveExistsV33: (...a) => ensureWaveExistsV33(...a),
+          clearTownFlagsForNextWaveV33: (...a) => clearTownFlagsForNextWaveV33(...a),
+          RESOURCE_RUNTIME: RESOURCE_RUNTIME,
+          getResearchStateApi: () => window.__mountedVillageDefenseV13,
+          logMessage: (...a) => logMessage(...a)
+        });
+
         registerHotPathHookV77('finishWave', 'v33-research-dawn-state', {
-          pre: function finishWaveV33Pre() {
-            ensureStateV33();
-            finishWaveCompletedV33 = state.nextWave;
-            if (window.__mountedVillageDefenseV13 && typeof window.__mountedVillageDefenseV13.ensureState === 'function') window.__mountedVillageDefenseV13.ensureState();
-            if (state.v13) state.v13.lastDawnAwarded = Math.max(state.v13.lastDawnAwarded || 0, finishWaveCompletedV33);
-            ensureWaveExistsV33(state.nextWave);
-            finishWaveResearchGainV33 = Math.max(0, (state.jobs.researchers || 0) * V33.researchPerVillager);
-          },
-          post: function finishWaveV33Post() {
-            ensureStateV33();
-            if (finishWaveResearchGainV33 > 0) {
-              RESOURCE_RUNTIME.change({researchResource: finishWaveResearchGainV33});
-              logMessage(`Researchers produced ${finishWaveResearchGainV33} research.`, 'good');
-            }
-            state.researchPoints = 0;
-            if (state.raidSummary) state.raidSummary.researchGain = finishWaveResearchGainV33;
-            clearTownFlagsForNextWaveV33();
-            ensureWaveExistsV33(state.nextWave);
-            uiDirty = true;
-          }
+          pre: function finishWaveV33Pre() { return dawnResearchV94.finishWaveV33Pre(); },
+          post: function finishWaveV33Post() { return dawnResearchV94.finishWaveV33Post(); }
         });
 
         finalizeRunScore = function finalizeRunScoreV33(phase = state.phase) {
@@ -14792,77 +14718,29 @@ function handleTownClick(screenX, screenY) {
           ctx.restore();
         }
 
-        function researchEntriesV64() {
-          return ['fletching', 'cavalry', 'torchlight', 'masonry', 'logistics', 'cartography', 'towerLanterns', 'deconstruction'].map((key) => V64.research[key]);
-        }
+        const researchEffectsV94 = window.TowerDefenseResearch.createResearchEffects({
+          getState: () => state,
+          markDirty: () => { uiDirty = true; },
+          V64: V64,
+          ensureV64State: (...a) => ensureV64State(...a),
+          ensureV65State: (typeof ensureV65State === 'function') ? (...a) => ensureV65State(...a) : undefined,
+          ensureV66State: (typeof ensureV66State === 'function') ? (...a) => ensureV66State(...a) : undefined,
+          ensureV69State: (typeof ensureV69State === 'function') ? (...a) => ensureV69State(...a) : undefined,
+          RESOURCE_RUNTIME: RESOURCE_RUNTIME,
+          capKnightSpeedV64: (...a) => capKnightSpeedV64(...a),
+          createBanner: (...a) => createBanner(...a),
+          logMessage: (...a) => logMessage(...a)
+        });
 
-        function isResearchUnlockedV64(key) {
-          if (key === 'logistics') return false;
-          return !!(state.research && state.research[key]);
-        }
+        function researchEntriesV64() { return researchEffectsV94.researchEntriesV64(); }
 
-        function researchCountLabelV64(key) {
-          if (key === 'logistics') return 'Used x' + ((state.v64 && state.v64.researchRepeat && state.v64.researchRepeat.logistics) || 0);
-          return isResearchUnlockedV64(key) ? 'Active' : 'Locked';
-        }
+        function isResearchUnlockedV64(key) { return researchEffectsV94.isResearchUnlockedV64(key); }
 
-        function researchProgressV64() {
-          const defs = researchEntriesV64().filter((def) => def && def.key !== 'logistics');
-          const total = defs.length;
-          const completed = defs.filter((def) => isResearchUnlockedV64(def.key)).length;
-          const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-          return { completed, total, pct };
-        }
+        function researchCountLabelV64(key) { return researchEffectsV94.researchCountLabelV64(key); }
 
-        function applyResearchV64(key) {
-          ensureV64State();
-          const def = V64.research[key];
-          if (!def) return false;
-          if (!def.repeatable && isResearchUnlockedV64(key)) {
-            logMessage(def.label + ' is already researched.', 'bad');
-            return false;
-          }
-          if ((state.researchResource || 0) < def.cost) {
-            logMessage('Need ' + def.cost + ' research for ' + def.label + '.', 'bad');
-            return false;
-          }
-          RESOURCE_RUNTIME.change({researchResource: -(def.cost)});
-          if (key === 'fletching') {
-            state.research.fletching = true;
-            state.base.workshopLevel = Math.max(state.base.workshopLevel || 0, (state.base.workshopLevel || 0) + 1);
-          } else if (key === 'cavalry') {
-            state.research.cavalry = true;
-            state.player.maxSpeed += V64.cavalryResearchSpeedGain;
-          } else if (key === 'torchlight') {
-            state.research.torchlight = true;
-          } else if (key === 'masonry') {
-            state.research.masonry = true;
-            state.base.maxHp += 120;
-            state.base.hp = Math.min(state.base.maxHp, state.base.hp + 120);
-            state.base.wallLevel = Math.max(state.base.wallLevel || 0, (state.base.wallLevel || 0) + 1);
-            if (typeof ensureV64State === 'function') ensureV64State();
-            if (typeof ensureV65State === 'function') ensureV65State();
-            if (typeof ensureV66State === 'function') ensureV66State();
-            if (typeof ensureV69State === 'function') ensureV69State();
-          } else if (key === 'logistics') {
-            RESOURCE_RUNTIME.set('wood', (state.wood || 0) + 100);
-            RESOURCE_RUNTIME.set('stone', (state.stone || 0) + 100);
-            RESOURCE_RUNTIME.set('food', (state.food || 0) + 100);
-            state.v64.researchRepeat.logistics += 1;
-          } else if (key === 'cartography') {
-            state.research.cartography = true;
-            state.minimapCollapsed = false;
-          } else if (key === 'towerLanterns') {
-            state.research.towerLanterns = true;
-          } else if (key === 'deconstruction') {
-            state.research.deconstruction = true;
-          }
-          capKnightSpeedV64();
-          createBanner(def.label + ' researched', 'rgba(121, 201, 140, 0.55)');
-          logMessage(def.label + ' researched.', 'good');
-          uiDirty = true;
-          return true;
-        }
+        function researchProgressV64() { return researchEffectsV94.researchProgressV64(); }
+
+        function applyResearchV64(key) { return researchEffectsV94.applyResearchV64(key); }
 
         function researchLayoutV64() {
           const w = Math.min(900, WIDTH - 44);
@@ -15856,23 +15734,14 @@ function handleTownClick(screenX, screenY) {
           def._v65Updated = true;
         }
 
-        function applyGatherRatesV65() {
-          if (typeof ECONOMY_TUNING === 'undefined' || !ECONOMY_TUNING) return;
-          if (!V65.baseRates) {
-            V65.baseRates = {
-              food: ECONOMY_TUNING.foodPerFarmer || 15,
-              wood: ECONOMY_TUNING.woodPerLumberjack || 13,
-              stone: ECONOMY_TUNING.stonePerQuarryer || 11,
-              repair: 24
-            };
-          }
-          const levels = state && state.v65 && state.v65.researchLevels ? state.v65.researchLevels : {};
-          ECONOMY_TUNING.foodPerFarmer = Math.round(V65.baseRates.food * (1 + 0.30 * (levels.food || 0)));
-          ECONOMY_TUNING.woodPerLumberjack = Math.round(V65.baseRates.wood * (1 + 0.30 * (levels.wood || 0)));
-          ECONOMY_TUNING.stonePerQuarryer = Math.round(V65.baseRates.stone * (1 + 0.30 * (levels.stone || 0)));
-          ECONOMY_TUNING.barrierRepairPerBuilder = Math.round(V65.baseRates.repair * (1 + 0.30 * (levels.repair || 0)));
-          ECONOMY_TUNING.baseRepairPerBuilder = 0;
-        }
+        const gatherV94 = window.TowerDefenseResearch.createGatherRates({
+          getState: () => state,
+          markDirty: () => { uiDirty = true; },
+          V65: V65,
+          ECONOMY_TUNING: ECONOMY_TUNING
+        });
+
+        function applyGatherRatesV65() { return gatherV94.applyGatherRatesV65(); }
 
         function masonryMultiplierV65() {
           return state && state.research && state.research.masonry ? 1.3 : 1;
@@ -16112,115 +15981,33 @@ function handleTownClick(screenX, screenY) {
           uiDirty = true;
         }
 
-        function researchDefsV65() {
-          return TD_CONTENT.createResearchDefinitionsV65(V65);
-        }
+        const researchTreeV94 = window.TowerDefenseResearch.createResearchTree({
+          getState: () => state,
+          markDirty: () => { uiDirty = true; },
+          V65: V65,
+          TD_CONTENT: TD_CONTENT,
+          TOWER_TYPES: TOWER_TYPES,
+          ensureV65State: (typeof ensureV65State === 'function') ? (...a) => ensureV65State(...a) : undefined,
+          hasResearchAccessV65: (...a) => hasResearchAccessV65(...a),
+          getTowerTypeForResearchKey: (...a) => getTowerTypeForResearchKey(...a),
+          applyGatherRatesV65: (...a) => applyGatherRatesV65(...a),
+          RESOURCE_RUNTIME: RESOURCE_RUNTIME,
+          createBanner: (...a) => createBanner(...a),
+          logMessage: (...a) => logMessage(...a),
+          getLegacyResearchApi: () => window.__mountedVillageDefenseV64
+        });
 
-        function researchLevelV65(key) {
-          ensureV65State();
-          return Math.max(0, Math.min(3, state.v65.researchLevels[key] || 0));
-        }
+        function researchDefsV65() { return researchTreeV94.researchDefsV65(); }
 
-        function researchCostV65(def) {
-          if (def.kind === 'gather') {
-            const level = researchLevelV65(def.key);
-            return level >= 3 ? null : V65.gatherCostByLevel[level];
-          }
-          return def.cost;
-        }
+        function researchLevelV65(key) { return researchTreeV94.researchLevelV65(key); }
 
-        function researchUnlockedV65(def) {
-          if (def.kind === 'gather') return researchLevelV65(def.key) >= 3;
-          if (def.key === 'logistics') return false;
-          return !!(state.research && state.research[def.key]);
-        }
+        function researchCostV65(def) { return researchTreeV94.researchCostV65(def); }
 
-        function researchProgressV65() {
-          let completed = 0;
-          let total = 0;
-          researchDefsV65().forEach((def) => {
-            if (def.kind === 'gather') {
-              total += 3;
-              completed += researchLevelV65(def.key);
-              return;
-            }
-            if (def.repeatable) return;
-            total += 1;
-            if (researchUnlockedV65(def)) completed += 1;
-          });
-          const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-          return { completed, total, pct };
-        }
+        function researchUnlockedV65(def) { return researchTreeV94.researchUnlockedV65(def); }
 
-        function applyResearchV65(key) {
-          ensureV65State();
-          if (!hasResearchAccessV65()) {
-            logMessage('Build a University before spending research.', 'bad');
-            return false;
-          }
-          const def = researchDefsV65().find((entry) => entry.key === key);
-          if (!def) return false;
-          if (def.kind === 'gather') {
-            const level = researchLevelV65(key);
-            if (level >= 3) {
-              logMessage(def.label + ' is already level 3.', 'bad');
-              return false;
-            }
-            const cost = V65.gatherCostByLevel[level];
-            if ((state.researchResource || 0) < cost) {
-              logMessage('Need ' + cost + ' research for ' + def.label + '.', 'bad');
-              return false;
-            }
-            RESOURCE_RUNTIME.change({researchResource: -(cost)});
-            state.v65.researchLevels[key] = level + 1;
-            applyGatherRatesV65();
-            createBanner(def.label + ' level ' + (level + 1), 'rgba(121, 201, 140, 0.55)');
-            logMessage(def.label + ' improved to level ' + (level + 1) + '.', 'good');
-            uiDirty = true;
-            return true;
-          }
-          if (def.key === 'bookkeeping') {
-            if (state.research.bookkeeping) {
-              logMessage('Bookkeeping is already researched.', 'bad');
-              return false;
-            }
-            if ((state.researchResource || 0) < def.cost) {
-              logMessage('Need ' + def.cost + ' research for Bookkeeping.', 'bad');
-              return false;
-            }
-            RESOURCE_RUNTIME.change({researchResource: -(def.cost)});
-            state.research.bookkeeping = true;
-            createBanner('Bookkeeping researched', 'rgba(121, 201, 140, 0.55)');
-            logMessage('Bookkeeping researched. Dawn summaries now include a damage report.', 'good');
-            uiDirty = true;
-            return true;
-          }
-          const towerType = typeof getTowerTypeForResearchKey === 'function' ? getTowerTypeForResearchKey(def.key) : null;
-          if (towerType) {
-            if (state.research[def.key]) {
-              logMessage(def.label + ' is already researched.', 'bad');
-              return false;
-            }
-            if ((state.researchResource || 0) < def.cost) {
-              logMessage('Need ' + def.cost + ' research for ' + def.label + '.', 'bad');
-              return false;
-            }
-            RESOURCE_RUNTIME.change({researchResource: -(def.cost)});
-            state.research[def.key] = true;
-            createBanner(def.label + ' researched', 'rgba(121, 201, 140, 0.55)');
-            logMessage(def.label + ' researched. ' + TOWER_TYPES[towerType].label + ' can now be built.', 'good');
-            uiDirty = true;
-            return true;
-          }
-          if (window.__mountedVillageDefenseV64 && typeof window.__mountedVillageDefenseV64.applyResearch === 'function') {
-            const before = state.researchResource || 0;
-            const ok = window.__mountedVillageDefenseV64.applyResearch(key);
-            if (ok && key === 'cartography') state.minimapCollapsed = false;
-            if (!ok && (state.researchResource || 0) !== before) uiDirty = true;
-            return ok;
-          }
-          return false;
-        }
+        function researchProgressV65() { return researchTreeV94.researchProgressV65(); }
+
+        function applyResearchV65(key) { return researchTreeV94.applyResearchV65(key); }
 
         function researchLayoutV65() {
           const panelW = Math.min(980, WIDTH - 36);
@@ -16781,28 +16568,11 @@ function handleTownClick(screenX, screenY) {
           }
         });
 
+        const dawnBonusV94 = window.TowerDefenseResearch.createDawnBonus({getState: () => state, markDirty: () => { uiDirty = true; }, ensureV65State: (...a) => ensureV65State(...a), makeDamageReportV65: (...a) => makeDamageReportV65(...a), researchLevelV65: (...a) => researchLevelV65(...a), RESOURCE_RUNTIME: RESOURCE_RUNTIME, logMessage: (...a) => logMessage(...a)});
+
         registerHotPathHookV77('finishWave', 'v65-damage-report-research-bonus', {
-          pre: function finishWaveV65Pre() {
-            ensureV65State();
-          },
-          post: function finishWaveV65Post() {
-            ensureV65State();
-            const current = state.v65.damageCurrent || makeDamageReportV65();
-            state.v65.damageLast = {
-              knight: Math.round(current.knight || 0),
-              towers: Math.round(current.towers || 0),
-              followers: Math.round(current.followers || 0),
-              town: Math.round(current.town || 0)
-            };
-            const researchBonusLevel = researchLevelV65('research');
-            if (researchBonusLevel > 0 && state.jobs && (state.jobs.researchers || 0) > 0) {
-              const extra = Math.round((state.jobs.researchers || 0) * researchBonusLevel);
-              RESOURCE_RUNTIME.set('researchResource', (state.researchResource || 0) + extra);
-              if (state.raidSummary) state.raidSummary.researchGain = (state.raidSummary.researchGain || 0) + extra;
-              logMessage('Scribe training produced +' + extra + ' extra research.', 'good');
-            }
-            if (state.raidSummary && state.research && state.research.bookkeeping) state.raidSummary.damageReport = { ...state.v65.damageLast };
-          }
+          pre: function finishWaveV65Pre() { return dawnBonusV94.finishWaveV65Pre(); },
+          post: function finishWaveV65Post() { return dawnBonusV94.finishWaveV65Post(); }
         });
 
         function drawDamageReportV65() {
@@ -17028,27 +16798,18 @@ function handleTownClick(screenX, screenY) {
           });
         }
 
-        function liveHousesV66() {
-          ensureV66State();
-          return (state.houses || []).filter((house) => house && house.hp > 0);
-        }
+        const housingV94 = window.TowerDefenseEconomy.createHousing({
+          getState: () => state,
+          markDirty: () => { uiDirty = true; },
+          V66: V66,
+          ensureV66State: (typeof ensureV66State === 'function') ? (...a) => ensureV66State(...a) : undefined
+        });
 
-        function housingCapacityV66() {
-          return V66.baseHousing + liveHousesV66().length * V66.houseCapacity;
-        }
+        function liveHousesV66() { return housingV94.liveHousesV66(); }
 
-        function villagerHousingStatusV66() {
-          const current = Math.max(0, state && Number.isFinite(state.villagers) ? state.villagers : 0);
-          const housingCap = housingCapacityV66();
-          const freeSlots = Math.max(0, housingCap - current);
-          return {
-            current,
-            housingCap,
-            freeSlots,
-            capped: current >= housingCap,
-            overflow: current > housingCap
-          };
-        }
+        function housingCapacityV66() { return housingV94.housingCapacityV66(); }
+
+        function villagerHousingStatusV66() { return housingV94.villagerHousingStatusV66(); }
 
         function villagerHousingColorV66() {
           return villagerHousingStatusV66().capped ? '#ff8f8f' : '#edf2dd';
@@ -17590,22 +17351,9 @@ function handleTownClick(screenX, screenY) {
         };
 
         const forecastBaseV66 = v33Scope.forecast;
-        v33Scope.forecast = function forecastV33HousingV66() {
-          const forecast = forecastBaseV66();
-          const housingCap = housingCapacityV66();
-          const availableHousing = Math.max(0, housingCap - (state.villagers || 0));
-          const projectedBirths = Math.min(forecast.projectedNewVillagers || 0, availableHousing);
-          const housingBlocked = availableHousing <= 0;
-          const storedAfterOriginal = Math.max(0, forecast.projectedFood || 0) - (projectedBirths * 60);
-          return {
-            ...forecast,
-            housingCap,
-            availableHousing,
-            projectedNewVillagers: projectedBirths,
-            housingBlocked,
-            foodAfterBirths: storedAfterOriginal
-          };
-        };
+        const housingForecastV94 = window.TowerDefenseEconomy.createHousingForecast({getState: () => state, markDirty: () => { uiDirty = true; }, forecastBaseV66: (...a) => forecastBaseV66(...a), housingCapacityV66: (...a) => housingCapacityV66(...a)});
+
+        v33Scope.forecast = function forecastV33HousingV66() { return housingForecastV94.forecastV33HousingV66(); };
 
         getTownForecast = function getTownForecastHousingV66() {
           const forecast = v33Scope.forecast();
@@ -19829,33 +19577,11 @@ function handleTownClick(screenX, screenY) {
             return hireSupportBaseV69.apply(this, arguments);
           };
         }
-        function currentHousingCapV69() {
-          if (!(state && window.__mountedVillageDefenseV66 && typeof window.__mountedVillageDefenseV66.getHousingCapacity === 'function')) return Number.POSITIVE_INFINITY;
-          return Math.max(0, window.__mountedVillageDefenseV66.getHousingCapacity());
-        }
-        function enforceHousingCapV69(options = {}) {
-          const housingCap = currentHousingCapV69();
-          const current = Math.max(0, Math.floor(state && Number.isFinite(state.villagers) ? state.villagers : 0));
-          const overflow = Math.max(0, current - housingCap);
-          if (overflow <= 0) return { housingCap, overflow: 0, current };
-          state.villagers = housingCap;
-          if (options.foodRefundPerVillager) RESOURCE_RUNTIME.set('food', (state.food || 0) + overflow * options.foodRefundPerVillager);
-          if (state.lastTownProductionReport) {
-            state.lastTownProductionReport.housingCap = housingCap;
-            state.lastTownProductionReport.housingBlocked = true;
-            if (options.foodRefundPerVillager) state.lastTownProductionReport.storedFood = Math.round(state.food || 0);
-          }
-          return { housingCap, overflow, current };
-        }
-        function admitVillagersV69(amount) {
-          const incoming = Math.max(0, Math.floor(amount || 0));
-          const housingCap = currentHousingCapV69();
-          const current = Math.max(0, Math.floor(state && Number.isFinite(state.villagers) ? state.villagers : 0));
-          const admitted = Math.max(0, Math.min(incoming, housingCap - current));
-          const rejected = Math.max(0, incoming - admitted);
-          if (admitted > 0) state.villagers = current + admitted;
-          return { housingCap, current, admitted, rejected };
-        }
+        const housingLimitsV94 = window.TowerDefenseEconomy.createHousingLimits({getState: () => state, markDirty: () => { uiDirty = true; }, RESOURCE_RUNTIME: RESOURCE_RUNTIME, getHousingApi: () => window.__mountedVillageDefenseV66});
+
+        function currentHousingCapV69() { return housingLimitsV94.currentHousingCapV69(); }
+        function enforceHousingCapV69(options = {}) { return housingLimitsV94.enforceHousingCapV69(options); }
+        function admitVillagersV69(amount) { return housingLimitsV94.admitVillagersV69(amount); }
         const drawTownScreenOverlayBaseV69 = drawTownScreenOverlay;
         drawTownScreenOverlay = function drawTownScreenOverlayV69() {
           drawTownScreenOverlayBaseV69();
@@ -22237,16 +21963,16 @@ function handleTownClick(screenX, screenY) {
 
         const applyGatherRatesBaseV78 = (typeof applyGatherRatesV65 === 'function') ? applyGatherRatesV65 : null;
         if (applyGatherRatesBaseV78) {
-          applyGatherRatesV65 = function applyGatherRatesV78() {
-            applyGatherRatesBaseV78.apply(this, arguments);
-            if (typeof ECONOMY_TUNING === 'undefined' || !ECONOMY_TUNING || !V65 || !V65.baseRates) return;
-            const levels = state && state.v65 && state.v65.researchLevels ? state.v65.researchLevels : {};
-            ECONOMY_TUNING.foodPerFarmer = Math.round(V65.baseRates.food * (1 + V78.researchTierBonus * (levels.food || 0)));
-            ECONOMY_TUNING.woodPerLumberjack = Math.round(V65.baseRates.wood * (1 + V78.researchTierBonus * (levels.wood || 0)));
-            ECONOMY_TUNING.stonePerQuarryer = Math.round(V65.baseRates.stone * (1 + V78.researchTierBonus * (levels.stone || 0)));
-            ECONOMY_TUNING.barrierRepairPerBuilder = Math.round(V65.baseRates.repair * (1 + V78.researchTierBonus * (levels.repair || 0)));
-            ECONOMY_TUNING.baseRepairPerBuilder = 0;
-          };
+        const gatherUpgradeV94 = window.TowerDefenseResearch.createGatherUpgrade({
+          getState: () => state,
+          markDirty: () => { uiDirty = true; },
+          V65: V65,
+          V78: V78,
+          ECONOMY_TUNING: ECONOMY_TUNING,
+          applyGatherRatesBaseV78: applyGatherRatesBaseV78
+        });
+
+          applyGatherRatesV65 = function applyGatherRatesV78() { return gatherUpgradeV94.applyGatherRatesV78(...arguments); };
         }
 
         const playerRateUpgradeV78 = PLAYER_UPGRADES.find((item) => item.key === 'rate');
@@ -22465,77 +22191,16 @@ function handleTownClick(screenX, screenY) {
           uiDirty = true;
         }
 
-        function applyTownProductionCoreV79() {
-          const startFood = state.food;
-          const startWood = state.wood;
-          const startStone = state.stone;
-          const startBaseHp = state.base.hp;
-          const foodUpkeep = Math.ceil((state.villagers || 0) * ECONOMY_TUNING.villagerFoodUpkeep);
-          const jobs = state.jobs || {};
-          const foodGain = (jobs.farmers || 0) * ECONOMY_TUNING.foodPerFarmer;
-          const woodGain = (jobs.lumberjacks || 0) * ECONOMY_TUNING.woodPerLumberjack;
-          const stoneGain = (jobs.quarryers || 0) * ECONOMY_TUNING.stonePerQuarryer;
-          const builderRepair = (jobs.builders || 0) * ECONOMY_TUNING.barrierRepairPerBuilder;
-          const housingCapValue = v66ApiV79 && typeof v66ApiV79.getHousingCapacity === 'function'
-            ? v66ApiV79.getHousingCapacity()
-            : Number.POSITIVE_INFINITY;
-          const beforeHousing = {
-            housingCap: housingCapValue,
-            freeSlots: Math.max(0, housingCapValue - (state.villagers || 0)),
-            capped: (state.villagers || 0) >= housingCapValue
-          };
-          const housingCap = beforeHousing.housingCap;
-          RESOURCE_RUNTIME.set('food', Math.max(0, (state.food || 0) + foodGain - foodUpkeep));
-          RESOURCE_RUNTIME.set('wood', (state.wood || 0) + woodGain);
-          RESOURCE_RUNTIME.set('stone', (state.stone || 0) + stoneGain);
-          state.villagerProgress = 0;
-          let villagersGained = 0;
-          let housingBlocked = false;
-          const openSlots = beforeHousing.freeSlots;
-          if (openSlots > 0 && state.food >= 60) {
-            villagersGained = Math.min(openSlots, Math.floor(state.food / 60));
-            RESOURCE_RUNTIME.change({food: -(villagersGained * 60)});
-            state.villagers += villagersGained;
-            if (villagersGained < Math.floor((state.food + villagersGained * 60) / 60)) housingBlocked = true;
-          } else if (beforeHousing.capped && state.food >= 60) {
-            housingBlocked = true;
-          }
-          let repairPool = builderRepair;
-          let defenseRepair = 0;
-          const supportBuildings = []
-            .concat(state.stablesBuildings || [], state.archeryRangeBuildings || [])
-            .filter((building) => building && building.hp > 0);
-          const liveHouses = (state.houses || []).filter((house) => house && house.hp > 0);
-          [state.barriers || [], state.towers || [], liveHouses, supportBuildings, state.torches || [], state.university && state.university.hp > 0 ? [state.university] : []]
-            .flat()
-            .forEach((item) => {
-              if (!item || repairPool <= 0 || !(item.hp > 0) || !(item.hp < item.maxHp)) return;
-              const amount = Math.min(repairPool, item.maxHp - item.hp);
-              item.hp += amount;
-              repairPool -= amount;
-              defenseRepair += amount;
-            });
-          state.base.hp = Math.min(state.base.maxHp, state.base.hp + Math.floor((jobs.builders || 0) * ECONOMY_TUNING.baseRepairPerBuilder));
-          const baseHeal = Math.round(state.base.hp - startBaseHp);
-          state.lastTownProductionReport = {
-            foodProduced: Math.round(foodGain),
-            foodUpkeep: Math.round(foodUpkeep),
-            foodSurplus: Math.round(foodGain - foodUpkeep),
-            woodGain: Math.round((state.wood || 0) - startWood),
-            stoneGain: Math.round((state.stone || 0) - startStone),
-            netFood: Math.round((state.food || 0) - startFood),
-            villagersGained,
-            defenseRepair: Math.round(defenseRepair),
-            baseHeal,
-            storedFood: Math.round(state.food || 0),
-            housingCap,
-            housingBlocked
-          };
-          let msg = `Dawn yields ${woodGain} wood, ${stoneGain} stone, and ${Math.max(0, foodGain - foodUpkeep)} surplus food.`;
-          if (villagersGained > 0) msg += ` ${villagersGained} new villager${villagersGained > 1 ? 's join' : ' joins'} the town.`;
-          else if (housingBlocked) msg += ' Housing is full, so no new villagers can join until more houses are built.';
-          logMessage(msg, 'good');
-        }
+        const dawnV94 = window.TowerDefenseEconomy.createDawnProduction({
+          getState: () => state,
+          markDirty: () => { uiDirty = true; },
+          ECONOMY_TUNING: ECONOMY_TUNING,
+          v66ApiV79: v66ApiV79,
+          RESOURCE_RUNTIME: RESOURCE_RUNTIME,
+          logMessage: (...a) => logMessage(...a)
+        });
+
+        function applyTownProductionCoreV79() { return dawnV94.applyTownProductionCoreV79(); }
 
         function drawPlacementPreviewCoreV79() {
           if (state.phase !== 'build' || !state.menu || state.menu.kind !== 'build') return;
@@ -23455,33 +23120,9 @@ function handleTownClick(screenX, screenY) {
           };
         }
 
-        distributeRepairEvenlyV64 = function distributeRepairEvenlyV85(pool) {
-          let remaining = Math.max(0, pool || 0);
-          let items = allLiveStructuresV85({ includeBase: true }).filter((item) => {
-            const desired = item === state.base ? item.maxHp : targetStructureMaxHpV85(item);
-            if (item !== state.base && desired > 0) item.maxHp = desired;
-            return item.hp > 0 && Number.isFinite(item.maxHp) && item.hp < item.maxHp;
-          });
-          let repaired = 0;
-          while (remaining > 0.01 && items.length) {
-            const share = remaining / items.length;
-            const next = [];
-            let spent = 0;
-            items.forEach((item) => {
-              const need = Math.max(0, item.maxHp - item.hp);
-              const amount = Math.min(need, share);
-              item.hp += amount;
-              spent += amount;
-              repaired += amount;
-              if (item.hp < item.maxHp - 0.01) next.push(item);
-            });
-            if (spent <= 0.01) break;
-            remaining -= spent;
-            items = next;
-          }
-          uiDirty = uiDirty || repaired > 0;
-          return repaired;
-        };
+        const repairsV94 = window.TowerDefenseEconomy.createRepairs({getState: () => state, markDirty: () => { uiDirty = true; }, allLiveStructuresV85: (...a) => allLiveStructuresV85(...a), targetStructureMaxHpV85: (...a) => targetStructureMaxHpV85(...a)});
+
+        distributeRepairEvenlyV64 = function distributeRepairEvenlyV85(pool) { return repairsV94.distributeRepairEvenlyV85(pool); };
 
         const drawNightLightingBaseV85 = typeof drawNightLightingV33 === 'function' ? drawNightLightingV33 : null;
         if (drawNightLightingBaseV85) {
@@ -23585,34 +23226,18 @@ function handleTownClick(screenX, screenY) {
           }
         });
 
+        const settlementV94 = window.TowerDefenseEconomy.createDawnSettlement({
+          getState: () => state,
+          markDirty: () => { uiDirty = true; },
+          V85: V85,
+          RESOURCE_RUNTIME: RESOURCE_RUNTIME,
+          distributeRepairEvenlyV64: (...a) => distributeRepairEvenlyV64(...a),
+          researchLevelV85: (...a) => researchLevelV85(...a),
+          logMessage: (...a) => logMessage(...a)
+        });
+
         registerHotPathHookV77('finishWave', 'v85-even-repair-and-research-log', {
-          post: function finishWaveV85Post() {
-            const builders = state && state.jobs ? Math.max(0, state.jobs.builders || 0) : 0;
-            const extraRepair = builders * V85.repairPerBuilder;
-            let repaired = 0;
-            if (extraRepair > 0) repaired = distributeRepairEvenlyV64(extraRepair);
-            const researchers = state && state.jobs ? Math.max(0, state.jobs.researchers || 0) : 0;
-            const scribeLevel = researchLevelV85('research');
-            const desiredResearch = researchers * Math.round(V85.researchPerVillager * (1 + scribeLevel * 0.30));
-            const previousResearchGain = state.raidSummary ? Math.max(0, state.raidSummary.researchGain || 0) : desiredResearch;
-            const deltaResearch = desiredResearch - previousResearchGain;
-            if (deltaResearch !== 0) RESOURCE_RUNTIME.set('researchResource', Math.max(0, (state.researchResource || 0) + deltaResearch));
-            if (state.raidSummary) state.raidSummary.researchGain = desiredResearch;
-            if (state.logs) {
-              state.logs = state.logs.filter((entry) => {
-                const text = entry && entry.text ? entry.text : '';
-                return !/^Researchers produced \d+ research\.$/.test(text)
-                  && !/^Scribe training produced \+\d+ extra research\.$/.test(text)
-                  && !/^Repairers spread \d+ HP across damaged defenses first, then the town\.$/.test(text);
-              });
-            }
-            if (researchers > 0) logMessage('Researchers produced ' + desiredResearch + ' research.', 'good');
-            if (repaired > 0) {
-              if (state.lastTownProductionReport) state.lastTownProductionReport.defenseRepair = (state.lastTownProductionReport.defenseRepair || 0) + Math.round(repaired);
-              if (state.raidSummary) state.raidSummary.defenseRepair = (state.raidSummary.defenseRepair || 0) + Math.round(repaired);
-              logMessage('Repairers spread ' + Math.round(extraRepair) + ' HP evenly across damaged buildings.', 'good');
-            }
-          }
+          post: function finishWaveV85Post() { return settlementV94.finishWaveV85Post(); }
         });
 
         window.__mountedVillageDefenseV85 = {
@@ -25319,7 +24944,8 @@ function handleTownClick(screenX, screenY) {
           '__mountedVillageDefenseV89',
           '__mountedVillageDefenseV90',
           '__mountedVillageDefenseV92',
-          '__mountedVillageDefenseV93'
+          '__mountedVillageDefenseV93',
+          '__mountedVillageDefenseV94'
         ];
         const modules = {};
         keys.forEach((key) => {
@@ -25413,6 +25039,7 @@ function handleTownClick(screenX, screenY) {
         resources: RESOURCE_RUNTIME, storage: STORAGE_RUNTIME, input: INPUT_RUNTIME,
         menus: BUILD_MENU_RUNTIME
       };
+      window.__mountedVillageDefenseV94 = {applied: true, version: '94.0-city-economy-research'};
       registerButtons();
       window.__mountedVillageDefense = {
         getState: () => state,

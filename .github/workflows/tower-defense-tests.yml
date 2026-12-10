@@ -43,6 +43,10 @@ jobs:
         env:
           TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
         run: node "tower defense/scripts/systems-regression-test.cjs"
+      - name: Preserve city economy and research rules
+        env:
+          TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
+        run: node "tower defense/scripts/economy-regression-test.cjs"
       - name: Verify placement, zoom and score submission
         env:
           TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
