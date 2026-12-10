@@ -384,7 +384,8 @@
 
   <script src="scripts/tower-defense-content.js"></script>
   <script src="scripts/tower-defense-phases.js"></script>
-  <script src="scripts/tower-defense-pathing.js"></script>
+  <script src="scripts/navigation-geometry.js?v=91"></script>
+  <script src="scripts/tower-defense-pathing.js?v=91"></script>
   <script src="scripts/tower-defense-state.js"></script>
   <script>
     (() => {
@@ -7191,11 +7192,26 @@ function handleTownClick(screenX, screenY) {
           return extra;
         }
 
+        let naturalUnitGridCache = null;
+        function naturalUnitGrid() {
+          const map = state.map;
+          if (naturalUnitGridCache && naturalUnitGridCache.map === map && naturalUnitGridCache.walls === map.naturalWalls) return naturalUnitGridCache.cells;
+          const cells = Array.from({ length: map.gridMeta.rows }, (_, row) =>
+            Array.from({ length: map.gridMeta.cols }, (_, col) => (map.naturalWalls || []).some(wall =>
+              circleIntersectsRect(wall.x, wall.y, (wall.radius || 0) + 2,
+                col * GRID_SIZE, row * GRID_SIZE, GRID_SIZE, GRID_SIZE))));
+          naturalUnitGridCache = { map, walls: map.naturalWalls, cells };
+          return cells;
+        }
+
         function isCellBlockedForUnits(col, row, opts = {}) {
           const grid = state.map && state.map.gridMeta;
           if (!grid) return true;
           if (col < 0 || row < 0 || col >= grid.cols || row >= grid.rows) return true;
-          if (grid.blocked[row][col]) return true;
+          // grid.blocked also contains built objects. Keep terrain separate so gates,
+          // destroyed structures and the breach planner can apply their own rules.
+          if (naturalUnitGrid()[row][col]) return true;
+          if (opts.ignoreBuildables) return false;
           const barrier = getBarrierAtCell(col, row);
           if (barrier && !(opts.friendly && barrier.kind === 'gate')) return true;
           const tower = getTowerAtCell(col, row);
@@ -7502,6 +7518,18 @@ function handleTownClick(screenX, screenY) {
           const stepY = dy / steps;
           let moved = false;
           for (let i = 0; i < steps; i += 1) {
+            // Preserve a clear diagonal segment before trying an axis slide. Splitting
+            // every diagonal into an L shape can collide on an otherwise valid route.
+            if (stepX !== 0 && stepY !== 0) {
+              const nextX = clamp(entity.x + stepX, radius, WORLD_WIDTH - radius);
+              const nextY = clamp(entity.y + stepY, radius, WORLD_HEIGHT - radius);
+              if (isOpenPosition(nextX, nextY, radius, opts)) {
+                entity.x = nextX;
+                entity.y = nextY;
+                moved = true;
+                continue;
+              }
+            }
             if (stepX !== 0) {
               const nextX = clamp(entity.x + stepX, radius, WORLD_WIDTH - radius);
               if (isOpenPosition(nextX, entity.y, radius, opts)) {
@@ -16592,7 +16620,7 @@ function handleTownClick(screenX, screenY) {
           const bx = enemy ? enemy.x : 0;
           const by = enemy ? enemy.y : 0;
           const result = updateEnemyBehaviorBaseV64(enemy, dt);
-          if (enemy && ((enemy.radius || 0) >= 18 || enemy.boss) && state.phase === 'wave') {
+          if (!window.__TD_USE_UNIFIED_PATHING && enemy && ((enemy.radius || 0) >= 18 || enemy.boss) && state.phase === 'wave') {
             const moved = Math.hypot(enemy.x - bx, enemy.y - by);
             if (moved < 0.35) enemy._v64TotalStuck = (enemy._v64TotalStuck || 0) + Math.max(0, dt || 0);
             else enemy._v64TotalStuck = 0;
@@ -18868,6 +18896,7 @@ function handleTownClick(screenX, screenY) {
         const isCellBlockedForUnitsBaseV66 = v6Scope.isCellBlockedForUnits;
         v6Scope.isCellBlockedForUnits = function isCellBlockedForUnitsV66(col, row, opts = {}) {
           if (isCellBlockedForUnitsBaseV66(col, row, opts)) return true;
+          if (opts.ignoreBuildables) return false;
           return !!getHouseAtCellV66(col, row);
         };
 
@@ -21313,7 +21342,7 @@ function handleTownClick(screenX, screenY) {
           return extra;
         };
         const isCellBlockedForUnitsBaseV69 = v6Scope.isCellBlockedForUnits;
-        v6Scope.isCellBlockedForUnits = function isCellBlockedForUnitsV69(col, row, opts = {}) { return isCellBlockedForUnitsBaseV69(col, row, opts) || !!getSupportBuildingAtCellV69(col, row); };
+        v6Scope.isCellBlockedForUnits = function isCellBlockedForUnitsV69(col, row, opts = {}) { return isCellBlockedForUnitsBaseV69(col, row, opts) || (!opts.ignoreBuildables && !!getSupportBuildingAtCellV69(col, row)); };
         const canPlaceBuildableBaseV69 = v6Scope.canPlaceBuildable;
         v6Scope.canPlaceBuildable = function canPlaceBuildableSupportAwareV69(x, y, buildKey) {
           const snapped = snapWorldToGrid(x, y);
@@ -25353,7 +25382,7 @@ function handleTownClick(screenX, screenY) {
           else if (Array.isArray(state.archeryRangeBuildings) && state.archeryRangeBuildings.includes(obstacle)) state.archeryRangeBuildings = state.archeryRangeBuildings.filter((entry) => entry !== obstacle && entry.id !== obstacle.id);
           else if (Array.isArray(state.torches) && state.torches.includes(obstacle)) state.torches = state.torches.filter((entry) => entry !== obstacle && entry.id !== obstacle.id);
           else if (state.university === obstacle) state.university = null;
-          if (typeof rebuildRuntimeMap === 'function') rebuildRuntimeMap(true);
+          CORE_RUNTIME_V6.rebuildRuntimeMap(true);
           if (state.menu && state.menu.targetId && state.menu.targetId === obstacle.id) closeMenu();
         }
 
@@ -25467,32 +25496,19 @@ function handleTownClick(screenX, screenY) {
           if (target.ref) return damageBuildableObstacleV85(target.ref, enemy.damage, enemy.type || 'enemy');
         }
 
-        function enemyTouchDistanceV85(enemy, targetRadius) {
-          return (enemy.radius || 0) + (targetRadius || 0) + 2;
-        }
-
         function moveEnemyTowardV85(enemy, target, dt, slowMultiplier, routeMode) {
-          if (typeof moveEnemyPlanned === 'function') {
-            return moveEnemyPlanned(enemy, target.x, target.y, dt, slowMultiplier, {
-              goalRadiusCells: target.kind === 'player' ? 0 : 1,
-              routeMode
-            });
-          }
-          const dir = normalize(target.x - enemy.x, target.y - enemy.y);
-          enemy.facing = Math.atan2(dir.y, dir.x);
-          enemy.x += dir.x * (enemy.speed || 0) * (slowMultiplier || 1) * Math.max(0, dt || 0);
-          enemy.y += dir.y * (enemy.speed || 0) * (slowMultiplier || 1) * Math.max(0, dt || 0);
-          if (typeof resolveEntityAgainstWalls === 'function') resolveEntityAgainstWalls(enemy, 1);
-          enemy.x = clamp(enemy.x, enemy.radius || 8, WORLD_WIDTH - (enemy.radius || 8));
-          enemy.y = clamp(enemy.y, enemy.radius || 8, WORLD_HEIGHT - (enemy.radius || 8));
-          return true;
+          // The planner lives in the v13 closure. Always access it through the
+          // shared bridge; the old typeof check silently chose straight-line movement.
+          return window.__mountedVillageDefenseRoutingBridge.moveEnemyPlanned(enemy, target.x, target.y, dt, slowMultiplier, {
+            targetRadius: target.radius,
+            targetRef: target.ref,
+            routeMode
+          });
         }
 
         function driveEnemyToTargetV85(enemy, dt, target, routeMode, slowMultiplier = 1) {
           if (!target) return false;
-          const targetRadius = target.radius || state.base.radius;
-          const dist = distance(enemy.x, enemy.y, target.x, target.y);
-          if (dist > enemyTouchDistanceV85(enemy, targetRadius)) {
+          if (window.TowerDefenseNavigationGeometry.targetDistance(enemy.x, enemy.y, target, GRID_SIZE) > (enemy.radius || 0) + 2) {
             moveEnemyTowardV85(enemy, target, dt, slowMultiplier, routeMode);
           } else if (enemy.attackCooldown <= 0) {
             enemy.attackCooldown = enemy.attackRate;
@@ -25511,7 +25527,7 @@ function handleTownClick(screenX, screenY) {
           enemy.y += (enemy.kbY || 0) * Math.max(0, dt || 0);
           enemy.kbX = (enemy.kbX || 0) * Math.exp(-7 * Math.max(0, dt || 0));
           enemy.kbY = (enemy.kbY || 0) * Math.exp(-7 * Math.max(0, dt || 0));
-          if (typeof resolveEntityAgainstWalls === 'function') resolveEntityAgainstWalls(enemy, 1);
+          if (typeof resolveEntityAgainstWalls === 'function') resolveEntityAgainstWalls(enemy, 0);
           enemy.x = clamp(enemy.x, enemy.radius || 8, WORLD_WIDTH - (enemy.radius || 8));
           enemy.y = clamp(enemy.y, enemy.radius || 8, WORLD_HEIGHT - (enemy.radius || 8));
         }
@@ -27261,11 +27277,16 @@ function handleTownClick(screenX, screenY) {
           clamp,
           distance,
           normalize,
-          getGridCellAtWorld,
-          getGridCellCenter,
           isOpenPosition: (x, y, radius, opts = {}) => CORE_RUNTIME_V6.isOpenPosition(x, y, radius, opts),
-          searchNearestOpenPosition: routingBridgeV89.searchNearestOpenPosition || null,
-          moveEntityWithTileSlide: CORE_RUNTIME_V6.moveEntityWithTileSlide
+          isSegmentOpen: (a, b, radius, opts = {}) => window.TowerDefenseNavigationGeometry.isSegmentOpen(
+            a, b, radius, GRID_SIZE, WORLD_WIDTH, WORLD_HEIGHT,
+            (col, row) => CORE_RUNTIME_V6.isCellBlockedForUnits(col, row, opts)),
+          moveEntityWithTileSlide: CORE_RUNTIME_V6.moveEntityWithTileSlide,
+          getObstacles: () => []
+            .concat(state.barriers || [], state.towers || [], state.houses || [],
+              state.stablesBuildings || [], state.archeryRangeBuildings || [], state.university || [])
+            .filter(item => item && item.hp > 0),
+          damageObstacle: (item, amount, source) => window.__mountedVillageDefenseV43Scope.damageBuildableObstacle(item, amount, source)
         });
 
         const rebuildRuntimeMapBaseV89 = CORE_RUNTIME_V6.rebuildRuntimeMap;
@@ -27291,27 +27312,34 @@ function handleTownClick(screenX, screenY) {
 
         routingBridgeV89.moveEnemyPlanned = function moveEnemyPlannedV89(enemy, tx, ty, dt, speedFactor = 1, opts = {}) {
           if (!enemy) return false;
+          // Older behaviours pass coordinates only. Resolve their selected target
+          // without changing the wolf/raider/rat/brute/ranged target priorities.
+          const candidates = []
+            .concat(state.barriers || [], state.towers || [], state.houses || [],
+              state.stablesBuildings || [], state.archeryRangeBuildings || [], state.university || [])
+            .filter(item => item && item.hp > 0);
+          const targetRef = opts.targetRef || candidates.find(item => item.x === tx && item.y === ty);
+          const targetBody = targetRef || ([state.player, state.base].find(item => item && item.x === tx && item.y === ty));
           return router.moveEnemy(enemy, tx, ty, dt, speedFactor, {
-            goalRadiusCells: opts.goalRadiusCells == null ? 1 : opts.goalRadiusCells,
-            routeMode: opts.routeMode || 'move',
-            repathTime: Math.min(Math.max(opts.repathTime || 0.38, 0.24), 0.8)
+            ...opts,
+            targetRef,
+            targetRadius: opts.targetRadius ?? (targetBody && (targetBody.radius || targetBody.blockRadius)) ?? 0,
+            routeMode: opts.routeMode || 'move'
           });
         };
 
         routingBridgeV89.moveFriendlyPlanned = function moveFriendlyPlannedV89(unit, tx, ty, dt, speedCap = 228, opts = {}) {
           if (!unit) return false;
           return router.moveFriendly(unit, tx, ty, dt, speedCap, {
-            goalRadiusCells: opts.goalRadiusCells == null ? 0 : opts.goalRadiusCells,
-            routeMode: opts.routeMode || 'friendly',
-            repathTime: Math.min(Math.max(opts.repathTime || 0.34, 0.2), 0.75)
+            ...opts,
+            routeMode: opts.routeMode || 'friendly'
           });
         };
 
         routingBridgeV89.moveEnemyAwayPlanned = function moveEnemyAwayPlannedV89(enemy, fromX, fromY, dt, speedFactor = 1, retreatDistance = 84) {
           if (!enemy) return false;
           return router.moveEnemyAway(enemy, fromX, fromY, dt, speedFactor, retreatDistance, {
-            routeMode: 'retreat',
-            repathTime: 0.28
+            routeMode: 'retreat'
           });
         };
 
@@ -27333,8 +27361,9 @@ function handleTownClick(screenX, screenY) {
 
         window.__mountedVillageDefenseV89 = {
           applied: true,
+          version: '91.0-navigation',
           router,
-          note: 'Unified A* pathing replaces the stacked v43/v68/v86 movement wrappers and clearance hacks.'
+          note: 'Shared target routing, exact swept collision, footprint attack ranges, and terrain-safe building breaches.'
         };
       })();
 
