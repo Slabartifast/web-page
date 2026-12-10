@@ -112,6 +112,10 @@ async function main(){
   if(out)await page.screenshot({path:path.join(out,'tower-defense-server-result.png')});
   await frame.evaluate(()=>window.__mountedVillageDefenseV41.submitHighScore());
   assert.equal(await page.evaluate(()=>window.scoreMessages.length),1,'duplicate result submission');
+  // The game's existing first-click fullscreen behavior can put headless Chromium
+  // in a window mode that cannot be resized. Leave that mode before mobile QA.
+  await frame.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen();});
+  await page.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen();});
   await page.setViewportSize({width:390,height:844});await frame.evaluate(()=>{const s=window.__mountedVillageDefense.getState();s.phase='build';s.v88.menuOpen=true;window.__TD_UI_TEST.draw();});
   assert.equal(await frame.getByRole('button',{name:'Zoom in',exact:true}).isVisible(),true);
   if(out)await page.screenshot({path:path.join(out,'tower-defense-zoom-mobile.png')});
