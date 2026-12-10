@@ -1,0 +1,4806 @@
+{
+  "menu-rich-null": {
+    "kind": "build",
+    "title": "Build",
+    "subtitle": "Choose a category.",
+    "buildLayer": null,
+    "options": [
+      {
+        "key": "cat_towers",
+        "label": "Towers",
+        "cost": "",
+        "detail": "Build offensive towers for this tile.",
+        "disabled": false,
+        "accent": "#dce8bf",
+        "tag": "tower"
+      },
+      {
+        "key": "cat_support",
+        "label": "Support",
+        "cost": "",
+        "detail": "Build walls, gates, torches, and other support structures.",
+        "disabled": false,
+        "accent": "#ffb04a",
+        "tag": "support"
+      }
+    ]
+  },
+  "menu-rich-towers": {
+    "kind": "build",
+    "title": "Towers",
+    "subtitle": "Choose a tower for this spot.",
+    "buildLayer": "towers",
+    "options": [
+      {
+        "key": "archer",
+        "label": "Archer",
+        "cost": "26w Â· 16s",
+        "costs": {
+          "wood": 26,
+          "stone": 16
+        },
+        "detail": "Archer tower. Damage 20. Range 225. Footprint 1x1. Costs 26w Â· 16s.",
+        "disabled": false,
+        "disabledReason": "Grid cell blocked.",
+        "accent": "#dce8bf",
+        "tag": "steady",
+        "buildCategory": "tower"
+      },
+      {
+        "key": "ballista",
+        "label": "Ballista",
+        "cost": "54w Â· 40s",
+        "costs": {
+          "wood": 54,
+          "stone": 40
+        },
+        "detail": "Ballista. Damage 76. Range 308. Footprint 1x1. Splash 16. Costs 54w Â· 40s.",
+        "disabled": true,
+        "disabledReason": "Research Ballista first.",
+        "accent": "#f3c772",
+        "tag": "burst",
+        "buildCategory": "tower"
+      },
+      {
+        "key": "sniper",
+        "label": "Sniper",
+        "cost": "60w Â· 50s",
+        "costs": {
+          "wood": 60,
+          "stone": 50
+        },
+        "detail": "Sniper tower. Damage 96. Range 410. Footprint 1x2. Costs 60w Â· 50s.",
+        "disabled": true,
+        "disabledReason": "Research Sniper first.",
+        "accent": "#d7eeff",
+        "tag": "precision",
+        "buildCategory": "tower"
+      },
+      {
+        "key": "bombard",
+        "label": "Bombard",
+        "cost": "74w Â· 66s",
+        "costs": {
+          "wood": 74,
+          "stone": 66
+        },
+        "detail": "Bombard tower. Damage 68. Range 272. Footprint 2x2. Splash 46. Costs 74w Â· 66s.",
+        "disabled": true,
+        "disabledReason": "Research Bombard first.",
+        "accent": "#d9d9d9",
+        "tag": "siege",
+        "buildCategory": "tower"
+      }
+    ]
+  },
+  "menu-rich-support": {
+    "kind": "build",
+    "title": "Support",
+    "subtitle": "Choose a support buildable.",
+    "buildLayer": "support",
+    "options": [
+      {
+        "key": "wall",
+        "label": "Wall",
+        "cost": "10w Â· 7s",
+        "costs": {
+          "wood": 10,
+          "stone": 7
+        },
+        "detail": "Wall. Blocks raiders and brutes. HP 340. Costs 10w Â· 7s.",
+        "disabled": false,
+        "disabledReason": "Grid cell blocked.",
+        "accent": "#b8b0a1",
+        "tag": "block",
+        "buildCategory": "barrier"
+      },
+      {
+        "key": "gate",
+        "label": "Gate",
+        "cost": "16w Â· 11s",
+        "costs": {
+          "wood": 16,
+          "stone": 11
+        },
+        "detail": "Gate. Blocks enemies but lets allies pass. HP 360. Costs 16w Â· 11s.",
+        "disabled": false,
+        "disabledReason": "Grid cell blocked.",
+        "accent": "#c99156",
+        "tag": "pass",
+        "buildCategory": "barrier"
+      },
+      {
+        "key": "house",
+        "label": "House",
+        "cost": "50w",
+        "costs": {
+          "wood": 50
+        },
+        "detail": "Adds 4 housing. Villagers stop growing when housing is full. Footprint: 2x2 tiles.",
+        "disabled": false,
+        "disabledReason": "",
+        "accent": "#d7b27b",
+        "tag": "housing",
+        "buildCategory": "support"
+      },
+      {
+        "key": "torch",
+        "label": "Torch",
+        "cost": "14w",
+        "costs": {
+          "wood": 14
+        },
+        "detail": "Light source. Costs 14w. Enemies can destroy it.",
+        "disabled": false,
+        "disabledReason": "",
+        "accent": "#ffb04a",
+        "tag": "light",
+        "buildCategory": "support"
+      },
+      {
+        "key": "university",
+        "label": "University",
+        "cost": "85w + 55s + 3 research",
+        "costs": {
+          "wood": 85,
+          "stone": 55,
+          "research": 3
+        },
+        "detail": "Unlocks the research tree while standing. Enemies can destroy it. Footprint: 2x3 tiles.",
+        "disabled": false,
+        "disabledReason": "",
+        "accent": "#9fd1ff",
+        "tag": "research",
+        "buildCategory": "support"
+      },
+      {
+        "key": "stables",
+        "label": "Stables",
+        "cost": "",
+        "costs": {
+          "wood": 78,
+          "stone": 26
+        },
+        "detail": "Opens horse training and Armor and spear drills. Once that armor is learned, fast collisions turn into crushing charges. Footprint: 3x2 tiles.",
+        "disabled": false,
+        "disabledReason": "Need 78w + 26s.",
+        "accent": "#caa06a",
+        "tag": "cavalry"
+      },
+      {
+        "key": "archeryRange",
+        "label": "Archery range",
+        "cost": "",
+        "costs": {
+          "wood": 72,
+          "stone": 22
+        },
+        "detail": "Unlocks town archers, follower archers, and the knight's bow drills. Footprint: 3x2 tiles.",
+        "disabled": false,
+        "disabledReason": "Need 72w + 22s.",
+        "accent": "#b7cf9f",
+        "tag": "archery"
+      }
+    ]
+  },
+  "menu-poor-null": {
+    "kind": "build",
+    "title": "Build",
+    "subtitle": "Choose a category.",
+    "buildLayer": null,
+    "options": [
+      {
+        "key": "cat_towers",
+        "label": "Towers",
+        "cost": "",
+        "detail": "Build offensive towers for this tile.",
+        "disabled": false,
+        "accent": "#dce8bf",
+        "tag": "tower"
+      },
+      {
+        "key": "cat_support",
+        "label": "Support",
+        "cost": "",
+        "detail": "Build walls, gates, torches, and other support structures.",
+        "disabled": false,
+        "accent": "#ffb04a",
+        "tag": "support"
+      }
+    ]
+  },
+  "menu-poor-towers": {
+    "kind": "build",
+    "title": "Towers",
+    "subtitle": "Choose a tower for this spot.",
+    "buildLayer": "towers",
+    "options": [
+      {
+        "key": "archer",
+        "label": "Archer",
+        "cost": "26w Â· 16s",
+        "costs": {
+          "wood": 26,
+          "stone": 16
+        },
+        "detail": "Archer tower. Damage 20. Range 225. Footprint 1x1. Costs 26w Â· 16s.",
+        "disabled": true,
+        "disabledReason": "Need 26w Â· 16s.",
+        "accent": "#dce8bf",
+        "tag": "steady",
+        "buildCategory": "tower"
+      },
+      {
+        "key": "ballista",
+        "label": "Ballista",
+        "cost": "54w Â· 40s",
+        "costs": {
+          "wood": 54,
+          "stone": 40
+        },
+        "detail": "Ballista. Damage 76. Range 308. Footprint 1x1. Splash 16. Costs 54w Â· 40s.",
+        "disabled": true,
+        "disabledReason": "Research Ballista first.",
+        "accent": "#f3c772",
+        "tag": "burst",
+        "buildCategory": "tower"
+      },
+      {
+        "key": "sniper",
+        "label": "Sniper",
+        "cost": "60w Â· 50s",
+        "costs": {
+          "wood": 60,
+          "stone": 50
+        },
+        "detail": "Sniper tower. Damage 96. Range 410. Footprint 1x2. Costs 60w Â· 50s.",
+        "disabled": true,
+        "disabledReason": "Research Sniper first.",
+        "accent": "#d7eeff",
+        "tag": "precision",
+        "buildCategory": "tower"
+      },
+      {
+        "key": "bombard",
+        "label": "Bombard",
+        "cost": "74w Â· 66s",
+        "costs": {
+          "wood": 74,
+          "stone": 66
+        },
+        "detail": "Bombard tower. Damage 68. Range 272. Footprint 2x2. Splash 46. Costs 74w Â· 66s.",
+        "disabled": true,
+        "disabledReason": "Research Bombard first.",
+        "accent": "#d9d9d9",
+        "tag": "siege",
+        "buildCategory": "tower"
+      }
+    ]
+  },
+  "menu-poor-support": {
+    "kind": "build",
+    "title": "Support",
+    "subtitle": "Choose a support buildable.",
+    "buildLayer": "support",
+    "options": [
+      {
+        "key": "wall",
+        "label": "Wall",
+        "cost": "10w Â· 7s",
+        "costs": {
+          "wood": 10,
+          "stone": 7
+        },
+        "detail": "Wall. Blocks raiders and brutes. HP 340. Costs 10w Â· 7s.",
+        "disabled": true,
+        "disabledReason": "Need 10w Â· 7s.",
+        "accent": "#b8b0a1",
+        "tag": "block",
+        "buildCategory": "barrier"
+      },
+      {
+        "key": "gate",
+        "label": "Gate",
+        "cost": "16w Â· 11s",
+        "costs": {
+          "wood": 16,
+          "stone": 11
+        },
+        "detail": "Gate. Blocks enemies but lets allies pass. HP 360. Costs 16w Â· 11s.",
+        "disabled": true,
+        "disabledReason": "Need 16w Â· 11s.",
+        "accent": "#c99156",
+        "tag": "pass",
+        "buildCategory": "barrier"
+      },
+      {
+        "key": "house",
+        "label": "House",
+        "cost": "50w",
+        "costs": {
+          "wood": 50
+        },
+        "detail": "Adds 4 housing. Villagers stop growing when housing is full. Footprint: 2x2 tiles.",
+        "disabled": true,
+        "disabledReason": "Need 50w.",
+        "accent": "#d7b27b",
+        "tag": "housing",
+        "buildCategory": "support"
+      },
+      {
+        "key": "torch",
+        "label": "Torch",
+        "cost": "14w",
+        "costs": {
+          "wood": 14
+        },
+        "detail": "Light source. Costs 14w. Enemies can destroy it.",
+        "disabled": true,
+        "disabledReason": "Need 14w.",
+        "accent": "#ffb04a",
+        "tag": "light",
+        "buildCategory": "support"
+      },
+      {
+        "key": "university",
+        "label": "University",
+        "cost": "85w + 55s + 3 research",
+        "costs": {
+          "wood": 85,
+          "stone": 55,
+          "research": 3
+        },
+        "detail": "Unlocks the research tree while standing. Enemies can destroy it. Footprint: 2x3 tiles.",
+        "disabled": true,
+        "disabledReason": "Need 85w + 55s + 3 research.",
+        "accent": "#9fd1ff",
+        "tag": "research",
+        "buildCategory": "support"
+      },
+      {
+        "key": "stables",
+        "label": "Stables",
+        "cost": "",
+        "costs": {
+          "wood": 78,
+          "stone": 26
+        },
+        "detail": "Opens horse training and Armor and spear drills. Once that armor is learned, fast collisions turn into crushing charges. Footprint: 3x2 tiles.",
+        "disabled": true,
+        "disabledReason": "Need 78w + 26s.",
+        "accent": "#caa06a",
+        "tag": "cavalry"
+      },
+      {
+        "key": "archeryRange",
+        "label": "Archery range",
+        "cost": "",
+        "costs": {
+          "wood": 72,
+          "stone": 22
+        },
+        "detail": "Unlocks town archers, follower archers, and the knight's bow drills. Footprint: 3x2 tiles.",
+        "disabled": true,
+        "disabledReason": "Need 72w + 22s.",
+        "accent": "#b7cf9f",
+        "tag": "archery"
+      }
+    ]
+  },
+  "menu-researched-null": {
+    "kind": "build",
+    "title": "Build",
+    "subtitle": "Choose a category.",
+    "buildLayer": null,
+    "options": [
+      {
+        "key": "cat_towers",
+        "label": "Towers",
+        "cost": "",
+        "detail": "Build offensive towers for this tile.",
+        "disabled": false,
+        "accent": "#dce8bf",
+        "tag": "tower"
+      },
+      {
+        "key": "cat_support",
+        "label": "Support",
+        "cost": "",
+        "detail": "Build walls, gates, torches, and other support structures.",
+        "disabled": false,
+        "accent": "#ffb04a",
+        "tag": "support"
+      }
+    ]
+  },
+  "menu-researched-towers": {
+    "kind": "build",
+    "title": "Towers",
+    "subtitle": "Choose a tower for this spot.",
+    "buildLayer": "towers",
+    "options": [
+      {
+        "key": "archer",
+        "label": "Archer",
+        "cost": "26w Â· 16s",
+        "costs": {
+          "wood": 26,
+          "stone": 16
+        },
+        "detail": "Archer tower. Damage 20. Range 225. Footprint 1x1. Costs 26w Â· 16s.",
+        "disabled": false,
+        "disabledReason": "Grid cell blocked.",
+        "accent": "#dce8bf",
+        "tag": "steady",
+        "buildCategory": "tower"
+      },
+      {
+        "key": "ballista",
+        "label": "Ballista",
+        "cost": "54w Â· 40s",
+        "costs": {
+          "wood": 54,
+          "stone": 40
+        },
+        "detail": "Ballista. Damage 76. Range 308. Footprint 1x1. Splash 16. Costs 54w Â· 40s.",
+        "disabled": true,
+        "disabledReason": "Research Ballista first.",
+        "accent": "#f3c772",
+        "tag": "burst",
+        "buildCategory": "tower"
+      },
+      {
+        "key": "sniper",
+        "label": "Sniper",
+        "cost": "60w Â· 50s",
+        "costs": {
+          "wood": 60,
+          "stone": 50
+        },
+        "detail": "Sniper tower. Damage 96. Range 410. Footprint 1x2. Costs 60w Â· 50s.",
+        "disabled": true,
+        "disabledReason": "Research Sniper first.",
+        "accent": "#d7eeff",
+        "tag": "precision",
+        "buildCategory": "tower"
+      },
+      {
+        "key": "bombard",
+        "label": "Bombard",
+        "cost": "74w Â· 66s",
+        "costs": {
+          "wood": 74,
+          "stone": 66
+        },
+        "detail": "Bombard tower. Damage 68. Range 272. Footprint 2x2. Splash 46. Costs 74w Â· 66s.",
+        "disabled": true,
+        "disabledReason": "Research Bombard first.",
+        "accent": "#d9d9d9",
+        "tag": "siege",
+        "buildCategory": "tower"
+      }
+    ]
+  },
+  "menu-researched-support": {
+    "kind": "build",
+    "title": "Support",
+    "subtitle": "Choose a support buildable.",
+    "buildLayer": "support",
+    "options": [
+      {
+        "key": "wall",
+        "label": "Wall",
+        "cost": "10w Â· 7s",
+        "costs": {
+          "wood": 10,
+          "stone": 7
+        },
+        "detail": "Wall. Blocks raiders and brutes. HP 340. Costs 10w Â· 7s.",
+        "disabled": false,
+        "disabledReason": "Grid cell blocked.",
+        "accent": "#b8b0a1",
+        "tag": "block",
+        "buildCategory": "barrier"
+      },
+      {
+        "key": "gate",
+        "label": "Gate",
+        "cost": "16w Â· 11s",
+        "costs": {
+          "wood": 16,
+          "stone": 11
+        },
+        "detail": "Gate. Blocks enemies but lets allies pass. HP 360. Costs 16w Â· 11s.",
+        "disabled": false,
+        "disabledReason": "Grid cell blocked.",
+        "accent": "#c99156",
+        "tag": "pass",
+        "buildCategory": "barrier"
+      },
+      {
+        "key": "house",
+        "label": "House",
+        "cost": "50w",
+        "costs": {
+          "wood": 50
+        },
+        "detail": "Adds 4 housing. Villagers stop growing when housing is full. Footprint: 2x2 tiles.",
+        "disabled": false,
+        "disabledReason": "",
+        "accent": "#d7b27b",
+        "tag": "housing",
+        "buildCategory": "support"
+      },
+      {
+        "key": "torch",
+        "label": "Torch",
+        "cost": "14w",
+        "costs": {
+          "wood": 14
+        },
+        "detail": "Light source. Costs 14w. Enemies can destroy it.",
+        "disabled": false,
+        "disabledReason": "",
+        "accent": "#ffb04a",
+        "tag": "light",
+        "buildCategory": "support"
+      },
+      {
+        "key": "university",
+        "label": "University",
+        "cost": "85w + 55s + 3 research",
+        "costs": {
+          "wood": 85,
+          "stone": 55,
+          "research": 3
+        },
+        "detail": "Unlocks the research tree while standing. Enemies can destroy it. Footprint: 2x3 tiles.",
+        "disabled": false,
+        "disabledReason": "",
+        "accent": "#9fd1ff",
+        "tag": "research",
+        "buildCategory": "support"
+      },
+      {
+        "key": "stables",
+        "label": "Stables",
+        "cost": "",
+        "costs": {
+          "wood": 78,
+          "stone": 26
+        },
+        "detail": "Opens horse training and Armor and spear drills. Once that armor is learned, fast collisions turn into crushing charges. Footprint: 3x2 tiles.",
+        "disabled": false,
+        "disabledReason": "Need 78w + 26s.",
+        "accent": "#caa06a",
+        "tag": "cavalry"
+      },
+      {
+        "key": "archeryRange",
+        "label": "Archery range",
+        "cost": "",
+        "costs": {
+          "wood": 72,
+          "stone": 22
+        },
+        "detail": "Unlocks town archers, follower archers, and the knight's bow drills. Footprint: 3x2 tiles.",
+        "disabled": false,
+        "disabledReason": "Need 72w + 22s.",
+        "accent": "#b7cf9f",
+        "tag": "archery"
+      }
+    ]
+  },
+  "build-basic-rich": {
+    "missing": true
+  },
+  "build-basic-poor": {
+    "missing": true
+  },
+  "build-rapid-rich": {
+    "missing": true
+  },
+  "build-rapid-poor": {
+    "missing": true
+  },
+  "build-bombard-rich": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Research Bombard first."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-bombard-poor": {
+    "gold": 0,
+    "wood": 0,
+    "stone": 0,
+    "food": 0,
+    "researchResource": 0,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Need 74 more wood, 66 more stone."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-sniper-rich": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Research Sniper first."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-sniper-poor": {
+    "gold": 0,
+    "wood": 0,
+    "stone": 0,
+    "food": 0,
+    "researchResource": 0,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Need 60 more wood, 50 more stone."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-wall-rich": {
+    "gold": 10000,
+    "wood": 9990,
+    "stone": 9993,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "wall",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 340,
+        "maxHp": 340,
+        "reinforceLevel": 0
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Wall erected. New chokepoint ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-wall-poor": {
+    "gold": 0,
+    "wood": 0,
+    "stone": 0,
+    "food": 0,
+    "researchResource": 0,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Need 10 more wood, 7 more stone."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-gate-rich": {
+    "gold": 10000,
+    "wood": 9984,
+    "stone": 9989,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "gate",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 360,
+        "maxHp": 360,
+        "reinforceLevel": 0
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Gate erected. New chokepoint ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-gate-poor": {
+    "gold": 0,
+    "wood": 0,
+    "stone": 0,
+    "food": 0,
+    "researchResource": 0,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Need 16 more wood, 11 more stone."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-house-rich": {
+    "gold": 10000,
+    "wood": 9950,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "house",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 260,
+        "maxHp": 260,
+        "footprintCols": 2,
+        "footprintRows": 2
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "House built. Housing capacity increased by 4."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-house-poor": {
+    "gold": 0,
+    "wood": 0,
+    "stone": 0,
+    "food": 0,
+    "researchResource": 0,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Need 50 more wood."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-torch-rich": {
+    "gold": 10000,
+    "wood": 9986,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 72,
+        "maxHp": 72
+      }
+    ],
+    "research": {
+      "fletching": false,
+      "cavalry": false,
+      "torchlight": false,
+      "masonry": false,
+      "logistics": false
+    },
+    "researchLevels": {},
+    "logs": [
+      "Torch built. It lights the night but enemies can destroy it."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-torch-poor": {
+    "gold": 0,
+    "wood": 0,
+    "stone": 0,
+    "food": 0,
+    "researchResource": 0,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {
+      "fletching": false,
+      "cavalry": false,
+      "torchlight": false,
+      "masonry": false,
+      "logistics": false
+    },
+    "researchLevels": {},
+    "logs": [
+      "Need 14 more wood."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-university-rich": {
+    "gold": 10000,
+    "wood": 9915,
+    "stone": 9945,
+    "food": 10000,
+    "researchResource": 9997,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "university",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 420,
+        "maxHp": 420,
+        "footprintCols": 2,
+        "footprintRows": 3
+      }
+    ],
+    "research": {
+      "bookkeeping": false
+    },
+    "researchLevels": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "repair": 0,
+      "research": 0
+    },
+    "logs": [
+      "University built. Research can now be performed while it stands."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-university-poor": {
+    "gold": 0,
+    "wood": 0,
+    "stone": 0,
+    "food": 0,
+    "researchResource": 0,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Need 85 more wood, 55 more stone, 3 more research."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-stables-rich": {
+    "gold": 10000,
+    "wood": 9922,
+    "stone": 9974,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "stables",
+        "kind": "stables",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 360,
+        "maxHp": 360,
+        "footprintCols": 3,
+        "footprintRows": 2
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Stables raised."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-stables-poor": {
+    "gold": 0,
+    "wood": 0,
+    "stone": 0,
+    "food": 0,
+    "researchResource": 0,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Need 78 more wood, 26 more stone."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-archeryRange-rich": {
+    "gold": 10000,
+    "wood": 9928,
+    "stone": 9978,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "archeryRange",
+        "kind": "archeryRange",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 340,
+        "maxHp": 340,
+        "footprintCols": 3,
+        "footprintRows": 2
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Archery range raised."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "build-archeryRange-poor": {
+    "gold": 0,
+    "wood": 0,
+    "stone": 0,
+    "food": 0,
+    "researchResource": 0,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Need 72 more wood, 22 more stone."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "tower-menu-basic": null,
+  "tower-menu-rapid": null,
+  "tower-menu-bombard": null,
+  "tower-menu-sniper": null,
+  "unlocked-build-archer": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "archer",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 210,
+        "maxHp": 210,
+        "footprintCols": 1,
+        "footprintRows": 1
+      }
+    ],
+    "research": {
+      "bombardUnlock": true,
+      "sniperUnlock": true,
+      "ballistaUnlock": true
+    },
+    "researchLevels": {},
+    "logs": [
+      "Archer tower placed and ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "unlocked-tower-menu-archer": {
+    "kind": "tower",
+    "title": "Archer tower",
+    "subtitle": "Improve this tower.",
+    "options": [
+      {
+        "key": "damage",
+        "label": "Damage",
+        "cost": 80,
+        "costs": {
+          "gold": 80
+        },
+        "level": 0,
+        "detail": "Increase tower damage strongly. Current 20.",
+        "disabled": false,
+        "disabledReason": "Need 80 gold."
+      },
+      {
+        "key": "range",
+        "label": "Range",
+        "cost": 76,
+        "costs": {
+          "gold": 76
+        },
+        "level": 0,
+        "detail": "Increase tower reach strongly. Current 225.",
+        "disabled": false,
+        "disabledReason": "Need 76 gold."
+      },
+      {
+        "key": "rate",
+        "label": "Rate",
+        "cost": 84,
+        "costs": {
+          "gold": 84
+        },
+        "level": 0,
+        "detail": "Increase reload speed strongly. Current 1.25/s.",
+        "disabled": false,
+        "disabledReason": "Need 84 gold."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+13w Â· 8s",
+        "level": 0,
+        "detail": "Tear down this tower and reclaim 13w Â· 8s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "unlocked-build-ballista": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "ballista",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 297,
+        "maxHp": 297,
+        "footprintCols": 1,
+        "footprintRows": 1
+      }
+    ],
+    "research": {
+      "bombardUnlock": true,
+      "sniperUnlock": true,
+      "ballistaUnlock": true
+    },
+    "researchLevels": {},
+    "logs": [
+      "Ballista placed and ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "unlocked-tower-menu-ballista": {
+    "kind": "tower",
+    "title": "Ballista",
+    "subtitle": "Improve this tower.",
+    "options": [
+      {
+        "key": "damage",
+        "label": "Damage",
+        "cost": 80,
+        "costs": {
+          "gold": 80
+        },
+        "level": 0,
+        "detail": "Increase tower damage strongly. Current 76.",
+        "disabled": false,
+        "disabledReason": "Need 80 gold."
+      },
+      {
+        "key": "range",
+        "label": "Range",
+        "cost": 76,
+        "costs": {
+          "gold": 76
+        },
+        "level": 0,
+        "detail": "Increase tower reach strongly. Current 308.",
+        "disabled": false,
+        "disabledReason": "Need 76 gold."
+      },
+      {
+        "key": "rate",
+        "label": "Rate",
+        "cost": 84,
+        "costs": {
+          "gold": 84
+        },
+        "level": 0,
+        "detail": "Increase reload speed strongly. Current 0.42/s.",
+        "disabled": false,
+        "disabledReason": "Need 84 gold."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+27w Â· 20s",
+        "level": 0,
+        "detail": "Tear down this tower and reclaim 27w Â· 20s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "unlocked-build-sniper": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "sniper",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 181,
+        "maxHp": 181,
+        "footprintCols": 1,
+        "footprintRows": 2
+      }
+    ],
+    "research": {
+      "bombardUnlock": true,
+      "sniperUnlock": true,
+      "ballistaUnlock": true
+    },
+    "researchLevels": {},
+    "logs": [
+      "Sniper tower placed and ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "unlocked-tower-menu-sniper": {
+    "kind": "tower",
+    "title": "Sniper tower",
+    "subtitle": "Improve this tower.",
+    "options": [
+      {
+        "key": "damage",
+        "label": "Damage",
+        "cost": 80,
+        "costs": {
+          "gold": 80
+        },
+        "level": 0,
+        "detail": "Increase tower damage strongly. Current 96.",
+        "disabled": false,
+        "disabledReason": "Need 80 gold."
+      },
+      {
+        "key": "range",
+        "label": "Range",
+        "cost": 76,
+        "costs": {
+          "gold": 76
+        },
+        "level": 0,
+        "detail": "Increase tower reach strongly. Current 410.",
+        "disabled": false,
+        "disabledReason": "Need 76 gold."
+      },
+      {
+        "key": "rate",
+        "label": "Rate",
+        "cost": 84,
+        "costs": {
+          "gold": 84
+        },
+        "level": 0,
+        "detail": "Increase reload speed strongly. Current 0.36/s.",
+        "disabled": false,
+        "disabledReason": "Need 84 gold."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+30w Â· 25s",
+        "level": 0,
+        "detail": "Tear down this tower and reclaim 30w Â· 25s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "unlocked-build-bombard": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "bombard",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 377,
+        "maxHp": 377,
+        "footprintCols": 2,
+        "footprintRows": 2
+      }
+    ],
+    "research": {
+      "bombardUnlock": true,
+      "sniperUnlock": true,
+      "ballistaUnlock": true
+    },
+    "researchLevels": {},
+    "logs": [
+      "Bombard tower placed and ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "unlocked-tower-menu-bombard": {
+    "kind": "tower",
+    "title": "Bombard tower",
+    "subtitle": "Improve this tower.",
+    "options": [
+      {
+        "key": "damage",
+        "label": "Damage",
+        "cost": 80,
+        "costs": {
+          "gold": 80
+        },
+        "level": 0,
+        "detail": "Increase tower damage strongly. Current 68.",
+        "disabled": false,
+        "disabledReason": "Need 80 gold."
+      },
+      {
+        "key": "range",
+        "label": "Range",
+        "cost": 76,
+        "costs": {
+          "gold": 76
+        },
+        "level": 0,
+        "detail": "Increase tower reach strongly. Current 272.",
+        "disabled": false,
+        "disabledReason": "Need 76 gold."
+      },
+      {
+        "key": "rate",
+        "label": "Rate",
+        "cost": 84,
+        "costs": {
+          "gold": 84
+        },
+        "level": 0,
+        "detail": "Increase reload speed strongly. Current 0.25/s.",
+        "disabled": false,
+        "disabledReason": "Need 84 gold."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+37w Â· 33s",
+        "level": 0,
+        "detail": "Tear down this tower and reclaim 37w Â· 33s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "unlocked-build-wall": {
+    "gold": 10000,
+    "wood": 9990,
+    "stone": 9993,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "wall",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 340,
+        "maxHp": 340,
+        "reinforceLevel": 0
+      }
+    ],
+    "research": {
+      "bombardUnlock": true,
+      "sniperUnlock": true,
+      "ballistaUnlock": true
+    },
+    "researchLevels": {},
+    "logs": [
+      "Wall erected. New chokepoint ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "unlocked-build-gate": {
+    "gold": 10000,
+    "wood": 9984,
+    "stone": 9989,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "gate",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 360,
+        "maxHp": 360,
+        "reinforceLevel": 0
+      }
+    ],
+    "research": {
+      "bombardUnlock": true,
+      "sniperUnlock": true,
+      "ballistaUnlock": true
+    },
+    "researchLevels": {},
+    "logs": [
+      "Gate erected. New chokepoint ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "unlocked-build-house": {
+    "gold": 10000,
+    "wood": 9950,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "house",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 260,
+        "maxHp": 260,
+        "footprintCols": 2,
+        "footprintRows": 2
+      }
+    ],
+    "research": {
+      "bombardUnlock": true,
+      "sniperUnlock": true,
+      "ballistaUnlock": true
+    },
+    "researchLevels": {},
+    "logs": [
+      "House built. Housing capacity increased by 4."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "unlocked-build-torch": {
+    "gold": 10000,
+    "wood": 9986,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 72,
+        "maxHp": 72
+      }
+    ],
+    "research": {
+      "bombardUnlock": true,
+      "sniperUnlock": true,
+      "ballistaUnlock": true,
+      "fletching": false,
+      "cavalry": false,
+      "torchlight": false,
+      "masonry": false,
+      "logistics": false
+    },
+    "researchLevels": {},
+    "logs": [
+      "Torch built. It lights the night but enemies can destroy it."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "unlocked-build-university": {
+    "gold": 10000,
+    "wood": 9915,
+    "stone": 9945,
+    "food": 10000,
+    "researchResource": 9997,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "university",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 420,
+        "maxHp": 420,
+        "footprintCols": 2,
+        "footprintRows": 3
+      }
+    ],
+    "research": {
+      "bombardUnlock": true,
+      "sniperUnlock": true,
+      "ballistaUnlock": true,
+      "bookkeeping": false
+    },
+    "researchLevels": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "repair": 0,
+      "research": 0
+    },
+    "logs": [
+      "University built. Research can now be performed while it stands."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "unlocked-build-stables": {
+    "gold": 10000,
+    "wood": 9922,
+    "stone": 9974,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "stables",
+        "kind": "stables",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 360,
+        "maxHp": 360,
+        "footprintCols": 3,
+        "footprintRows": 2
+      }
+    ],
+    "research": {
+      "bombardUnlock": true,
+      "sniperUnlock": true,
+      "ballistaUnlock": true
+    },
+    "researchLevels": {},
+    "logs": [
+      "Stables raised."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "unlocked-build-archeryRange": {
+    "gold": 10000,
+    "wood": 9928,
+    "stone": 9978,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "archeryRange",
+        "kind": "archeryRange",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 340,
+        "maxHp": 340,
+        "footprintCols": 3,
+        "footprintRows": 2
+      }
+    ],
+    "research": {
+      "bombardUnlock": true,
+      "sniperUnlock": true,
+      "ballistaUnlock": true
+    },
+    "researchLevels": {},
+    "logs": [
+      "Archery range raised."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-wall-repair": {
+    "kind": "barrier",
+    "title": "Wall",
+    "subtitle": "Repair, fortify, or tear down this defense.",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "4w Â· 3s",
+        "detail": "Restore 65 HP. Current 240 / 340.",
+        "disabled": false,
+        "disabledReason": "Need 4w Â· 3s."
+      },
+      {
+        "key": "reinforce",
+        "label": "Fortify",
+        "cost": "8w Â· 6s",
+        "level": 0,
+        "detail": "Add 42 max HP and heal 28 HP. Current level 0.",
+        "disabled": false,
+        "disabledReason": "Need 8w Â· 6s."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+5w Â· 4s",
+        "detail": "Tear this segment down and reclaim 5w Â· 4s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-wall-repair": {
+    "gold": 10000,
+    "wood": 9986,
+    "stone": 9990,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "wall",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 305,
+        "maxHp": 340,
+        "reinforceLevel": 0
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Wall repaired.",
+      "Wall erected. New chokepoint ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-wall-reinforce": {
+    "kind": "barrier",
+    "title": "Wall",
+    "subtitle": "Repair, fortify, or tear down this defense.",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "4w Â· 3s",
+        "detail": "Restore 65 HP. Current 240 / 340.",
+        "disabled": false,
+        "disabledReason": "Need 4w Â· 3s."
+      },
+      {
+        "key": "reinforce",
+        "label": "Fortify",
+        "cost": "8w Â· 6s",
+        "level": 0,
+        "detail": "Add 42 max HP and heal 28 HP. Current level 0.",
+        "disabled": false,
+        "disabledReason": "Need 8w Â· 6s."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+5w Â· 4s",
+        "detail": "Tear this segment down and reclaim 5w Â· 4s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-wall-reinforce": {
+    "gold": 10000,
+    "wood": 9982,
+    "stone": 9987,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "wall",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 268,
+        "maxHp": 382,
+        "reinforceLevel": 1
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Wall fortified.",
+      "Wall erected. New chokepoint ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-wall-demolish": {
+    "kind": "barrier",
+    "title": "Wall",
+    "subtitle": "Repair, fortify, or tear down this defense.",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "4w Â· 3s",
+        "detail": "Restore 65 HP. Current 240 / 340.",
+        "disabled": false,
+        "disabledReason": "Need 4w Â· 3s."
+      },
+      {
+        "key": "reinforce",
+        "label": "Fortify",
+        "cost": "8w Â· 6s",
+        "level": 0,
+        "detail": "Add 42 max HP and heal 28 HP. Current level 0.",
+        "disabled": false,
+        "disabledReason": "Need 8w Â· 6s."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+5w Â· 4s",
+        "detail": "Tear this segment down and reclaim 5w Â· 4s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-wall-demolish": {
+    "gold": 10000,
+    "wood": 9995,
+    "stone": 9997,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Wall removed and salvaged.",
+      "Wall erected. New chokepoint ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-gate-repair": {
+    "kind": "barrier",
+    "title": "Gate",
+    "subtitle": "Repair, fortify, or tear down this defense.",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "6w Â· 4s",
+        "detail": "Restore 65 HP. Current 260 / 360.",
+        "disabled": false,
+        "disabledReason": "Need 6w Â· 4s."
+      },
+      {
+        "key": "reinforce",
+        "label": "Fortify",
+        "cost": "10w Â· 8s",
+        "level": 0,
+        "detail": "Add 42 max HP and heal 28 HP. Current level 0.",
+        "disabled": false,
+        "disabledReason": "Need 10w Â· 8s."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+8w Â· 6s",
+        "detail": "Tear this segment down and reclaim 8w Â· 6s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-gate-repair": {
+    "gold": 10000,
+    "wood": 9978,
+    "stone": 9985,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "gate",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 325,
+        "maxHp": 360,
+        "reinforceLevel": 0
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Gate repaired.",
+      "Gate erected. New chokepoint ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-gate-reinforce": {
+    "kind": "barrier",
+    "title": "Gate",
+    "subtitle": "Repair, fortify, or tear down this defense.",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "6w Â· 4s",
+        "detail": "Restore 65 HP. Current 260 / 360.",
+        "disabled": false,
+        "disabledReason": "Need 6w Â· 4s."
+      },
+      {
+        "key": "reinforce",
+        "label": "Fortify",
+        "cost": "10w Â· 8s",
+        "level": 0,
+        "detail": "Add 42 max HP and heal 28 HP. Current level 0.",
+        "disabled": false,
+        "disabledReason": "Need 10w Â· 8s."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+8w Â· 6s",
+        "detail": "Tear this segment down and reclaim 8w Â· 6s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-gate-reinforce": {
+    "gold": 10000,
+    "wood": 9974,
+    "stone": 9981,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "gate",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 288,
+        "maxHp": 402,
+        "reinforceLevel": 1
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Gate fortified.",
+      "Gate erected. New chokepoint ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-gate-demolish": {
+    "kind": "barrier",
+    "title": "Gate",
+    "subtitle": "Repair, fortify, or tear down this defense.",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "6w Â· 4s",
+        "detail": "Restore 65 HP. Current 260 / 360.",
+        "disabled": false,
+        "disabledReason": "Need 6w Â· 4s."
+      },
+      {
+        "key": "reinforce",
+        "label": "Fortify",
+        "cost": "10w Â· 8s",
+        "level": 0,
+        "detail": "Add 42 max HP and heal 28 HP. Current level 0.",
+        "disabled": false,
+        "disabledReason": "Need 10w Â· 8s."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+8w Â· 6s",
+        "detail": "Tear this segment down and reclaim 8w Â· 6s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-gate-demolish": {
+    "gold": 10000,
+    "wood": 9992,
+    "stone": 9995,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Gate removed and salvaged.",
+      "Gate erected. New chokepoint ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-archer-repair": {
+    "kind": "tower",
+    "title": "Archer tower",
+    "subtitle": "Improve this tower.",
+    "options": [
+      {
+        "key": "damage",
+        "label": "Damage",
+        "cost": 80,
+        "costs": {
+          "gold": 80
+        },
+        "level": 0,
+        "detail": "Increase tower damage strongly. Current 20.",
+        "disabled": false,
+        "disabledReason": "Need 80 gold."
+      },
+      {
+        "key": "range",
+        "label": "Range",
+        "cost": 76,
+        "costs": {
+          "gold": 76
+        },
+        "level": 0,
+        "detail": "Increase tower reach strongly. Current 225.",
+        "disabled": false,
+        "disabledReason": "Need 76 gold."
+      },
+      {
+        "key": "rate",
+        "label": "Rate",
+        "cost": 84,
+        "costs": {
+          "gold": 84
+        },
+        "level": 0,
+        "detail": "Increase reload speed strongly. Current 1.25/s.",
+        "disabled": false,
+        "disabledReason": "Need 84 gold."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+13w Â· 8s",
+        "level": 0,
+        "detail": "Tear down this tower and reclaim 13w Â· 8s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-archer-repair": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "archer",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 110,
+        "maxHp": 210,
+        "footprintCols": 1,
+        "footprintRows": 1
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Archer tower placed and ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-archer-reinforce": {
+    "kind": "tower",
+    "title": "Archer tower",
+    "subtitle": "Improve this tower.",
+    "options": [
+      {
+        "key": "damage",
+        "label": "Damage",
+        "cost": 80,
+        "costs": {
+          "gold": 80
+        },
+        "level": 0,
+        "detail": "Increase tower damage strongly. Current 20.",
+        "disabled": false,
+        "disabledReason": "Need 80 gold."
+      },
+      {
+        "key": "range",
+        "label": "Range",
+        "cost": 76,
+        "costs": {
+          "gold": 76
+        },
+        "level": 0,
+        "detail": "Increase tower reach strongly. Current 225.",
+        "disabled": false,
+        "disabledReason": "Need 76 gold."
+      },
+      {
+        "key": "rate",
+        "label": "Rate",
+        "cost": 84,
+        "costs": {
+          "gold": 84
+        },
+        "level": 0,
+        "detail": "Increase reload speed strongly. Current 1.25/s.",
+        "disabled": false,
+        "disabledReason": "Need 84 gold."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+13w Â· 8s",
+        "level": 0,
+        "detail": "Tear down this tower and reclaim 13w Â· 8s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-archer-reinforce": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "archer",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 110,
+        "maxHp": 210,
+        "footprintCols": 1,
+        "footprintRows": 1
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Archer tower placed and ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-archer-demolish": {
+    "kind": "tower",
+    "title": "Archer tower",
+    "subtitle": "Improve this tower.",
+    "options": [
+      {
+        "key": "damage",
+        "label": "Damage",
+        "cost": 80,
+        "costs": {
+          "gold": 80
+        },
+        "level": 0,
+        "detail": "Increase tower damage strongly. Current 20.",
+        "disabled": false,
+        "disabledReason": "Need 80 gold."
+      },
+      {
+        "key": "range",
+        "label": "Range",
+        "cost": 76,
+        "costs": {
+          "gold": 76
+        },
+        "level": 0,
+        "detail": "Increase tower reach strongly. Current 225.",
+        "disabled": false,
+        "disabledReason": "Need 76 gold."
+      },
+      {
+        "key": "rate",
+        "label": "Rate",
+        "cost": 84,
+        "costs": {
+          "gold": 84
+        },
+        "level": 0,
+        "detail": "Increase reload speed strongly. Current 1.25/s.",
+        "disabled": false,
+        "disabledReason": "Need 84 gold."
+      },
+      {
+        "key": "demolish",
+        "label": "Remove",
+        "cost": "+13w Â· 8s",
+        "level": 0,
+        "detail": "Tear down this tower and reclaim 13w Â· 8s.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-archer-demolish": {
+    "gold": 10000,
+    "wood": 10013,
+    "stone": 10008,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Archer tower removed and salvaged.",
+      "Archer tower placed and ready."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-house-repair": {
+    "kind": "house",
+    "title": "House",
+    "subtitle": "Shelters 4 villagers. Current HP 160 / 260.",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "12w",
+        "detail": "Restore 90 HP. Houses protect future villager growth.",
+        "disabled": false,
+        "disabledReason": "Need 12w."
+      },
+      {
+        "key": "demolish",
+        "label": "Salvage",
+        "cost": "+25w",
+        "detail": "Remove the house and refund 50% of its wood cost.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-house-repair": {
+    "gold": 10000,
+    "wood": 9938,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "house",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 250,
+        "maxHp": 260,
+        "footprintCols": 2,
+        "footprintRows": 2
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "House repaired.",
+      "House built. Housing capacity increased by 4."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-house-reinforce": {
+    "kind": "house",
+    "title": "House",
+    "subtitle": "Shelters 4 villagers. Current HP 160 / 260.",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "12w",
+        "detail": "Restore 90 HP. Houses protect future villager growth.",
+        "disabled": false,
+        "disabledReason": "Need 12w."
+      },
+      {
+        "key": "demolish",
+        "label": "Salvage",
+        "cost": "+25w",
+        "detail": "Remove the house and refund 50% of its wood cost.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-house-reinforce": {
+    "gold": 10000,
+    "wood": 9950,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "house",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 160,
+        "maxHp": 260,
+        "footprintCols": 2,
+        "footprintRows": 2
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "House built. Housing capacity increased by 4."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-house-demolish": {
+    "kind": "house",
+    "title": "House",
+    "subtitle": "Shelters 4 villagers. Current HP 160 / 260.",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "12w",
+        "detail": "Restore 90 HP. Houses protect future villager growth.",
+        "disabled": false,
+        "disabledReason": "Need 12w."
+      },
+      {
+        "key": "demolish",
+        "label": "Salvage",
+        "cost": "+25w",
+        "detail": "Remove the house and refund 50% of its wood cost.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-house-demolish": {
+    "gold": 10000,
+    "wood": 9975,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "House removed and salvaged at 50%.",
+      "House built. Housing capacity increased by 4."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-stables-repair": {
+    "kind": "support-building",
+    "title": "Stables",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "",
+        "costs": {
+          "wood": 14,
+          "stone": 5
+        },
+        "detail": "Restore 110 HP to this support building.",
+        "disabled": false,
+        "disabledReason": "Need 14w + 5s."
+      },
+      {
+        "key": "remove",
+        "label": "Remove",
+        "cost": "+50%",
+        "detail": "Tear it down and reclaim half the building cost.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-stables-repair": {
+    "gold": 10000,
+    "wood": 9908,
+    "stone": 9969,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "stables",
+        "kind": "stables",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 360,
+        "maxHp": 360,
+        "footprintCols": 3,
+        "footprintRows": 2
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Stables repaired.",
+      "Stables raised."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-stables-reinforce": {
+    "kind": "support-building",
+    "title": "Stables",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "",
+        "costs": {
+          "wood": 14,
+          "stone": 5
+        },
+        "detail": "Restore 110 HP to this support building.",
+        "disabled": false,
+        "disabledReason": "Need 14w + 5s."
+      },
+      {
+        "key": "remove",
+        "label": "Remove",
+        "cost": "+50%",
+        "detail": "Tear it down and reclaim half the building cost.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-stables-reinforce": {
+    "gold": 10000,
+    "wood": 9922,
+    "stone": 9974,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "stables",
+        "kind": "stables",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 260,
+        "maxHp": 360,
+        "footprintCols": 3,
+        "footprintRows": 2
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Stables raised."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-stables-demolish": {
+    "kind": "support-building",
+    "title": "Stables",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "",
+        "costs": {
+          "wood": 14,
+          "stone": 5
+        },
+        "detail": "Restore 110 HP to this support building.",
+        "disabled": false,
+        "disabledReason": "Need 14w + 5s."
+      },
+      {
+        "key": "remove",
+        "label": "Remove",
+        "cost": "+50%",
+        "detail": "Tear it down and reclaim half the building cost.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-stables-demolish": {
+    "gold": 10000,
+    "wood": 9922,
+    "stone": 9974,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "stables",
+        "kind": "stables",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 260,
+        "maxHp": 360,
+        "footprintCols": 3,
+        "footprintRows": 2
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Stables raised."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-archeryRange-repair": {
+    "kind": "support-building",
+    "title": "Archery range",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "",
+        "costs": {
+          "wood": 12,
+          "stone": 4
+        },
+        "detail": "Restore 100 HP to this support building.",
+        "disabled": false,
+        "disabledReason": "Need 12w + 4s."
+      },
+      {
+        "key": "remove",
+        "label": "Remove",
+        "cost": "+50%",
+        "detail": "Tear it down and reclaim half the building cost.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-archeryRange-repair": {
+    "gold": 10000,
+    "wood": 9916,
+    "stone": 9974,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "archeryRange",
+        "kind": "archeryRange",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 340,
+        "maxHp": 340,
+        "footprintCols": 3,
+        "footprintRows": 2
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Archery range repaired.",
+      "Archery range raised."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-archeryRange-reinforce": {
+    "kind": "support-building",
+    "title": "Archery range",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "",
+        "costs": {
+          "wood": 12,
+          "stone": 4
+        },
+        "detail": "Restore 100 HP to this support building.",
+        "disabled": false,
+        "disabledReason": "Need 12w + 4s."
+      },
+      {
+        "key": "remove",
+        "label": "Remove",
+        "cost": "+50%",
+        "detail": "Tear it down and reclaim half the building cost.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-archeryRange-reinforce": {
+    "gold": 10000,
+    "wood": 9928,
+    "stone": 9978,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "archeryRange",
+        "kind": "archeryRange",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 240,
+        "maxHp": 340,
+        "footprintCols": 3,
+        "footprintRows": 2
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Archery range raised."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-archeryRange-demolish": {
+    "kind": "support-building",
+    "title": "Archery range",
+    "options": [
+      {
+        "key": "repair",
+        "label": "Repair",
+        "cost": "",
+        "costs": {
+          "wood": 12,
+          "stone": 4
+        },
+        "detail": "Restore 100 HP to this support building.",
+        "disabled": false,
+        "disabledReason": "Need 12w + 4s."
+      },
+      {
+        "key": "remove",
+        "label": "Remove",
+        "cost": "+50%",
+        "detail": "Tear it down and reclaim half the building cost.",
+        "disabled": false,
+        "disabledReason": ""
+      }
+    ]
+  },
+  "maintenance-action-archeryRange-demolish": {
+    "gold": 10000,
+    "wood": 9928,
+    "stone": 9978,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "type": "archeryRange",
+        "kind": "archeryRange",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 240,
+        "maxHp": 340,
+        "footprintCols": 3,
+        "footprintRows": 2
+      }
+    ],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Archery range raised."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-university-repair": null,
+  "maintenance-action-university-repair": {
+    "gold": 10000,
+    "wood": 9915,
+    "stone": 9945,
+    "food": 10000,
+    "researchResource": 9997,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": true,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "university",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 320,
+        "maxHp": 420,
+        "footprintCols": 2,
+        "footprintRows": 3
+      }
+    ],
+    "research": {
+      "bookkeeping": false
+    },
+    "researchLevels": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "repair": 0,
+      "research": 0
+    },
+    "logs": [
+      "University built. Research can now be performed while it stands."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-university-reinforce": null,
+  "maintenance-action-university-reinforce": {
+    "gold": 10000,
+    "wood": 9915,
+    "stone": 9945,
+    "food": 10000,
+    "researchResource": 9997,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": true,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "university",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 320,
+        "maxHp": 420,
+        "footprintCols": 2,
+        "footprintRows": 3
+      }
+    ],
+    "research": {
+      "bookkeeping": false
+    },
+    "researchLevels": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "repair": 0,
+      "research": 0
+    },
+    "logs": [
+      "University built. Research can now be performed while it stands."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "maintenance-menu-university-demolish": null,
+  "maintenance-action-university-demolish": {
+    "gold": 10000,
+    "wood": 9915,
+    "stone": 9945,
+    "food": 10000,
+    "researchResource": 9997,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": true,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "university",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 320,
+        "maxHp": 420,
+        "footprintCols": 2,
+        "footprintRows": 3
+      }
+    ],
+    "research": {
+      "bookkeeping": false
+    },
+    "researchLevels": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "repair": 0,
+      "research": 0
+    },
+    "logs": [
+      "University built. Research can now be performed while it stands."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "research-logistics": {
+    "gold": 10000,
+    "wood": 10015,
+    "stone": 10045,
+    "food": 10100,
+    "researchResource": 9992,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "university",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 420,
+        "maxHp": 420,
+        "footprintCols": 2,
+        "footprintRows": 3
+      }
+    ],
+    "research": {
+      "bookkeeping": false,
+      "cartography": false,
+      "towerLanterns": false,
+      "deconstruction": false
+    },
+    "researchLevels": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "repair": 0,
+      "research": 0
+    },
+    "logs": [
+      "Logistics researched.",
+      "University built. Research can now be performed while it stands."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "research-cartography": {
+    "gold": 10000,
+    "wood": 9915,
+    "stone": 9945,
+    "food": 10000,
+    "researchResource": 9992,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "university",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 420,
+        "maxHp": 420,
+        "footprintCols": 2,
+        "footprintRows": 3
+      }
+    ],
+    "research": {
+      "bookkeeping": false,
+      "cartography": true,
+      "towerLanterns": false,
+      "deconstruction": false
+    },
+    "researchLevels": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "repair": 0,
+      "research": 0
+    },
+    "logs": [
+      "Cartography researched.",
+      "University built. Research can now be performed while it stands."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "research-fletching": {
+    "gold": 10000,
+    "wood": 9915,
+    "stone": 9945,
+    "food": 10000,
+    "researchResource": 9993,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "university",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 420,
+        "maxHp": 420,
+        "footprintCols": 2,
+        "footprintRows": 3
+      }
+    ],
+    "research": {
+      "bookkeeping": false,
+      "cartography": false,
+      "towerLanterns": false,
+      "deconstruction": false,
+      "fletching": true
+    },
+    "researchLevels": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "repair": 0,
+      "research": 0
+    },
+    "logs": [
+      "Fletching researched.",
+      "University built. Research can now be performed while it stands."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "research-farming": {
+    "gold": 10000,
+    "wood": 9915,
+    "stone": 9945,
+    "food": 10000,
+    "researchResource": 9997,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "university",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 420,
+        "maxHp": 420,
+        "footprintCols": 2,
+        "footprintRows": 3
+      }
+    ],
+    "research": {
+      "bookkeeping": false
+    },
+    "researchLevels": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "repair": 0,
+      "research": 0
+    },
+    "logs": [
+      "University built. Research can now be performed while it stands."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "research-bookkeeping": {
+    "gold": 10000,
+    "wood": 9915,
+    "stone": 9945,
+    "food": 10000,
+    "researchResource": 9994,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "university",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 420,
+        "maxHp": 420,
+        "footprintCols": 2,
+        "footprintRows": 3
+      }
+    ],
+    "research": {
+      "bookkeeping": true
+    },
+    "researchLevels": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "repair": 0,
+      "research": 0
+    },
+    "logs": [
+      "Bookkeeping researched. Dawn summaries now include a damage report.",
+      "University built. Research can now be performed while it stands."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "research-ballistaUnlock": {
+    "gold": 10000,
+    "wood": 9915,
+    "stone": 9945,
+    "food": 10000,
+    "researchResource": 9993,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [
+      {
+        "kind": "university",
+        "gridCol": 31,
+        "gridRow": 20,
+        "hp": 420,
+        "maxHp": 420,
+        "footprintCols": 2,
+        "footprintRows": 3
+      }
+    ],
+    "research": {
+      "bookkeeping": false,
+      "ballistaUnlock": true
+    },
+    "researchLevels": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "repair": 0,
+      "research": 0
+    },
+    "logs": [
+      "Ballista plans researched. Ballista can now be built.",
+      "University built. Research can now be performed while it stands."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "support-removal-stables": {
+    "gold": 10000,
+    "wood": 9961,
+    "stone": 9987,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Stables dismantled.",
+      "Stables raised."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "support-removal-archeryRange": {
+    "gold": 10000,
+    "wood": 9964,
+    "stone": 9989,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Archery range dismantled.",
+      "Archery range raised."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "player-menu": {
+    "kind": "player",
+    "title": "Knight upgrades",
+    "subtitle": "Sharpen the rider between waves.",
+    "options": [
+      {
+        "key": "damage",
+        "label": "Sharper arrows",
+        "cost": 125,
+        "costs": {
+          "gold": 125
+        },
+        "level": 0,
+        "detail": "+8 base arrow damage. Momentum amplifies this too. Current level 0/3. The bowyard must stand before the knight can deepen these drills.",
+        "disabled": true,
+        "disabledReason": "Build an Archery range from Support first."
+      },
+      {
+        "key": "rate",
+        "label": "Bowstring drill",
+        "cost": 140,
+        "costs": {
+          "gold": 140
+        },
+        "level": 0,
+        "detail": "+32% attack speed. Current level 0/3. The bowyard must stand before the knight can deepen these drills.",
+        "disabled": true,
+        "disabledReason": "Build an Archery range from Support first."
+      },
+      {
+        "key": "range",
+        "label": "Longbow reach",
+        "cost": 130,
+        "costs": {
+          "gold": 130
+        },
+        "level": 0,
+        "detail": "+26 attack range. Current level 0/3. The bowyard must stand before the knight can deepen these drills.",
+        "disabled": true,
+        "disabledReason": "Build an Archery range from Support first."
+      },
+      {
+        "key": "speed",
+        "label": "Horse training",
+        "cost": 135,
+        "costs": {
+          "gold": 135
+        },
+        "level": 0,
+        "detail": "+118 effective top speed. Current level 0/3. The stables must stand before the knight can deepen mounted drills.",
+        "disabled": true,
+        "disabledReason": "Build Stables from Support first."
+      },
+      {
+        "key": "armor",
+        "label": "Armor and spear",
+        "cost": 145,
+        "costs": {
+          "gold": 145
+        },
+        "level": 0,
+        "detail": "+28 max HP, full heal, and stronger mounted impact. Current level 0/3. The stables must stand before the knight can deepen mounted drills.",
+        "disabled": true,
+        "disabledReason": "Build Stables from Support first."
+      }
+    ]
+  },
+  "player-upgrade-damage": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Build an Archery range from Support first."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "player-upgrade-rate": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Build an Archery range from Support first."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "player-upgrade-range": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Build an Archery range from Support first."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "player-upgrade-speed": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Build Stables from Support first."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "player-upgrade-armor": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Build Stables from Support first."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "village-menu": {
+    "kind": "village",
+    "title": "Village upgrades",
+    "subtitle": "Strengthen the center before the next wave.",
+    "options": [
+      {
+        "key": "walls",
+        "label": "Reinforce palisade",
+        "cost": 135,
+        "costs": {
+          "gold": 135
+        },
+        "level": 0,
+        "detail": "+110 max base HP and repair 70 HP. Current level 0/5.",
+        "disabled": false,
+        "disabledReason": "Need 135 gold."
+      },
+      {
+        "key": "archers",
+        "label": "Town archers",
+        "cost": 150,
+        "costs": {
+          "gold": 150
+        },
+        "level": 0,
+        "detail": "+1 village arrow per volley. Current level 0/5. The watch cannot train town archers without a range.",
+        "disabled": true,
+        "disabledReason": "Build an Archery range from Support first."
+      },
+      {
+        "key": "market",
+        "label": "Village market",
+        "cost": 145,
+        "costs": {
+          "gold": 145
+        },
+        "level": 0,
+        "detail": "+35 bonus gold after every cleared wave. Current level 0/5.",
+        "disabled": false,
+        "disabledReason": "Need 145 gold."
+      },
+      {
+        "key": "workshop",
+        "label": "Siege workshop",
+        "cost": 160,
+        "costs": {
+          "gold": 160
+        },
+        "level": 0,
+        "detail": "+12% tower damage and +8% tower fire rate. Current level 0/5.",
+        "disabled": false,
+        "disabledReason": "Need 160 gold."
+      },
+      {
+        "key": "repair",
+        "label": "Repair village",
+        "cost": 90,
+        "costs": {
+          "gold": 90
+        },
+        "level": 0,
+        "detail": "Restore 110 base HP immediately.",
+        "disabled": true,
+        "disabledReason": "The village is already fully repaired."
+      }
+    ]
+  },
+  "village-upgrade-walls": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "village-upgrade-archers": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "Build an Archery range from Support first."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "village-upgrade-market": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "village-upgrade-workshop": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "village-upgrade-repair": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [
+      "The village is already fully repaired."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "key-down-w": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [
+      "w"
+    ],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "key-up-w": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "key-down-ArrowLeft": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [
+      "arrowleft"
+    ],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "key-up-ArrowLeft": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "key-down-Escape": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "key-up-Escape": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "key-down- ": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": true,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {
+      "fletching": false,
+      "cavalry": false,
+      "torchlight": false,
+      "masonry": false,
+      "logistics": false
+    },
+    "researchLevels": {},
+    "logs": [
+      "Town screen opens before every wave preview."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "key-up- ": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": true,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {
+      "fletching": false,
+      "cavalry": false,
+      "torchlight": false,
+      "masonry": false,
+      "logistics": false
+    },
+    "researchLevels": {},
+    "logs": [
+      "Town screen opens before every wave preview."
+    ],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "key-down-i": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "key-up-i": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "key-down-m": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "key-up-m": {
+    "gold": 10000,
+    "wood": 10000,
+    "stone": 10000,
+    "food": 10000,
+    "researchResource": 10000,
+    "phase": "build",
+    "townOpen": false,
+    "researchOpen": false,
+    "menuOpen": false,
+    "buildings": [],
+    "research": {},
+    "researchLevels": {},
+    "logs": [],
+    "keys": [],
+    "upgrades": {
+      "player": {
+        "damage": 0,
+        "rate": 0,
+        "range": 0,
+        "speed": 0,
+        "armor": 0
+      },
+      "village": {
+        "walls": 0,
+        "archers": 0,
+        "market": 0,
+        "workshop": 0
+      }
+    }
+  },
+  "progress-save": {
+    "version": 1,
+    "research": {
+      "cartography": true
+    },
+    "researchLevels": {
+      "farming": 2
+    },
+    "difficultyRecords": {
+      "normal": {
+        "bestWave": 7,
+        "bestScore": 240
+      }
+    },
+    "highScores": "",
+    "survivalHighScores": "opaque-old-survival",
+    "achievements": ""
+  },
+  "progress-restore": {
+    "research": {
+      "cartography": true
+    },
+    "levels": {
+      "farming": 2
+    },
+    "records": {
+      "normal": {
+        "bestWave": 7,
+        "bestScore": 240
+      }
+    },
+    "status": "Browser progression loaded."
+  },
+  "progress-clear": {
+    "loaded": null,
+    "research": {
+      "cartography": true
+    },
+    "levels": {
+      "farming": 2
+    },
+    "records": {},
+    "status": "Browser progression cleared.",
+    "legacy": "opaque-old-survival"
+  }
+}

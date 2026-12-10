@@ -1,6 +1,6 @@
 (function attachCombat(global) {
   function createDamageCore(deps) {
-    const {getState, types:ENEMY_TYPES, worldWidth:WORLD_WIDTH, worldHeight:WORLD_HEIGHT,
+    const {getState, resources, types:ENEMY_TYPES, worldWidth:WORLD_WIDTH, worldHeight:WORLD_HEIGHT,
       outerFieldRadius:OUTER_FIELD_RADIUS, getEconomyTuning, normalize, distance, clamp, rand,
       createFloater, createRing, createSplat, createBanner, logMessage, playSfx, markUiDirty,
       killEnemy, spawnEnemy, setGamePhase, phases:PHASES, finalizeRunScore, shakeBaseHit} = deps;
@@ -30,7 +30,7 @@
       const scaledReward = Math.max(1, Math.round(enemy.reward * ECONOMY_TUNING.enemyGoldScale));
       const farBonus = Math.max(0, Math.round(calculateFarKillBonus(enemy) * ECONOMY_TUNING.farGoldScale));
       const totalReward = scaledReward + farBonus;
-      state.gold += totalReward;
+      resources.gain({gold:totalReward});
       state.score.killGold += scaledReward;
       state.score.farBonusGold += farBonus;
       if (enemy.boss) {

@@ -2,16 +2,9 @@
   function createPlacement(deps) {
     const {getState, gridSize, worldWidth, worldHeight, isTerrainBlocked, isTownBlocked,
       isEnemyRoute = () => false, isBlockedByCamp = () => false, isTowerUnlocked = () => true,
-      getBuildables, towerTypes} = deps;
+      getBuildables, towerTypes, resources} = deps;
     const sizes = {house:[2,2],university:[2,3],stables:[3,2],archeryRange:[3,2],bombard:[2,2],sniper:[1,2]};
-    const resourceKey = key => key === 'research' ? 'researchResource' : key;
-    function missing(costs) {
-      const state = getState();
-      return Object.entries(costs || {}).flatMap(([key,value]) => {
-        const shortfall = value - (Number(state[resourceKey(key)]) || 0);
-        return shortfall > 0 ? [{key,amount:shortfall}] : [];
-      });
-    }
+    const {missing,canAfford} = resources;
     function footprint(key,x,y) {
       const [cols,rows] = sizes[key] || [towerTypes[key]?.footprintCols || 1,towerTypes[key]?.footprintRows || 1];
       const col=Math.floor(x/gridSize),row=Math.floor(y/gridSize);
@@ -55,7 +48,7 @@
       if(s.player&&Math.hypot(p.centerX-s.player.x,p.centerY-s.player.y)<gap)return fail('Too close to the knight.');
       return {...result,ok:true};
     }
-    return {footprint,inspect,missing,canAfford:costs=>missing(costs).length===0};
+    return {footprint,inspect,missing,canAfford};
   }
   global.TowerDefensePlacement={createPlacement};
 })(typeof window!=='undefined'?window:globalThis);

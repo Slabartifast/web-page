@@ -1,8 +1,8 @@
 (function attachView(global) {
-  const STORAGE_KEY = 'towerDefenseWorldZoom';
-  function createViewControls({canvas,getState,width,height,worldWidth,worldHeight,syncPointer,onChange}) {
+  function createViewControls({canvas,getState,width,height,worldWidth,worldHeight,syncPointer,onChange,storage,listen}) {
+    const STORAGE_KEY = global.TowerDefenseStorage.KEYS.zoom;
     let zoom=1;
-    try {const saved=Number(localStorage.getItem(STORAGE_KEY));if(saved>=0.5&&saved<=1.6)zoom=saved;} catch {}
+    const saved=Number(storage.readRaw(STORAGE_KEY));if(saved>=0.5&&saved<=1.6)zoom=saved;
     const host=canvas.parentElement,toolbar=document.createElement('div');
     toolbar.id='td-zoom-controls';toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label','Map zoom');
     toolbar.style.cssText='position:absolute;z-index:20;display:none;align-items:center;gap:6px;justify-content:center;box-sizing:border-box;padding:3px 5px;background:#10180e;border:1px solid #64724b;border-radius:8px;min-height:32px;pointer-events:auto;';
@@ -10,7 +10,7 @@
     const makeButton=(label,text,title,action)=>{
       const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.title=title;b.textContent=text;
       b.style.cssText='min-height:26px;min-width:26px;padding:2px 6px;border:1px solid #64724b;border-radius:5px;background:#26331e;color:#edf2dd;font:bold 13px system-ui;cursor:pointer;';
-      b.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();action();});toolbar.appendChild(b);return b;
+      listen(b,'click',event=>{event.preventDefault();event.stopPropagation();action();});toolbar.appendChild(b);return b;
     };
     const minus=makeButton('Zoom out','−','Show more of the map (−)',()=>setZoom(zoom-0.1));
     const reset=makeButton('Reset map zoom','100%','Reset to 100% (0)',()=>setZoom(1));
@@ -24,7 +24,7 @@
       zoom=next;
       s.camera.x=Math.max(0,Math.min(worldWidth-width/zoom,focusX-width/(2*zoom)));
       s.camera.y=Math.max(0,Math.min(worldHeight-height/zoom,focusY-height/(2*zoom)));
-      try{localStorage.setItem(STORAGE_KEY,String(zoom));}catch{}
+      storage.writeRaw(STORAGE_KEY,String(zoom));
       syncPointer();onChange();refresh();
     }
     function refresh(){
@@ -38,7 +38,7 @@
       toolbar.style.top=(r.top-p.top+424/height*r.height)+'px';
       toolbar.style.width=panelWidth+'px';label.style.display=panelWidth>=220?'':'none';
     }
-    window.addEventListener('keydown',event=>{
+    listen(window,'keydown',event=>{
       if(!active()||event.ctrlKey||event.metaKey||event.altKey||/INPUT|TEXTAREA|SELECT/.test(event.target?.tagName)||event.target?.isContentEditable)return;
       if(['+','=','Add'].includes(event.key))setZoom(zoom+0.1);
       else if(['-','_','Subtract'].includes(event.key))setZoom(zoom-0.1);

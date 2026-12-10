@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -385,17 +385,23 @@
   <script src="scripts/tower-defense-content.js"></script>
   <script src="scripts/tower-defense-phases.js"></script>
   <script src="scripts/navigation-geometry.js?v=91"></script>
-  <script src="scripts/tower-defense-targeting.js?v=92"></script>
-  <script src="scripts/tower-defense-placement.js?v=92"></script>
-  <script src="scripts/tower-defense-view.js?v=92"></script>
-  <script src="scripts/tower-defense-combat.js?v=92"></script>
-  <script src="scripts/tower-defense-enemy-combat.js?v=92"></script>
+  <script src="scripts/tower-defense-targeting.js?v=93"></script>
+  <script src="scripts/tower-defense-placement.js?v=93"></script>
+  <script src="scripts/tower-defense-view.js?v=93"></script>
+  <script src="scripts/tower-defense-combat.js?v=93"></script>
+  <script src="scripts/tower-defense-enemy-combat.js?v=93"></script>
   <script src="scripts/tower-defense-pathing.js?v=91"></script>
+  <script src="scripts/tower-defense-build-menu.js?v=93"></script>
+  <script src="scripts/tower-defense-resources.js?v=93"></script>
+  <script src="scripts/tower-defense-storage.js?v=93"></script>
+  <script src="scripts/tower-defense-input.js?v=93"></script>
   <script src="scripts/tower-defense-state.js"></script>
   <script>
     (() => {
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
+      const STORAGE_RUNTIME = window.TowerDefenseStorage.createStorage();
+      const STORAGE_KEYS = window.TowerDefenseStorage.KEYS;
       window.addEventListener("error", (event) => {
         const message = event && event.message ? event.message : "Unknown startup error";
         const existing = document.getElementById("codexStartupError");
@@ -711,10 +717,37 @@
 
       let viewControls = null;
       let state = createInitialState();
+      const RESOURCE_RUNTIME = window.TowerDefenseResources.createResources({getState: () => state});
+      const INPUT_RUNTIME = window.TowerDefenseInput.createInputRuntime({
+        canvas, ui, getState: () => state, pointer, keys, width: WIDTH, height: HEIGHT,
+        screenToWorld: (...args) => screenToWorld(...args),
+        actions: {
+          updatePointerFromEvent: event => updatePointerFromEvent(event),
+          unlockAudio: (...args) => unlockAudio(...args),
+          setDifficulty: (...args) => setDifficulty(...args),
+          beginRunFromStartScreen: (...args) => beginRunFromStartScreen(...args),
+          openWaveBriefing: (...args) => openWaveBriefing(...args),
+          beginWaveFromBriefing: (...args) => beginWaveFromBriefing(...args),
+          setGamePhase, buildPhase: PHASES.BUILD,
+          closeMenu: (...args) => closeMenu(...args),
+          handleStartScreenClick: (...args) => handleStartScreenClick(...args),
+          getMapSelectHandler: () => (typeof handleMapSelectClick === 'function')
+            ? handleMapSelectClick
+            : ((typeof window.handleMapSelectClick === 'function') ? window.handleMapSelectClick : null),
+          dismissRaidSummary: (...args) => dismissRaidSummary(...args),
+          handleTownPlacementClick: (...args) => handleTownPlacementClick(...args),
+          getHoveredMenuOption: (...args) => getHoveredMenuOption(...args),
+          handleMenuSelection: (...args) => handleMenuSelection(...args),
+          openMenuForContext: (...args) => openMenuForContext(...args),
+          startWave: (...args) => startWave(...args),
+          toggleAudio: (...args) => toggleAudio(...args),
+          markDirty: () => { uiDirty = true; }
+        }
+      });
       let projectileCombat = null;
       let towerCombat = null;
       const DAMAGE_RUNTIME = window.TowerDefenseCombat.createDamageCore({
-        getState: () => state, types: ENEMY_TYPES, worldWidth: WORLD_WIDTH, worldHeight: WORLD_HEIGHT,
+        getState: () => state, resources: RESOURCE_RUNTIME, types: ENEMY_TYPES, worldWidth: WORLD_WIDTH, worldHeight: WORLD_HEIGHT,
         outerFieldRadius: OUTER_FIELD_RADIUS, getEconomyTuning: () => CORE_RUNTIME_V6.economyTuning,
         normalize, distance, clamp, rand, createFloater, createRing, createSplat, createBanner, logMessage,
         playSfx: (...args) => playSfx(...args), markUiDirty: () => { uiDirty = true; },
@@ -1221,13 +1254,13 @@
         return counts;
       }
 
-      const HIGH_SCORE_STORAGE_KEY = "mountedVillageDefenseHighScoreV5";
+      const HIGH_SCORE_STORAGE_KEY = STORAGE_KEYS.bestScores;
       const SCORE_PURCHASE_PENALTY = 34;
       const TOWER_UPGRADE_LIMIT = 4;
 
       function loadBestScores() {
         try {
-          const raw = localStorage.getItem(HIGH_SCORE_STORAGE_KEY);
+          const raw = STORAGE_RUNTIME.getItem(HIGH_SCORE_STORAGE_KEY);
           if (!raw) return {};
           const parsed = JSON.parse(raw);
           return parsed && typeof parsed === "object" ? parsed : {};
@@ -1240,7 +1273,7 @@
         try {
           const scores = loadBestScores();
           scores[difficultyKey] = Math.max(0, Math.round(score));
-          localStorage.setItem(HIGH_SCORE_STORAGE_KEY, JSON.stringify(scores));
+          STORAGE_RUNTIME.setItem(HIGH_SCORE_STORAGE_KEY, JSON.stringify(scores));
         } catch (error) {
           // ignore storage failures
         }
@@ -1615,67 +1648,14 @@ function getTowerMenuOptions(tower) {
         return getBuildMenuOptionsForKeys(getBuildLayerKeysCurrent(layer), x, y);
       }
 
-      function makeBuildMenu(x, y, layer = null) {
-        if (!layer) {
-          return {
-            kind: "build",
-            title: "Build",
-            subtitle: "Choose a category.",
-            buildLayer: null,
-            anchorX: x,
-            anchorY: y,
-            options: [
-              { key: "cat_towers", label: "Towers", cost: "", detail: getBuildMenuCategoryDetail("tower"), disabled: false, accent: "#dce8bf", tag: "tower" },
-              { key: "cat_support", label: "Support", cost: "", detail: getBuildMenuCategoryDetail("support"), disabled: false, accent: "#ffb04a", tag: "support" }
-            ]
-          };
-        }
-        return {
-          kind: "build",
-          title: layer === "towers" ? "Towers" : "Support",
-          subtitle: layer === "towers" ? "Choose a tower for this spot." : "Choose a support buildable.",
-          buildLayer: layer,
-          anchorX: x,
-          anchorY: y,
-          options: getBuildLayerOptionsCurrent(x, y, layer)
-        };
-      }
+      let BUILD_MENU_RUNTIME;
+      function makeBuildMenu(x, y, layer = null){ return BUILD_MENU_RUNTIME.makeBuildMenu(x, y, layer); }
 
-      function makePlayerMenu() {
-        const center = getPlayerMenuCenter();
-        return {
-          kind: "player",
-          title: "Knight upgrades",
-          subtitle: "Sharpen the rider between waves.",
-          anchorX: center.x,
-          anchorY: center.y,
-          options: getPlayerMenuOptions()
-        };
-      }
+      function makePlayerMenu(){ return BUILD_MENU_RUNTIME.makePlayerMenu(); }
 
-      function makeVillageMenu() {
-        const center = getVillageMenuCenter();
-        return {
-          kind: "village",
-          title: "Village upgrades",
-          subtitle: "Strengthen the center before the next wave.",
-          anchorX: center.x,
-          anchorY: center.y,
-          options: getVillageMenuOptions()
-        };
-      }
+      function makeVillageMenu(){ return BUILD_MENU_RUNTIME.makeVillageMenu(); }
 
-      function makeTowerMenu(tower) {
-        return {
-          kind: "tower",
-          title: `${TOWER_TYPES[tower.type].label}`,
-          subtitle: "Improve this tower.",
-          anchorX: tower.x,
-          anchorY: tower.y,
-          targetId: tower.id,
-          options: getTowerMenuOptions(tower)
-        };
-      }
+      function makeTowerMenu(tower){ return BUILD_MENU_RUNTIME.makeTowerMenu(tower); }
 
       function rebuildMenu(menu) {
         if (!menu || state.phase !== "build") return null;
@@ -1810,7 +1790,7 @@ function getTowerMenuOptions(tower) {
           logMessage(`Need ${cost} gold for that knight upgrade.`, "bad");
           return;
         }
-        state.gold -= cost;
+        RESOURCE_RUNTIME.change({gold: -(cost)});
         recordPurchase();
         def.apply(state);
         createRing(state.player.x, state.player.y, "rgba(208, 225, 240, 0.58)", 12, 48, 0.34, 3);
@@ -1835,7 +1815,7 @@ function getTowerMenuOptions(tower) {
           logMessage("The village is already fully repaired.", "bad");
           return;
         }
-        state.gold -= cost;
+        RESOURCE_RUNTIME.change({gold: -(cost)});
         recordPurchase();
         def.apply(state);
         createRing(state.base.x, state.base.y, "rgba(240, 205, 115, 0.5)", 36, 112, 0.36, 3);
@@ -1858,8 +1838,8 @@ function attemptTowerUpgrade(towerId, key) {
       stone: Math.max(0, Math.ceil((buildCost.stone || 0) * 0.5))
     };
     state.towers = state.towers.filter((entry) => entry.id !== tower.id);
-    state.wood += refund.wood;
-    state.stone += refund.stone;
+    RESOURCE_RUNTIME.change({wood: refund.wood});
+    RESOURCE_RUNTIME.change({stone: refund.stone});
     createRing(tower.x, tower.y, "rgba(214, 190, 142, 0.46)", 8, 36, 0.28, 3);
     createFloater(`+${refund.wood}w +${refund.stone}s`, tower.x, tower.y - 28, "#f3e2b2", 13);
     playSfx("build");
@@ -1878,7 +1858,7 @@ function attemptTowerUpgrade(towerId, key) {
     logMessage(`Need ${cost} gold for that tower upgrade.`, "bad");
     return;
   }
-  state.gold -= cost;
+  RESOURCE_RUNTIME.change({gold: -(cost)});
   recordPurchase();
   tower.upgrades[key] += 1;
   tower.flash = 1.2;
@@ -1921,7 +1901,7 @@ function attemptTowerUpgrade(towerId, key) {
           return;
         }
 
-        state.gold -= towerDef.cost;
+        RESOURCE_RUNTIME.change({gold: -(towerDef.cost)});
         recordPurchase();
         state.towers.push({
           id: ++towerIdCounter,
@@ -2222,7 +2202,7 @@ function attemptTowerUpgrade(towerId, key) {
         state.score.timeBonus += computeWaveTimeBonus(state.nextWave, blueprint, elapsed);
         state.score.activeWaveTime = 0;
         state.score.endBonusGold += income;
-        state.gold += income;
+        RESOURCE_RUNTIME.change({gold: income});
         state.base.hp = Math.min(state.base.maxHp, state.base.hp + 40 + state.base.wallLevel * 12);
         state.player.alive = true;
         state.player.respawnTimer = 0;
@@ -4081,60 +4061,7 @@ function attemptTowerUpgrade(towerId, key) {
         requestAnimationFrame(loop);
       }
 
-      function updatePointerFromEvent(event) {
-        const rect = canvas.getBoundingClientRect();
-        pointer.screenX = ((event.clientX - rect.left) / rect.width) * WIDTH;
-        pointer.screenY = ((event.clientY - rect.top) / rect.height) * HEIGHT;
-        const world = screenToWorld(pointer.screenX, pointer.screenY);
-        pointer.x = world.x;
-        pointer.y = world.y;
-        pointer.inside = pointer.screenX >= 0 && pointer.screenX <= WIDTH && pointer.screenY >= 0 && pointer.screenY <= HEIGHT;
-      }
-
-      window.addEventListener("keydown", (event) => {
-        unlockAudio();
-        const key = event.key.toLowerCase();
-        if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
-          keys.add(key);
-        }
-        if (state.phase === "start") {
-          if (key === "1") setDifficulty("easy");
-          if (key === "2") setDifficulty("normal");
-          if (key === "3") setDifficulty("hard");
-          if (key === " " || key === "enter") {
-            event.preventDefault();
-            beginRunFromStartScreen();
-            return;
-          }
-        }
-        if (key === " ") {
-          event.preventDefault();
-          if (state.phase === "build") {
-            openWaveBriefing();
-          } else if (state.phase === "briefing") {
-            beginWaveFromBriefing();
-          }
-        }
-        if (key === "escape") {
-          if (state.phase === "briefing") {
-            setGamePhase(state, PHASES.BUILD);
-            state.briefingWave = null;
-          }
-          closeMenu();
-        }
-      });
-
-      window.addEventListener("keyup", (event) => {
-        keys.delete(event.key.toLowerCase());
-      });
-
-      canvas.addEventListener("mousemove", (event) => {
-        updatePointerFromEvent(event);
-      });
-
-      canvas.addEventListener("mouseleave", () => {
-        pointer.inside = false;
-      });
+      let updatePointerFromEvent = INPUT_RUNTIME.updatePointerFromEvent;
 
       let currentTownPlacementAction = null;
 
@@ -4174,74 +4101,8 @@ function attemptTowerUpgrade(towerId, key) {
         };
       }
 
-      function handlePrimaryCanvasClick(event) {
-        unlockAudio();
-        updatePointerFromEvent(event);
-        if (state.phase === "start") {
-          handleStartScreenClick(pointer.screenX, pointer.screenY);
-          return true;
-        }
-        if (state.phase === "mapselect") {
-          const mapSelectHandler = (typeof handleMapSelectClick === 'function')
-            ? handleMapSelectClick
-            : ((typeof window !== 'undefined' && typeof window.handleMapSelectClick === 'function') ? window.handleMapSelectClick : null);
-          if (mapSelectHandler) mapSelectHandler(pointer.screenX, pointer.screenY);
-          return true;
-        }
-        if (state.phase === "summary") {
-          dismissRaidSummary();
-          return true;
-        }
-        if (state.phase === "briefing") {
-          beginWaveFromBriefing();
-          return true;
-        }
-        if (state.phase === "townPlacement") {
-          handleTownPlacementClick(pointer.x, pointer.y);
-          return true;
-        }
-        if (state.phase !== "build") return false;
-
-        const hoveredOption = getHoveredMenuOption();
-        if (hoveredOption) {
-          handleMenuSelection(hoveredOption);
-          return true;
-        }
-        openMenuForContext(pointer.x, pointer.y);
-        return true;
-      }
-
-      canvas.addEventListener("click", handlePrimaryCanvasClick);
-
-      canvas.addEventListener("contextmenu", (event) => {
-        if (state.menu || state.phase === "briefing") {
-          event.preventDefault();
-          if (state.phase === "briefing") {
-            setGamePhase(state, PHASES.BUILD);
-            state.briefingWave = null;
-          }
-          closeMenu();
-          uiDirty = true;
-        }
-      });
-
-      ui.startWaveBtn.addEventListener("click", () => {
-        unlockAudio();
-        startWave();
-      });
-
-      ui.cancelBuildBtn.addEventListener("click", () => {
-        closeMenu();
-      });
-
-      ui.toggleSoundBtn.addEventListener("click", () => {
-        toggleAudio();
-      });
-
-      ui.focusBossBtn.addEventListener("click", () => {
-        state.focusBoss = !state.focusBoss;
-        uiDirty = true;
-      });
+      let handlePrimaryCanvasClick = INPUT_RUNTIME.handlePrimaryCanvasClick;
+      INPUT_RUNTIME.installCore();
 
       // === v6 systems patch: procedural map, town screen, camps, walls/gates, support units, in-canvas HUD ===
       (function applyV6Patch() {
@@ -4258,7 +4119,7 @@ function attemptTowerUpgrade(towerId, key) {
           townBtn.type = 'button';
           secondaryActions.appendChild(townBtn);
           ui.townScreenBtn = townBtn;
-          townBtn.addEventListener('click', () => {
+          INPUT_RUNTIME.listen(townBtn, 'click', () => {
             if (state.phase !== 'build') return;
             unlockAudio();
             if (state.townOpen) {
@@ -4414,28 +4275,11 @@ const BUILDABLES = TD_CONTENT.createBuildables(BUILD_COSTS);
           return Math.max(0, Math.round(value));
         }
 
-        function canAfford(costs) {
-          return (!costs.gold || state.gold >= costs.gold)
-            && (!costs.wood || state.wood >= costs.wood)
-            && (!costs.stone || state.stone >= costs.stone)
-            && (!costs.food || state.food >= costs.food);
-        }
+        function canAfford(costs) { return RESOURCE_RUNTIME.canAfford(costs); }
 
-        function spendResources(costs) {
-          if (!canAfford(costs)) return false;
-          if (costs.gold) state.gold -= costs.gold;
-          if (costs.wood) state.wood -= costs.wood;
-          if (costs.stone) state.stone -= costs.stone;
-          if (costs.food) state.food -= costs.food;
-          return true;
-        }
+        function spendResources(costs) { return RESOURCE_RUNTIME.spend(costs); }
 
-        function gainResources(rewards) {
-          if (rewards.gold) state.gold += rewards.gold;
-          if (rewards.wood) state.wood += rewards.wood;
-          if (rewards.stone) state.stone += rewards.stone;
-          if (rewards.food) state.food += rewards.food;
-        }
+        function gainResources(rewards) { RESOURCE_RUNTIME.gain(rewards); }
 
         function totalAssignedVillagers() {
           return JOB_KEYS.reduce((sum, key) => sum + (state.jobs[key] || 0), 0);
@@ -4832,12 +4676,7 @@ function createProceduralMap() {
           return state.barriers.find((barrier) => barrier.hp > 0 && distance(x, y, barrier.x, barrier.y) <= barrier.blockRadius + 12) || null;
         }
 
-        function getBarrierMenuCost(barrier, action) {
-          if (action === 'repair') {
-            return barrier.kind === 'gate' ? { wood: 6, stone: 4 } : { wood: 4, stone: 3 };
-          }
-          return barrier.kind === 'gate' ? { wood: 10, stone: 8 } : { wood: 8, stone: 6 };
-        }
+        function getBarrierMenuCost(barrier, action){ return BUILD_MENU_RUNTIME.getBarrierMenuCost(barrier, action); }
 
         function isBlockedByCamp(x, y) {
           return false;
@@ -4949,37 +4788,36 @@ function createProceduralMap() {
           logMessage(`${towerDef.label} placed and ready.`, 'good');
         };
 
-        function buildMenuOptionFor(key, x, y) {
-          const buildable = BUILDABLES[key];
-          if (!buildable) return null;
-          const valid = canPlaceBuildable(x, y, key);
-          const affordable = canAfford(buildable.costs);
-          const researchKey = buildable.category === 'tower' ? getTowerResearchKey(key) : null;
-          const unlocked = !researchKey || isTowerUnlocked(key);
-          const disabled = !valid || !affordable || !unlocked;
-          let detail = '';
-          if (buildable.category === 'tower') {
-            const tower = getTowerStats(key);
-            const footprint = `${tower.footprintCols || 1}x${tower.footprintRows || 1}`;
-            const splash = tower.splashRadius ? ` Splash ${Math.round(tower.splashRadius)}.` : '';
-            detail = `${TOWER_TYPES[key].label}. Damage ${Math.round(tower.damage)}. Range ${Math.round(tower.range)}. Footprint ${footprint}.${splash} Costs ${costText(buildable.costs)}.`;
-          } else {
-            const stats = BARRIER_STATS[key];
-            detail = `${buildable.label}. ${key === 'wall' ? 'Blocks raiders and brutes.' : 'Blocks enemies but lets allies pass.'} HP ${stats.hp}. Costs ${costText(buildable.costs)}.`;
-          }
-          return {
-            key,
-            label: buildable.label,
-            cost: costText(buildable.costs),
-            costs: { ...buildable.costs },
-            detail,
-            disabled,
-            disabledReason: !unlocked ? `Research ${buildable.label} first.` : (!affordable ? `Need ${costText(buildable.costs)}.` : 'Grid cell blocked.'),
-            accent: buildable.accent,
-            tag: buildable.tag,
-            buildCategory: buildable.category
-          };
-        }
+        BUILD_MENU_RUNTIME = window.TowerDefenseBuildMenu.createMenus({
+          getState: () => state, BUILDABLES, TOWER_TYPES, BARRIER_STATS, BUILD_COSTS, WIDTH, HEIGHT,
+          getBuildMenuCategoryDetail: (...a) => getBuildMenuCategoryDetail(...a),
+          getBuildLayerOptionsCurrent: (...a) => getBuildLayerOptionsCurrent(...a),
+          getPlayerMenuCenter: (...a) => getPlayerMenuCenter(...a),
+          getVillageMenuCenter: (...a) => getVillageMenuCenter(...a),
+          getPlayerMenuOptions: (...a) => getPlayerMenuOptions(...a),
+          getVillageMenuOptions: (...a) => getVillageMenuOptions(...a),
+          getTowerMenuOptions: (...a) => getTowerMenuOptions(...a),
+          canPlaceBuildable: (...a) => canPlaceBuildable(...a), canAfford: (...a) => canAfford(...a),
+          getTowerResearchKey: (...a) => getTowerResearchKey(...a), isTowerUnlocked: (...a) => isTowerUnlocked(...a),
+          getTowerStats: (...a) => getTowerStats(...a), costText: (...a) => costText(...a),
+          getTorchBuildApiCurrent: () => getTorchBuildApiCurrent(), getUniversityBuildApiCurrent: () => getUniversityBuildApiCurrent(),
+          getSupportKeys: () => getLiveSupportBuildKeys(), optionForKey: (...a) => buildMenuOptionFromKey(...a),
+          getCurrentTower: (...a) => getCurrentTower(...a), worldToScreen: (...a) => worldToScreen(...a), clamp,
+          getBarrierAtPoint: (...a) => getBarrierAtPoint(...a), distance,
+          isPointOnPlayer: (...a) => isPointOnPlayer(...a), isPointOnVillage: (...a) => isPointOnVillage(...a),
+          openTownScreenForCurrentWave: (...a) => openTownScreenForCurrentWave(...a), closeMenu: (...a) => closeMenu(...a),
+          snapWorldToGrid: (...a) => snapWorldToGrid(...a),
+          ensureBuildState: () => { if (typeof ensureV13State === 'function') ensureV13State(); else if (!state.v13) state.v13 = {version:'build-menu-fallback',lastDawnAwarded:0}; },
+          markDirty: () => { uiDirty = true; }, gainResources: (...a) => gainResources(...a),
+          createRing: (...a) => createRing(...a), createFloater: (...a) => createFloater(...a),
+          rebuildRuntimeMap: (...a) => rebuildRuntimeMap(...a), logMessage: (...a) => logMessage(...a),
+          spendResources: (...a) => spendResources(...a), recordPurchase: (...a) => recordPurchase(...a),
+          buildBarrierAt: (...a) => buildBarrierAt(...a), buildTowerAt: (...a) => buildTowerAt(...a),
+          attemptPlayerUpgrade: (...a) => attemptPlayerUpgrade(...a), attemptTowerUpgrade: (...a) => attemptTowerUpgrade(...a),
+          rebuildCurrentMenu: (...a) => rebuildMenu(...a)
+        });
+
+        function buildMenuOptionFor(key, x, y){ return BUILD_MENU_RUNTIME.buildMenuOptionFor(key, x, y); }
 
         function getTorchBuildApiCurrent() {
           const api = (typeof window !== 'undefined' && window.__mountedVillageDefenseV33) ? window.__mountedVillageDefenseV33 : null;
@@ -4991,50 +4829,17 @@ function createProceduralMap() {
           return (api && typeof api.getUniversityBuildOption === 'function' && typeof api.buildUniversityAt === 'function') ? api : null;
         }
 
-        function getLiveTowerBuildKeys() {
-          return Object.keys(BUILDABLES).filter((key) => BUILDABLES[key] && BUILDABLES[key].category === 'tower');
-        }
+        function getLiveTowerBuildKeys(){ return BUILD_MENU_RUNTIME.getLiveTowerBuildKeys(); }
 
-        function getLiveSupportBuildKeys() {
-          const ordered = [];
-          const seen = new Set();
-          const pushKey = (key) => {
-            if (!key || seen.has(key)) return;
-            seen.add(key);
-            ordered.push(key);
-          };
-          ['wall', 'gate'].forEach((key) => {
-            if (BUILDABLES[key] && BUILDABLES[key].category !== 'tower') pushKey(key);
-          });
-          Object.keys(BUILDABLES).forEach((key) => {
-            if (BUILDABLES[key] && BUILDABLES[key].category !== 'tower') pushKey(key);
-          });
-          if (getTorchBuildApiCurrent()) pushKey('torch');
-          if (getUniversityBuildApiCurrent()) pushKey('university');
-          return ordered;
-        }
+        function getLiveSupportBuildKeys(){ return BUILD_MENU_RUNTIME.getLiveSupportBuildKeys(); }
 
-        function getLiveBuildMenuKeys() {
-          return getLiveTowerBuildKeys().concat(getLiveSupportBuildKeys());
-        }
+        function getLiveBuildMenuKeys(){ return BUILD_MENU_RUNTIME.getLiveBuildMenuKeys(); }
 
-        function torchBuildOptionFor(x, y) {
-          const api = getTorchBuildApiCurrent();
-          return api ? api.getTorchBuildOption(x, y) : null;
-        }
+        function torchBuildOptionFor(x, y){ return BUILD_MENU_RUNTIME.torchBuildOptionFor(x, y); }
 
-        function buildMenuOptionFromKey(key, x, y) {
-          if (key === 'torch') return torchBuildOptionFor(x, y);
-          if (key === 'university') {
-            const api = getUniversityBuildApiCurrent();
-            return api ? api.getUniversityBuildOption(x, y) : null;
-          }
-          return buildMenuOptionFor(key, x, y);
-        }
+        function buildMenuOptionFromKey(key, x, y){ return BUILD_MENU_RUNTIME.buildMenuOptionFromKey(key, x, y); }
 
-        function getBuildMenuOptionsForKeys(keys, x, y) {
-          return (keys || []).map((key) => buildMenuOptionFromKey(key, x, y)).filter(Boolean);
-        }
+        function getBuildMenuOptionsForKeys(keys, x, y){ return BUILD_MENU_RUNTIME.getBuildMenuOptionsForKeys(keys, x, y); }
 
         getBuildLayerKeysCurrent = function getBuildLayerKeysCurrentV6(layer) {
           if (layer === 'towers') return getLiveTowerBuildKeys();
@@ -5050,248 +4855,17 @@ function createProceduralMap() {
           return getBuildMenuOptionsForKeys(getLiveBuildMenuKeys(), x, y);
         };
 
-function makeBarrierMenu(barrier) {
-  const repairCost = getBarrierMenuCost(barrier, 'repair');
-  const reinforceCost = getBarrierMenuCost(barrier, 'reinforce');
-  const buildCost = BUILD_COSTS.barrier[barrier.kind] || { wood: 0, stone: 0 };
-  const refund = {
-    wood: Math.max(0, Math.ceil((buildCost.wood || 0) * 0.5) + (barrier.reinforceLevel || 0) * 2),
-    stone: Math.max(0, Math.ceil((buildCost.stone || 0) * 0.5) + (barrier.reinforceLevel || 0) * 2)
-  };
-  const refundText = `${refund.wood}w Â· ${refund.stone}s`;
-  const full = barrier.hp >= barrier.maxHp;
-  return {
-    kind: 'barrier',
-    title: barrier.kind === 'gate' ? 'Gate' : 'Wall',
-    subtitle: 'Repair, fortify, or tear down this defense.',
-    anchorX: barrier.x,
-    anchorY: barrier.y,
-    targetId: barrier.id,
-    options: [
-      {
-        key: 'repair',
-        label: 'Repair',
-        cost: costText(repairCost),
-        detail: `Restore 65 HP. Current ${Math.round(barrier.hp)} / ${Math.round(barrier.maxHp)}.`,
-        disabled: full || !canAfford(repairCost),
-        disabledReason: full ? 'Already fully repaired.' : `Need ${costText(repairCost)}.`
-      },
-      {
-        key: 'reinforce',
-        label: 'Fortify',
-        cost: costText(reinforceCost),
-        level: barrier.reinforceLevel || 0,
-        detail: `Add 42 max HP and heal 28 HP. Current level ${barrier.reinforceLevel || 0}.`,
-        disabled: !canAfford(reinforceCost),
-        disabledReason: `Need ${costText(reinforceCost)}.`
-      },
-      {
-        key: 'demolish',
-        label: 'Remove',
-        cost: `+${refundText}`,
-        detail: `Tear this segment down and reclaim ${refundText}.`,
-        disabled: false,
-        disabledReason: ''
-      }
-    ]
-  };
-}
+function makeBarrierMenu(barrier){ return BUILD_MENU_RUNTIME.makeBarrierMenu(barrier); }
 
-        getMenuCenter = function getMenuCenterV6(menu) {
-          let rawX = menu.anchorX;
-          let rawY = menu.anchorY;
-          if (menu.kind === 'player') {
-            const center = getPlayerMenuCenter();
-            rawX = center.x;
-            rawY = center.y;
-          } else if (menu.kind === 'tower') {
-            const tower = getCurrentTower(menu.targetId);
-            if (!tower) return null;
-            rawX = tower.x;
-            rawY = tower.y;
-          } else if (menu.kind === 'barrier') {
-            const barrier = state.barriers.find((entry) => entry.id === menu.targetId && entry.hp > 0);
-            if (!barrier) return null;
-            rawX = barrier.x;
-            rawY = barrier.y;
-          }
-          const screen = worldToScreen(rawX, rawY);
-          const optionCount = Math.max(1, menu.options.length);
-          const baseOrbit = optionCount >= 5 ? 112 : optionCount === 4 ? 104 : 96;
-          const baseOption = optionCount >= 5 ? 42 : 44;
-          const baseCenter = optionCount >= 5 ? 54 : 58;
-          const desiredExtent = baseOrbit + baseOption + 18;
-          const maxExtentX = Math.max(86, WIDTH / 2 - 10);
-          const maxExtentY = Math.max(70, HEIGHT / 2 - 10);
-          const scale = Math.min(1, maxExtentX / desiredExtent, maxExtentY / desiredExtent);
-          const orbitRadius = Math.max(54, Math.round(baseOrbit * scale));
-          const optionRadius = Math.max(28, Math.round(baseOption * scale));
-          const centerRadius = Math.max(38, Math.round(baseCenter * scale));
-          const margin = orbitRadius + optionRadius + 10;
-          let centerX = WIDTH <= margin * 2 ? WIDTH / 2 : clamp(screen.x, margin, WIDTH - margin);
-          let centerY = HEIGHT <= margin * 2 ? HEIGHT / 2 : clamp(screen.y, margin, HEIGHT - margin);
-          if (menu && menu.kind === 'build' && menu.buildLayer && scale < 0.9) {
-            centerX = Math.max(WIDTH * 0.7, WIDTH - margin - 4);
-            centerY = HEIGHT / 2;
-          }
-          return {
-            x: centerX,
-            y: centerY,
-            orbitRadius,
-            optionRadius,
-            centerRadius,
-            compactScale: scale
-          };
-        };
+        getMenuCenter = function getMenuCenterV6(menu){ return BUILD_MENU_RUNTIME.getMenuCenter(menu); };
 
-        rebuildMenu = function rebuildMenuV6(menu) {
-          if (!menu || state.phase !== 'build') return null;
-          if (menu.kind === 'build') return makeBuildMenu(menu.anchorX, menu.anchorY, menu.buildLayer || null);
-          if (menu.kind === 'player') return makePlayerMenu();
-          if (menu.kind === 'tower') {
-            const tower = getCurrentTower(menu.targetId);
-            return tower ? makeTowerMenu(tower) : null;
-          }
-          if (menu.kind === 'barrier') {
-            const barrier = state.barriers.find((entry) => entry.id === menu.targetId && entry.hp > 0);
-            return barrier ? makeBarrierMenu(barrier) : null;
-          }
-          return null;
-        };
+        rebuildMenu = function rebuildMenuV6(menu){ return BUILD_MENU_RUNTIME.rebuildMenu(menu); };
 
-        openMenuForContext = function openMenuForContextV6(x, y) {
-          if (state.phase !== 'build') return;
-          const barrier = getBarrierAtPoint(x, y);
-          if (barrier) {
-            state.menu = makeBarrierMenu(barrier);
-            uiDirty = true;
-            return;
-          }
-          const tower = state.towers.find((entry) => distance(x, y, entry.x, entry.y) <= entry.radius + 12);
-          if (tower) {
-            state.menu = makeTowerMenu(tower);
-            uiDirty = true;
-            return;
-          }
-          if (isPointOnPlayer(x, y)) {
-            state.menu = makePlayerMenu();
-            uiDirty = true;
-            return;
-          }
-          if (isPointOnVillage(x, y)) {
-            openTownScreenForCurrentWave();
-            return;
-          }
-          const universityApi = (typeof window !== 'undefined') ? window.__mountedVillageDefenseV65 : null;
-          if (universityApi && typeof universityApi.getUniversityAtPoint === 'function') {
-            const university = universityApi.getUniversityAtPoint(x, y);
-            if (university) {
-              state.v33ResearchOpen = true;
-              state.townOpen = false;
-              closeMenu();
-              uiDirty = true;
-              return;
-            }
-          }
-          const snapped = snapWorldToGrid(x, y);
-          state.menu = makeBuildMenu(snapped.x, snapped.y);
-          if (typeof ensureV13State === 'function') ensureV13State();
-          else if (!state.v13) state.v13 = { version: 'build-menu-fallback', lastDawnAwarded: 0 };
-          uiDirty = true;
-        };
+        openMenuForContext = function openMenuForContextV6(x, y){ return BUILD_MENU_RUNTIME.openMenuForContext(x, y); };
 
-function attemptBarrierAction(barrierId, action) {
-  const barrier = state.barriers.find((entry) => entry.id === barrierId && entry.hp > 0);
-  if (!barrier) return;
-  if (action === 'demolish') {
-    const buildCost = BUILD_COSTS.barrier[barrier.kind] || { wood: 0, stone: 0 };
-    const refund = {
-      wood: Math.max(0, Math.ceil((buildCost.wood || 0) * 0.5) + (barrier.reinforceLevel || 0) * 2),
-      stone: Math.max(0, Math.ceil((buildCost.stone || 0) * 0.5) + (barrier.reinforceLevel || 0) * 2)
-    };
-    state.barriers = state.barriers.filter((entry) => entry.id !== barrier.id);
-    gainResources(refund);
-    createRing(barrier.x, barrier.y, 'rgba(214, 190, 142, 0.48)', 8, 34, 0.24, 3);
-    createFloater(`+${refund.wood}w +${refund.stone}s`, barrier.x, barrier.y - 24, '#f3e2b2', 13);
-    closeMenu();
-    rebuildRuntimeMap(true);
-    logMessage(`${barrier.kind === 'gate' ? 'Gate' : 'Wall'} removed and salvaged.`, 'good');
-    return;
-  }
-  const cost = getBarrierMenuCost(barrier, action);
-  if (!canAfford(cost)) {
-    logMessage(`Need ${costText(cost)} for that defense action.`, 'bad');
-    return;
-  }
-  spendResources(cost);
-  recordPurchase();
-  if (action === 'repair') {
-    barrier.hp = Math.min(barrier.maxHp, barrier.hp + 65);
-    logMessage(`${barrier.kind === 'gate' ? 'Gate' : 'Wall'} repaired.`, 'good');
-  } else {
-    barrier.reinforceLevel = (barrier.reinforceLevel || 0) + 1;
-    barrier.maxHp += 42;
-    barrier.hp = Math.min(barrier.maxHp, barrier.hp + 28);
-    logMessage(`${barrier.kind === 'gate' ? 'Gate' : 'Wall'} fortified.`, 'good');
-  }
-  createRing(barrier.x, barrier.y, 'rgba(196, 182, 159, 0.58)', 8, 34, 0.28, 3);
-  createFloater(action === 'repair' ? 'Repair' : 'Fortify', barrier.x, barrier.y - 24, '#efe6d9', 13);
-  rebuildRuntimeMap(true);
-}
+function attemptBarrierAction(barrierId, action){ return BUILD_MENU_RUNTIME.attemptBarrierAction(barrierId, action); }
 
-        handleMenuSelection = function handleMenuSelectionV6(option) {
-          if (!state.menu || !option) return;
-          if (option.disabled) {
-            if (option.disabledReason) logMessage(option.disabledReason, 'bad');
-            return;
-          }
-          const menu = state.menu;
-          if (menu.kind === 'build') {
-            if (option.key === 'cat_towers') {
-              state.menu = makeBuildMenu(menu.anchorX, menu.anchorY, 'towers');
-              uiDirty = true;
-              return;
-            }
-            if (option.key === 'cat_support') {
-              state.menu = makeBuildMenu(menu.anchorX, menu.anchorY, 'support');
-              uiDirty = true;
-              return;
-            }
-            if (option.key === 'cat_back') {
-              state.menu = makeBuildMenu(menu.anchorX, menu.anchorY, null);
-              uiDirty = true;
-              return;
-            }
-            if (option.key === 'torch') {
-              const api = getTorchBuildApiCurrent();
-              if (api) api.buildTorchAt(menu.anchorX, menu.anchorY);
-              return;
-            }
-            if (option.key === 'university') {
-              const api = getUniversityBuildApiCurrent();
-              if (api) api.buildUniversityAt(menu.anchorX, menu.anchorY);
-              return;
-            }
-            const buildable = typeof BUILDABLES !== 'undefined' && BUILDABLES ? BUILDABLES[option.key] : null;
-            if (buildable && buildable.category === 'barrier') buildBarrierAt(option.key, menu.anchorX, menu.anchorY);
-            else buildTowerAt(option.key, menu.anchorX, menu.anchorY);
-            return;
-          }
-          if (menu.kind === 'player') {
-            attemptPlayerUpgrade(option.key);
-            state.menu = rebuildMenu(menu);
-            return;
-          }
-          if (menu.kind === 'tower') {
-            attemptTowerUpgrade(menu.targetId, option.key);
-            state.menu = rebuildMenu(menu);
-            return;
-          }
-          if (menu.kind === 'barrier') {
-            attemptBarrierAction(menu.targetId, option.key);
-            state.menu = rebuildMenu(menu);
-          }
-        };
+        handleMenuSelection = function handleMenuSelectionV6(option){ return BUILD_MENU_RUNTIME.handleMenuSelection(option); };
 
         function getCurrentBarrier(id) {
           return state.barriers.find((barrier) => barrier.id === id && barrier.hp > 0) || null;
@@ -5516,14 +5090,14 @@ function attemptBarrierAction(barrierId, action) {
           const woodGain = state.jobs.lumberjacks * 9;
           const stoneGain = state.jobs.quarryers * 7;
           const builderRepair = state.jobs.builders * 24;
-          state.food = Math.max(0, state.food + foodGain - foodUpkeep);
-          state.wood += woodGain;
-          state.stone += stoneGain;
+          RESOURCE_RUNTIME.set('food', Math.max(0, state.food + foodGain - foodUpkeep));
+          RESOURCE_RUNTIME.change({wood: woodGain});
+          RESOURCE_RUNTIME.change({stone: stoneGain});
           state.villagerProgress += Math.max(0, foodGain - Math.max(0, foodUpkeep - 2)) * 0.55;
           const growthCost = 26 + state.villagers * 5;
           const housingCap = typeof housingCapacityV66 === 'function' ? housingCapacityV66() : Number.POSITIVE_INFINITY;
           if ((state.villagers || 0) < housingCap && state.food >= growthCost && state.villagerProgress >= 8) {
-            state.food -= growthCost;
+            RESOURCE_RUNTIME.change({food: -(growthCost)});
             state.villagerProgress = Math.max(0, state.villagerProgress - 8);
             state.villagers += 1;
             logMessage('A new villager joins the town.', 'good');
@@ -5564,7 +5138,7 @@ function attemptBarrierAction(barrierId, action) {
           state.score.timeBonus += computeWaveTimeBonus(state.nextWave, blueprint, elapsed);
           state.score.activeWaveTime = 0;
           state.score.endBonusGold += income;
-          state.gold += income;
+          RESOURCE_RUNTIME.change({gold: income});
           state.base.hp = Math.min(state.base.maxHp, state.base.hp + 40 + state.base.wallLevel * 12);
           state.player.alive = true;
           state.player.respawnTimer = 0;
@@ -6949,7 +6523,7 @@ function handleTownClick(screenX, screenY) {
           `;
         };
 
-        canvas.addEventListener('click', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'click', (event) => {
           updatePointerFromEvent(event);
           if (state.townOpen) {
             if (handleTownClick(pointer.screenX, pointer.screenY)) {
@@ -6970,7 +6544,7 @@ function handleTownClick(screenX, screenY) {
           }
         }, true);
 
-        canvas.addEventListener('contextmenu', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'contextmenu', (event) => {
           if (state.townOpen) {
             state.townOpen = false;
             uiDirty = true;
@@ -6979,7 +6553,7 @@ function handleTownClick(screenX, screenY) {
           }
         }, true);
 
-        window.addEventListener('keydown', (event) => {
+        INPUT_RUNTIME.listen(window, 'keydown', (event) => {
           const key = event.key.toLowerCase();
           if (state.townOpen) {
             if (key === 'escape' || key === 't') {
@@ -7701,14 +7275,14 @@ function handleTownClick(screenX, screenY) {
           const woodGain = state.jobs.lumberjacks * ECONOMY_TUNING.woodPerLumberjack;
           const stoneGain = state.jobs.quarryers * ECONOMY_TUNING.stonePerQuarryer;
           const builderRepair = state.jobs.builders * ECONOMY_TUNING.barrierRepairPerBuilder;
-          state.food = Math.max(0, state.food + foodGain - foodUpkeep);
-          state.wood += woodGain;
-          state.stone += stoneGain;
+          RESOURCE_RUNTIME.set('food', Math.max(0, state.food + foodGain - foodUpkeep));
+          RESOURCE_RUNTIME.change({wood: woodGain});
+          RESOURCE_RUNTIME.change({stone: stoneGain});
           state.villagerProgress += Math.max(0, foodGain - Math.max(0, foodUpkeep - 2)) * ECONOMY_TUNING.growthFactor;
           const growthCost = 26 + state.villagers * 5;
           const housingCap = typeof housingCapacityV66 === 'function' ? housingCapacityV66() : Number.POSITIVE_INFINITY;
           if ((state.villagers || 0) < housingCap && state.food >= growthCost && state.villagerProgress >= 8) {
-            state.food -= growthCost;
+            RESOURCE_RUNTIME.change({food: -(growthCost)});
             state.villagerProgress = Math.max(0, state.villagerProgress - 8);
             state.villagers += 1;
             logMessage('A new villager joins the town.', 'good');
@@ -7739,7 +7313,7 @@ function handleTownClick(screenX, screenY) {
           state.score.timeBonus += computeWaveTimeBonus(state.nextWave, blueprint, elapsed);
           state.score.activeWaveTime = 0;
           state.score.endBonusGold += income;
-          state.gold += income;
+          RESOURCE_RUNTIME.change({gold: income});
           state.base.hp = Math.min(state.base.maxHp, state.base.hp + 40 + state.base.wallLevel * 12);
           state.player.alive = true;
           state.player.respawnTimer = 0;
@@ -8244,9 +7818,9 @@ function handleTownClick(screenX, screenY) {
           const woodGain = state.jobs.lumberjacks * ECONOMY_TUNING.woodPerLumberjack;
           const stoneGain = state.jobs.quarryers * ECONOMY_TUNING.stonePerQuarryer;
           const builderRepair = state.jobs.builders * ECONOMY_TUNING.barrierRepairPerBuilder;
-          state.food = Math.max(0, state.food + foodGain - foodUpkeep);
-          state.wood += woodGain;
-          state.stone += stoneGain;
+          RESOURCE_RUNTIME.set('food', Math.max(0, state.food + foodGain - foodUpkeep));
+          RESOURCE_RUNTIME.change({wood: woodGain});
+          RESOURCE_RUNTIME.change({stone: stoneGain});
           state.villagerProgress += Math.max(0, foodGain - Math.max(0, foodUpkeep - 2)) * ECONOMY_TUNING.growthFactor;
           let villagersGained = 0;
           let loopGuard = 0;
@@ -8254,7 +7828,7 @@ function handleTownClick(screenX, screenY) {
           while (loopGuard < 8 && (state.villagers || 0) < housingCap) {
             const growthCost = 26 + state.villagers * 5;
             if (state.food < growthCost || state.villagerProgress < 8) break;
-            state.food -= growthCost;
+            RESOURCE_RUNTIME.change({food: -(growthCost)});
             state.villagerProgress = Math.max(0, state.villagerProgress - 8);
             state.villagers += 1;
             villagersGained += 1;
@@ -8712,7 +8286,7 @@ function handleTownClick(screenX, screenY) {
           return rect && px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h;
         }
 
-        canvas.addEventListener('click', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'click', (event) => {
           updatePointerFromEvent(event);
           if (state.phase === 'mapselect') {
             const mapSelectHandler = (typeof handleMapSelectClick === 'function')
@@ -8740,7 +8314,7 @@ function handleTownClick(screenX, screenY) {
           }
         }, true);
 
-        window.addEventListener('keydown', (event) => {
+        INPUT_RUNTIME.listen(window, 'keydown', (event) => {
           const key = event.key.toLowerCase();
           if (state.phase === 'mapselect') {
             if (key === 'escape') {
@@ -8885,14 +8459,14 @@ function handleTownClick(screenX, screenY) {
           const woodGain = state.jobs.lumberjacks * ECONOMY_TUNING.woodPerLumberjack;
           const stoneGain = state.jobs.quarryers * ECONOMY_TUNING.stonePerQuarryer;
           const builderRepair = state.jobs.builders * ECONOMY_TUNING.barrierRepairPerBuilder;
-          state.food = Math.max(0, state.food + foodGain - foodUpkeep);
-          state.wood += woodGain;
-          state.stone += stoneGain;
+          RESOURCE_RUNTIME.set('food', Math.max(0, state.food + foodGain - foodUpkeep));
+          RESOURCE_RUNTIME.change({wood: woodGain});
+          RESOURCE_RUNTIME.change({stone: stoneGain});
           state.villagerProgress = 0;
           let villagersGained = 0;
           if (state.food >= 60) {
             villagersGained = Math.floor(state.food / 60);
-            state.food -= villagersGained * 60;
+            RESOURCE_RUNTIME.change({food: -(villagersGained * 60)});
             state.villagers += villagersGained;
           }
           let repairPool = builderRepair;
@@ -9388,6 +8962,7 @@ function handleTownClick(screenX, screenY) {
       });
 
       const PLACEMENT_RUNTIME = window.TowerDefensePlacement.createPlacement({
+        resources: RESOURCE_RUNTIME,
         getState: () => state, gridSize: GRID_SIZE, worldWidth: WORLD_WIDTH, worldHeight: WORLD_HEIGHT,
         getBuildables: () => BUILDABLES, towerTypes: TOWER_TYPES,
         isTerrainBlocked: (col, row) => CORE_RUNTIME_V6.naturalUnitGrid()[row]?.[col] ?? true,
@@ -9989,7 +9564,7 @@ function handleTownClick(screenX, screenY) {
             return;
           }
           state.researchPoints -= 1;
-          state.gold -= def.gold;
+          RESOURCE_RUNTIME.change({gold: -(def.gold)});
           state.research[key] = true;
           if (key === 'fletching') {
             state.base.workshopLevel += 1;
@@ -10000,9 +9575,9 @@ function handleTownClick(screenX, screenY) {
             state.base.hp += 140;
             state.base.wallLevel += 1;
           } else if (key === 'logistics') {
-            state.wood += 40;
-            state.stone += 35;
-            state.food += 25;
+            RESOURCE_RUNTIME.change({wood: 40});
+            RESOURCE_RUNTIME.change({stone: 35});
+            RESOURCE_RUNTIME.change({food: 25});
           }
           createBanner(`${def.label} researched`, 'rgba(121, 201, 140, 0.55)');
           logMessage(`${def.label} unlocked.`, 'good');
@@ -10153,7 +9728,7 @@ function handleTownClick(screenX, screenY) {
           const def = PLAYER_UPGRADES.find((entry) => entry.key === key);
           const cost = getPlayerUpgradeCost(key);
           if (!def || state.gold < cost) return logMessage(`Need ${cost} gold for that knight upgrade.`, 'bad');
-          state.gold -= cost;
+          RESOURCE_RUNTIME.change({gold: -(cost)});
           recordPurchase();
           def.apply(state);
           createRing(state.player.x, state.player.y, 'rgba(208, 225, 240, 0.58)', 12, 48, 0.34, 3);
@@ -10171,7 +9746,7 @@ function handleTownClick(screenX, screenY) {
           const cost = getVillageUpgradeCost(key);
           if (!def || state.gold < cost) return logMessage(`Need ${cost} gold for that village upgrade.`, 'bad');
           if (key === 'repair' && state.base.hp >= state.base.maxHp) return logMessage('The village is already fully repaired.', 'bad');
-          state.gold -= cost;
+          RESOURCE_RUNTIME.change({gold: -(cost)});
           recordPurchase();
           def.apply(state);
           createRing(state.base.x, state.base.y, 'rgba(240, 205, 115, 0.5)', 36, 112, 0.36, 3);
@@ -10191,8 +9766,8 @@ function handleTownClick(screenX, screenY) {
               stone: Math.max(0, Math.ceil((buildCost.stone || 0) * 0.5))
             };
             state.towers = state.towers.filter((entry) => entry.id !== tower.id);
-            state.wood += refund.wood;
-            state.stone += refund.stone;
+            RESOURCE_RUNTIME.change({wood: refund.wood});
+            RESOURCE_RUNTIME.change({stone: refund.stone});
             createRing(tower.x, tower.y, 'rgba(214, 190, 142, 0.46)', 8, 36, 0.28, 3);
             createFloater(`+${refund.wood}w +${refund.stone}s`, tower.x, tower.y - 28, '#f3e2b2', 13);
             playSfx('build');
@@ -10206,7 +9781,7 @@ function handleTownClick(screenX, screenY) {
           if (level >= V16.caps.tower) return logMessage('That tower upgrade is already maxed.', 'bad');
           const cost = getTowerUpgradeCost(tower, key);
           if (state.gold < cost) return logMessage(`Need ${cost} gold for that tower upgrade.`, 'bad');
-          state.gold -= cost;
+          RESOURCE_RUNTIME.change({gold: -(cost)});
           recordPurchase();
           tower.upgrades[key] += 1;
           tower.flash = 1.2;
@@ -10352,8 +9927,8 @@ function handleTownClick(screenX, screenY) {
             '</div></div>'
           ].join('');
           board.appendChild(overlay);
-          document.getElementById('abilityRallyBtn').addEventListener('click', () => activateHeroAbilityV13('rally'));
-          document.getElementById('abilitySlowBtn').addEventListener('click', () => activateHeroAbilityV13('slow'));
+          INPUT_RUNTIME.listen(document.getElementById('abilityRallyBtn'), 'click', () => activateHeroAbilityV13('rally'));
+          INPUT_RUNTIME.listen(document.getElementById('abilitySlowBtn'), 'click', () => activateHeroAbilityV13('slow'));
         }
 
         function abilityLabelV13(ability) {
@@ -10383,7 +9958,7 @@ function handleTownClick(screenX, screenY) {
           }
         });
 
-        window.addEventListener('keydown', (event) => {
+        INPUT_RUNTIME.listen(window, 'keydown', (event) => {
           const key = event.key.toLowerCase();
           if (key === 'q') activateHeroAbilityV13('rally');
           if (key === 'e') activateHeroAbilityV13('slow');
@@ -10664,7 +10239,7 @@ function handleTownClick(screenX, screenY) {
           ctx.restore();
         };
 
-        window.addEventListener('keydown', (event) => {
+        INPUT_RUNTIME.listen(window, 'keydown', (event) => {
           if (state.phase !== 'townPlacement') return;
           const key = event.key.toLowerCase();
           if (key === 'enter' || key === ' ') {
@@ -11514,23 +11089,9 @@ function handleTownClick(screenX, screenY) {
           return parts.join(' + ') || 'free';
         }
 
-        function canAffordV33(costs) {
-          return (!costs.gold || state.gold >= costs.gold)
-            && (!costs.wood || state.wood >= costs.wood)
-            && (!costs.stone || state.stone >= costs.stone)
-            && (!costs.food || state.food >= costs.food)
-            && (!costs.research || (state.researchResource || 0) >= costs.research);
-        }
+        function canAffordV33(costs) { return RESOURCE_RUNTIME.canAfford(costs); }
 
-        function spendV33(costs) {
-          if (!canAffordV33(costs)) return false;
-          if (costs.gold) state.gold -= costs.gold;
-          if (costs.wood) state.wood -= costs.wood;
-          if (costs.stone) state.stone -= costs.stone;
-          if (costs.food) state.food -= costs.food;
-          if (costs.research) state.researchResource -= costs.research;
-          return true;
-        }
+        function spendV33(costs) { return RESOURCE_RUNTIME.spend(costs); }
 
         function ensureStateV33() {
           if (!state) return;
@@ -11539,7 +11100,7 @@ function handleTownClick(screenX, screenY) {
             if (!Number.isFinite(state.jobs[key])) state.jobs[key] = 0;
           });
           if (!Array.isArray(state.torches)) state.torches = [];
-          if (typeof state.researchResource !== 'number') state.researchResource = Math.max(0, state.researchPoints || 0);
+          if (typeof state.researchResource !== 'number') RESOURCE_RUNTIME.set('researchResource', Math.max(0, state.researchPoints || 0));
           if (!state.research || typeof state.research !== 'object') state.research = {};
           Object.keys(V33.researchCatalog).forEach((key) => {
             if (typeof state.research[key] !== 'boolean') state.research[key] = false;
@@ -11926,23 +11487,12 @@ function handleTownClick(screenX, screenY) {
           uiDirty = true;
         }
 
-        function torchBuildOptionV33(x, y) {
-          ensureStateV33();
-          const check = canPlaceTorchAt(x, y);
-          const affordable = canAffordV33(V33.torchCost);
-          return {
-            key: 'torch',
-            label: 'Torch',
-            cost: costTextV33(V33.torchCost),
-            costs: { ...V33.torchCost },
-            detail: `Light source. Costs ${costTextV33(V33.torchCost)}. Enemies can destroy it.`,
-            disabled: !check.ok || !affordable,
-            disabledReason: !affordable ? `Need ${costTextV33(V33.torchCost)}.` : check.reason,
-            accent: '#ffb04a',
-            tag: 'light',
-            buildCategory: 'support'
-          };
-        }
+        const torchMenusV93 = window.TowerDefenseBuildMenu.createTorchMenus({
+          ensureState: () => ensureStateV33(), inspect: (...a) => canPlaceTorchAt(...a),
+          canAfford: (...a) => canAffordV33(...a), costText: (...a) => costTextV33(...a), config: V33
+        });
+
+        function torchBuildOptionV33(x, y) { return torchMenusV93.buildOption(x, y); }
 
         function damageTorchV33(torch, amount, hitInfo = {}) {
           if (!torch || torch.hp <= 0) return;
@@ -12112,9 +11662,9 @@ function handleTownClick(screenX, screenY) {
             state.base.hp = Math.min(state.base.maxHp, state.base.hp + 120);
             state.base.wallLevel = Math.max(state.base.wallLevel || 0, (state.base.wallLevel || 0) + 1);
           } else if (key === 'logistics') {
-            state.wood += 36;
-            state.stone += 28;
-            state.food += 24;
+            RESOURCE_RUNTIME.change({wood: 36});
+            RESOURCE_RUNTIME.change({stone: 28});
+            RESOURCE_RUNTIME.change({food: 24});
           }
           createBanner(`${def.label} researched`, 'rgba(121, 201, 140, 0.55)');
           logMessage(`${def.label} researched using stored research.`, 'good');
@@ -12293,7 +11843,7 @@ function handleTownClick(screenX, screenY) {
             logMessage(`Need ${def.gold} gold to recruit ${def.label}.`, 'bad');
             return;
           }
-          state.gold -= def.gold;
+          RESOURCE_RUNTIME.change({gold: -(def.gold)});
           state.villagers = Math.max(0, (state.villagers || 0) - 1);
           recordPurchase();
           if (!Array.isArray(state.supportUnits)) state.supportUnits = [];
@@ -12455,157 +12005,37 @@ function handleTownClick(screenX, screenY) {
           state.v33ResearchOpen = false;
         }
 
-        function handleTownClickV33(screenX, screenY) {
-          if (!state.townOpen || state.phase !== 'build') return false;
-          const layout = getTownLayoutV33();
-          const buttons = state.v33.ui.townButtons || {};
-          if (pointInRectV33(screenX, screenY, layout.close)) {
-            state.townOpen = false;
-            state.v33ResearchOpen = false;
-            if (idleVillagersV33() > 0) logMessage(`${idleVillagersV33()} villagers are idle. Assign them before previewing the wave.`, 'bad');
-            uiDirty = true;
-            return true;
-          }
-          if (pointInRectV33(screenX, screenY, layout.researchBtn)) {
-            state.v33ResearchOpen = true;
-            uiDirty = true;
-            return true;
-          }
-          for (const row of layout.jobRows) {
-            if (pointInRectV33(screenX, screenY, row.minus)) { adjustJobV33(row.key, -1); return true; }
-            if (pointInRectV33(screenX, screenY, row.plus)) { adjustJobV33(row.key, 1); return true; }
-          }
-          for (const button of layout.hireButtons) {
-            if (pointInRectV33(screenX, screenY, button.rect)) { hireSupportV33(button.key); return true; }
-          }
-          for (const button of layout.upgradeButtons) {
-            if (button.info && pointInRectV33(screenX, screenY, button.info)) { return true; }
-            if (pointInRectV33(screenX, screenY, button.rect)) {
-              const supportApi = (typeof window !== 'undefined' && window.__mountedVillageDefenseV69 && typeof window.__mountedVillageDefenseV69.hasSupportBuilding === 'function')
-                ? window.__mountedVillageDefenseV69
-                : null;
-              if (button.key === 'archers' && supportApi && !supportApi.hasSupportBuilding('archeryRange')) {
-                if (typeof window.showTownNoticeV74 === 'function') window.showTownNoticeV74('requires archery range', 3);
-                logMessage('Build an Archery range before the townsfolk take up the watch.', 'bad');
-                return true;
-              }
-              attemptVillageUpgrade(button.key);
-              return true;
-            }
-          }
-          const inside = screenX >= layout.panelX && screenX <= layout.panelX + layout.panelW && screenY >= layout.panelY && screenY <= layout.panelY + layout.panelH;
-          if (!inside) {
-            state.townOpen = false;
-            state.v33ResearchOpen = false;
-            if (idleVillagersV33() > 0) logMessage(`${idleVillagersV33()} villagers are idle.`, 'bad');
-            uiDirty = true;
-          }
-          return true;
-        }
-
-        function handleResearchClickV33(screenX, screenY) {
-          if (!state.v33ResearchOpen) return false;
-          const buttons = state.v33.ui.researchButtons || [];
-          for (const btn of buttons) {
-            if (!pointInRectV33(screenX, screenY, btn)) continue;
-            if (btn.key === 'close') state.v33ResearchOpen = false;
-            else applyResearchV33(btn.key);
-            uiDirty = true;
-            return true;
-          }
-          return true;
-        }
-
-        function handleIdlePromptClickV33(screenX, screenY) {
-          if (!state.v33IdlePrompt) return false;
-          const buttons = (state.v33 && state.v33.ui && state.v33.ui.idleButtons) || {};
-          if (pointInRectV33(screenX, screenY, buttons.back)) {
-            state.v33IdlePrompt = false;
-            requestTownV33();
-            return true;
-          }
-          if (pointInRectV33(screenX, screenY, buttons.cont)) {
-            state.v33IdleConfirmedWave = state.nextWave;
-            state.v33IdlePrompt = false;
-            requestWavePreviewV33(true);
-            return true;
-          }
-          return true;
-        }
-
-        window.addEventListener('click', (event) => {
-          if (!event.target || event.target !== canvas) return;
-          const lastSyntheticTapV62 = window.__mvLastSyntheticCanvasTapV62;
-          updatePointerFromEvent(event);
-          ensureStateV33();
-          if (lastSyntheticTapV62 && event.isTrusted && !event.__mvSyntheticTapV62) {
-            const tNowV62 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-            const dxV62 = (event.clientX || 0) - lastSyntheticTapV62.x;
-            const dyV62 = (event.clientY || 0) - lastSyntheticTapV62.y;
-            if (tNowV62 - lastSyntheticTapV62.t < 900 && Math.hypot(dxV62, dyV62) < 32) {
-              const buttonsV63 = (state && state.v33 && state.v33.ui && Array.isArray(state.v33.ui.actionButtons)) ? state.v33.ui.actionButtons : [];
-              const hitsActionV63 = buttonsV63.some((btn) => btn && btn.rect && pointInRectV33(pointer.screenX, pointer.screenY, btn.rect));
-              const hitsTownLayerV63 = !!(state && (state.townOpen || state.v33ResearchOpen || state.v33IdlePrompt || state.phase === 'briefing' || state.phase === 'townPlacement'));
-              if (hitsActionV63 || hitsTownLayerV63) {
-                event.stopImmediatePropagation();
-                event.preventDefault();
-                return;
-              }
-            }
-          }
-          if (handleResearchClickV33(pointer.screenX, pointer.screenY) || handleIdlePromptClickV33(pointer.screenX, pointer.screenY) || handleTownClickV33(pointer.screenX, pointer.screenY)) {
-            event.stopImmediatePropagation();
-            event.preventDefault();
-            return;
-          }
-          for (const btn of getActionButtonsV33()) {
-            if (!pointInRectV33(pointer.screenX, pointer.screenY, btn.rect)) continue;
-            if (btn.key === 'town') {
-              if (window.__mountedVillageDefenseV65 && typeof window.__mountedVillageDefenseV65.isTownOpenSuppressed === 'function' && window.__mountedVillageDefenseV65.isTownOpenSuppressed()) {
-                event.stopImmediatePropagation();
-                event.preventDefault();
-                return;
-              }
-              requestTownV33();
-            }
-            else if (btn.key === 'preview') requestWavePreviewV33(false);
-            else if (btn.key === 'begin') beginWaveFromBriefing();
-            else if (btn.key === 'summary' && typeof dismissRaidSummary === 'function') dismissRaidSummary();
-            else if (btn.key === 'restart') resetGame();
-            event.stopImmediatePropagation();
-            event.preventDefault();
-            return;
-          }
-          const mini = minimapLayoutV33();
-          if (state.phase !== 'start' && state.phase !== 'mapselect' && !state.townOpen && (pointInRectV33(pointer.screenX, pointer.screenY, mini.toggle) || (state.minimapCollapsed && pointInRectV33(pointer.screenX, pointer.screenY, mini)))) {
-            state.minimapCollapsed = !state.minimapCollapsed;
-            uiDirty = true;
-            event.stopPropagation();
-            event.preventDefault();
-          }
-        }, true);
-
-        window.addEventListener('keydown', (event) => {
-          const key = event.key.toLowerCase();
-          if (state.v33IdlePrompt && (key === 'escape')) {
-            state.v33IdlePrompt = false;
-            requestTownV33();
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            return;
-          }
-          if (state.v33ResearchOpen && (key === 'escape' || key === 't')) {
-            state.v33ResearchOpen = false;
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            return;
-          }
-          if (state.phase === 'build' && key === ' ') {
-            requestWavePreviewV33(false);
-            event.preventDefault();
-            event.stopImmediatePropagation();
-          }
-        }, true);
+        const townInputV93 = INPUT_RUNTIME.createTownInteractionController({
+          getTownLayout: (...args) => getTownLayoutV33(...args),
+          pointInRect: pointInRectV33,
+          idleVillagers: (...args) => idleVillagersV33(...args),
+          logMessage,
+          markDirty: () => { uiDirty = true; },
+          adjustJob: (...args) => adjustJobV33(...args),
+          hireSupport: (...args) => hireSupportV33(...args),
+          attemptVillageUpgrade: (...args) => attemptVillageUpgrade(...args),
+          getSupportApi: () => (window.__mountedVillageDefenseV69 &&
+            typeof window.__mountedVillageDefenseV69.hasSupportBuilding === 'function')
+            ? window.__mountedVillageDefenseV69 : null,
+          showTownNotice: (...args) => {
+            if (typeof window.showTownNoticeV74 === 'function') window.showTownNoticeV74(...args);
+          },
+          applyResearch: (...args) => applyResearchV33(...args),
+          requestTown: (...args) => requestTownV33(...args),
+          requestWavePreview: (...args) => requestWavePreviewV33(...args),
+          getLastSyntheticTap: () => window.__mvLastSyntheticCanvasTapV62,
+          ensureState: (...args) => ensureStateV33(...args),
+          now: () => (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(),
+          getActionButtons: (...args) => getActionButtonsV33(...args),
+          isTownOpenSuppressed: () => !!(window.__mountedVillageDefenseV65 &&
+            typeof window.__mountedVillageDefenseV65.isTownOpenSuppressed === 'function' &&
+            window.__mountedVillageDefenseV65.isTownOpenSuppressed()),
+          beginWaveFromBriefing: (...args) => beginWaveFromBriefing(...args),
+          dismissRaidSummary: (typeof dismissRaidSummary === 'function') ? (...args) => dismissRaidSummary(...args) : null,
+          resetGame: (...args) => resetGame(...args),
+          minimapLayout: (...args) => minimapLayoutV33(...args)
+        });
+        townInputV93.install();
 
         function makeEndlessWaveV33(index) {
           const waveNumber = index + 1;
@@ -12739,7 +12169,7 @@ function handleTownClick(screenX, screenY) {
           post: function finishWaveV33Post() {
             ensureStateV33();
             if (finishWaveResearchGainV33 > 0) {
-              state.researchResource += finishWaveResearchGainV33;
+              RESOURCE_RUNTIME.change({researchResource: finishWaveResearchGainV33});
               logMessage(`Researchers produced ${finishWaveResearchGainV33} research.`, 'good');
             }
             state.researchPoints = 0;
@@ -13156,7 +12586,7 @@ function handleTownClick(screenX, screenY) {
       // === v41 persistent survival high-score board ===
       (function applyPersistentHighScoresV41() {
         const V41 = {
-          storageKey: 'mountedVillageDefenseSurvivalHighScoresV41',
+          storageKey: STORAGE_KEYS.survivalScores,
           maxEntries: 10,
           maxNameLength: 10
         };
@@ -13182,7 +12612,7 @@ function handleTownClick(screenX, screenY) {
 
         function loadHighScoresV41() {
           try {
-            const raw = localStorage.getItem(V41.storageKey);
+            const raw = STORAGE_RUNTIME.getItem(V41.storageKey);
             const parsed = raw ? JSON.parse(raw) : [];
             if (!Array.isArray(parsed)) return [];
             return parsed
@@ -13212,7 +12642,7 @@ function handleTownClick(screenX, screenY) {
               .filter((entry) => entry.wave > 0)
               .sort((a, b) => (b.wave - a.wave) || (b.date - a.date))
               .slice(0, V41.maxEntries);
-            localStorage.setItem(V41.storageKey, JSON.stringify(clean));
+            STORAGE_RUNTIME.setItem(V41.storageKey, JSON.stringify(clean));
             return clean;
           } catch (error) {
             return entries || [];
@@ -13475,7 +12905,7 @@ function handleTownClick(screenX, screenY) {
           }
         });
 
-        window.addEventListener('keydown', (event) => {
+        INPUT_RUNTIME.listen(window, 'keydown', (event) => {
           if (!state || (state.phase !== 'defeat' && state.phase !== 'victory')) return;
           ensureResultEntryV41();
           if (!state.v41Result || state.v41Result.saved) {
@@ -13508,7 +12938,7 @@ function handleTownClick(screenX, screenY) {
           }
         }, true);
 
-        window.addEventListener('click', (event) => {
+        INPUT_RUNTIME.listen(window, 'click', (event) => {
           if (!event.target || event.target !== canvas) return;
           if (!state || (state.phase !== 'defeat' && state.phase !== 'victory')) return;
           updatePointerFromEvent(event);
@@ -14057,7 +13487,7 @@ function handleTownClick(screenX, screenY) {
 
         ensureDomV44();
 
-        canvas.addEventListener('pointerdown', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'pointerdown', (event) => {
           if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
           if (joystick.pointerId !== null) return;
           if (!eventInsideCanvasV44(event)) return;
@@ -14076,7 +13506,7 @@ function handleTownClick(screenX, screenY) {
           event.preventDefault();
         }, { passive: false, capture: true });
 
-        canvas.addEventListener('pointermove', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'pointermove', (event) => {
           if (event.pointerId !== joystick.pointerId) return;
           joystick.clientX = event.clientX;
           joystick.clientY = event.clientY;
@@ -14101,26 +13531,26 @@ function handleTownClick(screenX, screenY) {
           if (wasTap) synthesizeCanvasClickV44(event);
         }
 
-        canvas.addEventListener('pointerup', (event) => finishPointerV44(event, false), { passive: false, capture: true });
-        canvas.addEventListener('pointercancel', (event) => finishPointerV44(event, true), { passive: false, capture: true });
-        document.addEventListener('pointerup', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'pointerup', (event) => finishPointerV44(event, false), { passive: false, capture: true });
+        INPUT_RUNTIME.listen(canvas, 'pointercancel', (event) => finishPointerV44(event, true), { passive: false, capture: true });
+        INPUT_RUNTIME.listen(document, 'pointerup', (event) => {
           if (event.pointerId === joystick.pointerId) finishPointerV44(event, false);
         }, { passive: false, capture: true });
-        document.addEventListener('pointercancel', (event) => {
+        INPUT_RUNTIME.listen(document, 'pointercancel', (event) => {
           if (event.pointerId === joystick.pointerId) finishPointerV44(event, true);
         }, { passive: false, capture: true });
-        window.addEventListener('pointerdown', (event) => {
+        INPUT_RUNTIME.listen(window, 'pointerdown', (event) => {
           if ((event.pointerType !== 'touch' && event.pointerType !== 'pen') || event.target !== canvas) return;
           if (joystick.pointerId === null || event.pointerId === joystick.pointerId) return;
           const age = Math.max(0, performance.now() - (joystick.startedAt || 0));
           if (!joystick.active || age > 1200) resetJoystickV44();
         }, true);
-        window.addEventListener('blur', resetJoystickV44);
-        window.addEventListener('pagehide', resetJoystickV44);
-        document.addEventListener('visibilitychange', () => { if (document.hidden) resetJoystickV44(); });
+        INPUT_RUNTIME.listen(window, 'blur', resetJoystickV44);
+        INPUT_RUNTIME.listen(window, 'pagehide', resetJoystickV44);
+        INPUT_RUNTIME.listen(document, 'visibilitychange', () => { if (document.hidden) resetJoystickV44(); });
 
         // Prevent stuck mobile movement if a hardware keyboard keyup is missed after touch use.
-        window.addEventListener('keyup', (event) => {
+        INPUT_RUNTIME.listen(window, 'keyup', (event) => {
           const key = event.key.toLowerCase();
           if (MOBILE_KEY_MAP.includes(key) && mobileMoveKeys.has(key)) mobileMoveKeys.delete(key);
         });
@@ -14305,10 +13735,10 @@ function handleTownClick(screenX, screenY) {
           ui.canvasTip.textContent = 'WASD moves. Click empty ground to build. Right-click or tap the center of a radial menu to close it.';
         }
 
-        window.addEventListener('resize', refreshViewportV47, { passive: true });
-        window.addEventListener('orientationchange', () => window.setTimeout(refreshViewportV47, 160), { passive: true });
+        INPUT_RUNTIME.listen(window, 'resize', refreshViewportV47, { passive: true });
+        INPUT_RUNTIME.listen(window, 'orientationchange', () => window.setTimeout(refreshViewportV47, 160), { passive: true });
         if (window.visualViewport) {
-          window.visualViewport.addEventListener('resize', refreshViewportV47, { passive: true });
+          INPUT_RUNTIME.listen(window.visualViewport, 'resize', refreshViewportV47, { passive: true });
         }
         addCssV47();
         refreshViewportV47();
@@ -14368,7 +13798,7 @@ function handleTownClick(screenX, screenY) {
         }
 
         // Document-level capture runs before canvas listeners, including older radial handlers.
-        document.addEventListener('pointerdown', (event) => {
+        INPUT_RUNTIME.listen(document, 'pointerdown', (event) => {
           if (!isCanvasEventV48(event)) return;
           if (!state || state.phase !== 'build' || !state.menu) return;
           if (isInsideCenterCloseV48(event)) {
@@ -14387,7 +13817,7 @@ function handleTownClick(screenX, screenY) {
           }
         }, true);
 
-        document.addEventListener('pointerup', (event) => {
+        INPUT_RUNTIME.listen(document, 'pointerup', (event) => {
           if (!isCanvasEventV48(event)) return;
           if (!state || state.phase !== 'build' || !state.menu || !centerPointerDownV48) return;
           if (event.pointerId !== centerPointerDownV48.pointerId) return;
@@ -14396,7 +13826,7 @@ function handleTownClick(screenX, screenY) {
           centerPointerDownV48 = null;
         }, true);
 
-        document.addEventListener('click', (event) => {
+        INPUT_RUNTIME.listen(document, 'click', (event) => {
           if (!isCanvasEventV48(event)) return;
           if (shouldSuppressFollowupClickV48(event)) {
             event.preventDefault();
@@ -14534,9 +13964,9 @@ function handleTownClick(screenX, screenY) {
 
         addCssV49();
         refreshV49();
-        window.addEventListener('resize', refreshV49, { passive: true });
-        window.addEventListener('orientationchange', () => window.setTimeout(refreshV49, 180), { passive: true });
-        if (window.visualViewport) window.visualViewport.addEventListener('resize', refreshV49, { passive: true });
+        INPUT_RUNTIME.listen(window, 'resize', refreshV49, { passive: true });
+        INPUT_RUNTIME.listen(window, 'orientationchange', () => window.setTimeout(refreshV49, 180), { passive: true });
+        if (window.visualViewport) INPUT_RUNTIME.listen(window.visualViewport, 'resize', refreshV49, { passive: true });
       })();
 
       // === v50 phone aspect, fullscreen, and town readability patch ===
@@ -14630,7 +14060,7 @@ function handleTownClick(screenX, screenY) {
           btn.id = 'v50FullscreenToggle';
           btn.type = 'button';
           btn.textContent = 'Full screen';
-          btn.addEventListener('click', (event) => {
+          INPUT_RUNTIME.listen(btn, 'click', (event) => {
             event.preventDefault();
             event.stopPropagation();
             if (isFullscreenV50()) exitFullscreenV50();
@@ -14642,16 +14072,16 @@ function handleTownClick(screenX, screenY) {
         function firstGestureV50() {
           requestFullscreenV50();
           setTimeout(updateButtonV50, 120);
-          window.removeEventListener('pointerdown', firstGestureV50, true);
-          window.removeEventListener('touchstart', firstGestureV50, true);
+          INPUT_RUNTIME.unlisten(window, 'pointerdown', firstGestureV50, true);
+          INPUT_RUNTIME.unlisten(window, 'touchstart', firstGestureV50, true);
         }
         addCssV50();
         installButtonV50();
-        document.addEventListener('fullscreenchange', updateButtonV50);
-        document.addEventListener('webkitfullscreenchange', updateButtonV50);
-        window.addEventListener('pointerdown', firstGestureV50, true);
-        window.addEventListener('touchstart', firstGestureV50, true);
-        window.addEventListener('resize', () => { pointer.inside = false; if (typeof syncPointerWorld === 'function') syncPointerWorld(); }, { passive: true });
+        INPUT_RUNTIME.listen(document, 'fullscreenchange', updateButtonV50);
+        INPUT_RUNTIME.listen(document, 'webkitfullscreenchange', updateButtonV50);
+        INPUT_RUNTIME.listen(window, 'pointerdown', firstGestureV50, true);
+        INPUT_RUNTIME.listen(window, 'touchstart', firstGestureV50, true);
+        INPUT_RUNTIME.listen(window, 'resize', () => { pointer.inside = false; if (typeof syncPointerWorld === 'function') syncPointerWorld(); }, { passive: true });
       })();
 
       // === v59: start screen fixed inside the main game scope ===
@@ -14907,81 +14337,14 @@ function handleTownClick(screenX, screenY) {
       // made Preview wave immediately begin the wave, and made Town sometimes open
       // Research. Keep the working handlers, but debounce the dangerous second click.
       (function applyV61InputDebounce() {
-        const PREVIEW_GUARD_MS = 1100;
-        const TOWN_GUARD_MS = 1100;
-        let lastPreviewOpenedAtV61 = 0;
-        let lastTownOpenedAtV61 = 0;
-
-        function nowV61() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
-        function inRectV61(p, r) { return !!p && !!r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; }
-        function canvasPointV61(event) {
-          const rect = canvas.getBoundingClientRect();
-          return {
-            x: (event.clientX - rect.left) * (canvas.width / Math.max(1, rect.width)),
-            y: (event.clientY - rect.top) * (canvas.height / Math.max(1, rect.height))
-          };
-        }
-        function currentActionButtonV61(key, point) {
-          const list = (state && state.v33 && state.v33.ui && Array.isArray(state.v33.ui.actionButtons)) ? state.v33.ui.actionButtons : [];
-          return list.find((btn) => btn && btn.key === key && inRectV61(point, btn.rect));
-        }
-
-        const startWaveBaseV61 = startWave;
-        startWave = function startWaveV61() {
-          const t = nowV61();
-          if (state.phase === 'build') lastPreviewOpenedAtV61 = t;
-          if (state.phase === 'briefing' && t - lastPreviewOpenedAtV61 < PREVIEW_GUARD_MS) {
-            uiDirty = true;
-            return;
-          }
-          return startWaveBaseV61.apply(this, arguments);
-        };
-
-        const beginWaveFromBriefingBaseV61 = beginWaveFromBriefing;
-        beginWaveFromBriefing = function beginWaveFromBriefingV61() {
-          if (state.phase === 'briefing' && nowV61() - lastPreviewOpenedAtV61 < PREVIEW_GUARD_MS) {
-            uiDirty = true;
-            return;
-          }
-          return beginWaveFromBriefingBaseV61.apply(this, arguments);
-        };
-
-        const openWaveBriefingBaseV61 = openWaveBriefing;
-        openWaveBriefing = function openWaveBriefingV61() {
-          if (state.phase === 'build') lastPreviewOpenedAtV61 = nowV61();
-          return openWaveBriefingBaseV61.apply(this, arguments);
-        };
-
-        // Mark likely canvas action-button clicks before the existing bubble handlers run.
-        canvas.addEventListener('click', (event) => {
-          if (!event || event.target !== canvas) return;
-          const p = canvasPointV61(event);
-          const t = nowV61();
-
-          // If a duplicate click arrives right after Town opened, swallow it before
-          // the town panel can interpret the same coordinates as Research.
-          if ((state.townOpen || state.v33ResearchOpen) && t - lastTownOpenedAtV61 < TOWN_GUARD_MS) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            return;
-          }
-
-          if (state.phase === 'build' && !state.townOpen) {
-            if (currentActionButtonV61('preview', p)) lastPreviewOpenedAtV61 = t;
-            if (currentActionButtonV61('town', p)) lastTownOpenedAtV61 = t;
-          }
-        }, true);
-
-        if (ui && ui.startWaveBtn) {
-          ui.startWaveBtn.addEventListener('click', () => {
-            if (state.phase === 'build') lastPreviewOpenedAtV61 = nowV61();
-          }, true);
-        }
-        if (ui && ui.townScreenBtn) {
-          ui.townScreenBtn.addEventListener('click', () => {
-            if (state.phase === 'build') lastTownOpenedAtV61 = nowV61();
-          }, true);
-        }
+        const actionDebounceV93 = INPUT_RUNTIME.createActionDebounce({
+          now: () => (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(),
+          markDirty: () => { uiDirty = true; }
+        });
+        startWave = actionDebounceV93.wrapStartWave(startWave);
+        beginWaveFromBriefing = actionDebounceV93.wrapBeginWaveFromBriefing(beginWaveFromBriefing);
+        openWaveBriefing = actionDebounceV93.wrapOpenWaveBriefing(openWaveBriefing);
+        actionDebounceV93.install();
 
         window.__mountedVillageDefenseV61 = {
           applied: true,
@@ -15010,9 +14373,9 @@ function handleTownClick(screenX, screenY) {
           if (hint && hint.parentNode !== host) host.appendChild(hint);
         }
 
-        window.addEventListener('pointerdown', ensureJoystickInFullscreenShellV63, true);
-        window.addEventListener('fullscreenchange', ensureJoystickInFullscreenShellV63, true);
-        window.addEventListener('webkitfullscreenchange', ensureJoystickInFullscreenShellV63, true);
+        INPUT_RUNTIME.listen(window, 'pointerdown', ensureJoystickInFullscreenShellV63, true);
+        INPUT_RUNTIME.listen(window, 'fullscreenchange', ensureJoystickInFullscreenShellV63, true);
+        INPUT_RUNTIME.listen(window, 'webkitfullscreenchange', ensureJoystickInFullscreenShellV63, true);
         setTimeout(ensureJoystickInFullscreenShellV63, 50);
         setTimeout(ensureJoystickInFullscreenShellV63, 500);
 
@@ -15181,7 +14544,7 @@ function handleTownClick(screenX, screenY) {
             }
           } catch (err) {}
           try {
-            const raw = localStorage.getItem('mountedVillageDefenseSurvivalHighScoresV41');
+            const raw = STORAGE_RUNTIME.getItem(STORAGE_KEYS.survivalScores);
             const parsed = raw ? JSON.parse(raw) : [];
             if (!Array.isArray(parsed)) return [];
             return parsed.map((entry) => ({
@@ -15463,7 +14826,7 @@ function handleTownClick(screenX, screenY) {
             logMessage('Need ' + def.cost + ' research for ' + def.label + '.', 'bad');
             return false;
           }
-          state.researchResource -= def.cost;
+          RESOURCE_RUNTIME.change({researchResource: -(def.cost)});
           if (key === 'fletching') {
             state.research.fletching = true;
             state.base.workshopLevel = Math.max(state.base.workshopLevel || 0, (state.base.workshopLevel || 0) + 1);
@@ -15482,9 +14845,9 @@ function handleTownClick(screenX, screenY) {
             if (typeof ensureV66State === 'function') ensureV66State();
             if (typeof ensureV69State === 'function') ensureV69State();
           } else if (key === 'logistics') {
-            state.wood = (state.wood || 0) + 100;
-            state.stone = (state.stone || 0) + 100;
-            state.food = (state.food || 0) + 100;
+            RESOURCE_RUNTIME.set('wood', (state.wood || 0) + 100);
+            RESOURCE_RUNTIME.set('stone', (state.stone || 0) + 100);
+            RESOURCE_RUNTIME.set('food', (state.food || 0) + 100);
             state.v64.researchRepeat.logistics += 1;
           } else if (key === 'cartography') {
             state.research.cartography = true;
@@ -15720,8 +15083,8 @@ function handleTownClick(screenX, screenY) {
           const buildCost = BUILD_COSTS.barrier[barrier.kind] || { wood: 0, stone: 0 };
           const refund = refundBuildCostV64(buildCost);
           state.barriers = (state.barriers || []).filter((entry) => entry !== barrier && entry.id !== barrier.id);
-          state.wood = (state.wood || 0) + refund.wood;
-          state.stone = (state.stone || 0) + refund.stone;
+          RESOURCE_RUNTIME.set('wood', (state.wood || 0) + refund.wood);
+          RESOURCE_RUNTIME.set('stone', (state.stone || 0) + refund.stone);
           createRing(barrier.x, barrier.y, 'rgba(214, 190, 142, 0.48)', 8, 34, 0.24, 3);
           createFloater('+' + refund.wood + 'w +' + refund.stone + 's', barrier.x, barrier.y - 24, '#f3e2b2', 13);
           closeMenu();
@@ -15739,8 +15102,8 @@ function handleTownClick(screenX, screenY) {
             const buildCost = BUILD_COSTS.tower[tower.type] || { wood: 0, stone: 0 };
             const refund = refundBuildCostV64(buildCost);
             state.towers = (state.towers || []).filter((entry) => entry.id !== tower.id);
-            state.wood = (state.wood || 0) + refund.wood;
-            state.stone = (state.stone || 0) + refund.stone;
+            RESOURCE_RUNTIME.set('wood', (state.wood || 0) + refund.wood);
+            RESOURCE_RUNTIME.set('stone', (state.stone || 0) + refund.stone);
             createRing(tower.x, tower.y, 'rgba(214, 190, 142, 0.46)', 8, 36, 0.28, 3);
             createFloater('+' + refund.wood + 'w +' + refund.stone + 's', tower.x, tower.y - 28, '#f3e2b2', 13);
             playSfx('build');
@@ -16021,9 +15384,9 @@ function handleTownClick(screenX, screenY) {
           }
         }
 
-        canvas.addEventListener('pointerdown', handlePointerDownV64, { capture: true, passive: false });
+        INPUT_RUNTIME.listen(canvas, 'pointerdown', handlePointerDownV64, { capture: true, passive: false });
 
-        canvas.addEventListener('click', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'click', (event) => {
           if (!event || event.target !== canvas) return;
           if (state && state.phase === 'build' && nowV64() < suppressCanvasBuildClickUntilV64 && !state.townOpen && !state.menu) {
             event.preventDefault();
@@ -16462,23 +15825,9 @@ function handleTownClick(screenX, screenY) {
           return parts.join(' + ') || 'free';
         }
 
-        function canAffordV65(costs) {
-          return (!costs.gold || (state.gold || 0) >= costs.gold)
-            && (!costs.wood || (state.wood || 0) >= costs.wood)
-            && (!costs.stone || (state.stone || 0) >= costs.stone)
-            && (!costs.food || (state.food || 0) >= costs.food)
-            && (!costs.research || (state.researchResource || 0) >= costs.research);
-        }
+        function canAffordV65(costs) { return RESOURCE_RUNTIME.canAfford(costs); }
 
-        function spendV65(costs) {
-          if (!canAffordV65(costs)) return false;
-          if (costs.gold) state.gold -= costs.gold;
-          if (costs.wood) state.wood -= costs.wood;
-          if (costs.stone) state.stone -= costs.stone;
-          if (costs.food) state.food -= costs.food;
-          if (costs.research) state.researchResource -= costs.research;
-          return true;
-        }
+        function spendV65(costs) { return RESOURCE_RUNTIME.spend(costs); }
 
         function tuneKnightSpeedV65() {
           if (!state || !state.player) return;
@@ -16622,22 +15971,12 @@ function handleTownClick(screenX, screenY) {
 
         function canPlaceUniversityAtV65(x, y) { return PLACEMENT_RUNTIME.inspect('university', x, y, {checkResources:false}); }
 
-        function universityBuildOptionV65(x, y) {
-          const check = canPlaceUniversityAtV65(x, y);
-          const affordable = canAffordV65(V65.universityCost);
-          return {
-            key: 'university',
-            label: 'University',
-            cost: costTextV65(V65.universityCost),
-            costs: { ...V65.universityCost },
-            detail: 'Unlocks the research tree while standing. Enemies can destroy it. Footprint: 2x3 tiles.',
-            disabled: !check.ok || !affordable,
-            disabledReason: !affordable ? ('Need ' + costTextV65(V65.universityCost) + '.') : check.reason,
-            accent: '#9fd1ff',
-            tag: 'research',
-            buildCategory: 'support'
-          };
-        }
+        const universityMenusV93 = window.TowerDefenseBuildMenu.createUniversityMenus({
+          inspect: (...a) => canPlaceUniversityAtV65(...a), canAfford: (...a) => canAffordV65(...a),
+          costText: (...a) => costTextV65(...a), config: V65
+        });
+
+        function universityBuildOptionV65(x, y) { return universityMenusV93.buildOption(x, y); }
 
         function buildUniversityAtV65(x, y) {
           ensureV65State();
@@ -16832,7 +16171,7 @@ function handleTownClick(screenX, screenY) {
               logMessage('Need ' + cost + ' research for ' + def.label + '.', 'bad');
               return false;
             }
-            state.researchResource -= cost;
+            RESOURCE_RUNTIME.change({researchResource: -(cost)});
             state.v65.researchLevels[key] = level + 1;
             applyGatherRatesV65();
             createBanner(def.label + ' level ' + (level + 1), 'rgba(121, 201, 140, 0.55)');
@@ -16849,7 +16188,7 @@ function handleTownClick(screenX, screenY) {
               logMessage('Need ' + def.cost + ' research for Bookkeeping.', 'bad');
               return false;
             }
-            state.researchResource -= def.cost;
+            RESOURCE_RUNTIME.change({researchResource: -(def.cost)});
             state.research.bookkeeping = true;
             createBanner('Bookkeeping researched', 'rgba(121, 201, 140, 0.55)');
             logMessage('Bookkeeping researched. Dawn summaries now include a damage report.', 'good');
@@ -16866,7 +16205,7 @@ function handleTownClick(screenX, screenY) {
               logMessage('Need ' + def.cost + ' research for ' + def.label + '.', 'bad');
               return false;
             }
-            state.researchResource -= def.cost;
+            RESOURCE_RUNTIME.change({researchResource: -(def.cost)});
             state.research[def.key] = true;
             createBanner(def.label + ' researched', 'rgba(121, 201, 140, 0.55)');
             logMessage(def.label + ' researched. ' + TOWER_TYPES[towerType].label + ' can now be built.', 'good');
@@ -17458,7 +16797,7 @@ function handleTownClick(screenX, screenY) {
             const researchBonusLevel = researchLevelV65('research');
             if (researchBonusLevel > 0 && state.jobs && (state.jobs.researchers || 0) > 0) {
               const extra = Math.round((state.jobs.researchers || 0) * researchBonusLevel);
-              state.researchResource = (state.researchResource || 0) + extra;
+              RESOURCE_RUNTIME.set('researchResource', (state.researchResource || 0) + extra);
               if (state.raidSummary) state.raidSummary.researchGain = (state.raidSummary.researchGain || 0) + extra;
               logMessage('Scribe training produced +' + extra + ' extra research.', 'good');
             }
@@ -17547,7 +16886,7 @@ function handleTownClick(screenX, screenY) {
           }
         }
 
-        window.addEventListener('pointerdown', (event) => {
+        INPUT_RUNTIME.listen(window, 'pointerdown', (event) => {
           if (!event || event.target !== canvas) return;
           ensureV65State();
           if (handleResearchPointerV65(event)) return;
@@ -17555,11 +16894,11 @@ function handleTownClick(screenX, screenY) {
           if (handleBriefingBackV65(event)) return;
         }, true);
 
-        window.addEventListener('click', handleBlockingEventV65, true);
-        window.addEventListener('pointerup', handleBlockingEventV65, true);
-        window.addEventListener('touchend', handleBlockingEventV65, true);
+        INPUT_RUNTIME.listen(window, 'click', handleBlockingEventV65, true);
+        INPUT_RUNTIME.listen(window, 'pointerup', handleBlockingEventV65, true);
+        INPUT_RUNTIME.listen(window, 'touchend', handleBlockingEventV65, true);
 
-        canvas.addEventListener('wheel', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'wheel', (event) => {
           if (!state || !state.v33ResearchOpen) return;
           ensureV65State();
           const layout = researchLayoutV65();
@@ -17837,22 +17176,12 @@ function handleTownClick(screenX, screenY) {
           return { ...result, ok: true };
         }
 
-        function houseBuildOptionV66(x, y) {
-          const check = canPlaceHouseAtV66(x, y);
-          const affordable = v65Scope.canAfford(V66.houseCost);
-          return {
-            key: 'house',
-            label: 'House',
-            cost: v65Scope.costText(V66.houseCost),
-            costs: { ...V66.houseCost },
-            detail: `Adds ${V66.houseCapacity} housing. Villagers stop growing when housing is full. Footprint: 2x2 tiles.`,
-            disabled: !check.ok || !affordable,
-            disabledReason: !affordable ? ('Need ' + v65Scope.costText(V66.houseCost) + '.') : check.reason,
-            accent: '#d7b27b',
-            tag: 'housing',
-            buildCategory: 'support'
-          };
-        }
+        const houseMenusV66V93 = window.TowerDefenseBuildMenu.createHouseMenus({
+          getState: () => state, inspect: (...a) => canPlaceHouseAtV66(...a),
+          canAfford: (...a) => v65Scope.canAfford(...a), costText: (...a) => v65Scope.costText(...a), config: V66
+        });
+
+        function houseBuildOptionV66(x, y) { return houseMenusV66V93.buildOption(x, y); }
 
         function buildHouseAtV66(x, y) {
           ensureV66State();
@@ -17896,40 +17225,7 @@ function handleTownClick(screenX, screenY) {
           return liveHousesV66().find((house) => house.id === id) || null;
         }
 
-        function makeHouseMenuV66(house) {
-          const full = house.hp >= house.maxHp;
-          const repairAffordable = v65Scope.canAfford(V66.houseRepairCost);
-          const salvageRate = state.research && state.research.deconstruction ? '90%' : '50%';
-          const refund = {
-            wood: Math.max(0, Math.ceil((V66.houseCost.wood || 0) * ((state.research && state.research.deconstruction) ? 0.9 : 0.5)))
-          };
-          return {
-            kind: 'house',
-            title: 'House',
-            subtitle: `Shelters ${V66.houseCapacity} villagers. Current HP ${Math.round(house.hp)} / ${Math.round(house.maxHp)}.`,
-            anchorX: house.x,
-            anchorY: house.y,
-            targetId: house.id,
-            options: [
-              {
-                key: 'repair',
-                label: 'Repair',
-                cost: v65Scope.costText(V66.houseRepairCost),
-                detail: `Restore ${V66.houseRepairAmount} HP. Houses protect future villager growth.`,
-                disabled: full || !repairAffordable,
-                disabledReason: full ? 'Already fully repaired.' : ('Need ' + v65Scope.costText(V66.houseRepairCost) + '.')
-              },
-              {
-                key: 'demolish',
-                label: 'Salvage',
-                cost: '+' + refund.wood + 'w',
-                detail: `Remove the house and refund ${salvageRate} of its wood cost.`,
-                disabled: false,
-                disabledReason: ''
-              }
-            ]
-          };
-        }
+        function makeHouseMenuV66(house) { return houseMenusV66V93.makeMenu(house); }
 
         function attemptHouseActionV66(houseId, action) {
           const house = getCurrentHouseV66(houseId);
@@ -17938,7 +17234,7 @@ function handleTownClick(screenX, screenY) {
             const rate = state.research && state.research.deconstruction ? 0.9 : 0.5;
             const refundWood = Math.max(0, Math.ceil((V66.houseCost.wood || 0) * rate));
             state.houses = (state.houses || []).filter((entry) => entry.id !== house.id);
-            state.wood = (state.wood || 0) + refundWood;
+            RESOURCE_RUNTIME.set('wood', (state.wood || 0) + refundWood);
             createRing(house.x, house.y, 'rgba(214, 190, 142, 0.48)', 8, 34, 0.24, 3);
             createFloater('+' + refundWood + 'w', house.x, house.y - 24, '#f3e2b2', 13);
             closeMenu();
@@ -18347,16 +17643,16 @@ function handleTownClick(screenX, screenY) {
           const builderRepair = (state.jobs.builders || 0) * ECONOMY_TUNING.barrierRepairPerBuilder;
           const beforeHousing = villagerHousingStatusV66();
           const housingCap = beforeHousing.housingCap;
-          state.food = Math.max(0, (state.food || 0) + foodGain - foodUpkeep);
-          state.wood = (state.wood || 0) + woodGain;
-          state.stone = (state.stone || 0) + stoneGain;
+          RESOURCE_RUNTIME.set('food', Math.max(0, (state.food || 0) + foodGain - foodUpkeep));
+          RESOURCE_RUNTIME.set('wood', (state.wood || 0) + woodGain);
+          RESOURCE_RUNTIME.set('stone', (state.stone || 0) + stoneGain);
           state.villagerProgress = 0;
           let villagersGained = 0;
           let housingBlocked = false;
           const openSlots = beforeHousing.freeSlots;
           if (openSlots > 0 && state.food >= 60) {
             villagersGained = Math.min(openSlots, Math.floor(state.food / 60));
-            state.food -= villagersGained * 60;
+            RESOURCE_RUNTIME.change({food: -(villagersGained * 60)});
             state.villagers += villagersGained;
             if (villagersGained < Math.floor((state.food + villagersGained * 60) / 60)) housingBlocked = true;
           } else if (beforeHousing.capped && state.food >= 60) {
@@ -18944,7 +18240,7 @@ function handleTownClick(screenX, screenY) {
           ctx.restore();
         };
 
-        window.addEventListener('pointerdown', (event) => {
+        INPUT_RUNTIME.listen(window, 'pointerdown', (event) => {
           if (!state || event.target !== canvas) return;
           if (tutorialVisibleV67()) return;
           if (state.phase !== 'build' || !state.townOpen || state.v33ResearchOpen) return;
@@ -18962,7 +18258,7 @@ function handleTownClick(screenX, screenY) {
           if (typeof event.stopPropagation === 'function') event.stopPropagation();
         }, true);
 
-        window.addEventListener('pointerdown', (event) => {
+        INPUT_RUNTIME.listen(window, 'pointerdown', (event) => {
           if (!tutorialVisibleV67()) return;
           if (event.target !== canvas) return;
           updatePointerFromEvent(event);
@@ -19016,7 +18312,7 @@ function handleTownClick(screenX, screenY) {
           }
         }, true);
 
-        window.addEventListener('click', (event) => {
+        INPUT_RUNTIME.listen(window, 'click', (event) => {
           if (!state || event.target !== canvas) return;
           ensureV67State();
           if (!tutorialVisibleV67() && nowV67() >= state.v67.tutorialClickBlockUntil) return;
@@ -19077,7 +18373,7 @@ function handleTownClick(screenX, screenY) {
           }
         });
 
-        canvas.addEventListener('click', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'click', (event) => {
           if (!state || state.phase !== 'build' || !state.menu) return;
           if (!likelyTouchTapV67(event)) return;
           updatePointerFromEvent(event);
@@ -19178,7 +18474,7 @@ function handleTownClick(screenX, screenY) {
             logMessage('That footprint is blocked. Choose open ground outside the village and away from walls or other works.', 'bad');
             return;
           }
-          state.gold -= towerDef.cost;
+          RESOURCE_RUNTIME.change({gold: -(towerDef.cost)});
           recordPurchase();
           state.towers.push({
             id: ++towerIdCounter,
@@ -20092,13 +19388,9 @@ function handleTownClick(screenX, screenY) {
           return typeof v65Scope.costText === 'function' ? v65Scope.costText(costs) : '';
         }
 
-        function canAffordV69(costs) {
-          return typeof v65Scope.canAfford === 'function' ? v65Scope.canAfford(costs) : false;
-        }
+        function canAffordV69(costs) { return RESOURCE_RUNTIME.canAfford(costs); }
 
-        function spendV69(costs) {
-          return typeof v65Scope.spend === 'function' ? v65Scope.spend(costs) : false;
-        }
+        function spendV69(costs) { return RESOURCE_RUNTIME.spend(costs); }
 
         function universityOccupiesCellV69(col, row) {
           const uni = currentUniversityV69();
@@ -20168,22 +19460,12 @@ function handleTownClick(screenX, screenY) {
           return true;
         }
 
-        function supportBuildingOptionV69(key, x, y) {
-          const def = getSupportBuildingDefV69(key);
-          const check = canPlaceSupportBuildingV69(key, x, y);
-          const affordable = canAffordV69(def.costs);
-          return {
-            key,
-            label: def.label,
-            cost: '',
-            costs: { ...def.costs },
-            detail: def.detail,
-            disabled: !check.ok || !affordable,
-            disabledReason: !check.ok ? check.reason : ('Need ' + costTextV69(def.costs) + '.'),
-            accent: def.accent,
-            tag: def.tag
-          };
-        }
+        const supportMenusV93 = window.TowerDefenseBuildMenu.createSupportMenus({
+          getDefinition: (...a) => getSupportBuildingDefV69(...a), inspect: (...a) => canPlaceSupportBuildingV69(...a),
+          canAfford: (...a) => canAffordV69(...a), costText: (...a) => costTextV69(...a)
+        });
+
+        function supportBuildingOptionV69(key, x, y) { return supportMenusV93.buildOption(key, x, y); }
 
         function buildSupportBuildingAtV69(key, x, y) {
           const def = getSupportBuildingDefV69(key);
@@ -20218,20 +19500,7 @@ function handleTownClick(screenX, screenY) {
           return liveSupportBuildingsV69().find((building) => building.id === id) || null;
         }
 
-        function makeSupportBuildingMenuV69(building) {
-          const def = getSupportBuildingDefV69(building.kind);
-          return {
-            kind: 'support-building',
-            title: def.title,
-            targetId: building.id,
-            anchorX: building.x,
-            anchorY: building.y,
-            options: [
-              { key: 'repair', label: 'Repair', cost: '', costs: { ...def.repairCost }, detail: 'Restore ' + def.repairAmount + ' HP to this support building.', disabled: building.hp >= building.maxHp || !canAffordV69(def.repairCost), disabledReason: building.hp >= building.maxHp ? 'Already fully repaired.' : ('Need ' + costTextV69(def.repairCost) + '.') },
-              { key: 'remove', label: 'Remove', cost: '+50%', detail: 'Tear it down and reclaim half the building cost.', disabled: false, disabledReason: '' }
-            ]
-          };
-        }
+        function makeSupportBuildingMenuV69(building) { return supportMenusV93.makeMenu(building); }
 
         function attemptSupportBuildingActionV69(buildingId, action) {
           const building = getCurrentSupportBuildingV69(buildingId);
@@ -20240,8 +19509,8 @@ function handleTownClick(screenX, screenY) {
           if (action === 'remove') {
             const arrKey = supportBuildingArrayNameV69(building.kind);
             state[arrKey] = (state[arrKey] || []).filter((entry) => entry.id !== building.id);
-            state.wood = (state.wood || 0) + Math.max(0, Math.ceil((def.costs.wood || 0) * 0.5));
-            state.stone = (state.stone || 0) + Math.max(0, Math.ceil((def.costs.stone || 0) * 0.5));
+            RESOURCE_RUNTIME.set('wood', (state.wood || 0) + Math.max(0, Math.ceil((def.costs.wood || 0) * 0.5)));
+            RESOURCE_RUNTIME.set('stone', (state.stone || 0) + Math.max(0, Math.ceil((def.costs.stone || 0) * 0.5)));
             createFloater('+50%', building.x, building.y - 22, '#f3e2b2', 13);
             createRing(building.x, building.y, 'rgba(214,190,142,0.46)', 10, Math.max(building.w, building.h) * 0.4, 0.24, 3);
             playSfx('build');
@@ -20570,7 +19839,7 @@ function handleTownClick(screenX, screenY) {
           const overflow = Math.max(0, current - housingCap);
           if (overflow <= 0) return { housingCap, overflow: 0, current };
           state.villagers = housingCap;
-          if (options.foodRefundPerVillager) state.food = (state.food || 0) + overflow * options.foodRefundPerVillager;
+          if (options.foodRefundPerVillager) RESOURCE_RUNTIME.set('food', (state.food || 0) + overflow * options.foodRefundPerVillager);
           if (state.lastTownProductionReport) {
             state.lastTownProductionReport.housingCap = housingCap;
             state.lastTownProductionReport.housingBlocked = true;
@@ -20633,7 +19902,7 @@ function handleTownClick(screenX, screenY) {
             });
             const removed = current - archerFollowerCountV69();
             if (removed > 0) {
-              state.gold = (state.gold || 0) + 92 * removed;
+              RESOURCE_RUNTIME.set('gold', (state.gold || 0) + 92 * removed);
               const rejoined = admitVillagersV69(removed);
               if (rejoined.rejected > 0) {
                 logMessage('Some dismissed archers find no free beds and move on instead of joining the village.', 'bad');
@@ -20660,7 +19929,7 @@ function handleTownClick(screenX, screenY) {
       // === v70: persistent achievements and tighter three-column start screen ===
       (function applyAchievementsAndStartScreenV70() {
         const V70 = {
-          storageKey: 'mountedVillageDefenseAchievementsV70',
+          storageKey: STORAGE_KEYS.achievements,
           featuredIds: ['first_blood', 'raider_bronze', 'easy_wave_bronze', 'stonebreakers_bane', 'long_watch'],
           enemyTiers: [
             { tier: 'bronze', label: 'Bronze', target: 50 },
@@ -20792,7 +20061,7 @@ function handleTownClick(screenX, screenY) {
 
         function loadAchievementStoreV70() {
           try {
-            return normalizeAchievementStoreV70(JSON.parse(localStorage.getItem(V70.storageKey) || 'null'));
+            return normalizeAchievementStoreV70(JSON.parse(STORAGE_RUNTIME.getItem(V70.storageKey) || 'null'));
           } catch (err) {
             return normalizeAchievementStoreV70(null);
           }
@@ -20805,7 +20074,7 @@ function handleTownClick(screenX, screenY) {
             }
           } catch (err) {}
           try {
-            const raw = localStorage.getItem('mountedVillageDefenseSurvivalHighScoresV41');
+            const raw = STORAGE_RUNTIME.getItem(STORAGE_KEYS.survivalScores);
             const parsed = raw ? JSON.parse(raw) : [];
             if (!Array.isArray(parsed)) return [];
             return parsed
@@ -20869,7 +20138,7 @@ function handleTownClick(screenX, screenY) {
           if (!achievementStoreV70) achievementStoreV70 = loadAchievementStoreV70();
           achievementStoreV70 = normalizeAchievementStoreV70(achievementStoreV70);
           try {
-            localStorage.setItem(V70.storageKey, JSON.stringify(achievementStoreV70));
+            STORAGE_RUNTIME.setItem(V70.storageKey, JSON.stringify(achievementStoreV70));
           } catch (err) {}
           return achievementStoreV70;
         }
@@ -21548,7 +20817,7 @@ function handleTownClick(screenX, screenY) {
           return handleStartScreenClickBaseV70(screenX, screenY);
         };
 
-        canvas.addEventListener('wheel', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'wheel', (event) => {
           if (!state || state.phase !== 'start' || !event || event.target !== canvas) return;
           ensureAchievementUiStateV70();
           const layout = getStartScreenLayout();
@@ -21569,7 +20838,7 @@ function handleTownClick(screenX, screenY) {
           event.stopPropagation();
         }, { capture: true, passive: false });
 
-        window.addEventListener('keydown', (event) => {
+        INPUT_RUNTIME.listen(window, 'keydown', (event) => {
           if (!state || state.phase !== 'start') return;
           ensureAchievementUiStateV70();
           if (!state.v70.start.achievementsOpen) return;
@@ -22076,8 +21345,8 @@ function handleTownClick(screenX, screenY) {
 
       // === v74: start options, score filters, true town lock state, and guard anchoring ===
       (function applyOptionsTownLocksAndGuardAnchorV74() {
-        const ACHIEVEMENT_STORAGE_KEY_V74 = 'mountedVillageDefenseAchievementsV70';
-        const HIGH_SCORE_STORAGE_KEY_V74 = 'mountedVillageDefenseSurvivalHighScoresV41';
+        const ACHIEVEMENT_STORAGE_KEY_V74 = STORAGE_KEYS.achievements;
+        const HIGH_SCORE_STORAGE_KEY_V74 = STORAGE_KEYS.survivalScores;
         const v33Scope = window.__mountedVillageDefenseV33Scope || null;
 
         function ensureV74State() {
@@ -22231,8 +21500,8 @@ function handleTownClick(screenX, screenY) {
 
         function executeOptionActionV74(action) {
           try {
-            if (action === 'wipeAchievements') localStorage.removeItem(ACHIEVEMENT_STORAGE_KEY_V74);
-            if (action === 'wipeScores') localStorage.removeItem(HIGH_SCORE_STORAGE_KEY_V74);
+            if (action === 'wipeAchievements') STORAGE_RUNTIME.removeItem(ACHIEVEMENT_STORAGE_KEY_V74);
+            if (action === 'wipeScores') STORAGE_RUNTIME.removeItem(HIGH_SCORE_STORAGE_KEY_V74);
           } catch (err) {}
           state.v74.start.confirmAction = '';
           state.v74.start.optionsOpen = false;
@@ -22360,7 +21629,7 @@ function handleTownClick(screenX, screenY) {
           ctx.restore();
         };
 
-        window.addEventListener('click', (event) => {
+        INPUT_RUNTIME.listen(window, 'click', (event) => {
           if (!event || !state || event.target !== canvas) return;
           if (!state.townOpen || state.phase !== 'build' || state.v33ResearchOpen || !townArchersLockedV75()) return;
           updatePointerFromEvent(event);
@@ -22633,7 +21902,7 @@ function handleTownClick(screenX, screenY) {
           const result = killEnemyBaseV76.apply(this, arguments);
 
           if (overflow > 0) {
-            state.gold = Math.max(goldBefore, (state.gold || 0) - overflow);
+            RESOURCE_RUNTIME.set('gold', Math.max(goldBefore, (state.gold || 0) - overflow));
             let remainingOverflow = overflow;
             const farGranted = Math.max(0, (state.score.farBonusGold || 0) - farGoldBefore);
             const farCut = Math.min(remainingOverflow, farGranted);
@@ -23216,16 +22485,16 @@ function handleTownClick(screenX, screenY) {
             capped: (state.villagers || 0) >= housingCapValue
           };
           const housingCap = beforeHousing.housingCap;
-          state.food = Math.max(0, (state.food || 0) + foodGain - foodUpkeep);
-          state.wood = (state.wood || 0) + woodGain;
-          state.stone = (state.stone || 0) + stoneGain;
+          RESOURCE_RUNTIME.set('food', Math.max(0, (state.food || 0) + foodGain - foodUpkeep));
+          RESOURCE_RUNTIME.set('wood', (state.wood || 0) + woodGain);
+          RESOURCE_RUNTIME.set('stone', (state.stone || 0) + stoneGain);
           state.villagerProgress = 0;
           let villagersGained = 0;
           let housingBlocked = false;
           const openSlots = beforeHousing.freeSlots;
           if (openSlots > 0 && state.food >= 60) {
             villagersGained = Math.min(openSlots, Math.floor(state.food / 60));
-            state.food -= villagersGained * 60;
+            RESOURCE_RUNTIME.change({food: -(villagersGained * 60)});
             state.villagers += villagersGained;
             if (villagersGained < Math.floor((state.food + villagersGained * 60) / 60)) housingBlocked = true;
           } else if (beforeHousing.capped && state.food >= 60) {
@@ -23635,7 +22904,7 @@ function handleTownClick(screenX, screenY) {
             return;
           }
           if (typeof spendResources === 'function') spendResources(costs);
-          else if (Number.isFinite(costs.gold)) state.gold -= costs.gold;
+          else if (Number.isFinite(costs.gold)) RESOURCE_RUNTIME.change({gold: -(costs.gold)});
           recordPurchase();
           state.towers.push({
             id: ++towerIdCounter,
@@ -23757,22 +23026,13 @@ function handleTownClick(screenX, screenY) {
           return { ...result, ok: true };
         }
 
-        function houseBuildOptionV81(x, y) {
-          const check = canPlaceHouseAtV81(x, y);
-          const affordable = v65ScopeV81.canAfford(HOUSE_V81.cost);
-          return {
-            key: 'house',
-            label: 'House',
-            cost: v65ScopeV81.costText(HOUSE_V81.cost),
-            costs: { ...HOUSE_V81.cost },
-            detail: `Adds ${HOUSE_V81.capacity} housing. Villagers stop growing when housing is full. Footprint: 2x2 tiles.`,
-            disabled: !check.ok || !affordable,
-            disabledReason: !affordable ? ('Need ' + v65ScopeV81.costText(HOUSE_V81.cost) + '.') : check.reason,
-            accent: '#d7b27b',
-            tag: 'housing',
-            buildCategory: 'support'
-          };
-        }
+        const houseMenusV81V93 = window.TowerDefenseBuildMenu.createHouseMenus({
+          getState: () => state, inspect: (...a) => canPlaceHouseAtV81(...a),
+          canAfford: (...a) => v65ScopeV81.canAfford(...a), costText: (...a) => v65ScopeV81.costText(...a),
+          config: {houseCost: HOUSE_V81.cost, houseCapacity: HOUSE_V81.capacity}
+        });
+
+        function houseBuildOptionV81(x, y) { return houseMenusV81V93.buildOption(x, y); }
 
         function syncHouseGeometryV81(house) {
           if (!house) return null;
@@ -23918,7 +23178,7 @@ function handleTownClick(screenX, screenY) {
           return Math.hypot(dx, dy) < 28;
         }
 
-        document.addEventListener('click', (event) => {
+        INPUT_RUNTIME.listen(document, 'click', (event) => {
           if (!isDuplicateNativeCanvasClickV83(event)) return;
           event.preventDefault();
           event.stopPropagation();
@@ -24336,7 +23596,7 @@ function handleTownClick(screenX, screenY) {
             const desiredResearch = researchers * Math.round(V85.researchPerVillager * (1 + scribeLevel * 0.30));
             const previousResearchGain = state.raidSummary ? Math.max(0, state.raidSummary.researchGain || 0) : desiredResearch;
             const deltaResearch = desiredResearch - previousResearchGain;
-            if (deltaResearch !== 0) state.researchResource = Math.max(0, (state.researchResource || 0) + deltaResearch);
+            if (deltaResearch !== 0) RESOURCE_RUNTIME.set('researchResource', Math.max(0, (state.researchResource || 0) + deltaResearch));
             if (state.raidSummary) state.raidSummary.researchGain = desiredResearch;
             if (state.logs) {
               state.logs = state.logs.filter((entry) => {
@@ -24915,7 +24175,7 @@ function handleTownClick(screenX, screenY) {
           if (typeof syncPointerWorld === 'function') syncPointerWorld();
         }
 
-        canvas.addEventListener('touchstart', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'touchstart', (event) => {
           if (!coarsePointerV87() || touchStateV87.active) return;
           const touch = firstTouchV87(event);
           if (!touch || !eventInsideCanvasV87(touch.clientX, touch.clientY)) return;
@@ -24932,7 +24192,7 @@ function handleTownClick(screenX, screenY) {
           consumeTouchV87(event);
         }, { capture: true, passive: false });
 
-        canvas.addEventListener('touchmove', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'touchmove', (event) => {
           if (!touchStateV87.active) return;
           const touch = firstTouchV87(event);
           if (!touch) return;
@@ -24949,7 +24209,7 @@ function handleTownClick(screenX, screenY) {
           consumeTouchV87(event);
         }, { capture: true, passive: false });
 
-        canvas.addEventListener('touchend', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'touchend', (event) => {
           if (!touchStateV87.active) return;
           const touch = firstTouchV87(event);
           if (!touch) return;
@@ -24972,17 +24232,17 @@ function handleTownClick(screenX, screenY) {
           consumeTouchV87(event);
         }, { capture: true, passive: false });
 
-        canvas.addEventListener('touchcancel', (event) => {
+        INPUT_RUNTIME.listen(canvas, 'touchcancel', (event) => {
           if (!touchStateV87.active) return;
           resetTouchV87();
           consumeTouchV87(event);
         }, { capture: true, passive: false });
 
-        window.addEventListener('blur', resetTouchV87);
-        window.addEventListener('pagehide', resetTouchV87);
-        window.addEventListener('resize', refreshMobileViewportV87, { passive: true });
-        window.addEventListener('orientationchange', () => window.setTimeout(refreshMobileViewportV87, 120), { passive: true });
-        if (window.visualViewport) window.visualViewport.addEventListener('resize', refreshMobileViewportV87, { passive: true });
+        INPUT_RUNTIME.listen(window, 'blur', resetTouchV87);
+        INPUT_RUNTIME.listen(window, 'pagehide', resetTouchV87);
+        INPUT_RUNTIME.listen(window, 'resize', refreshMobileViewportV87, { passive: true });
+        INPUT_RUNTIME.listen(window, 'orientationchange', () => window.setTimeout(refreshMobileViewportV87, 120), { passive: true });
+        if (window.visualViewport) INPUT_RUNTIME.listen(window.visualViewport, 'resize', refreshMobileViewportV87, { passive: true });
 
         addCssV87();
         refreshMobileViewportV87();
@@ -24998,9 +24258,6 @@ function handleTownClick(screenX, screenY) {
       (function applyGameMenuDiagnosticsAndFeedbackV88() {
         if (window.__mountedVillageDefenseV88 && window.__mountedVillageDefenseV88.applied) return;
 
-        const PROGRESS_KEY_V88 = 'mountedVillageDefenseProgressV88';
-        const SURVIVAL_SCORE_KEY_V88 = 'mountedVillageDefenseSurvivalHighScoresV41';
-        const ACHIEVEMENT_KEY_V88 = 'mountedVillageDefenseAchievementsV70';
         const MENU_BUTTON_V88 = { x: WIDTH - 178, y: 8, w: 34, h: 28 };
         const NOTICE_SECONDS_V88 = 2.4;
         const STUCK_PING_SECONDS_V88 = 5.2;
@@ -25084,7 +24341,7 @@ function handleTownClick(screenX, screenY) {
           return parts.join(', ') || 'free';
         }
 
-        function canAffordV88(costs) { return PLACEMENT_RUNTIME.canAfford(costs); }
+        function canAffordV88(costs) { return RESOURCE_RUNTIME.canAfford(costs); }
 
         function buildOptionForV88(key, x, y) {
           const v6Scope = window.__mountedVillageDefenseV6Scope || null;
@@ -25209,41 +24466,16 @@ function handleTownClick(screenX, screenY) {
             ));
         }
 
-        function loadStoredProgressV88() {
-          try {
-            const raw = localStorage.getItem(PROGRESS_KEY_V88);
-            const parsed = raw ? JSON.parse(raw) : null;
-            return parsed && typeof parsed === 'object' ? parsed : null;
-          } catch (err) {
-            return null;
-          }
-        }
+        const progressionV93 = window.TowerDefenseStorage.createProgression({
+          storage: STORAGE_RUNTIME, getState: () => state, ensureState: ensureV88State,
+          markDirty: () => { uiDirty = true; }
+        });
 
-        function serializeProgressV88() {
-          ensureV88State();
-          return {
-            version: 1,
-            savedAt: Date.now(),
-            research: { ...(state.research || {}) },
-            researchLevels: { ...((state.v65 && state.v65.researchLevels) || {}) },
-            difficultyRecords: { ...(state.v88.records || {}) },
-            highScores: (() => { try { return localStorage.getItem(HIGH_SCORE_STORAGE_KEY) || ''; } catch (err) { return ''; } })(),
-            survivalHighScores: (() => { try { return localStorage.getItem(SURVIVAL_SCORE_KEY_V88) || ''; } catch (err) { return ''; } })(),
-            achievements: (() => { try { return localStorage.getItem(ACHIEVEMENT_KEY_V88) || ''; } catch (err) { return ''; } })()
-          };
-        }
+        const loadStoredProgressV88 = progressionV93.load;
 
-        function saveProgressV88(status = 'Browser progression saved.') {
-          ensureV88State();
-          updateDifficultyRecordV88();
-          try {
-            localStorage.setItem(PROGRESS_KEY_V88, JSON.stringify(serializeProgressV88()));
-            state.v88.progressStatus = status;
-          } catch (err) {
-            state.v88.progressStatus = 'Could not save progression.';
-          }
-          uiDirty = true;
-        }
+        const serializeProgressV88 = progressionV93.serialize;
+
+        const saveProgressV88 = progressionV93.save;
 
         function clearEnemyPingsV88() {
           if (!state || !Array.isArray(state.enemies)) return;
@@ -25257,53 +24489,13 @@ function handleTownClick(screenX, screenY) {
           });
         }
 
-        function applyProgressV88(progress = loadStoredProgressV88(), status = 'Browser progression loaded.') {
-          ensureV88State();
-          if (!progress) {
-            state.v88.progressStatus = 'No saved progression found.';
-            uiDirty = true;
-            return false;
-          }
-          if (!state.research) state.research = {};
-          Object.assign(state.research, progress.research || {});
-          if (!state.v65) state.v65 = {};
-          if (!state.v65.researchLevels) state.v65.researchLevels = {};
-          Object.assign(state.v65.researchLevels, progress.researchLevels || {});
-          state.v88.records = { ...(progress.difficultyRecords || {}) };
-          try {
-            if (progress.highScores) localStorage.setItem(HIGH_SCORE_STORAGE_KEY, progress.highScores);
-            if (progress.survivalHighScores) localStorage.setItem(SURVIVAL_SCORE_KEY_V88, progress.survivalHighScores);
-            if (progress.achievements) localStorage.setItem(ACHIEVEMENT_KEY_V88, progress.achievements);
-          } catch (err) {}
-          state.v88.progressStatus = status;
-          uiDirty = true;
-          return true;
-        }
+        const applyProgressV88 = progressionV93.apply;
 
-        function clearProgressV88() {
-          ensureV88State();
-          try { localStorage.removeItem(PROGRESS_KEY_V88); } catch (err) {}
-          state.v88.records = {};
-          state.v88.progressStatus = 'Browser progression cleared.';
-          state.v88.confirmClearUntil = 0;
-          uiDirty = true;
-        }
+        const clearProgressV88 = progressionV93.clear;
 
-        function updateDifficultyRecordV88() {
-          if (!state) return;
-          ensureV88State();
-          const key = state.difficultyKey || 'normal';
-          const record = state.v88.records[key] || { bestWave: 0, bestScore: 0 };
-          const activeWave = state.activeWave && state.activeWave.waveNumber ? state.activeWave.waveNumber : 0;
-          const wave = Math.max(record.bestWave || 0, state.highestWaveReached || 0, activeWave, state.nextWave || 0);
-          const score = Math.max(record.bestScore || 0, state.score ? (state.score.best || state.score.final || 0) : 0);
-          state.v88.records[key] = { bestWave: wave, bestScore: Math.round(score), updatedAt: Date.now() };
-        }
+        const updateDifficultyRecordV88 = progressionV93.updateDifficultyRecord;
 
-        function progressSignatureV88() {
-          const levels = (state.v65 && state.v65.researchLevels) || {};
-          return JSON.stringify({ r: state.research || {}, l: levels, d: state.difficultyKey || 'normal' });
-        }
+        const progressSignatureV88 = progressionV93.signature;
 
         const playSfxBaseV88 = playSfx;
         playSfx = function playSfxV88(type) {
@@ -25697,47 +24889,19 @@ function handleTownClick(screenX, screenY) {
           }
         }
 
-        function handleGameMenuClickV88(screenX, screenY) {
-          if (!isGameScreenV88()) return false;
-          ensureV88State();
-          if (pointInRectV88(screenX, screenY, MENU_BUTTON_V88)) {
-            toggleGameMenuV88();
-            return true;
-          }
-          if (!state.v88.menuOpen) return false;
-          const layout = gameMenuLayoutV88();
-          for (const button of layout.buttons) {
-            if (pointInRectV88(screenX, screenY, button.rect)) {
-              handleGameMenuActionV88(button.key);
-              return true;
-            }
-          }
-          if (!pointInRectV88(screenX, screenY, layout)) setGameMenuOpenV88(false);
-          return true;
-        }
-
-        const handlePrimaryCanvasClickBaseV88 = handlePrimaryCanvasClick;
-        handlePrimaryCanvasClick = function handlePrimaryCanvasClickV88(event) {
-          updatePointerFromEvent(event);
-          if (handleGameMenuClickV88(pointer.screenX, pointer.screenY)) return true;
-          if (state && state.v88 && state.v88.menuOpen) return true;
-          return handlePrimaryCanvasClickBaseV88.apply(this, arguments);
-        };
-
-        canvas.addEventListener('click', (event) => {
-          if (!isGameScreenV88()) return;
-          updatePointerFromEvent(event);
-          if (!handleGameMenuClickV88(pointer.screenX, pointer.screenY)) return;
-          consumeEventV88(event);
-        }, true);
-
-        window.addEventListener('keydown', (event) => {
-          if (!isGameScreenV88()) return;
-          if (event.key === 'Escape' && state.v88 && state.v88.menuOpen) {
-            setGameMenuOpenV88(false);
-            consumeEventV88(event);
-          }
-        }, true);
+        const gameMenuInputV93 = INPUT_RUNTIME.createGameMenuController({
+          isGameScreen: isGameScreenV88,
+          ensureState: ensureV88State,
+          pointInRect: pointInRectV88,
+          menuButton: MENU_BUTTON_V88,
+          toggleMenu: (...args) => toggleGameMenuV88(...args),
+          getLayout: (...args) => gameMenuLayoutV88(...args),
+          handleAction: (...args) => handleGameMenuActionV88(...args),
+          setMenuOpen: (...args) => setGameMenuOpenV88(...args),
+          consumeEvent: consumeEventV88
+        });
+        handlePrimaryCanvasClick = gameMenuInputV93.wrapPrimary(handlePrimaryCanvasClick);
+        gameMenuInputV93.install();
 
         const handleMenuSelectionBaseV88 = handleMenuSelection;
         handleMenuSelection = function handleMenuSelectionV88(option) {
@@ -26153,7 +25317,9 @@ function handleTownClick(screenX, screenY) {
           '__mountedVillageDefenseV87',
           '__mountedVillageDefenseV88',
           '__mountedVillageDefenseV89',
-          '__mountedVillageDefenseV90'
+          '__mountedVillageDefenseV90',
+          '__mountedVillageDefenseV92',
+          '__mountedVillageDefenseV93'
         ];
         const modules = {};
         keys.forEach((key) => {
@@ -26230,6 +25396,7 @@ function handleTownClick(screenX, screenY) {
       }
 
       viewControls = window.TowerDefenseView.createViewControls({
+        storage: STORAGE_RUNTIME, listen: INPUT_RUNTIME.listen,
         canvas, getState: () => state, width: WIDTH, height: HEIGHT,
         worldWidth: WORLD_WIDTH, worldHeight: WORLD_HEIGHT, syncPointer: syncPointerWorld,
         onChange: () => { uiDirty = true; }
@@ -26239,6 +25406,12 @@ function handleTownClick(screenX, screenY) {
         applied: true, version: '92.0-combat-placement-zoom',
         getZoom: () => viewControls.getZoom(),
         note: 'Combat modules, shared placement validation, map zoom and server score submission.'
+      };
+      window.__mountedVillageDefenseV93 = {
+        applied: true, version: '93.0-menus-input-resources-storage',
+        getZoom: () => viewControls.getZoom(),
+        resources: RESOURCE_RUNTIME, storage: STORAGE_RUNTIME, input: INPUT_RUNTIME,
+        menus: BUILD_MENU_RUNTIME
       };
       registerButtons();
       window.__mountedVillageDefense = {

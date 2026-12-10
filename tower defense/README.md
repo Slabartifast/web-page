@@ -6,7 +6,7 @@ Published game: https://slabartifast.github.io/web-page/tower%20defense/tower_de
 
 ## Code layout
 
-- `tower_defense_demo_codex.html`: canvas game, legacy feature layers, UI and runtime integration.
+- `tower_defense_demo_codex.html`: canvas game, legacy feature adapters, drawing and runtime integration.
 - `scripts/tower-defense-content.js`: enemy, tower, upgrade and progression definitions.
 - `scripts/tower-defense-state.js`: initial runtime state.
 - `scripts/tower-defense-phases.js`: phase transitions.
@@ -17,6 +17,10 @@ Published game: https://slabartifast.github.io/web-page/tower%20defense/tower_de
 - `scripts/tower-defense-combat.js`: damage, rewards, tower firing and projectile collisions/impacts. Dependencies are passed explicitly; callbacks resolve the latest game handlers.
 - `scripts/tower-defense-placement.js`: upper-left footprints, resource checks and cell occupancy shared by preview and construction.
 - `scripts/tower-defense-view.js`: map zoom, accessible controls, shortcuts and preference storage.
+- `scripts/tower-defense-build-menu.js`: construction categories, live catalog choices, radial menu models, context routing and base menu action dispatch. Adapters keep later building types and research rules live.
+- `scripts/tower-defense-input.js`: keyboard, pointer and phase routing, town/research interactions, duplicate-action guards and the listener registry. Feature listeners register at their original positions to preserve capture/bubble order.
+- `scripts/tower-defense-resources.js`: shared resource balances, atomic purchases, rewards, refunds and signed production/upkeep changes. The `research` cost maps to `researchResource`, separately from research unlocks.
+- `scripts/tower-defense-storage.js`: persisted keys, lazy browser storage access, safe raw/JSON operations and progression snapshots/save/load/clear. Existing data formats and keys are unchanged.
 - `styles/tower-defense.css`, `graphics/`: styling and assets.
 - `arkiv/`: historical versions, not the published game.
 
@@ -41,7 +45,22 @@ $env:TD_SCREENSHOT_DIR = 'C:/path/to/test-evidence'
 node scripts/runtime-regression-test.cjs
 node scripts/combat-regression-test.cjs
 node scripts/ui-regression-test.cjs
+node scripts/systems-regression-test.cjs
 ```
+
+Resource, storage and listener behavior also have standalone tests with no browser dependency:
+
+```powershell
+node scripts/resources-regression-test.cjs
+node scripts/storage-regression-test.cjs
+node scripts/input-regression-test.cjs
+```
+
+The systems suite compares 127 menu, construction, maintenance, upgrade, research, keyboard and progression scenarios with frozen unchanged v92 references. It additionally verifies progression across a real reload and startup with corrupt or denied storage. References are not regenerated during ordinary tests. Recording requires an explicitly supplied unchanged v92 directory through `TD_SYSTEMS_REFERENCE_ROOT` and `--record`; existing references must remain identical.
+
+New resource transactions should use the shared service. `spend()` checks the complete purchase before changing any balances. `gain()` grants nonnegative rewards, `change()` applies signed deltas, and `set()` preserves existing clamping rules. Invalid amounts and unknown resource names fail explicitly. Keep prices, rounding, production rates and research effects in gameplay definitions/callers.
+
+New storage uses the shared keys and service; do not rename keys or silently discard existing saves. Use safe reads for preferences; retain explicit save-failure feedback for progression. New listeners use the shared input registry and resolve replacement state/current handlers through callbacks. Do not reorder legacy listeners or replace the installed original mousemove/click functions with later wrappers.
 
 `TD_PLAYWRIGHT_MODULE` defaults to the normal `playwright` module. With no `TD_CHROME`, Playwright uses its installed Chromium. Screenshots are optional. The suites serve temporary test-only runtime interfaces; those interfaces are never added to the shipped game. They check the real AI, generated maps, collision, damage, priorities, keyboard startup, adjacent construction, zoom and the parent website score message. They use deterministic randomness and simulated time; they are not exhaustive balance or frame-rate benchmarks.
 
@@ -61,6 +80,6 @@ The surrounding website lives in `Slabartifast/web-page`. This local folder is n
 ./scripts/publish.ps1 -Message 'Describe the completed change'
 ```
 
-The script runs routing, syntax and all three browser suites, updates the website checkout without rewriting remote history, copies the game files and the game's test workflow, commits them, and pushes `main`. Configure the browser variables above first. `-SkipBrowserTests` is available only for a revision whose browser suites have already passed. It refuses a dirty publication checkout or unreviewed remote changes to the game. Verify the Pages deployment separately; a successful push alone does not prove that the live page has updated.
+The script runs routing, syntax, standalone system tests and all four browser suites, updates the website checkout without rewriting remote history, copies the game files and the game's test workflow, commits them, and pushes `main`. Configure the browser variables above first. `-SkipBrowserTests` is available only for a revision whose browser suites have already passed. It refuses a dirty publication checkout or unreviewed remote changes to the game. Verify the Pages deployment separately; a successful push alone does not prove that the live page has updated.
 
 See `STATUS.md` for the 10 December 2026 audit and remaining work.

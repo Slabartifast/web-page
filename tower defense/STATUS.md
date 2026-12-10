@@ -1,5 +1,17 @@
 # Statusrapport – Tower Defense, 10. desember 2026
 
+## Tillegg: versjon 93 – byggemenyer, hendelser, ressurser og lagring
+
+Byggemenyenes kategorier, katalogvalg, radiale menymodeller, kontekstvalg og handlinger er flyttet til `tower-defense-build-menu.js`. Den sentrale håndteringen av tastatur, peker, klikk, byskjerm/forskning, syntetiske trykk, 1100 ms-dobbelttrykkvern og spillmeny ligger i `tower-defense-input.js`. De gjenværende spesialiserte hendelsene registreres gjennom samme register, på sine opprinnelige plasser for å bevare rekkefølgen. Oppstartsfeil har fortsatt en separat tidlig lytter.
+
+Ressurskontroller og endringer bruker nå `tower-defense-resources.js`: samme balansemodell for bygging, forskning, oppgraderinger, belønninger, refusjoner, produksjon og forbruk. Kjøp endrer ingen ressurser dersom hele kostnaden ikke kan betales. Priser, avrunding og produksjonsregler er bevart. Ukjente ressurser og ugyldige tall avvises eksplisitt.
+
+`tower-defense-storage.js` samler lagringsnøkler, rådata/JSON og progresjonens serialisering, lagring, gjenoppretting og tømming. Zoom, prestasjoner og kompatibilitetsdata bruker samme tjeneste. Eksisterende nøkler og formater er beholdt, inkludert gamle scoredata som ugjennomsiktige sikkerhetskopier; ingen lokal poengtavle eller lokal scoreinnsending er gjeninnført.
+
+127 scenarier er fanget fra uendret versjon 92 og sammenlignes med den nye koden: menyvalg, bygging, vedlikehold/riving, oppgraderinger, forskning, tastatur og progresjon. Egne kontroller dekker ekte omlasting, korrupt/blokkert nettleserlagring, atomiske ressurskjøp og hendelsesrekkefølge/avregistrering. De tidligere kamp-, navigasjons- og grensesnittstestene beholdes. Nye systemtester inngår både i publiseringsrutinen og GitHub-kontrollene.
+
+Dette er fortsatt en trinnvis opprydding: tegning, produksjons-/forskningsvirkninger og noen historiske tilpasninger ligger i HTML-filen. Neste naturlige steg er å samle byøkonomi/forskning og redusere de gjenværende overstyringslagene. Mobilvisning i portrett og ytelse i svært store bølger trenger fortsatt egne forbedringer.
+
 ## Tillegg: versjon 92 – kampmoduler, zoom og byggefeil
 
 Den aktive koden for fiendenes målvalg, nærkamp, avstandsangrep, forsterkninger, grunnleggende skade/belønning, tårnild og prosjektiltreff er flyttet ut til `tower-defense-targeting.js`, `tower-defense-enemy-combat.js` og `tower-defense-combat.js`. Fiendekontrolleren angir nå prioriteringsrekkefølgen eksplisitt i stedet for å stable de aktive v13/v33/v64/v65/v85-overstyringene. Avhengigheter sendes inn gjennom et avgrenset grensesnitt. Historiske grensesnitt, økonomi, enkelte skadeoverstyringer og bygningsholdbarhet ligger fortsatt i HTML-filen; dette er en trinnvis opprydding.

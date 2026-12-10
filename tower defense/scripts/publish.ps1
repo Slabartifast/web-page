@@ -20,8 +20,12 @@ if ($dirty) { throw 'Publication checkout contains changes. Review those before 
 if ($LASTEXITCODE -ne 0) { throw 'Navigation tests failed.' }
 & node (Join-Path $PSScriptRoot 'check-syntax.mjs')
 if ($LASTEXITCODE -ne 0) { throw 'Syntax or script references failed.' }
+foreach ($suite in @('resources-regression-test.cjs', 'storage-regression-test.cjs', 'input-regression-test.cjs')) {
+  & node (Join-Path $PSScriptRoot $suite)
+  if ($LASTEXITCODE -ne 0) { throw "System suite failed: $suite" }
+}
 if (-not $SkipBrowserTests) {
-  foreach ($suite in @('combat-regression-test.cjs', 'runtime-regression-test.cjs', 'ui-regression-test.cjs')) {
+  foreach ($suite in @('systems-regression-test.cjs', 'combat-regression-test.cjs', 'runtime-regression-test.cjs', 'ui-regression-test.cjs')) {
     & node (Join-Path $PSScriptRoot $suite)
     if ($LASTEXITCODE -ne 0) { throw "Browser suite failed: $suite" }
   }
