@@ -1,4 +1,4 @@
-name: Tower Defense navigation
+name: Tower Defense checks
 on:
   push:
     paths:
@@ -29,3 +29,11 @@ jobs:
         env:
           TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
         run: node "tower defense/scripts/runtime-regression-test.cjs"
+      - name: Preserve the combat rules
+        env:
+          TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
+        run: node "tower defense/scripts/combat-regression-test.cjs"
+      - name: Verify placement, zoom and score submission
+        env:
+          TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
+        run: node "tower defense/scripts/ui-regression-test.cjs"

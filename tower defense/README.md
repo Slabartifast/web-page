@@ -12,6 +12,11 @@ Published game: https://slabartifast.github.io/web-page/tower%20defense/tower_de
 - `scripts/tower-defense-phases.js`: phase transitions.
 - `scripts/navigation-geometry.js`: building footprints and distance to an attackable target.
 - `scripts/tower-defense-pathing.js`: clearance graph, route following, terrain-safe breach planning and route invalidation.
+- `scripts/tower-defense-targeting.js`: enemy target priorities, random target lifetime, ranged/artillery choices and tower priorities.
+- `scripts/tower-defense-enemy-combat.js`: one enemy controller with explicit rule precedence, melee/ranged attacks, summoning and cooldowns.
+- `scripts/tower-defense-combat.js`: damage, rewards, tower firing and projectile collisions/impacts. Dependencies are passed explicitly; callbacks resolve the latest game handlers.
+- `scripts/tower-defense-placement.js`: upper-left footprints, resource checks and cell occupancy shared by preview and construction.
+- `scripts/tower-defense-view.js`: map zoom, accessible controls, shortcuts and preference storage.
 - `styles/tower-defense.css`, `graphics/`: styling and assets.
 - `arkiv/`: historical versions, not the published game.
 
@@ -34,9 +39,19 @@ $env:TD_PLAYWRIGHT_MODULE = 'C:/path/to/node_modules/playwright'
 $env:TD_CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 $env:TD_SCREENSHOT_DIR = 'C:/path/to/test-evidence'
 node scripts/runtime-regression-test.cjs
+node scripts/combat-regression-test.cjs
+node scripts/ui-regression-test.cjs
 ```
 
-`TD_PLAYWRIGHT_MODULE` defaults to the normal `playwright` module. With no `TD_CHROME`, Playwright uses its installed Chromium. Screenshots are optional. The suite serves a temporary test-only runtime interface; that interface is never added to the shipped game. It checks the real AI, generated maps, collision, structure damage, priorities, and keyboard startup. It uses deterministic randomness and simulated time; it is not an exhaustive balance or frame-rate benchmark.
+`TD_PLAYWRIGHT_MODULE` defaults to the normal `playwright` module. With no `TD_CHROME`, Playwright uses its installed Chromium. Screenshots are optional. The suites serve temporary test-only runtime interfaces; those interfaces are never added to the shipped game. They check the real AI, generated maps, collision, damage, priorities, keyboard startup, adjacent construction, zoom and the parent website score message. They use deterministic randomness and simulated time; they are not exhaustive balance or frame-rate benchmarks.
+
+`combat-v91-fixtures.json` freezes 130 scenarios captured from the game before combat extraction: all ten enemy types, target changes, cooldowns, damage, summoning, all four tower types, priorities, splash/piercing shots and siege impacts. Do not regenerate it to hide differences. Recording requires an explicitly supplied unchanged baseline HTML via `TD_BASELINE_HTML` and `--record`; existing references must stay identical.
+
+## Zoom and scores
+
+Open the game menu (`...`) to find map zoom below the menu actions. `+` / `-` zoom in/out; `0` or the percentage button restores 100%. Range: 50–160%. The preference survives a reload. Camera rendering, grid culling, lighting, picking and the minimap use the same zoom.
+
+The website owns the server leaderboard. The game keeps result/name entry and sends `community-tower-score` to its same-origin parent; it does not save local leaderboard entries. Standalone play gives a clear message to use the website for submission. Browser achievements, research and personal best records remain separate from the removed leaderboard.
 
 ## Publication
 
@@ -46,6 +61,6 @@ The surrounding website lives in `Slabartifast/web-page`. This local folder is n
 ./scripts/publish.ps1 -Message 'Describe the completed change'
 ```
 
-The script runs the routing and syntax checks, updates the website checkout without rewriting remote history, copies the game files and the game's test workflow, commits them, and pushes `main`. It refuses a dirty publication checkout or unreviewed remote changes to the game. Browser validation should also be run before publishing behavior changes. Verify the Pages deployment separately; a successful push alone does not prove that the live page has updated.
+The script runs routing, syntax and all three browser suites, updates the website checkout without rewriting remote history, copies the game files and the game's test workflow, commits them, and pushes `main`. Configure the browser variables above first. `-SkipBrowserTests` is available only for a revision whose browser suites have already passed. It refuses a dirty publication checkout or unreviewed remote changes to the game. Verify the Pages deployment separately; a successful push alone does not prove that the live page has updated.
 
 See `STATUS.md` for the 10 December 2026 audit and remaining work.

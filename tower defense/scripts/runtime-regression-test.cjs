@@ -32,7 +32,7 @@ async function main() {
   const url = `http://127.0.0.1:${server.address().port}/${entry}`;
   browser = await chromium.launch({ headless: true, ...(process.env.TD_CHROME ? { executablePath: process.env.TD_CHROME } : {}) });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', error => { errors.push(error.message); console.error('Game runtime error:', error.message); });
   page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('favicon.ico')) errors.push(`${response.status()} ${response.url()}`); });
   await page.addInitScript(() => {
     let seed = 81273;
@@ -153,6 +153,8 @@ async function main() {
   console.log('wave preview state',await page.evaluate(()=>{const s=window.__mountedVillageDefense.getState();return {phase:s.phase,townOpen:s.townOpen,idle:s.v33IdlePrompt,reviewed:s.townReviewedWave,confirmed:s.v33IdleConfirmedWave,jobs:s.jobs,villagers:s.villagers,buttons:s.v33?.ui?.idleButtons};}));
   if(out) {await page.evaluate(()=>window.__TD_TEST.draw());await page.screenshot({path:path.join(out,'tower-defense-wave-preview.png')});}
   assert.equal(await page.evaluate(()=>window.__mountedVillageDefense.getState().phase),'briefing');
+  // The game deliberately guards the first 1100 ms against double-triggered input.
+  await page.waitForTimeout(1200);
   await page.keyboard.press('Space');
   assert.equal(await page.evaluate(()=>window.__mountedVillageDefense.getState().phase),'wave');
   await page.evaluate(()=>{const t=window.__TD_TEST,s=window.__mountedVillageDefense.getState();t.spawnEnemy('raider',{position:{x:s.base.x+340,y:s.base.y-130},quiet:true});for(let i=0;i<100;i++)t.update(1/30);t.draw();t.updateUI();});

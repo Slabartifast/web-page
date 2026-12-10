@@ -385,6 +385,11 @@
   <script src="scripts/tower-defense-content.js"></script>
   <script src="scripts/tower-defense-phases.js"></script>
   <script src="scripts/navigation-geometry.js?v=91"></script>
+  <script src="scripts/tower-defense-targeting.js?v=92"></script>
+  <script src="scripts/tower-defense-placement.js?v=92"></script>
+  <script src="scripts/tower-defense-view.js?v=92"></script>
+  <script src="scripts/tower-defense-combat.js?v=92"></script>
+  <script src="scripts/tower-defense-enemy-combat.js?v=92"></script>
   <script src="scripts/tower-defense-pathing.js?v=91"></script>
   <script src="scripts/tower-defense-state.js"></script>
   <script>
@@ -704,8 +709,19 @@
         };
       }
 
+      let viewControls = null;
       let state = createInitialState();
-
+      let projectileCombat = null;
+      let towerCombat = null;
+      const DAMAGE_RUNTIME = window.TowerDefenseCombat.createDamageCore({
+        getState: () => state, types: ENEMY_TYPES, worldWidth: WORLD_WIDTH, worldHeight: WORLD_HEIGHT,
+        outerFieldRadius: OUTER_FIELD_RADIUS, getEconomyTuning: () => CORE_RUNTIME_V6.economyTuning,
+        normalize, distance, clamp, rand, createFloater, createRing, createSplat, createBanner, logMessage,
+        playSfx: (...args) => playSfx(...args), markUiDirty: () => { uiDirty = true; },
+        killEnemy: (...args) => killEnemy(...args), spawnEnemy: (...args) => spawnEnemy(...args),
+        setGamePhase, phases: PHASES, finalizeRunScore: (...args) => finalizeRunScore(...args),
+        shakeBaseHit: () => { shakeTimer = 0.24; shakeStrength = Math.min(10, shakeStrength + 4.5); }
+      });
 
       // === v77 hot-path consolidation registry ===
       // Later feature patches register small before/after hooks here instead of wrapping
@@ -824,6 +840,8 @@
         const len = Math.hypot(x, y) || 1;
         return { x: x / len, y: y / len, len };
       }
+
+      function getWorldZoomV55() { return viewControls ? viewControls.getZoom() : 1; }
 
       function worldToScreen(x, y) {
         const zoom = (typeof getWorldZoomV55 === 'function') ? getWorldZoomV55() : 1;
@@ -1507,7 +1525,6 @@
         return applyDifficultyUpgradeCost(baseCost);
       }
 
-
 function getTowerMenuOptions(tower) {
   const stats = getTowerStats(tower);
   const nextDamage = Math.round(stats.damage * 1.22);
@@ -1827,7 +1844,6 @@ function getTowerMenuOptions(tower) {
         uiDirty = true;
       }
 
-
 function attemptTowerUpgrade(towerId, key) {
   if (state.phase !== "build") {
     logMessage("Tower upgrades happen between waves.", "bad");
@@ -2096,122 +2112,15 @@ function attemptTowerUpgrade(towerId, key) {
         uiDirty = true;
       }
 
-      function damageEnemy(enemy, amount, hitInfo = {}) {
-        if (!enemy || enemy.hp <= 0) return;
-        enemy.hp -= amount;
-        enemy.hitFlash = 0.14;
-        const knock = hitInfo.knockback || 0;
-        if (knock > 0) {
-          const dir = normalize(enemy.x - hitInfo.fromX, enemy.y - hitInfo.fromY);
-          enemy.kbX += (dir.x * knock) / enemy.mass;
-          enemy.kbY += (dir.y * knock) / enemy.mass;
-        }
-        createFloater(`-${Math.round(amount)}`, enemy.x, enemy.y - enemy.radius - 8, "#f2ddd2");
-        createRing(enemy.x, enemy.y, hitInfo.ringColor || "rgba(239, 174, 156, 0.5)", 4, enemy.radius + 9, 0.18);
-        playSfx("hit");
-        if (enemy.hp <= 0) {
-          killEnemy(enemy, hitInfo.source || "unknown");
-        }
-      }
+      function damageEnemy(...args) { return DAMAGE_RUNTIME.damageEnemy(...args); }
 
-      function killEnemy(enemy, source) {
-        const farBonus = calculateFarKillBonus(enemy);
-        const totalReward = enemy.reward + farBonus;
-        state.gold += totalReward;
-        state.score.killGold += enemy.reward;
-        state.score.farBonusGold += farBonus;
-        if (enemy.boss) {
-          state.score.bossBonus += Math.round(enemy.reward * 0.6);
-        }
-        createFloater(`+${totalReward}g`, enemy.x, enemy.y - enemy.radius - 28, "#f0cd73", 15, { driftY: -30, driftX: rand(-6, 6) });
-        if (farBonus > 0) {
-          createFloater(`far +${farBonus}`, enemy.x, enemy.y + enemy.radius + 22, "#9ee0ff", 12, { driftY: 8, driftX: rand(-4, 4), life: 1.0 });
-        }
-        createRing(enemy.x, enemy.y, enemy.boss ? "rgba(240, 194, 107, 0.55)" : "rgba(240, 205, 115, 0.55)", 6, enemy.radius + 14, 0.32);
-        createSplat(enemy.x, enemy.y, enemy.boss ? "rgba(168, 91, 26, 0.3)" : "rgba(112, 47, 34, 0.24)", enemy.radius * (enemy.boss ? 1.8 : 1.2));
-        playSfx(enemy.boss ? "boss" : "kill");
+      function killEnemy(...args) { return DAMAGE_RUNTIME.killEnemy(...args); }
 
-        const enemyType = ENEMY_TYPES[enemy.type];
-        if (enemyType.spawnOnDeath) {
-          enemyType.spawnOnDeath.forEach((pack) => {
-            for (let i = 0; i < pack.count; i += 1) {
-              const angle = (i / pack.count) * TAU + rand(-0.2, 0.2);
-              const offset = pack.spread || 12;
-              spawnEnemy(pack.type, {
-                position: {
-                  x: enemy.x + Math.cos(angle) * offset,
-                  y: enemy.y + Math.sin(angle) * offset
-                },
-                waveNumber: enemy.waveNumber,
-                quiet: true
-              });
-            }
-          });
-          logMessage(`${enemyType.label} breaks apart into fresh attackers.`, "bad");
-        }
+      function calculateFarKillBonus(...args) { return DAMAGE_RUNTIME.calculateFarKillBonus(...args); }
 
-        state.enemies = state.enemies.filter((entry) => entry !== enemy);
-        uiDirty = true;
-        if (enemy.boss) {
-          createBanner(`${enemyType.label} defeated`, "rgba(121, 201, 140, 0.55)");
-          logMessage(`${enemyType.label} falls. The field opens.`, "good");
-        }
-      }
+      function damageBase(...args) { return DAMAGE_RUNTIME.damageBase(...args); }
 
-      function calculateFarKillBonus(enemy) {
-        const dist = distance(enemy.x, enemy.y, state.base.x, state.base.y);
-        const threshold = state.base.noBuildRadius + 50;
-        if (dist <= threshold) return 0;
-        const farthestTownEdge = Math.max(
-          distance(state.base.x, state.base.y, 0, 0),
-          distance(state.base.x, state.base.y, WORLD_WIDTH, 0),
-          distance(state.base.x, state.base.y, 0, WORLD_HEIGHT),
-          distance(state.base.x, state.base.y, WORLD_WIDTH, WORLD_HEIGHT),
-          OUTER_FIELD_RADIUS
-        );
-        const ratio = clamp((dist - threshold) / Math.max(1, farthestTownEdge - threshold), 0, 1);
-        return Math.round(enemy.reward * 0.75 * ratio);
-      }
-
-      function damageBase(amount) {
-        if (state.phase !== "wave") return;
-        state.base.hp -= amount;
-        createFloater(`-${Math.round(amount)}`, state.base.x + rand(-26, 26), state.base.y - 100, "#ffbcac");
-        createRing(state.base.x, state.base.y, "rgba(221, 114, 96, 0.45)", 38, 132, 0.28);
-        shakeTimer = 0.24;
-        shakeStrength = Math.min(10, shakeStrength + 4.5);
-        playSfx("baseHit");
-        if (state.base.hp <= 0) {
-          state.base.hp = 0;
-          setGamePhase(state, PHASES.DEFEAT);
-          state.activeWave = null;
-          state.menu = null;
-          createBanner("Village overrun", "rgba(221, 114, 96, 0.65)");
-          logMessage("The village falls. Press restart to try again.", "bad");
-          finalizeRunScore("defeat");
-        }
-        uiDirty = true;
-      }
-
-      function damagePlayer(amount) {
-        if (state.phase !== "wave") return;
-        const player = state.player;
-        if (!player.alive || player.invuln > 0) return;
-        player.hp -= amount;
-        player.invuln = 0.38;
-        createFloater(`-${Math.round(amount)}`, player.x, player.y - 24, "#fdd8ca");
-        createRing(player.x, player.y, "rgba(221, 114, 96, 0.45)", 6, 24, 0.22);
-        if (player.hp <= 0) {
-          player.hp = 0;
-          player.alive = false;
-          player.respawnTimer = 3.6;
-          player.vx = 0;
-          player.vy = 0;
-          createRing(player.x, player.y, "rgba(221, 114, 96, 0.58)", 10, 56, 0.36);
-          logMessage("The knight is unhorsed and will return in a moment.", "bad");
-        }
-        uiDirty = true;
-      }
+      function damagePlayer(...args) { return DAMAGE_RUNTIME.damagePlayer(...args); }
 
       function createSplat(x, y, color, radius) {
         state.splats.push({ x, y, color, radius, life: 4.2, total: 4.2 });
@@ -2598,16 +2507,7 @@ function attemptTowerUpgrade(towerId, key) {
         state.projectiles = remaining;
       }
 
-      function chooseEnemyTarget(enemy) {
-        const player = state.player;
-        const playerAlive = player.alive;
-        const playerDist = playerAlive ? distance(enemy.x, enemy.y, player.x, player.y) : Number.POSITIVE_INFINITY;
-        const baseDist = distance(enemy.x, enemy.y, state.base.x, state.base.y);
-        if (playerAlive && playerDist < 120) {
-          return { x: player.x, y: player.y, radius: player.radius, kind: "player", dist: playerDist };
-        }
-        return { x: state.base.x, y: state.base.y, radius: state.base.radius, kind: "base", dist: baseDist };
-      }
+      function chooseEnemyTarget(enemy) { return TARGETING_RUNTIME.melee(enemy); }
 
       function moveEnemyByDirection(enemy, direction, dt, speedFactor = 1) {
         if (!direction) return;
@@ -2904,9 +2804,9 @@ function attemptTowerUpgrade(towerId, key) {
 
       function drawGridLayer() {
         const startCol = clamp(Math.floor(state.camera.x / GRID_SIZE) - 1, 0, gridData.cols - 1);
-        const endCol = clamp(Math.ceil((state.camera.x + WIDTH) / GRID_SIZE) + 1, 0, gridData.cols - 1);
+        const endCol = clamp(Math.ceil((state.camera.x + WIDTH / getWorldZoomV55()) / GRID_SIZE) + 1, 0, gridData.cols - 1);
         const startRow = clamp(Math.floor(state.camera.y / GRID_SIZE) - 1, 0, gridData.rows - 1);
-        const endRow = clamp(Math.ceil((state.camera.y + HEIGHT) / GRID_SIZE) + 1, 0, gridData.rows - 1);
+        const endRow = clamp(Math.ceil((state.camera.y + HEIGHT / getWorldZoomV55()) / GRID_SIZE) + 1, 0, gridData.rows - 1);
 
         for (let row = startRow; row <= endRow; row += 1) {
           for (let col = startCol; col <= endCol; col += 1) {
@@ -3855,7 +3755,7 @@ function attemptTowerUpgrade(towerId, key) {
 
         ctx.strokeStyle = "rgba(208, 225, 240, 0.8)";
         ctx.lineWidth = 1.5;
-        ctx.strokeRect(x + state.camera.x * sx, y + state.camera.y * sy, WIDTH * sx, HEIGHT * sy);
+        ctx.strokeRect(x + state.camera.x * sx, y + state.camera.y * sy, WIDTH / getWorldZoomV55() * sx, HEIGHT / getWorldZoomV55() * sy);
 
         ctx.fillStyle = "#edf2dd";
         ctx.font = "700 12px Inter, sans-serif";
@@ -4161,8 +4061,8 @@ function attemptTowerUpgrade(towerId, key) {
         ui.waveBonusNote.textContent = state.phase === "briefing"
           ? "Press Space or click to leave the briefing and start the next wave."
           : state.phase === "start"
-            ? "High scores are tracked separately for each difficulty."
-            : "High score is stored locally in the browser for the next run.";
+            ? "Submit your result to the website leaderboard."
+            : "Submitted results are ranked on the website.";
 
         ui.logPanel.innerHTML = state.logs
           .map((entry) => `<div class="log-item ${entry.type === "good" ? "good" : entry.type === "bad" ? "bad" : ""}">${entry.text}</div>`)
@@ -4388,7 +4288,6 @@ function attemptTowerUpgrade(towerId, key) {
 
         // Siege cart stats now live in EDITABLE_ENEMY_TYPES above.
 
-
 const BUILDABLES = TD_CONTENT.createBuildables(BUILD_COSTS);
         const TOWER_BUILD_KEYS = Object.keys(BUILDABLES).filter((key) => BUILDABLES[key] && BUILDABLES[key].category === 'tower');
         const TOWER_DURABILITY = Object.freeze(Object.fromEntries(
@@ -4568,8 +4467,6 @@ const BUILDABLES = TD_CONTENT.createBuildables(BUILD_COSTS);
         function pointInRects(x, y, rects, margin = 0) {
           return rects.some((rect) => x >= rect.x1 - margin && x <= rect.x2 + margin && y >= rect.y1 - margin && y <= rect.y2 + margin);
         }
-
-
 
 let selectedMapKeyV22 = 'forest';
 const MAP_THEME_CONFIG_V22 = {
@@ -4830,9 +4727,9 @@ function createProceduralMap() {
           const grid = state.map.gridMeta || state.mapMeta;
           if (!grid) return;
           const startCol = clamp(Math.floor(state.camera.x / GRID_SIZE) - 1, 0, grid.cols - 1);
-          const endCol = clamp(Math.ceil((state.camera.x + WIDTH) / GRID_SIZE) + 1, 0, grid.cols - 1);
+          const endCol = clamp(Math.ceil((state.camera.x + WIDTH / getWorldZoomV55()) / GRID_SIZE) + 1, 0, grid.cols - 1);
           const startRow = clamp(Math.floor(state.camera.y / GRID_SIZE) - 1, 0, grid.rows - 1);
-          const endRow = clamp(Math.ceil((state.camera.y + HEIGHT) / GRID_SIZE) + 1, 0, grid.rows - 1);
+          const endRow = clamp(Math.ceil((state.camera.y + HEIGHT / getWorldZoomV55()) / GRID_SIZE) + 1, 0, grid.rows - 1);
           for (let row = startRow; row <= endRow; row += 1) {
             for (let col = startCol; col <= endCol; col += 1) {
               const x = col * GRID_SIZE;
@@ -5153,7 +5050,6 @@ function createProceduralMap() {
           return getBuildMenuOptionsForKeys(getLiveBuildMenuKeys(), x, y);
         };
 
-
 function makeBarrierMenu(barrier) {
   const repairCost = getBarrierMenuCost(barrier, 'repair');
   const reinforceCost = getBarrierMenuCost(barrier, 'reinforce');
@@ -5303,7 +5199,6 @@ function makeBarrierMenu(barrier) {
           else if (!state.v13) state.v13 = { version: 'build-menu-fallback', lastDawnAwarded: 0 };
           uiDirty = true;
         };
-
 
 function attemptBarrierAction(barrierId, action) {
   const barrier = state.barriers.find((entry) => entry.id === barrierId && entry.hp > 0);
@@ -5482,21 +5377,7 @@ function attemptBarrierAction(barrierId, action) {
           }
         }
 
-        damageEnemy = function damageEnemyV6(enemy, amount, hitInfo = {}) {
-          if (!enemy || enemy.hp <= 0) return;
-          enemy.hp -= amount;
-          enemy.hitFlash = 0.14;
-          const knock = hitInfo.knockback || 0;
-          if (knock > 0) {
-            const dir = normalize(enemy.x - hitInfo.fromX, enemy.y - hitInfo.fromY);
-            enemy.kbX += (dir.x * knock) / enemy.mass;
-            enemy.kbY += (dir.y * knock) / enemy.mass;
-          }
-          createFloater(`-${Math.round(amount)}`, enemy.x, enemy.y - enemy.radius - 22, '#f2ddd2', 13);
-          createRing(enemy.x, enemy.y, hitInfo.ringColor || 'rgba(239, 174, 156, 0.5)', 4, enemy.radius + 9, 0.18);
-          playSfx('hit');
-          if (enemy.hp <= 0) killEnemy(enemy, hitInfo.source || 'unknown');
-        };
+        damageEnemy = DAMAGE_RUNTIME.damageEnemy;
 
         makeSpawnPoint = function makeSpawnPointV6() {
           const list = state.map.spawnPoints || [];
@@ -5762,7 +5643,6 @@ function attemptBarrierAction(barrierId, action) {
           uiDirty = true;
         }
 
-
 function getTownLayout() {
   const panelW = Math.min(1000, WIDTH - 44);
   const panelH = Math.min(680, HEIGHT - 34);
@@ -5979,7 +5859,7 @@ function getTownProjection() {
           }
           ctx.strokeStyle = 'rgba(208, 225, 240, 0.8)';
           ctx.lineWidth = 1.5;
-          ctx.strokeRect(x + state.camera.x * sx, y + state.camera.y * sy, WIDTH * sx, HEIGHT * sy);
+          ctx.strokeRect(x + state.camera.x * sx, y + state.camera.y * sy, WIDTH / getWorldZoomV55() * sx, HEIGHT / getWorldZoomV55() * sy);
           if (title) {
             ctx.fillStyle = '#edf2dd';
             ctx.font = '700 12px Inter, sans-serif';
@@ -6028,7 +5908,6 @@ function getTownProjection() {
             drawHealthBar(tower.x - 20, tower.y + tower.radius + 18, 40, 6, tower.hp, tower.maxHp, '#d9b68f', '#4e3321');
           }
         };
-
 
 drawEnemy = function drawEnemyV7(enemy) {
   const type = ENEMY_TYPES[enemy.type];
@@ -6243,7 +6122,6 @@ drawEnemy = function drawEnemyV7(enemy) {
             y: anchor.y + Math.sin(facing) * localForward + Math.cos(facing) * localLateral
           };
         }
-
 
         function updateSupportUnits(dt) {
           state.supportUnits.forEach((unit, index) => {
@@ -6479,38 +6357,7 @@ drawEnemy = function drawEnemyV7(enemy) {
           }
         };
 
-        function chooseEnemyTargetV6(enemy) {
-          const player = state.player;
-          const playerAlive = player.alive;
-          const playerDist = playerAlive ? distance(enemy.x, enemy.y, player.x, player.y) : Number.POSITIVE_INFINITY;
-          const baseDist = distance(enemy.x, enemy.y, state.base.x, state.base.y);
-          if (enemy && enemy.type === 'raider') {
-            return { x: state.base.x, y: state.base.y, radius: state.base.radius, kind: 'base', dist: baseDist };
-          }
-          if (enemy && enemy.type === 'rat') {
-            if (!playerAlive) return { x: state.base.x, y: state.base.y, radius: state.base.radius, kind: 'base', dist: baseDist };
-            if (!enemy._randomTargetKindV6 || enemy._randomTargetTimerV6 <= 0) {
-              enemy._randomTargetKindV6 = Math.random() < 0.5 ? 'player' : 'base';
-              enemy._randomTargetTimerV6 = 1.25;
-            } else {
-              enemy._randomTargetTimerV6 -= Math.max(0, enemy._dtForSummon || 0);
-            }
-            if (enemy._randomTargetKindV6 === 'player') {
-              return { x: player.x, y: player.y, radius: player.radius, kind: 'player', dist: playerDist };
-            }
-            return { x: state.base.x, y: state.base.y, radius: state.base.radius, kind: 'base', dist: baseDist };
-          }
-          if (enemy && enemy.type === 'splitter') {
-            if (playerAlive && playerDist <= baseDist) {
-              return { x: player.x, y: player.y, radius: player.radius, kind: 'player', dist: playerDist };
-            }
-            return { x: state.base.x, y: state.base.y, radius: state.base.radius, kind: 'base', dist: baseDist };
-          }
-          if (playerAlive && playerDist < 120 && hasLineOfSight(enemy.x, enemy.y, player.x, player.y, enemy.radius * 0.35)) {
-            return { x: player.x, y: player.y, radius: player.radius, kind: 'player', dist: playerDist };
-          }
-          return { x: state.base.x, y: state.base.y, radius: state.base.radius, kind: 'base', dist: baseDist };
-        }
+        function chooseEnemyTargetV6(enemy) { return TARGETING_RUNTIME.melee(enemy); }
 
         chooseEnemyTarget = chooseEnemyTargetV6;
 
@@ -6754,7 +6601,6 @@ drawEnemy = function drawEnemyV7(enemy) {
           state.projectiles = remaining;
         };
 
-
         updateEnemies = function updateEnemiesV6(dt) {
           if (state.phase !== 'wave') return;
           for (const enemy of [...state.enemies]) updateEnemyBehavior(enemy, dt);
@@ -6891,7 +6737,6 @@ drawEnemy = function drawEnemyV7(enemy) {
           ctx.fillText(`Momentum ${Math.round(state.player.momentum * 100)}%`, leftX + 128, topY + 222);
         }
 
-
 function drawTownScreenOverlay() {
   if (!state.townOpen || state.phase !== 'build') return;
   const layout = getTownLayout();
@@ -6994,7 +6839,6 @@ function drawTownScreenOverlay() {
   ctx.restore();
 }
 
-
 function handleTownClick(screenX, screenY) {
   if (!state.townOpen || state.phase !== 'build') return false;
   const layout = getTownLayout();
@@ -7033,7 +6877,6 @@ function handleTownClick(screenX, screenY) {
   }
   return true;
 }
-
 
         draw = function drawV6() {
           const zoom = (typeof getWorldZoomV55 === 'function') ? getWorldZoomV55() : 1;
@@ -7238,7 +7081,6 @@ function handleTownClick(screenX, screenY) {
           if (barrier && barrier.hp > 0 && !(opts.friendly && barrier.kind === 'gate')) return true;
           return false;
         }
-
 
         function findBlockedCellAtCircle(x, y, radius, opts = {}) {
           const grid = state.map && state.map.gridMeta;
@@ -7491,7 +7333,6 @@ function handleTownClick(screenX, screenY) {
           _v7AttemptTowerUpgrade(towerId, key);
           if (state.towers.length !== before) rebuildRuntimeMap(true);
         };
-
 
         // v9 tuning patch: smoother tile sliding, economy rebalance, menu click fix, clearer floaters.
         const ECONOMY_TUNING = {
@@ -7782,66 +7623,9 @@ function handleTownClick(screenX, screenY) {
           return ((seed % 5) - 2) * spread;
         }
 
-        damageEnemy = function damageEnemyV9(enemy, amount, hitInfo = {}) {
-          if (!enemy || enemy.hp <= 0) return;
-          enemy.hp -= amount;
-          enemy.hitFlash = 0.14;
-          const knock = hitInfo.knockback || 0;
-          if (knock > 0) {
-            const dir = normalize(enemy.x - hitInfo.fromX, enemy.y - hitInfo.fromY);
-            enemy.kbX += (dir.x * knock) / enemy.mass;
-            enemy.kbY += (dir.y * knock) / enemy.mass;
-          }
-          const laneX = getFloaterLane(enemy.id, 9);
-          createFloater(`-${Math.round(amount)}`, enemy.x + laneX, enemy.y - enemy.radius - 20, hitInfo.floaterColor || '#f2ddd2', hitInfo.floaterSize || 13, { driftX: laneX * 0.15, driftY: -34, life: 0.78 });
-          createRing(enemy.x, enemy.y, hitInfo.ringColor || 'rgba(239, 174, 156, 0.5)', 4, enemy.radius + 9, 0.18);
-          playSfx('hit');
-          if (enemy.hp <= 0) killEnemy(enemy, hitInfo.source || 'unknown');
-        };
+        damageEnemy = DAMAGE_RUNTIME.damageEnemy;
 
-        killEnemy = function killEnemyV9(enemy, source) {
-          const scaledReward = Math.max(1, Math.round(enemy.reward * ECONOMY_TUNING.enemyGoldScale));
-          const farBonus = Math.max(0, Math.round(calculateFarKillBonus(enemy) * ECONOMY_TUNING.farGoldScale));
-          const totalReward = scaledReward + farBonus;
-          state.gold += totalReward;
-          state.score.killGold += scaledReward;
-          state.score.farBonusGold += farBonus;
-          if (enemy.boss) {
-            state.score.bossBonus += Math.round(scaledReward * 0.6);
-          }
-          const laneX = getFloaterLane(enemy.id + 2, 11);
-          createFloater(`+${totalReward}g`, enemy.x + 18 + laneX, enemy.y - enemy.radius - 30, '#f0cd73', 15, { driftY: -28, driftX: 12 + laneX * 0.15 });
-          if (farBonus > 0) {
-            createFloater(`far +${farBonus}`, enemy.x - 18 - laneX, enemy.y + enemy.radius + 22, '#9ee0ff', 12, { driftY: 8, driftX: -10 - laneX * 0.1, life: 1.0 });
-          }
-          createRing(enemy.x, enemy.y, enemy.boss ? 'rgba(240, 194, 107, 0.55)' : 'rgba(240, 205, 115, 0.55)', 6, enemy.radius + 14, 0.32);
-          createSplat(enemy.x, enemy.y, enemy.boss ? 'rgba(168, 91, 26, 0.3)' : 'rgba(112, 47, 34, 0.24)', enemy.radius * (enemy.boss ? 1.8 : 1.2));
-          playSfx(enemy.boss ? 'boss' : 'kill');
-          const enemyType = ENEMY_TYPES[enemy.type];
-          if (enemyType.spawnOnDeath) {
-            enemyType.spawnOnDeath.forEach((pack) => {
-              for (let i = 0; i < pack.count; i += 1) {
-                const angle = (i / pack.count) * TAU + rand(-0.2, 0.2);
-                const offset = pack.spread || 12;
-                spawnEnemy(pack.type, {
-                  position: {
-                    x: enemy.x + Math.cos(angle) * offset,
-                    y: enemy.y + Math.sin(angle) * offset
-                  },
-                  waveNumber: enemy.waveNumber,
-                  quiet: true
-                });
-              }
-            });
-            logMessage(`${enemyType.label} breaks apart into fresh attackers.`, 'bad');
-          }
-          state.enemies = state.enemies.filter((entry) => entry !== enemy);
-          uiDirty = true;
-          if (enemy.boss) {
-            createBanner(`${enemyType.label} defeated`, 'rgba(121, 201, 140, 0.55)');
-            logMessage(`${enemyType.label} falls. The field opens.`, 'good');
-          }
-        };
+        killEnemy = DAMAGE_RUNTIME.killEnemy;
 
         damageCamp = function damageCampV9(camp, amount, hitInfo = {}) {
           if (!camp || camp.destroyed) return;
@@ -7980,7 +7764,6 @@ function handleTownClick(screenX, screenY) {
           }
           uiDirty = true;
         };
-
 
         // v10 polish patch: followers, town UI, summary flow, ribbon HUD, map select, and stuck-unit fixes.
         canvas.style.imageRendering = 'auto';
@@ -9190,8 +8973,6 @@ function handleTownClick(screenX, screenY) {
           };
         };
 
-
-
         function getTownResearchCatalog() {
           return state.researchCatalog || {
             fletching: { key: 'fletching', label: 'Fletching', gold: 110, desc: 'Towers hit harder and reload faster.' },
@@ -9200,7 +8981,6 @@ function handleTownClick(screenX, screenY) {
             logistics: { key: 'logistics', label: 'Logistics', gold: 105, desc: 'Immediate wood, stone, and food reserves.' }
           };
         }
-
 
         drawTownScreenOverlay = function drawTownScreenOverlayV11() {
           if (!state.townOpen || state.phase !== 'build') return;
@@ -9330,7 +9110,6 @@ function handleTownClick(screenX, screenY) {
           });
           ctx.restore();
         };
-
 
         drawRaidSummaryOverlay = function drawRaidSummaryOverlayV11() {
           if (state.phase !== 'summary' || !state.raidSummary) return;
@@ -9500,7 +9279,6 @@ function handleTownClick(screenX, screenY) {
           return moved;
         };
 
-
         updatePlayer = (function(updatePlayerBaseV11) {
           return function updatePlayerCampAttackV11(dt) {
             updatePlayerBaseV11(dt);
@@ -9574,6 +9352,7 @@ function handleTownClick(screenX, screenY) {
           set isCellBlockedForProjectiles(value) { isCellBlockedForProjectiles = value; },
           get canPlaceBuildable() { return canPlaceBuildable; },
           set canPlaceBuildable(value) { canPlaceBuildable = value; },
+          naturalUnitGrid,
           get isOpenPosition() { return isOpenPosition; },
           set isOpenPosition(value) { isOpenPosition = value; },
           get searchNearestOpenPosition() { return searchNearestOpenPosition; },
@@ -9596,6 +9375,27 @@ function handleTownClick(screenX, screenY) {
       // same runtime objects created by the core gameplay patch so later modules mutate
       // one source of truth instead of depending on accidental closure access.
       const CORE_RUNTIME_V6 = window.__mountedVillageDefenseV6Scope || {};
+      const TARGETING_RUNTIME = window.TowerDefenseTargeting.createTargeting({
+        getState: () => state, gridSize: GRID_SIZE,
+        hasLineOfSight: (...args) => hasLineOfSight(...args),
+        getLiveSupportBuildings: () => {
+          const api = window.__mountedVillageDefenseV69;
+          if (api && typeof api.liveSupportBuildings === 'function') return api.liveSupportBuildings();
+          if (typeof window.liveSupportBuildingsV69 === 'function') return window.liveSupportBuildingsV69();
+          return [].concat(state.stablesBuildings || [], state.archeryRangeBuildings || []).filter(item => item && item.hp > 0);
+        },
+        getArtillerySupportBuildings: () => typeof window.liveSupportBuildingsV69 === 'function' ? window.liveSupportBuildingsV69() : []
+      });
+
+      const PLACEMENT_RUNTIME = window.TowerDefensePlacement.createPlacement({
+        getState: () => state, gridSize: GRID_SIZE, worldWidth: WORLD_WIDTH, worldHeight: WORLD_HEIGHT,
+        getBuildables: () => BUILDABLES, towerTypes: TOWER_TYPES,
+        isTerrainBlocked: (col, row) => CORE_RUNTIME_V6.naturalUnitGrid()[row]?.[col] ?? true,
+        isTownBlocked: (col, row) => cellBlockedByTownCore(col, row, 2),
+        isEnemyRoute: (col, row) => typeof cellOnEnemyRoute === 'function' && cellOnEnemyRoute(col, row),
+        isBlockedByCamp: (x, y) => typeof isBlockedByCamp === 'function' && isBlockedByCamp(x, y),
+        isTowerUnlocked: key => typeof isTowerUnlocked !== 'function' || isTowerUnlocked(key)
+      });
       const BUILDABLES = CORE_RUNTIME_V6.BUILDABLES || {};
       const BARRIER_STATS = CORE_RUNTIME_V6.barrierStats || {
         wall: { hp: 190, blockRadius: 16 },
@@ -9667,7 +9467,6 @@ function handleTownClick(screenX, screenY) {
           }
         }
       });
-
 
       // v16 consolidated systems module: one feature layer on top of the stable v11 foundation.
       // Goals:
@@ -9767,41 +9566,8 @@ function handleTownClick(screenX, screenY) {
           getNearestCampTarget = safeGetNearestCampTarget;
         }
 
-        const safeNearestTowerTarget = typeof getNearestTowerTarget === 'function'
-          ? getNearestTowerTarget
-          : function(x, y, maxRange = Number.POSITIVE_INFINITY) {
-              let best = null;
-              let bestD2 = maxRange * maxRange;
-              (state.towers || []).forEach((tower) => {
-                if (tower.hp !== undefined && tower.hp <= 0) return;
-                const dx = tower.x - x;
-                const dy = tower.y - y;
-                const d2 = dx * dx + dy * dy;
-                if (d2 < bestD2) {
-                  best = tower;
-                  bestD2 = d2;
-                }
-              });
-              return best;
-            };
-
-        const safeNearestBarrierTarget = typeof getNearestBarrierTarget === 'function'
-          ? getNearestBarrierTarget
-          : function(x, y, maxRange = Number.POSITIVE_INFINITY) {
-              let best = null;
-              let bestD2 = maxRange * maxRange;
-              (state.barriers || []).forEach((barrier) => {
-                if (barrier.hp <= 0) return;
-                const dx = barrier.x - x;
-                const dy = barrier.y - y;
-                const d2 = dx * dx + dy * dy;
-                if (d2 < bestD2) {
-                  best = barrier;
-                  bestD2 = d2;
-                }
-              });
-              return best;
-            };
+        const safeNearestTowerTarget = (x, y, range) => TARGETING_RUNTIME.nearest('towers', x, y, range);
+        const safeNearestBarrierTarget = (x, y, range) => TARGETING_RUNTIME.nearest('barriers', x, y, range);
 
         function randomRange(min, max) {
           return min + Math.random() * (max - min);
@@ -9990,7 +9756,6 @@ function handleTownClick(screenX, screenY) {
           return enemy.radius + targetRadius + 2;
         }
 
-
         function moveFriendlyPlanned(unit, tx, ty, dt, speedCap = 228, opts = {}) {
           const flow = getRoutingFlow();
           const radiusCells = opts.goalRadiusCells == null ? 0 : opts.goalRadiusCells;
@@ -10044,142 +9809,6 @@ function handleTownClick(screenX, screenY) {
           get searchNearestOpenPosition() { return CORE_RUNTIME_V6.searchNearestOpenPosition; },
           set searchNearestOpenPosition(value) { CORE_RUNTIME_V6.searchNearestOpenPosition = value; }
         };
-
-        function tickEnemyBase(enemy, dt) {
-          enemy.attackCooldown -= dt;
-          enemy.wobble += dt * 3;
-          enemy.hitFlash = Math.max(0, enemy.hitFlash - dt * 4);
-          enemy.telegraph = Math.max(0, enemy.telegraph - dt * 3);
-          enemy.x += enemy.kbX * dt;
-          enemy.y += enemy.kbY * dt;
-          enemy.kbX *= Math.exp(-7 * dt);
-          enemy.kbY *= Math.exp(-7 * dt);
-          resolveEntityAgainstWalls(enemy, 0, { padding: 0 });
-        }
-
-        function fireEnemyShot(enemy, type, target) {
-          enemy.attackCooldown = enemy.attackRate;
-          enemy.telegraph = 1;
-          fireProjectile({
-            x: enemy.x,
-            y: enemy.y,
-            targetX: target.x,
-            targetY: target.y,
-            speed: type.projectileSpeed,
-            damage: enemy.damage,
-            radius: type.behavior === 'bossRanged' ? 6 : 4,
-            color: type.behavior === 'bossRanged' ? '#ffb670' : '#f0b3a1',
-            kind: type.behavior === 'bossRanged' ? 'boulder' : 'enemyArrow',
-            life: type.behavior === 'bossRanged' ? 2.2 : 1.8,
-            team: 'enemy',
-            source: enemy.type,
-            knockback: 0,
-            impactColor: type.behavior === 'bossRanged' ? 'rgba(255, 182, 112, 0.65)' : 'rgba(240, 179, 161, 0.55)',
-            targetKind: target.kind || ''
-          });
-        }
-
-        function collectTrebuchetTargets() {
-          const houses = typeof liveHousesV66 === 'function' ? liveHousesV66() : ((state.houses || []).filter((house) => house && house.hp > 0));
-          const support = (typeof window !== 'undefined' && typeof window.liveSupportBuildingsV69 === 'function') ? window.liveSupportBuildingsV69() : [];
-          const torches = (state.torches || []).filter((torch) => torch && torch.hp > 0);
-          const university = state.university && state.university.hp > 0 ? [state.university] : [];
-          return []
-            .concat((state.barriers || []).filter((barrier) => barrier && barrier.hp > 0))
-            .concat((state.towers || []).filter((tower) => tower && tower.hp > 0))
-            .concat(houses)
-            .concat(support)
-            .concat(torches)
-            .concat(university);
-        }
-
-        function obstacleHitRadiusV71(obstacle) {
-          return Math.max(16, obstacle.blockRadius || obstacle.radius || Math.max(obstacle.w || 0, obstacle.h || 0) * 0.35 || 20);
-        }
-
-        function getTrebuchetTarget(enemy, type) {
-          const structures = collectTrebuchetTargets();
-          let best = null;
-          let bestDist = Number.POSITIVE_INFINITY;
-          structures.forEach((target) => {
-            const targetRadius = obstacleHitRadiusV71(target);
-            const dist = distance(enemy.x, enemy.y, target.x, target.y) - targetRadius;
-            if (dist > type.attackRange + 24) return;
-            if (dist < bestDist) {
-              best = {
-                x: target.x,
-                y: target.y,
-                radius: targetRadius,
-                kind: 'structure',
-                obstacle: target,
-                dist
-              };
-              bestDist = dist;
-            }
-          });
-          if (best) return best;
-          return {
-            x: state.base.x,
-            y: state.base.y,
-            radius: state.base.radius,
-            kind: 'base',
-            obstacle: null,
-            dist: distance(enemy.x, enemy.y, state.base.x, state.base.y) - state.base.radius
-          };
-        }
-
-        function damageTrebuchetImpact(projectile) {
-          const splash = projectile.structureSplashRadius || 0;
-          createBombardImpactV67(projectile.impactX, projectile.impactY, projectile.impactRadius || splash || 48);
-          collectTrebuchetTargets().forEach((obstacle) => {
-            const hitRadius = obstacleHitRadiusV71(obstacle);
-            if (distance(projectile.impactX, projectile.impactY, obstacle.x, obstacle.y) > splash + hitRadius) return;
-            const applied = projectile.damage * (distance(projectile.impactX, projectile.impactY, obstacle.x, obstacle.y) <= hitRadius * 0.7 ? 1 : 0.78);
-            if (state.barriers && state.barriers.includes(obstacle) && typeof damageBarrier === 'function') {
-              damageBarrier(obstacle, applied, { ringColor: projectile.impactColor });
-            } else if (state.towers && state.towers.includes(obstacle) && typeof damageTower === 'function') {
-              damageTower(obstacle, applied, { ringColor: projectile.impactColor });
-            } else if (typeof v43Scope !== 'undefined' && v43Scope && typeof v43Scope.damageBuildableObstacle === 'function') {
-              v43Scope.damageBuildableObstacle(obstacle, applied, 'trebuchet');
-            }
-          });
-          if (projectile.canHitBase && distance(projectile.impactX, projectile.impactY, state.base.x, state.base.y) <= splash + state.base.radius) {
-            const baseApplied = projectile.damage * (distance(projectile.impactX, projectile.impactY, state.base.x, state.base.y) <= state.base.radius * 0.6 ? 1 : 0.82);
-            damageBase(baseApplied);
-          }
-        }
-
-        function summonPack(enemy, type) {
-          enemy.summonCooldown -= enemy._dtForSummon || 0;
-          if (enemy.summonCooldown > 0) return;
-          const summonCycleCap = enemy && enemy.boss ? 15 : Number.POSITIVE_INFINITY;
-          enemy.summonCycles = enemy.summonCycles || 0;
-          if (enemy.summonCycles >= summonCycleCap) {
-            enemy.summonCooldown = 9999;
-            if (!enemy._summonCapAnnounced) {
-              enemy._summonCapAnnounced = true;
-              logMessage(`${type.label} has exhausted its reinforcements.`, 'good');
-            }
-            return;
-          }
-          enemy.summonCooldown = (type.summonCooldown || (type.behavior === 'bossRanged' ? 8.4 : 6.5)) * rand(0.92, 1.08);
-          type.summonPack.forEach((pack, packIndex) => {
-            for (let i = 0; i < pack.count; i += 1) {
-              const angleOff = ((packIndex + i) / Math.max(1, pack.count + type.summonPack.length)) * TAU + rand(-0.2, 0.2);
-              spawnEnemy(pack.type, {
-                position: {
-                  x: enemy.x + Math.cos(angleOff) * (enemy.radius + 22),
-                  y: enemy.y + Math.sin(angleOff) * (enemy.radius + 22)
-                },
-                waveNumber: enemy.waveNumber,
-                quiet: true
-              });
-            }
-          });
-          enemy.summonCycles += 1;
-          createBanner(type.behavior === 'bossRanged' ? `${type.label} launches another push` : `${type.label} calls reinforcements`, type.telegraphColor);
-          logMessage(type.behavior === 'bossRanged' ? `${type.label} sends a fresh escort forward.` : `${type.label} calls fresh raiders into the field.`, 'bad');
-        }
 
         function visibleTowerTargetV13(x, y, range) {
           const rangeSq = range * range;
@@ -10670,185 +10299,33 @@ function handleTownClick(screenX, screenY) {
           };
         }
 
-        const updateEnemyBehaviorBaseV13 = updateEnemyBehavior;
-        updateEnemyBehavior = function updateEnemyBehaviorV13(enemy, dt) {
-          ensureV13State();
-          const type = ENEMY_TYPES[enemy.type];
-          if (!type) return updateEnemyBehaviorBaseV13(enemy, dt);
-          const player = state.player;
-          const playerAlive = !!player.alive;
-          const slowMultiplier = state.heroAbilities.slow.active > 0 && distance(enemy.x, enemy.y, player.x, player.y) <= 170 ? 0.55 : 1;
-          enemy._dtForSummon = dt;
-          tickEnemyBase(enemy, dt);
-
-          if (enemy.type === 'wolf') {
-            const target = playerAlive ? player : state.base;
-            const targetRadius = playerAlive ? player.radius : state.base.radius;
-            const dist = distance(enemy.x, enemy.y, target.x, target.y);
-            if (dist > enemyTouchDistance(enemy, targetRadius)) {
-              moveEnemyPlanned(enemy, target.x, target.y, dt, slowMultiplier, { goalRadiusCells: 0, routeMode: 'wolf' });
-            } else if (enemy.attackCooldown <= 0) {
-              enemy.attackCooldown = enemy.attackRate;
-              enemy.telegraph = 1;
-              if (playerAlive) damagePlayer(enemy.damage);
-              else damageBase(enemy.damage * 0.75);
-            }
-            return;
-          }
-
-          if (enemy.type === 'brute') {
-            const playerTarget = playerAlive ? { x: player.x, y: player.y, radius: player.radius } : null;
-            const baseTarget = { x: state.base.x, y: state.base.y, radius: state.base.radius };
-            const target = playerTarget && distance(enemy.x, enemy.y, player.x, player.y) <= distance(enemy.x, enemy.y, state.base.x, state.base.y)
-              ? playerTarget
-              : baseTarget;
-            const targetRadius = target.radius || target.blockRadius || state.base.radius;
-            const dist = distance(enemy.x, enemy.y, target.x, target.y);
-            if (dist > enemyTouchDistance(enemy, targetRadius)) {
-              moveEnemyPlanned(enemy, target.x, target.y, dt, slowMultiplier, { goalRadiusCells: 1, routeMode: 'brute' });
-            } else if (enemy.attackCooldown <= 0) {
-              enemy.attackCooldown = enemy.attackRate;
-              enemy.telegraph = 1;
-              if (playerTarget && target === playerTarget) damagePlayer(enemy.damage * 0.95);
-              else damageBase(enemy.damage * 0.85);
-            }
-            return;
-          }
-
-          if (type.behavior === 'melee' || type.behavior === 'summoner') {
-            const target = chooseEnemyTarget(enemy);
-            const targetRadius = target.radius;
-            if (target.kind === 'player') {
-              const dist = distance(enemy.x, enemy.y, target.x, target.y);
-              if (dist <= enemyTouchDistance(enemy, targetRadius) && hasLineOfSight(enemy.x, enemy.y, target.x, target.y, enemy.radius * 0.2)) {
-                if (enemy.attackCooldown <= 0) {
-                  enemy.attackCooldown = enemy.attackRate;
-                  enemy.telegraph = 1;
-                  damagePlayer(enemy.damage);
-                }
-              } else {
-                moveEnemyPlanned(enemy, target.x, target.y, dt, slowMultiplier, { goalRadiusCells: 0, routeMode: 'melee-player' });
-              }
-            } else {
-              const pathDist = typeof getPathDistanceValue === 'function' ? getPathDistanceValue(enemy.x, enemy.y, enemy.radius || 10) : Number.POSITIVE_INFINITY;
-              const towerBlocker = safeNearestTowerTarget(enemy.x, enemy.y, 160);
-              const barrier = safeNearestBarrierTarget(enemy.x, enemy.y, 180);
-              const blockerTarget = towerBlocker || barrier;
-              const blockerRadius = blockerTarget ? (towerBlocker ? towerBlocker.radius : (blockerTarget.blockRadius || blockerTarget.radius || 20)) : 0;
-              const softBarrier = !!(barrier && (barrier.kind === 'wall' || barrier.kind === 'gate'));
-              const shouldBreakBarrier = !!(
-                towerBlocker
-                || (barrier && (
-                  (!softBarrier && distance(enemy.x, enemy.y, barrier.x, barrier.y) < 110)
-                  || (!Number.isFinite(pathDist) && distance(enemy.x, enemy.y, barrier.x, barrier.y) < 170)
-                ))
-              );
-              if (shouldBreakBarrier) {
-                if (distance(enemy.x, enemy.y, blockerTarget.x, blockerTarget.y) > enemyTouchDistance(enemy, blockerRadius)) {
-                  moveEnemyPlanned(enemy, blockerTarget.x, blockerTarget.y, dt, slowMultiplier, { goalRadiusCells: 1, routeMode: towerBlocker ? 'tower-blocker' : 'barrier' });
-                } else if (enemy.attackCooldown <= 0) {
-                  enemy.attackCooldown = enemy.attackRate;
-                  enemy.telegraph = 1;
-                  if (towerBlocker && typeof damageTower === 'function') damageTower(towerBlocker, enemy.damage, { ringColor: type.telegraphColor });
-                  else if (typeof damageBarrier === 'function') damageBarrier(blockerTarget, enemy.damage, { ringColor: type.telegraphColor });
-                }
-              } else {
-                const dist = distance(enemy.x, enemy.y, state.base.x, state.base.y);
-                if (dist > enemyTouchDistance(enemy, state.base.radius)) {
-                  moveEnemyPlanned(enemy, state.base.x, state.base.y, dt, slowMultiplier, { goalRadiusCells: 1, routeMode: 'base' });
-                } else if (enemy.attackCooldown <= 0) {
-                  enemy.attackCooldown = enemy.attackRate;
-                  enemy.telegraph = 1;
-                  damageBase(enemy.damage);
-                }
-              }
-            }
-
-            if (type.behavior === 'summoner' && type.summonPack) summonPack(enemy, type);
-            return;
-          }
-
-          if (type.behavior === 'artillerySiege') {
-            const target = getTrebuchetTarget(enemy, type);
-            const idealRange = type.attackRange;
-            const angle = angleTo(enemy.x, enemy.y, target.x, target.y);
-            enemy.facing = angle;
-            if (target.dist > idealRange - 12) {
-              moveEnemyPlanned(enemy, target.x, target.y, dt, slowMultiplier * 0.88, { goalRadiusCells: 2, routeMode: 'trebuchet' });
-            } else if (enemy.attackCooldown <= 0) {
-              enemy.attackCooldown = enemy.attackRate;
-              enemy.telegraph = 1;
-              fireProjectile({
-                x: enemy.x,
-                y: enemy.y,
-                targetX: target.x,
-                targetY: target.y,
-                impactX: target.x,
-                impactY: target.y,
-                speed: type.projectileSpeed,
-                damage: enemy.damage,
-                radius: type.projectileRadius || 8,
-                color: '#c28a52',
-                kind: 'boulder',
-                life: 2.7,
-                team: 'enemy',
-                source: enemy.type,
-                knockback: 0,
-                impactColor: 'rgba(255, 164, 86, 0.72)',
-                canHitPlayer: false,
-                canHitBase: true,
-                blockedByWalls: false,
-                arcingStructureShot: true,
-                impactRadius: type.impactSize || type.splashRadius || 56,
-                structureSplashRadius: type.splashRadius || 48,
-                targetKind: target.kind
-              });
-            }
-            return;
-          }
-
-          if (type.behavior === 'ranged' || type.behavior === 'bossRanged' || type.behavior === 'siege') {
-            const distPlayer = playerAlive ? distance(enemy.x, enemy.y, player.x, player.y) : Number.POSITIVE_INFINITY;
-            const distBase = distance(enemy.x, enemy.y, state.base.x, state.base.y);
-            const canSeePlayer = playerAlive && hasLineOfSight(enemy.x, enemy.y, player.x, player.y, enemy.radius * 0.2);
-            const canSeeBase = hasLineOfSight(enemy.x, enemy.y, state.base.x, state.base.y, enemy.radius * 0.2);
-            const prefersPlayer = canSeePlayer && (enemy.type === 'hunter' || type.behavior === 'bossRanged' || distPlayer < type.attackRange * 0.95);
-            const target = prefersPlayer
-              ? { x: player.x, y: player.y, radius: player.radius, kind: 'player', dist: distPlayer, visible: canSeePlayer }
-              : { x: state.base.x, y: state.base.y, radius: state.base.radius, kind: 'base', dist: distBase, visible: canSeeBase };
-            const idealRange = type.attackRange;
-            const angle = angleTo(enemy.x, enemy.y, target.x, target.y);
-            enemy.facing = angle;
-
-            if (target.visible && target.dist <= idealRange && !(target.kind === 'player' && target.dist < idealRange * 0.55)) {
-              if (enemy.attackCooldown <= 0) fireEnemyShot(enemy, type, target);
-            } else if (target.kind === 'player' && target.visible && target.dist < idealRange * 0.55) {
-              moveEnemyAwayPlanned(enemy, target.x, target.y, dt, slowMultiplier * 0.6, 88);
-            } else {
-              moveEnemyPlanned(enemy, target.x, target.y, dt, slowMultiplier, { goalRadiusCells: 1, routeMode: target.kind === 'player' ? 'ranged-player' : 'ranged-base' });
-            }
-
-            if (enemy.type === 'hunter') {
-              enemy.hunterLeapCooldown = Math.max(0, (enemy.hunterLeapCooldown || 0) - dt);
-              const barrier = safeNearestBarrierTarget(enemy.x, enemy.y, 56);
-              if (barrier && !hasLineOfSight(enemy.x, enemy.y, target.x, target.y, 2) && enemy.hunterLeapCooldown <= 0 && typeof searchNearestOpenPosition === 'function') {
-                const dir = normalize(target.x - enemy.x, target.y - enemy.y);
-                const leap = searchNearestOpenPosition(enemy.x + dir.x * 42, enemy.y + dir.y * 42, enemy.radius, { mode: 'unit' });
-                if (leap) {
-                  enemy.x = leap.x;
-                  enemy.y = leap.y;
-                  enemy.hunterLeapCooldown = 2.6;
-                  clearEnemyRoute(enemy);
-                }
-              }
-            }
-
-            if (type.behavior === 'bossRanged' && type.summonPack) summonPack(enemy, type);
-            return;
-          }
-
-          updateEnemyBehaviorBaseV13(enemy, dt);
-        };
+        const legacyEnemyFallback = updateEnemyBehavior;
+        const enemyCombat = window.TowerDefenseEnemyCombat.createEnemyController({
+          getState: () => state, types: ENEMY_TYPES, targeting: TARGETING_RUNTIME, gridSize: GRID_SIZE,
+          worldWidth: WORLD_WIDTH, worldHeight: WORLD_HEIGHT,
+          ensureLegacyState: ensureV13State,
+          ensureSupportState: () => window.__mountedVillageDefenseV33Scope.ensureState(),
+          ensureUniversityState: () => window.__mountedVillageDefenseV65Scope.ensureState(),
+          fallback: (...args) => legacyEnemyFallback(...args),
+          resolveEntityAgainstWalls: (...args) => resolveEntityAgainstWalls(...args),
+          clamp, distance, normalize, angleTo,
+          moveToward: (...args) => window.__mountedVillageDefenseRoutingBridge.moveEnemyPlanned(...args),
+          moveAway: (...args) => window.__mountedVillageDefenseRoutingBridge.moveEnemyAwayPlanned(...args),
+          moveByDirection: (...args) => moveEnemyByDirection(...args),
+          getPathDistance: (...args) => window.__mountedVillageDefenseRoutingBridge.getPathDistanceValue(...args),
+          safeNearestTowerTarget, safeNearestBarrierTarget,
+          hasLineOfSight: (...args) => hasLineOfSight(...args),
+          searchNearestOpenPosition: typeof searchNearestOpenPosition === 'function' ? searchNearestOpenPosition : null,
+          clearEnemyRoute: (...args) => clearEnemyRoute(...args),
+          damagePlayer: (...args) => damagePlayer(...args), damageBase: (...args) => damageBase(...args),
+          damageStructure: (...args) => window.__mountedVillageDefenseV43Scope.damageBuildableObstacle(...args),
+          damageTower: (...args) => damageTower(...args), damageBarrier: (...args) => damageBarrier(...args),
+          damageTorch: (...args) => window.__mountedVillageDefenseV33Scope.damageTorch(...args),
+          damageUniversity: (...args) => window.__mountedVillageDefenseV65Scope.damageUniversity(...args),
+          fireProjectile: (...args) => fireProjectile(...args), spawnEnemy: (...args) => spawnEnemy(...args),
+          rand, createBanner, logMessage
+        });
+        updateEnemyBehavior = enemyCombat.update;
 
         function buildV13Overlay() {
           if (document.getElementById('v13OverlayUI')) return;
@@ -10923,7 +10400,6 @@ function handleTownClick(screenX, screenY) {
 
         ensureV13State();
       })();
-
 
       // === v20 user-requested gameplay patch: stronger enemy variance, manual town placement, respawn population cost ===
       (function() {
@@ -11208,7 +10684,6 @@ function handleTownClick(screenX, screenY) {
         if (typeof registerTownPlacementAction === 'function') registerTownPlacementAction(placeTownAt);
       })();
 
-
       // === v22 stability patch: hide pre-placement town and add night lighting without touching start/map UI ===
       (function() {
         const drawBaseBeforeV22 = drawBase;
@@ -11254,7 +10729,6 @@ function handleTownClick(screenX, screenY) {
         };
       })();
 
-
       // v25: Add the hand-drawn Brute sprite and static enemy art on the welcome screen.
       const drawStartScreenOverlayBeforeBruteWelcomeV25 = drawStartScreenOverlay;
       function drawSpriteFirstFrameV25(typeKey, x, y, options = {}) {
@@ -11297,7 +10771,6 @@ function handleTownClick(screenX, screenY) {
           drawWelcomeEnemySprinklesV25();
         }
       };
-
 
       // v26: Add the hand-drawn Hunter sprite and animated torch art while preserving warm torch glow.
       const TOWN_TORCH_SPRITE_V26 = new Image();
@@ -11380,7 +10853,6 @@ function handleTownClick(screenX, screenY) {
         });
       };
 
-
       // v27: Keep preview sprites honest and confine welcome sprites to the art tile.
       getWaveBriefingData = function getWaveBriefingDataV27(index = state.nextWave) {
         const blueprint = waves[index];
@@ -11435,7 +10907,6 @@ function handleTownClick(screenX, screenY) {
         ctx.restore();
       };
 
-
       // === v30 wave 3 normalization ===
       // Wave 3 now uses the authored blueprint directly. The old tiny-mob gimmick
       // made the early curve spike too sharply, especially on normal difficulty.
@@ -11445,7 +10916,6 @@ function handleTownClick(screenX, screenY) {
         if (!blueprint || blueprint._v30TinyMobRaidApplied) return;
         blueprint._v30TinyMobRaidApplied = true;
       })();
-
 
       // === v31 resource icon UI patch ===
       // Adds a fixed raid banner and uses the new resource/villager/science art in the town screen.
@@ -11857,7 +11327,6 @@ function handleTownClick(screenX, screenY) {
         };
       })();
 
-
       // === v32 corrected resource banner patch ===
       // Draws the requested black top banner after the old HUD/minimap, so it always visibly replaces the previous raid HUD.
       (function applyResourceBannerV32() {
@@ -11968,7 +11437,6 @@ function handleTownClick(screenX, screenY) {
           }
         });
       })();
-
 
       // === v33 mobile, research, lighting, and survival patch ===
       // Consolidates the late UI/gameplay changes in one place without disturbing the embedded sprites.
@@ -12354,7 +11822,7 @@ function handleTownClick(screenX, screenY) {
           }
           ctx.strokeStyle = 'rgba(208,225,240,0.82)';
           ctx.lineWidth = 1.2;
-          ctx.strokeRect(box.x + state.camera.x * sx, box.y + state.camera.y * sy, WIDTH * sx, HEIGHT * sy);
+          ctx.strokeRect(box.x + state.camera.x * sx, box.y + state.camera.y * sy, WIDTH / getWorldZoomV55() * sx, HEIGHT / getWorldZoomV55() * sy);
           ctx.restore();
           drawButtonV33(box.toggle, state.minimapCollapsed ? '+' : '-', '', { font: '900 12px Inter, sans-serif' });
           ctx.restore();
@@ -12421,16 +11889,7 @@ function handleTownClick(screenX, screenY) {
 
         function canPlaceTorchAt(x, y) {
           ensureStateV33();
-          const snapped = snapWorldToGrid(x, y);
-          const grid = state.map && state.map.gridMeta;
-          if (!grid) return { ok: false, snapped, reason: 'No map grid.' };
-          if (snapped.x < GRID_SIZE / 2 || snapped.x > WORLD_WIDTH - GRID_SIZE / 2 || snapped.y < GRID_SIZE / 2 || snapped.y > WORLD_HEIGHT - GRID_SIZE / 2) return { ok: false, snapped, reason: 'Map edge.' };
-          if (grid.noBuild[snapped.row][snapped.col]) return { ok: false, snapped, reason: 'Blocked tile.' };
-          if (getTowerAtCell(snapped.col, snapped.row)) return { ok: false, snapped, reason: 'Tower already here.' };
-          if ((state.barriers || []).some((b) => b && b.hp > 0 && b.gridCol === snapped.col && b.gridRow === snapped.row)) return { ok: false, snapped, reason: 'Wall already here.' };
-          if ((state.torches || []).some((t) => t.hp > 0 && t.gridCol === snapped.col && t.gridRow === snapped.row)) return { ok: false, snapped, reason: 'Torch already here.' };
-          if (pointInAnyWall(snapped.x, snapped.y, 18)) return { ok: false, snapped, reason: 'Natural wall.' };
-          return { ok: true, snapped, reason: '' };
+          return PLACEMENT_RUNTIME.inspect('torch', x, y, {checkResources:false});
         }
 
         function buildTorchAt(x, y) {
@@ -12534,7 +11993,7 @@ function handleTownClick(screenX, screenY) {
           const addLight = (wx, wy, radius, inner, strength, warmth = 0.0, pulsePhase = 0) => {
             if (!Number.isFinite(wx) || !Number.isFinite(wy)) return;
             const s = worldToScreen(wx, wy);
-            const r = Math.max(24, radius || 120);
+            const r = Math.max(24, radius || 120) * getWorldZoomV55();
             if (s.x < -r || s.x > WIDTH + r || s.y < -r || s.y > HEIGHT + r) return;
             const pulse = 1 + Math.sin(now * 0.012 + pulsePhase) * 0.045;
             lights.push({
@@ -12613,50 +12072,6 @@ function handleTownClick(screenX, screenY) {
           ctx.restore();
         }
 
-        function nearestTorchTargetV33(enemy, maxRange = 165) {
-          ensureStateV33();
-          let best = null;
-          let bestD = maxRange * maxRange;
-          (state.torches || []).forEach((torch) => {
-            if (torch.hp <= 0) return;
-            const dx = torch.x - enemy.x;
-            const dy = torch.y - enemy.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < bestD) {
-              bestD = d2;
-              best = torch;
-            }
-          });
-          return best;
-        }
-
-        const updateEnemyBehaviorBaseV33 = updateEnemyBehavior;
-        updateEnemyBehavior = function updateEnemyBehaviorV33(enemy, dt) {
-          ensureStateV33();
-          if (state.phase === 'wave' && enemy && enemy.hp > 0) {
-            const torch = nearestTorchTargetV33(enemy, enemy.type === 'wolf' ? 130 : 170);
-            if (torch) {
-              const dist = distance(enemy.x, enemy.y, torch.x, torch.y);
-              const touch = (enemy.radius || 12) + (torch.radius || 12) + 5;
-              if (dist <= touch) {
-                enemy.attackCooldown = Math.max(0, (enemy.attackCooldown || 0) - dt);
-                if (enemy.attackCooldown <= 0) {
-                  enemy.attackCooldown = enemy.attackRate || 1;
-                  enemy.telegraph = 1;
-                  damageTorchV33(torch, (enemy.damage || 8) * 0.95, { ringColor: 'rgba(255, 176, 74, 0.42)' });
-                }
-                return;
-              }
-              if (dist < 115 || (enemy.type === 'brute' && dist < 190)) {
-                const dir = normalize(torch.x - enemy.x, torch.y - enemy.y);
-                moveEnemyByDirection(enemy, dir, dt, 1);
-                return;
-              }
-            }
-          }
-          updateEnemyBehaviorBaseV33(enemy, dt);
-        };
-
         damageTower = function damageTowerV33(tower, amount, hitInfo = {}) {
           if (!tower || tower.hp <= 0) return;
           const source = String(hitInfo.source || hitInfo.team || '').toLowerCase();
@@ -12677,7 +12092,6 @@ function handleTownClick(screenX, screenY) {
           }
           uiDirty = true;
         };
-
 
         function applyResearchV33(key) {
           ensureStateV33();
@@ -12756,7 +12170,6 @@ function handleTownClick(screenX, screenY) {
   };
 }
 
-
         function drawResourceChipV33(key, label, value, x, y, sub = '') {
           drawIconV33(key, x + 17, y + 18, 32);
           ctx.fillStyle = '#edf2dd';
@@ -12770,7 +12183,6 @@ function handleTownClick(screenX, screenY) {
             ctx.fillText(sub, x + 40, y + 31);
           }
         }
-
 
         function drawTownScreenOverlayV33() {
   if (!state.townOpen || state.phase !== 'build') return;
@@ -12867,7 +12279,6 @@ function handleTownClick(screenX, screenY) {
   drawButtonV33(layout.researchBtn, 'Open research tree', `${unlockedCount}/${Object.keys(V33.researchCatalog).length} unlocked`, { fill: 'rgba(75,98,60,0.96)', color: '#edf2dd' });
   ctx.restore();
 }
-
 
         function hireSupportV33(typeKey) {
           ensureStateV33();
@@ -13649,7 +13060,6 @@ function handleTownClick(screenX, screenY) {
           }
         });
 
-
         // === v34 bugfix patch: map select visibility, old minimap removal, town torch light, no hero abilities ===
         function disableHeroAbilitiesV34() {
           if (!state) return;
@@ -13706,6 +13116,10 @@ function handleTownClick(screenX, screenY) {
         addMobileCssV33();
         ensureStateV33();
         applyCrowdTuningV33();
+        CORE_RUNTIME_V6.BUILDABLES.torch = {
+          key: 'torch', category: 'support', label: 'Torch', costs: {...V33.torchCost},
+          accent: '#ffb04a', tag: 'light'
+        };
         window.__mountedVillageDefenseV33 = {
           version: '36.0-offscreen-night-light-mask',
           ensureState: ensureStateV33,
@@ -13720,6 +13134,7 @@ function handleTownClick(screenX, screenY) {
         };
         window.__mountedVillageDefenseV33Scope = {
           config: V33,
+          damageTorch: (...args) => damageTorchV33(...args),
           ensureState: ensureStateV33,
           idleVillagers: idleVillagersV33,
           get canPlaceTorchAt() { return canPlaceTorchAt; },
@@ -13737,7 +13152,6 @@ function handleTownClick(screenX, screenY) {
           drawButton: drawButtonV33
         };
       })();
-
 
       // === v41 persistent survival high-score board ===
       (function applyPersistentHighScoresV41() {
@@ -13805,10 +13219,7 @@ function handleTownClick(screenX, screenY) {
           }
         }
 
-        function scoreQualifiesV41(wave) {
-          const scores = loadHighScoresV41();
-          return scores.length < V41.maxEntries || wave > (scores[scores.length - 1] ? scores[scores.length - 1].wave : 0);
-        }
+        function scoreQualifiesV41(wave) { return wave > 0; }
 
         function submitHighScoreV41() {
           ensureResultEntryV41();
@@ -13816,13 +13227,15 @@ function handleTownClick(screenX, screenY) {
           const wave = state.v41Result.wave || getReachedWaveV41();
           if (wave <= 0) return;
           const name = sanitizeNameV41(state.v41Result.name) || 'PLAYER';
-          const scores = loadHighScoresV41();
-          scores.push({ name, wave, difficulty: state.difficultyKey || 'normal', date: Date.now() });
-          saveHighScoresV41(scores);
-          if (window.parent !== window) window.parent.postMessage({ type: 'community-tower-score', name, wave, difficulty: state.difficultyKey || 'normal' }, window.location.origin);
+          if (window.parent === window) {
+            state.v41Result.message = 'Open the game on the website to submit your score.';
+            uiDirty = true;
+            return;
+          }
+          window.parent.postMessage({ type: 'community-tower-score', name, wave, difficulty: state.difficultyKey || 'normal' }, window.location.origin);
           state.v41Result.name = name;
           state.v41Result.saved = true;
-          state.v41Result.message = 'Saved to high scores';
+          state.v41Result.message = 'Score sent to website';
           uiDirty = true;
         }
 
@@ -13866,48 +13279,7 @@ function handleTownClick(screenX, screenY) {
         }
 
         function drawHighScoreBoardV41(x, y, w, h, opts = {}) {
-          const title = opts.title || 'High scores';
-          const scores = loadHighScoresV41();
-          ctx.save();
-          roundRectV41(x, y, w, h, 14);
-          ctx.fillStyle = opts.fill || 'rgba(10, 14, 9, 0.76)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(240, 205, 115, 0.22)';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'alphabetic';
-          ctx.fillStyle = '#edf2dd';
-          ctx.font = '900 17px Inter, sans-serif';
-          ctx.fillText(title, x + 18, y + 28);
-          ctx.font = '12px Inter, sans-serif';
-          ctx.fillStyle = '#b8c3a3';
-          ctx.fillText('Ranked by furthest wave reached', x + 18, y + 47);
-          if (!scores.length) {
-            ctx.fillStyle = '#b8c3a3';
-            ctx.font = '14px Inter, sans-serif';
-            ctx.fillText('No scores saved yet.', x + 18, y + 80);
-            ctx.restore();
-            return;
-          }
-          const rowTop = y + 72;
-          const rowH = Math.min(24, Math.max(18, (h - 86) / Math.min(scores.length, V41.maxEntries)));
-          ctx.font = '13px Inter, sans-serif';
-          scores.slice(0, V41.maxEntries).forEach((entry, index) => {
-            const ry = rowTop + index * rowH;
-            const alpha = index % 2 === 0 ? 0.18 : 0.09;
-            ctx.fillStyle = `rgba(255,255,255,${alpha})`;
-            ctx.fillRect(x + 12, ry - 14, w - 24, rowH - 2);
-            ctx.fillStyle = index === 0 ? '#f0cd73' : '#edf2dd';
-            ctx.textAlign = 'left';
-            ctx.fillText(`${index + 1}.`, x + 18, ry);
-            ctx.fillText(entry.name, x + 48, ry);
-            ctx.textAlign = 'right';
-            ctx.fillText(`Wave ${entry.wave}`, x + w - 92, ry);
-            ctx.fillStyle = '#b8c3a3';
-            ctx.fillText(difficultyLabelV41(entry.difficulty), x + w - 18, ry);
-          });
-          ctx.restore();
+          // The website owns the server leaderboard.
         }
 
         const getStartScreenLayoutBaseV41 = getStartScreenLayout;
@@ -14012,15 +13384,14 @@ function handleTownClick(screenX, screenY) {
         };
 
         function getResultLayoutV41() {
-          const w = Math.min(820, WIDTH - 44);
-          const h = Math.min(610, HEIGHT - 38);
+          const w = Math.min(600, WIDTH - 44);
+          const h = Math.min(420, HEIGHT - 38);
           const x = WIDTH / 2 - w / 2;
           const y = HEIGHT / 2 - h / 2;
           return {
             x, y, w, h,
-            input: { x: x + 60, y: y + 172, w: 280, h: 46 },
-            save: { x: x + 354, y: y + 172, w: 110, h: 46 },
-            board: { x: x + 500, y: y + 104, w: w - 540, h: h - 184 },
+            input: { x: x + (w - 434) / 2, y: y + 172, w: 300, h: 46 },
+            save: { x: x + (w - 434) / 2 + 314, y: y + 172, w: 120, h: 46 },
             restart: { x: x + w / 2 - 82, y: y + h - 68, w: 164, h: 44 }
           };
         }
@@ -14052,7 +13423,7 @@ function handleTownClick(screenX, screenY) {
           ctx.textAlign = 'left';
           ctx.fillStyle = '#edf2dd';
           ctx.font = '900 18px Inter, sans-serif';
-          ctx.fillText('Save your score', layout.x + 60, layout.y + 152);
+          ctx.fillText('Submit your result', layout.x + 60, layout.y + 152);
           roundRectV41(layout.input.x, layout.input.y, layout.input.w, layout.input.h, 10);
           ctx.fillStyle = 'rgba(8, 12, 7, 0.94)';
           ctx.fill();
@@ -14070,7 +13441,7 @@ function handleTownClick(screenX, screenY) {
               ctx.fillRect(layout.input.x + 18 + measured, layout.input.y + 12, 2, 23);
             }
           }
-          const saveLabel = state.v41Result && state.v41Result.saved ? 'Saved' : 'Save';
+          const saveLabel = state.v41Result && state.v41Result.saved ? 'Sent' : 'Submit';
           const canSave = state.v41Result && sanitizeNameV41(state.v41Result.name).length > 0;
           roundRectV41(layout.save.x, layout.save.y, layout.save.w, layout.save.h, 10);
           ctx.fillStyle = state.v41Result && state.v41Result.saved ? 'rgba(121,201,140,0.55)' : (canSave ? 'rgba(137,184,108,0.96)' : 'rgba(65,75,53,0.85)');
@@ -14083,11 +13454,10 @@ function handleTownClick(screenX, screenY) {
           ctx.textAlign = 'left';
           ctx.font = '13px Inter, sans-serif';
           ctx.fillStyle = '#b8c3a3';
-          ctx.fillText('Up to 10 characters. Press Enter or tap Save.', layout.x + 60, layout.y + 244);
+          ctx.fillText('Up to 10 characters. Press Enter or tap Submit.', layout.x + 60, layout.y + 244);
           ctx.fillText((state.v41Result && state.v41Result.message) || 'Enter your name', layout.x + 60, layout.y + 266);
-          ctx.fillText('Scores are saved locally in this browser.', layout.x + 60, layout.y + 288);
+          ctx.fillText('The website ranks submitted results.', layout.x + 60, layout.y + 288);
 
-          drawHighScoreBoardV41(layout.board.x, layout.board.y, layout.board.w, layout.board.h, { title: 'High score board' });
 
           roundRectV41(layout.restart.x, layout.restart.y, layout.restart.w, layout.restart.h, 12);
           ctx.fillStyle = 'rgba(137,184,108,0.96)';
@@ -14098,8 +13468,6 @@ function handleTownClick(screenX, screenY) {
           ctx.fillText('Restart', layout.restart.x + layout.restart.w / 2, layout.restart.y + 28);
           ctx.restore();
         };
-
-
 
         registerHotPathHookV77('draw', 'v41-survival-result-overlay', {
           post: function drawV41Post() {
@@ -14174,7 +13542,6 @@ function handleTownClick(screenX, screenY) {
           getReachedWave: getReachedWaveV41
         };
       })();
-
 
       // === v43 balance and buildable-obstacle robustness patch ===
       // Built from the stable v41 branch. This is intentionally appended after the
@@ -14475,9 +13842,6 @@ function handleTownClick(screenX, screenY) {
         };
       })();
 
-
-
-
       // === Android/mobile control patch: drag joystick + tap-as-click ===
       // Added for phone testing. Touch drag on the world controls the knight.
       // A short tap is converted into the same canvas click used by mouse controls.
@@ -14768,7 +14132,6 @@ function handleTownClick(screenX, screenY) {
         window.__mountedVillageDefenseMobileControlsV44.resetJoystick = resetJoystickV44;
       })();
 
-
       // === v47 Android orientation + clean radial menu behavior patch ===
       // Rules:
       // - No menu open: original click handler opens a radial menu on valid contexts/empty tiles.
@@ -14874,7 +14237,6 @@ function handleTownClick(screenX, screenY) {
           if (typeof syncPointerWorld === 'function') syncPointerWorld();
         }
 
-
         function legacyDrawRadialMenuV47() {
           if (!state.menu || state.phase !== 'build') return;
           const menu = buildRadialMenu(state.menu);
@@ -14951,7 +14313,6 @@ function handleTownClick(screenX, screenY) {
         addCssV47();
         refreshViewportV47();
       })();
-
 
       // === v48 radial centre close reliability patch ===
       // Handles the centre close target before joystick/tap synthesis can reopen the menu.
@@ -15050,7 +14411,6 @@ function handleTownClick(screenX, screenY) {
         // v49 note: keep the larger centre close hit target invisible.
         // The visual centre remains the compact base close button to reduce clutter.
       })();
-
 
       // === v49 mobile readability/adaptive layout patch ===
       // Keeps the landscape game canvas readable on phones without changing game coordinates.
@@ -15179,7 +14539,6 @@ function handleTownClick(screenX, screenY) {
         if (window.visualViewport) window.visualViewport.addEventListener('resize', refreshV49, { passive: true });
       })();
 
-
       // === v50 phone aspect, fullscreen, and town readability patch ===
       (function installPhoneFullscreenV50() {
         if (window.__mountedVillageDefenseV50) return;
@@ -15299,12 +14658,7 @@ function handleTownClick(screenX, screenY) {
       // Earlier start-screen patches were appended after the main closure, so they
       // could not reach drawStartScreenOverlay/getStartScreenLayout. This one is
       // placed before registerButtons(), where those functions and state are in scope.
-      function drawZoomControlsV55() {
-        if (!state || (state.phase !== "wave" && state.phase !== "build")) return;
-        if (typeof window !== "undefined" && typeof window.drawZoomControlsV55 === "function") {
-          window.drawZoomControlsV55();
-        }
-      }
+      function drawZoomControlsV55() { if (viewControls) viewControls.refresh(); }
 
       (function applyStableStartScreenV59() {
         const drawStartScreenOverlayPrevV59 = drawStartScreenOverlay;
@@ -15486,7 +14840,6 @@ function handleTownClick(screenX, screenY) {
         };
       })();
 
-
       // === v60: add title sprites, restore sidebar wave preview, keep v59 map/start stability ===
       (function applyV60Polish() {
         const drawStartScreenOverlayBaseV60 = drawStartScreenOverlay;
@@ -15636,7 +14989,6 @@ function handleTownClick(screenX, screenY) {
         };
       })();
 
-
       // === v63: restore radial taps/clicks and fullscreen joystick visibility ===
       // v62 correctly stopped duplicate Android clicks, but it also allowed the native
       // click suppressor to swallow ordinary world clicks and the joystick DOM lived
@@ -15669,7 +15021,6 @@ function handleTownClick(screenX, screenY) {
           note: 'Joystick is visible in fullscreen and world clicks open radial menus without reintroducing duplicate action taps.'
         };
       })();
-
 
       // === v64: requested balance, information, research, minimap, repair, and input fixes ===
       (function applyRequestedChangesV64() {
@@ -15849,48 +15200,7 @@ function handleTownClick(screenX, screenY) {
         }
 
         function drawHighScoreBoardV64(x, y, w, h, title) {
-          const scores = loadHighScoresV64();
-          ctx.save();
-          roundRectPathV64(x, y, w, h, 14);
-          ctx.fillStyle = 'rgba(10, 14, 9, 0.88)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(240,205,115,0.32)';
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'alphabetic';
-          ctx.fillStyle = '#edf2dd';
-          ctx.font = '900 17px Inter, sans-serif';
-          ctx.fillText(title || 'High score board', x + 18, y + 28);
-          ctx.fillStyle = '#b8c3a3';
-          ctx.font = '12px Inter, sans-serif';
-          ctx.fillText('Saved locally in this browser', x + 18, y + 47);
-          if (!scores.length) {
-            ctx.fillStyle = '#b8c3a3';
-            ctx.font = '14px Inter, sans-serif';
-            ctx.fillText('No scores saved yet.', x + 18, y + 80);
-            ctx.restore();
-            return;
-          }
-          const rowTop = y + 74;
-          const visible = Math.min(scores.length, 10);
-          const rowH = Math.max(18, Math.min(24, (h - 88) / Math.max(1, visible)));
-          ctx.font = '13px Inter, sans-serif';
-          scores.slice(0, 10).forEach((entry, index) => {
-            const ry = rowTop + index * rowH;
-            if (ry > y + h - 12) return;
-            ctx.fillStyle = index % 2 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.07)';
-            ctx.fillRect(x + 12, ry - 14, w - 24, rowH - 2);
-            ctx.fillStyle = index === 0 ? '#f0cd73' : '#edf2dd';
-            ctx.textAlign = 'left';
-            ctx.fillText(String(index + 1) + '.', x + 18, ry);
-            ctx.fillText(entry.name, x + 46, ry);
-            ctx.textAlign = 'right';
-            ctx.fillText('Wave ' + entry.wave, x + w - 92, ry);
-            ctx.fillStyle = '#b8c3a3';
-            ctx.fillText(difficultyLabelV64(entry.difficulty), x + w - 18, ry);
-          });
-          ctx.restore();
+          // The website owns the server leaderboard.
         }
 
         function ensureV64State() {
@@ -16421,7 +15731,6 @@ function handleTownClick(screenX, screenY) {
           return true;
         }
 
-
         const attemptTowerUpgradeBaseV64 = attemptTowerUpgrade;
         attemptTowerUpgrade = function attemptTowerUpgradeV64(towerId, key) {
           if (key === 'demolish' && state.research && state.research.deconstruction) {
@@ -16615,26 +15924,6 @@ function handleTownClick(screenX, screenY) {
           return moved;
         };
 
-        const updateEnemyBehaviorBaseV64 = updateEnemyBehavior;
-        updateEnemyBehavior = function updateEnemyBehaviorV64(enemy, dt) {
-          const bx = enemy ? enemy.x : 0;
-          const by = enemy ? enemy.y : 0;
-          const result = updateEnemyBehaviorBaseV64(enemy, dt);
-          if (!window.__TD_USE_UNIFIED_PATHING && enemy && ((enemy.radius || 0) >= 18 || enemy.boss) && state.phase === 'wave') {
-            const moved = Math.hypot(enemy.x - bx, enemy.y - by);
-            if (moved < 0.35) enemy._v64TotalStuck = (enemy._v64TotalStuck || 0) + Math.max(0, dt || 0);
-            else enemy._v64TotalStuck = 0;
-            if (enemy._v64TotalStuck > 1.15) {
-              const flow = getFlowDirection(enemy.x, enemy.y);
-              const sidestep = ((Math.floor((enemy.id || 0) + enemy._v64TotalStuck * 10) % 2) ? 1 : -1);
-              moveEnemyByDirectionBaseV64(enemy, { x: -flow.y * sidestep, y: flow.x * sidestep }, Math.min(0.08, Math.max(0, dt || 0) * 2), 1.1);
-              enemy.routeTimer = 0;
-              enemy._v64TotalStuck = 0.35;
-            }
-          }
-          return result;
-        };
-
         const drawStartScreenOverlayBaseV64 = drawStartScreenOverlay;
         drawStartScreenOverlay = function drawStartScreenOverlayV64() {
           drawStartScreenOverlayBaseV64();
@@ -16763,7 +16052,6 @@ function handleTownClick(screenX, screenY) {
           drawBubble: drawBubbleV64
         };
       })();
-
 
       // === v65: follow-up fixes, university, priority targeting, research scroll, and reporting ===
       (function applyRequestedChangesV65() {
@@ -17332,40 +16620,7 @@ function handleTownClick(screenX, screenY) {
           return col >= u.gridCol && col < u.gridCol + w && row >= u.gridRow && row < u.gridRow + h;
         }
 
-        function canPlaceUniversityAtV65(x, y) {
-          const placement = universityPlacementV65(x, y);
-          const snapped = placement.snapped;
-          const grid = state.map && state.map.gridMeta;
-          const result = {
-            ...placement,
-            ok: false,
-            reason: ''
-          };
-          if (!grid) return { ...result, reason: 'No map grid.' };
-          if (liveUniversityV65()) return { ...result, reason: 'Only one University can stand at a time.' };
-          const rect = placement.rect;
-          if (rect.x < 0 || rect.y < 0 || rect.x + rect.w > WORLD_WIDTH || rect.y + rect.h > WORLD_HEIGHT) return { ...result, reason: 'Map edge.' };
-          const c0 = placement.gridCol;
-          const c1 = placement.gridCol + placement.footprintCols - 1;
-          const r0 = placement.gridRow;
-          const r1 = placement.gridRow + placement.footprintRows - 1;
-          for (let row = r0; row <= r1; row += 1) {
-            for (let col = c0; col <= c1; col += 1) {
-              if (col < 0 || row < 0 || col >= grid.cols || row >= grid.rows) return { ...result, reason: 'Map edge.' };
-              if (cellBlockedByTownCore(col, row, 2)) return { ...result, reason: 'Town stands here.' };
-              if (!grid.noBuild[row] || grid.noBuild[row][col]) return { ...result, reason: 'Blocked footprint.' };
-              const barrierHere = (state.barriers || []).some((b) => b && b.hp > 0 && b.gridCol === col && b.gridRow === row);
-              if (getTowerAtCell(col, row) || barrierHere) return { ...result, reason: 'Buildable already here.' };
-              if ((state.torches || []).some((t) => t.hp > 0 && t.gridCol === col && t.gridRow === row)) return { ...result, reason: 'Torch already here.' };
-            }
-          }
-          const corners = [
-            [rect.x, rect.y], [rect.x + rect.w, rect.y], [rect.x, rect.y + rect.h], [rect.x + rect.w, rect.y + rect.h], [snapped.x, snapped.y]
-          ];
-          if (corners.some(([cx, cy]) => pointInAnyWall(cx, cy, 18))) return { ...result, reason: 'Natural wall.' };
-          if (state.player && distance(snapped.x, snapped.y, state.player.x, state.player.y) < 48) return { ...result, reason: 'Too close to the knight.' };
-          return { ...result, ok: true };
-        }
+        function canPlaceUniversityAtV65(x, y) { return PLACEMENT_RUNTIME.inspect('university', x, y, {checkResources:false}); }
 
         function universityBuildOptionV65(x, y) {
           const check = canPlaceUniversityAtV65(x, y);
@@ -17414,7 +16669,7 @@ function handleTownClick(screenX, screenY) {
             h: check.rect.h,
             kind: 'university'
           };
-          if (typeof rebuildRuntimeMap === 'function') rebuildRuntimeMap(true);
+          CORE_RUNTIME_V6.rebuildRuntimeMap(true);
           nudgeKnightClearOfRectV65(check.rect, 'new building');
           closeMenu();
           createRing(check.centerX, check.centerY, 'rgba(159, 209, 255, 0.70)', 18, 78, 0.42, 3);
@@ -17427,7 +16682,6 @@ function handleTownClick(screenX, screenY) {
         if (typeof BUILDABLES !== 'undefined' && BUILDABLES && !BUILDABLES.university) {
           BUILDABLES.university = { key: 'university', category: 'support', label: 'University', costs: { ...V65.universityCost }, accent: '#9fd1ff', tag: 'research' };
         }
-
 
         const placeTownAtPreV65 = (typeof placeTownAt === 'function') ? placeTownAt : null;
         if (placeTownAtPreV65) {
@@ -17518,32 +16772,6 @@ function handleTownClick(screenX, screenY) {
           }
           uiDirty = true;
         }
-
-        const updateEnemyBehaviorPreV65 = updateEnemyBehavior;
-        updateEnemyBehavior = function updateEnemyBehaviorV65(enemy, dt) {
-          ensureV65State();
-          const u = liveUniversityV65();
-          if (state.phase === 'wave' && enemy && enemy.hp > 0 && u) {
-            const d = distance(enemy.x, enemy.y, u.x, u.y);
-            const attackRadius = (enemy.radius || 12) + 54;
-            const sees = d < 190 && hasLineOfSight(enemy.x, enemy.y, u.x, u.y, (enemy.radius || 12) * 0.2);
-            if (sees) {
-              enemy.attackCooldown = Math.max(0, (enemy.attackCooldown || 0) - dt);
-              if (d > attackRadius + 2) {
-                const dir = normalize(u.x - enemy.x, u.y - enemy.y);
-                enemy.facing = Math.atan2(dir.y, dir.x);
-                moveEnemyByDirection(enemy, dir, dt, enemy.type === 'brute' ? 0.95 : 1);
-              } else if (enemy.attackCooldown <= 0) {
-                const type = ENEMY_TYPES[enemy.type] || {};
-                enemy.attackCooldown = enemy.attackRate || type.attackRate || 1;
-                enemy.telegraph = 1;
-                damageUniversityV65(enemy.damage || (type.damage || 10));
-              }
-              return;
-            }
-          }
-          return updateEnemyBehaviorPreV65(enemy, dt);
-        };
 
         function researchDefsV65() {
           return TD_CONTENT.createResearchDefinitionsV65(V65);
@@ -17916,83 +17144,16 @@ function handleTownClick(screenX, screenY) {
           return false;
         }
 
-        function chooseTowerTargetV65(tower, range) {
-          const rangeSq = range * range;
-          const visible = [];
-          for (const enemy of state.enemies || []) {
-            if (!enemy || enemy.hp <= 0) continue;
-            const dx = enemy.x - tower.x;
-            const dy = enemy.y - tower.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 > rangeSq) continue;
-            if (!hasLineOfSight(tower.x, tower.y, enemy.x, enemy.y, enemy.radius * 0.18)) continue;
-            visible.push({ enemy, d2 });
-          }
-          const priority = tower.priority || 'closest';
-          visible.sort((a, b) => {
-            if (priority === 'boss') {
-              if (!!a.enemy.boss !== !!b.enemy.boss) return Number(!!b.enemy.boss) - Number(!!a.enemy.boss);
-              return a.d2 - b.d2;
-            }
-            if (priority === 'strongest') {
-              const ah = Math.max(a.enemy.hp || 0, a.enemy.maxHp || 0);
-              const bh = Math.max(b.enemy.hp || 0, b.enemy.maxHp || 0);
-              if (Math.abs(bh - ah) > 1) return bh - ah;
-              return a.d2 - b.d2;
-            }
-            if (priority === 'lowest') {
-              const ah = a.enemy.hp || 0;
-              const bh = b.enemy.hp || 0;
-              if (Math.abs(ah - bh) > 1) return ah - bh;
-              return a.d2 - b.d2;
-            }
-            return a.d2 - b.d2;
-          });
-          return (visible[0] || {}).enemy || null;
-        }
+        function chooseTowerTargetV65(tower, range) { return TARGETING_RUNTIME.tower(tower, range); }
 
-        const updateTowersPreV65 = updateTowers;
-        updateTowers = function updateTowersV65(dt) {
-          if (state.phase !== 'wave') return;
-          ensureV65State();
-          for (const tower of state.towers || []) {
-            if (!tower || (tower.hp !== undefined && tower.hp <= 0)) continue;
-            if (!Number.isFinite(tower.cooldown)) tower.cooldown = 0;
-            tower.cooldown -= dt;
-            tower.flash = Math.max(0, (tower.flash || 0) - dt * 5);
-            if (!tower.priority) tower.priority = 'closest';
-            const def = getTowerStats(tower);
-            let target = chooseTowerTargetV65(tower, def.range);
-            let canHitCamps = false;
-            if (typeof safeGetNearestCampTarget === 'function') {
-              const campTarget = safeGetNearestCampTarget(tower.x, tower.y, def.range);
-              if (campTarget) {
-                const campDist = distance(tower.x, tower.y, campTarget.x, campTarget.y);
-                const enemyDist = target ? distance(tower.x, tower.y, target.x, target.y) : Number.POSITIVE_INFINITY;
-                if (!target || campDist <= enemyDist * 0.92) {
-                  target = campTarget;
-                  canHitCamps = true;
-                }
-              }
-            }
-            if (target && tower.cooldown <= 0) {
-              if (typeof fireTowerProjectileV13 === 'function') fireTowerProjectileV13(tower, target, def, canHitCamps);
-              else {
-                fireProjectile({
-                  x: tower.x, y: tower.y, targetX: target.x, targetY: target.y,
-                  spawnOffset: 16, speed: def.projectileSpeed, damage: def.damage,
-                  radius: def.projectileRadius, color: def.color, team: 'friendly',
-                  kind: tower.type === 'ballista' ? 'bolt' : tower.type === 'sniper' ? 'sniper' : 'arrow',
-                  pierce: def.pierce || 0, life: 1.45, source: tower.type,
-                  knockback: def.knockback, impactColor: def.color
-                });
-                tower.cooldown = 1 / Math.max(0.08, def.fireRate || 0.08);
-                tower.flash = 1;
-                playSfx('tower');
-              }
-            }
-          }
-        };
+        towerCombat = window.TowerDefenseCombat.createTowerCombat({
+          getState: () => state, ensureState: ensureV65State,
+          chooseTarget: (tower, range) => TARGETING_RUNTIME.tower(tower, range),
+          getTowerStats: (...args) => getTowerStats(...args),
+          nearestCamp: typeof safeGetNearestCampTarget === 'function' ? safeGetNearestCampTarget : null,
+          fireProjectile: (...args) => fireProjectile(...args), playSfx: (...args) => playSfx(...args), distance
+        });
+        updateTowers = towerCombat.update;
 
         function getRadialDetailV65(menu, option) {
           const focus = getPersistentDetailOptionV65(menu, option);
@@ -18460,6 +17621,8 @@ function handleTownClick(screenX, screenY) {
           isTownOpenSuppressed: isTownOpenSuppressedV65
         };
         window.__mountedVillageDefenseV65Scope = {
+          ensureState: ensureV65State,
+          damageUniversity: (...args) => damageUniversityV65(...args),
           duplicateAction: duplicateActionV65,
           costText: costTextV65,
           canAfford: canAffordV65,
@@ -20169,65 +19332,7 @@ function handleTownClick(screenX, screenY) {
           createRing(x, y, 'rgba(255, 210, 122, 0.46)', 4, Math.max(30, radius * 1.14), 0.28, 2);
         }
 
-        function fireStandardTowerProjectileV67(tower, target, def, canHitCamps) {
-          fireProjectile({
-            x: tower.x,
-            y: tower.y,
-            targetX: target.x,
-            targetY: target.y,
-            spawnOffset: 16,
-            speed: def.projectileSpeed,
-            damage: def.damage,
-            radius: def.projectileRadius,
-            color: def.color,
-            kind: tower.type === 'ballista' ? 'bolt' : tower.type === 'sniper' ? 'sniper' : 'arrow',
-            pierce: def.pierce || 0,
-            life: tower.type === 'sniper' ? 1.1 : tower.type === 'ballista' ? 1.6 : 1.45,
-            source: `tower:${tower.type}`,
-            knockback: def.knockback,
-            impactColor: tower.type === 'sniper' ? 'rgba(215, 238, 255, 0.65)' : def.color,
-            team: 'friendly',
-            canHitCamps: !!canHitCamps
-          });
-          tower.cooldown = 1 / Math.max(0.08, def.fireRate || 0.08);
-          tower.flash = 1;
-          tower.lastShotAt = Date.now();
-          tower.lastTargetKind = canHitCamps ? 'camp' : 'enemy';
-          playSfx('tower');
-        }
-
-        fireTowerProjectileV13 = function fireTowerProjectileBombardV67(tower, target, def, canHitCamps) {
-          if (tower && tower.type === 'bombard') {
-            fireProjectile({
-              x: tower.x,
-              y: tower.y,
-              targetX: target.x,
-              targetY: target.y,
-              spawnOffset: 18,
-              speed: def.projectileSpeed,
-              damage: def.damage,
-              radius: def.projectileRadius,
-              splashRadius: def.splashRadius || 0,
-              impactSize: Math.max((def.splashRadius || 0) * 1.1, (def.projectileRadius || 6) * 6),
-              color: '#3d3228',
-              kind: 'boulder',
-              pierce: 0,
-              life: 1.8,
-              source: `tower:${tower.type}`,
-              knockback: def.knockback,
-              impactColor: 'rgba(255, 152, 60, 0.78)',
-              team: 'friendly',
-              canHitCamps: !!canHitCamps
-            });
-            tower.cooldown = 1 / Math.max(0.08, def.fireRate);
-            tower.flash = 1;
-            tower.lastShotAt = Date.now();
-            tower.lastTargetKind = canHitCamps ? 'camp' : 'enemy';
-            playSfx('tower');
-            return;
-          }
-          fireStandardTowerProjectileV67(tower, target, def, canHitCamps);
-        };
+        window.fireTowerProjectileV13 = towerCombat.fireTower;
 
         drawProjectiles = function drawProjectilesV67() {
           for (const projectile of state.projectiles) {
@@ -20283,96 +19388,18 @@ function handleTownClick(screenX, screenY) {
           }
         };
 
-        updateProjectiles = function updateProjectilesV67(dt) {
-          const remaining = [];
-          for (const projectile of state.projectiles) {
-            projectile.life -= dt;
-            const prevX = projectile.x;
-            const prevY = projectile.y;
-            projectile.x += projectile.vx * dt;
-            projectile.y += projectile.vy * dt;
-            let keep = projectile.life > 0;
-            if (projectile.x < -40 || projectile.x > WORLD_WIDTH + 40 || projectile.y < -40 || projectile.y > WORLD_HEIGHT + 40) keep = false;
-            if (keep && projectile.blockedByWalls !== false && segmentHitsWall(prevX, prevY, projectile.x, projectile.y, projectile.radius + 2, { friendly: projectile.team === 'friendly' })) {
-              keep = false;
-              if (projectile.kind === 'boulder') createBombardImpactV67(projectile.x, projectile.y, projectile.impactSize || projectile.splashRadius || 42);
-              else createRing(projectile.x, projectile.y, projectile.team === 'enemy' ? 'rgba(255, 182, 112, 0.42)' : 'rgba(208, 225, 240, 0.32)', 2, projectile.radius + 10, 0.16);
-            }
-            if (keep && projectile.team === 'friendly') {
-              for (const enemy of [...state.enemies]) {
-                if (projectile.hitIds.has(enemy.id)) continue;
-                if (!segmentIntersectsCircle(prevX, prevY, projectile.x, projectile.y, enemy.x, enemy.y, enemy.radius + projectile.radius)) continue;
-                projectile.hitIds.add(enemy.id);
-                damageEnemy(enemy, projectile.damage, {
-                  fromX: projectile.x,
-                  fromY: projectile.y,
-                  knockback: projectile.knockback,
-                  source: projectile.source,
-                  ringColor: projectile.impactColor
-                });
-                if (projectile.splashRadius > 0) {
-                  createBombardImpactV67(projectile.x, projectile.y, projectile.impactSize || projectile.splashRadius);
-                  for (const splashEnemy of [...state.enemies]) {
-                    if (!splashEnemy || splashEnemy.hp <= 0 || splashEnemy.id === enemy.id) continue;
-                    if (distance(projectile.x, projectile.y, splashEnemy.x, splashEnemy.y) > projectile.splashRadius + splashEnemy.radius) continue;
-                    damageEnemy(splashEnemy, projectile.damage * 0.65, {
-                      fromX: projectile.x,
-                      fromY: projectile.y,
-                      knockback: projectile.knockback * 0.55,
-                      source: projectile.source,
-                      ringColor: 'rgba(255, 152, 60, 0.62)'
-                    });
-                  }
-                }
-                if (projectile.pierce > 0) projectile.pierce -= 1;
-                else keep = false;
-                break;
-              }
-              if (keep && projectile.canHitCamps) {
-                for (const camp of state.camps) {
-                  if (camp.destroyed) continue;
-                  if (!segmentIntersectsCircle(prevX, prevY, projectile.x, projectile.y, camp.x, camp.y, camp.radius + projectile.radius)) continue;
-                  damageCamp(camp, projectile.damage, { fromX: projectile.x, fromY: projectile.y, ringColor: projectile.impactColor });
-                  if (projectile.splashRadius > 0) createBombardImpactV67(projectile.x, projectile.y, projectile.impactSize || projectile.splashRadius);
-                  keep = false;
-                  break;
-                }
-              }
-            }
-            if (keep && projectile.team === 'enemy' && projectile.arcingStructureShot) {
-              if (segmentIntersectsCircle(prevX, prevY, projectile.x, projectile.y, projectile.impactX, projectile.impactY, Math.max(12, projectile.impactRadius * 0.28))) {
-                damageTrebuchetImpact(projectile);
-                keep = false;
-              }
-            }
-            if (keep && projectile.team === 'enemy' && !projectile.arcingStructureShot) {
-              const barrierHit = state.barriers.find((barrier) => barrier.hp > 0 && segmentIntersectsCircle(prevX, prevY, projectile.x, projectile.y, barrier.x, barrier.y, barrier.blockRadius + projectile.radius));
-              if (barrierHit) {
-                damageBarrier(barrierHit, projectile.damage, { ringColor: projectile.impactColor });
-                keep = false;
-              }
-            }
-            if (keep && projectile.team === 'enemy' && !projectile.arcingStructureShot) {
-              const towerHit = state.towers.find((tower) => tower.hp > 0 && segmentIntersectsCircle(prevX, prevY, projectile.x, projectile.y, tower.x, tower.y, tower.radius + projectile.radius));
-              if (towerHit) {
-                damageTower(towerHit, projectile.damage, { ringColor: projectile.impactColor });
-                keep = false;
-              }
-            }
-            if (keep && projectile.team === 'enemy') {
-              const player = state.player;
-              if (projectile.canHitPlayer && player.alive && segmentIntersectsCircle(prevX, prevY, projectile.x, projectile.y, player.x, player.y, player.radius + projectile.radius)) {
-                damagePlayer(projectile.damage);
-                keep = false;
-              } else if (projectile.canHitBase && segmentIntersectsCircle(prevX, prevY, projectile.x, projectile.y, state.base.x, state.base.y, state.base.radius + projectile.radius)) {
-                damageBase(projectile.damage);
-                keep = false;
-              }
-            }
-            if (keep) remaining.push(projectile);
-          }
-          state.projectiles = remaining;
-        };
+        projectileCombat = window.TowerDefenseCombat.createProjectileCombat({
+          getState: () => state, worldWidth: WORLD_WIDTH, worldHeight: WORLD_HEIGHT,
+          segmentHitsWall, segmentIntersectsCircle, distance,
+          damageEnemy: (...args) => damageEnemy(...args), damageCamp: (...args) => damageCamp(...args),
+          damageBarrier: (...args) => damageBarrier(...args), damageTower: (...args) => damageTower(...args),
+          damagePlayer: (...args) => damagePlayer(...args), damageBase: (...args) => damageBase(...args),
+          damageTrebuchetImpact: (...args) => damageTrebuchetImpact(...args), createBombardImpact: createBombardImpactV67,
+          createRing, createSplat, depsStructure: () => window.__mountedVillageDefenseV43Scope,
+          getSupportBuildings: () => typeof window.liveSupportBuildingsV69 === 'function' ? window.liveSupportBuildingsV69()
+            : [].concat(state.stablesBuildings || [], state.archeryRangeBuildings || []).filter(item => item && item.hp > 0)
+        });
+        updateProjectiles = projectileCombat.update;
 
         function drawTowerHealthBarV67(tower) {
           if (tower.maxHp && tower.hp < tower.maxHp) {
@@ -21796,61 +20823,7 @@ function handleTownClick(screenX, screenY) {
         }
 
         function drawHighScoreBoardV70(rect, title = 'High score board') {
-          const scores = loadHighScoresForStartV70();
-          ensureAchievementUiStateV70();
-          roundRectPathV70(rect.x, rect.y, rect.w, rect.h, 14);
-          ctx.fillStyle = 'rgba(10, 14, 9, 0.88)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(240,205,115,0.28)';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'alphabetic';
-          ctx.fillStyle = '#edf2dd';
-          ctx.font = '900 17px Inter, sans-serif';
-          ctx.fillText(title, rect.x + 18, rect.y + 28);
-          ctx.fillStyle = '#b8c3a3';
-          ctx.font = '12px Inter, sans-serif';
-          ctx.fillText('Ranked by furthest wave reached', rect.x + 18, rect.y + 47);
-          if (!scores.length) {
-            ctx.fillStyle = '#b8c3a3';
-            ctx.font = '14px Inter, sans-serif';
-            ctx.fillText('No scores saved yet.', rect.x + 18, rect.y + 80);
-            return;
-          }
-          const rowTop = rect.y + 72;
-          const rowH = 22;
-          const visible = Math.max(1, Math.floor((rect.h - 90) / rowH));
-          const maxScroll = Math.max(0, scores.length - visible);
-          state.v70.start.highScoreScroll = clamp(Math.round(state.v70.start.highScoreScroll || 0), 0, maxScroll);
-          const startIndex = state.v70.start.highScoreScroll;
-          ctx.font = '13px Inter, sans-serif';
-          scores.slice(startIndex, startIndex + visible).forEach((entry, index) => {
-            const ry = rowTop + index * rowH;
-            if (ry > rect.y + rect.h - 12) return;
-            ctx.fillStyle = index % 2 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.07)';
-            ctx.fillRect(rect.x + 12, ry - 14, rect.w - 34, rowH - 2);
-            ctx.fillStyle = (startIndex + index) === 0 ? '#f0cd73' : '#edf2dd';
-            ctx.textAlign = 'left';
-            ctx.fillText(`${startIndex + index + 1}.`, rect.x + 18, ry);
-            ctx.fillText(entry.name, rect.x + 48, ry);
-            ctx.textAlign = 'right';
-            ctx.fillText(`Wave ${entry.wave}`, rect.x + rect.w - 102, ry);
-            ctx.fillStyle = '#b8c3a3';
-            ctx.fillText(difficultyLabelV70(entry.difficulty), rect.x + rect.w - 30, ry);
-          });
-          if (maxScroll > 0) {
-            const trackX = rect.x + rect.w - 16;
-            const trackY = rowTop - 10;
-            const trackH = Math.max(42, visible * rowH - 4);
-            const thumbH = Math.max(24, trackH * (visible / scores.length));
-            const thumbTravel = Math.max(0, trackH - thumbH);
-            const thumbY = trackY + (thumbTravel * (startIndex / maxScroll));
-            ctx.fillStyle = 'rgba(255,255,255,0.06)';
-            ctx.fillRect(trackX, trackY, 5, trackH);
-            ctx.fillStyle = 'rgba(240,205,115,0.72)';
-            ctx.fillRect(trackX, thumbY, 5, thumbH);
-          }
+          // The website owns the server leaderboard.
         }
 
         function drawStartCornerSpritesV70(layout) {
@@ -22421,11 +21394,9 @@ function handleTownClick(screenX, screenY) {
           const innerX = panelX + 18;
           const innerW = panelW - 36;
           const gap = 16;
-          const boardW = Math.floor(innerW * 0.33);
-          const achieveW = Math.floor(innerW * 0.29);
-          const diffW = innerW - boardW - achieveW - gap * 2;
-          const boardX = innerX;
-          const achieveX = boardX + boardW + gap;
+          const achieveW = Math.floor((innerW - gap) * 0.50);
+          const diffW = innerW - achieveW - gap;
+          const achieveX = innerX;
           const diffX = achieveX + achieveW + gap;
           const cardInnerX = diffX + 16;
           const cardInnerW = diffW - 32;
@@ -22434,7 +21405,6 @@ function handleTownClick(screenX, screenY) {
           const cardGap = 8;
           return {
             panelX, panelY, panelW, panelH, footerY,
-            board: { x: boardX, y: contentY + 8, w: boardW, h: contentH - 12 },
             achievements: { x: achieveX, y: contentY + 8, w: achieveW, h: contentH - 12 },
             difficultyPanel: { x: diffX, y: contentY + 8, w: diffW, h: contentH - 12 },
             chooseTitle: { x: diffX + diffW / 2, y: contentY + 28 },
@@ -22466,10 +21436,10 @@ function handleTownClick(screenX, screenY) {
           ctx.stroke();
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillStyle = active ? '#11160d' : '#edf2dd';
+          ctx.fillStyle = '#edf2dd';
           ctx.font = '900 18px Inter, sans-serif';
           ctx.fillText(data.label, card.x + card.w / 2, card.y + card.h / 2 - 4);
-          ctx.fillStyle = active ? 'rgba(17,22,13,0.76)' : '#b8c3a3';
+          ctx.fillStyle = active ? '#dce8bf' : '#b8c3a3';
           ctx.font = '11px Inter, sans-serif';
           const hpPct = Math.round((data.enemyHpScale - 1) * 100);
           const dmgPct = Math.round((data.enemyDamageScale - 1) * 100);
@@ -22504,7 +21474,6 @@ function handleTownClick(screenX, screenY) {
           ctx.font = '14px Inter, sans-serif';
           ctx.fillText('Raise a village, outlast the night, and leave a legend worth returning to.', WIDTH / 2, layout.panelY + 58);
 
-          drawHighScoreBoardV70(layout.board, 'High score board');
           drawStartAchievementPanelV70(layout.achievements);
 
           roundRectPathV70(layout.difficultyPanel.x, layout.difficultyPanel.y, layout.difficultyPanel.w, layout.difficultyPanel.h, 14);
@@ -22587,6 +21556,7 @@ function handleTownClick(screenX, screenY) {
           const px = (event.clientX - bounds.left) * (canvas.width / Math.max(1, bounds.width));
           const py = (event.clientY - bounds.top) * (canvas.height / Math.max(1, bounds.height));
           const board = layout.board;
+          if (!board) return;
           const overBoard = px >= board.x && px <= board.x + board.w && py >= board.y && py <= board.y + board.h;
           if (!overBoard) return;
           const scores = loadHighScoresForStartV70();
@@ -23137,33 +22107,6 @@ function handleTownClick(screenX, screenY) {
           return !!(supportApi && !supportApi.hasSupportBuilding('archeryRange'));
         }
 
-        function filteredHighScoresV74() {
-          let scores = [];
-          try {
-            if (window.__mountedVillageDefenseV41 && typeof window.__mountedVillageDefenseV41.loadHighScores === 'function') {
-              scores = window.__mountedVillageDefenseV41.loadHighScores() || [];
-            } else {
-              const raw = localStorage.getItem(HIGH_SCORE_STORAGE_KEY_V74);
-              const parsed = raw ? JSON.parse(raw) : [];
-              scores = Array.isArray(parsed) ? parsed : [];
-            }
-          } catch (err) {
-            scores = [];
-          }
-          scores = scores
-            .map((entry) => ({
-              name: String(entry.name || 'PLAYER').slice(0, 10).toUpperCase(),
-              wave: Math.max(0, Math.round(Number(entry.wave) || 0)),
-              difficulty: DIFFICULTIES[entry.difficulty] ? entry.difficulty : 'normal',
-              date: Number(entry.date) || 0
-            }))
-            .filter((entry) => entry.wave > 0)
-            .sort((a, b) => (b.wave - a.wave) || (b.date - a.date));
-          ensureV74State();
-          const filter = (state.v74.start && state.v74.start.highScoreFilter) || 'all';
-          return filter === 'all' ? scores : scores.filter((entry) => entry && entry.difficulty === filter);
-        }
-
         function roundRectPathLocalV74(x, y, w, h, r) {
           const rr = Math.max(0, Math.min(r || 0, Math.min(w, h) / 2));
           ctx.beginPath();
@@ -23184,18 +22127,7 @@ function handleTownClick(screenX, screenY) {
         }
 
         function startLayoutExtrasV74(layout) {
-          return {
-            optionsBtn: { x: layout.panelX + layout.panelW - 108, y: layout.panelY + 16, w: 34, h: 26 },
-            filterBtn: { x: layout.board.x + layout.board.w - 66, y: layout.board.y + 12, w: 50, h: 20 },
-            filterMenu: { x: layout.board.x + layout.board.w - 94, y: layout.board.y + 36, w: 78, h: 92 },
-            filterButtons: ['all', 'easy', 'normal', 'hard'].map((key, index) => ({
-              key,
-              x: layout.board.x + layout.board.w - 90,
-              y: layout.board.y + 40 + index * 21,
-              w: 70,
-              h: 18
-            }))
-          };
+          return {optionsBtn: {x:layout.panelX+layout.panelW-108,y:layout.panelY+16,w:34,h:26}};
         }
 
         function drawOptionsButtonV74(rect) {
@@ -23209,42 +22141,6 @@ function handleTownClick(screenX, screenY) {
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('···', rect.x + rect.w / 2, rect.y + rect.h / 2 + 0.5);
-        }
-
-        function drawHighScoreFiltersV74(layout) {
-          ensureV74State();
-          const extras = startLayoutExtrasV74(layout);
-          const activeFilter = state.v74.start.highScoreFilter || 'all';
-          roundRectPathLocalV74(extras.filterBtn.x, extras.filterBtn.y, extras.filterBtn.w, extras.filterBtn.h, 8);
-          ctx.fillStyle = 'rgba(24,33,20,0.94)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(131,153,110,0.24)';
-          ctx.stroke();
-          ctx.fillStyle = '#b8c3a3';
-          ctx.font = '700 10px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText((activeFilter === 'all' ? 'Filter' : ((DIFFICULTIES[activeFilter] && DIFFICULTIES[activeFilter].label) || 'Filter')), extras.filterBtn.x + extras.filterBtn.w / 2, extras.filterBtn.y + extras.filterBtn.h / 2 + 0.5);
-          if (!state.v74.start.highScoreMenuOpen) return;
-          roundRectPathLocalV74(extras.filterMenu.x, extras.filterMenu.y, extras.filterMenu.w, extras.filterMenu.h, 10);
-          ctx.fillStyle = 'rgba(14,19,12,0.98)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(131,153,110,0.24)';
-          ctx.stroke();
-          extras.filterButtons.forEach((button) => {
-            const active = activeFilter === button.key;
-            roundRectPathLocalV74(button.x, button.y, button.w, button.h, 7);
-            ctx.fillStyle = active ? 'rgba(240,205,115,0.85)' : 'rgba(24,33,20,0.94)';
-            ctx.fill();
-            ctx.strokeStyle = active ? 'rgba(255,255,255,0.18)' : 'rgba(131,153,110,0.24)';
-            ctx.stroke();
-            ctx.fillStyle = active ? '#11160d' : '#b8c3a3';
-            ctx.font = '700 10px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            const label = button.key === 'all' ? 'All' : DIFFICULTIES[button.key].label;
-            ctx.fillText(label, button.x + button.w / 2, button.y + button.h / 2 + 0.5);
-          });
         }
 
         function redrawCenteredStartSpritesV74(layout) {
@@ -23297,7 +22193,6 @@ function handleTownClick(screenX, screenY) {
 
           [
             { rect: modal.wipeAchievements, label: 'Wipe achievements', note: 'Clears the village chronicle on reload.' },
-            { rect: modal.wipeScores, label: 'Wipe high scores', note: 'Removes saved runs from the board.' }
           ].forEach((entry) => {
             roundRectPathLocalV74(entry.rect.x, entry.rect.y, entry.rect.w, entry.rect.h, 10);
             ctx.fillStyle = 'rgba(24,33,20,0.96)';
@@ -23353,52 +22248,8 @@ function handleTownClick(screenX, screenY) {
           ensureV74State();
           if (state.v70 && state.v70.start && state.v70.start.achievementsOpen) return;
           const layout = getStartScreenLayout();
-          const extras = startLayoutExtrasV74(layout);
           ctx.save();
-          const scores = filteredHighScoresV74();
-          const rowTop = layout.board.y + 72;
-          const rowH = 22;
-          const visible = Math.max(1, Math.floor((layout.board.h - 90) / rowH));
-          const maxScroll = Math.max(0, scores.length - visible);
-          if (state.v70 && state.v70.start) state.v70.start.highScoreScroll = clamp(Math.round(state.v70.start.highScoreScroll || 0), 0, maxScroll);
-          const startIndex = state.v70 && state.v70.start ? state.v70.start.highScoreScroll : 0;
-          ctx.fillStyle = 'rgba(10, 14, 9, 0.96)';
-          ctx.fillRect(layout.board.x + 12, rowTop - 18, layout.board.w - 24, layout.board.h - 86);
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'alphabetic';
-          ctx.font = '13px Inter, sans-serif';
-          if (!scores.length) {
-            ctx.fillStyle = '#b8c3a3';
-            ctx.fillText('No scores for this filter yet.', layout.board.x + 18, rowTop);
-          } else {
-            scores.slice(startIndex, startIndex + visible).forEach((entry, index) => {
-              const ry = rowTop + index * rowH;
-              ctx.fillStyle = index % 2 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.07)';
-              ctx.fillRect(layout.board.x + 12, ry - 14, layout.board.w - 34, rowH - 2);
-              ctx.fillStyle = (startIndex + index) === 0 ? '#f0cd73' : '#edf2dd';
-              ctx.fillText(`${startIndex + index + 1}.`, layout.board.x + 18, ry);
-              ctx.fillText(entry.name, layout.board.x + 48, ry);
-              ctx.textAlign = 'right';
-              ctx.fillText(`Wave ${entry.wave}`, layout.board.x + layout.board.w - 102, ry);
-              ctx.fillStyle = '#b8c3a3';
-              ctx.fillText((DIFFICULTIES[entry.difficulty] && DIFFICULTIES[entry.difficulty].label) || 'Normal', layout.board.x + layout.board.w - 30, ry);
-              ctx.textAlign = 'left';
-            });
-            if (maxScroll > 0) {
-              const trackX = layout.board.x + layout.board.w - 16;
-              const trackY = rowTop - 10;
-              const trackH = Math.max(42, visible * rowH - 4);
-              const thumbH = Math.max(24, trackH * (visible / scores.length));
-              const thumbTravel = Math.max(0, trackH - thumbH);
-              const thumbY = trackY + (thumbTravel * (startIndex / maxScroll));
-              ctx.fillStyle = 'rgba(255,255,255,0.06)';
-              ctx.fillRect(trackX, trackY, 5, trackH);
-              ctx.fillStyle = 'rgba(240,205,115,0.72)';
-              ctx.fillRect(trackX, thumbY, 5, thumbH);
-            }
-          }
-          drawOptionsButtonV74(extras.optionsBtn);
-          drawHighScoreFiltersV74(layout);
+          drawOptionsButtonV74(startLayoutExtrasV74(layout).optionsBtn);
           drawOptionsModalV74(layout);
           ctx.restore();
         };
@@ -23420,23 +22271,9 @@ function handleTownClick(screenX, screenY) {
                 if (pointInRectLocalV74(screenX, screenY, modal.confirm)) { executeOptionActionV74(state.v74.start.confirmAction); return true; }
               }
               if (pointInRectLocalV74(screenX, screenY, modal.wipeAchievements)) { state.v74.start.confirmAction = 'wipeAchievements'; uiDirty = true; return true; }
-              if (pointInRectLocalV74(screenX, screenY, modal.wipeScores)) { state.v74.start.confirmAction = 'wipeScores'; uiDirty = true; return true; }
               if (pointInRectLocalV74(screenX, screenY, { x: modal.x, y: modal.y, w: modal.w, h: modal.h })) return true;
             }
             if (pointInRectLocalV74(screenX, screenY, extras.optionsBtn)) { state.v74.start.optionsOpen = !state.v74.start.optionsOpen; state.v74.start.confirmAction = ''; uiDirty = true; return true; }
-            if (pointInRectLocalV74(screenX, screenY, extras.filterBtn)) { state.v74.start.highScoreMenuOpen = !state.v74.start.highScoreMenuOpen; uiDirty = true; return true; }
-            for (const button of extras.filterButtons) {
-              if (state.v74.start.highScoreMenuOpen && pointInRectLocalV74(screenX, screenY, button)) {
-                state.v74.start.highScoreFilter = button.key;
-                state.v74.start.highScoreMenuOpen = false;
-                if (state.v70 && state.v70.start) state.v70.start.highScoreScroll = 0;
-                uiDirty = true;
-                return true;
-              }
-            }
-            if (state.v74.start.highScoreMenuOpen && !pointInRectLocalV74(screenX, screenY, extras.filterMenu)) {
-              state.v74.start.highScoreMenuOpen = false;
-            }
           }
           return handleStartScreenClickBaseV74.apply(this, arguments);
         };
@@ -25161,24 +23998,7 @@ function handleTownClick(screenX, screenY) {
           };
         }
 
-        function canPlaceUniversityAtV84(x, y) {
-          const placement = universityPlacementV84(x, y);
-          const grid = state && state.map ? state.map.gridMeta : null;
-          const result = { ...placement, ok: false, reason: '' };
-          if (!grid) return { ...result, reason: 'No map grid.' };
-          if (state.university && state.university.hp > 0) return { ...result, reason: 'Only one University can stand at a time.' };
-          if (placement.rect.x < 0 || placement.rect.y < 0 || placement.rect.x + placement.rect.w > WORLD_WIDTH || placement.rect.y + placement.rect.h > WORLD_HEIGHT) {
-            return { ...result, reason: 'Map edge.' };
-          }
-          for (let row = placement.gridRow; row < placement.gridRow + placement.footprintRows; row += 1) {
-            for (let col = placement.gridCol; col < placement.gridCol + placement.footprintCols; col += 1) {
-              const reason = footprintCellBlockedV84(col, row, grid, { ignoreUniversity: true });
-              if (reason) return { ...result, reason };
-            }
-          }
-          if (state.player && distance(placement.centerX, placement.centerY, state.player.x, state.player.y) < 52) return { ...result, reason: 'Too close to the knight.' };
-          return { ...result, ok: true };
-        }
+        function canPlaceUniversityAtV84(x, y) { return PLACEMENT_RUNTIME.inspect('university', x, y, {checkResources:false}); }
 
         const canPlaceBuildableBaseV84 = v6ScopeV84 && typeof v6ScopeV84.canPlaceBuildable === 'function'
           ? v6ScopeV84.canPlaceBuildable
@@ -25206,54 +24026,7 @@ function handleTownClick(screenX, screenY) {
         };
       })();
 
-      function damageTrebuchetImpact(projectile) {
-        if (!projectile || !state) return false;
-        const splash = Math.max(0, projectile.structureSplashRadius || projectile.splashRadius || projectile.impactRadius || 48);
-        const impactX = Number.isFinite(projectile.impactX) ? projectile.impactX : projectile.x;
-        const impactY = Number.isFinite(projectile.impactY) ? projectile.impactY : projectile.y;
-        try {
-          if (typeof createRing === 'function') createRing(impactX, impactY, projectile.impactColor || 'rgba(255, 182, 112, 0.65)', 10, Math.max(36, splash), 0.28);
-          if (typeof createSplat === 'function') createSplat(impactX, impactY, 'rgba(180, 105, 52, 0.18)', Math.max(42, splash * 0.9));
-        } catch (_) {}
-
-        const supportBuildings = (typeof window !== 'undefined' && typeof window.liveSupportBuildingsV69 === 'function')
-          ? window.liveSupportBuildingsV69()
-          : [].concat(state.stablesBuildings || [], state.archeryRangeBuildings || []).filter((building) => building && building.hp > 0);
-        const structures = []
-          .concat((state.barriers || []).filter((barrier) => barrier && barrier.hp > 0))
-          .concat((state.towers || []).filter((tower) => tower && tower.hp > 0))
-          .concat((state.houses || []).filter((house) => house && house.hp > 0))
-          .concat(supportBuildings)
-          .concat((state.torches || []).filter((torch) => torch && torch.hp > 0));
-        if (state.university && state.university.hp > 0) structures.push(state.university);
-
-        structures.forEach((obstacle) => {
-          const hitRadius = Math.max(16, obstacle.blockRadius || obstacle.radius || Math.max(obstacle.w || 0, obstacle.h || 0) * 0.35 || 20);
-          const dist = distance(impactX, impactY, obstacle.x, obstacle.y);
-          if (dist > splash + hitRadius) return;
-          const falloff = dist <= hitRadius * 0.7 ? 1 : 0.78;
-          const applied = (projectile.damage || 1) * falloff;
-          if (state.barriers && state.barriers.includes(obstacle) && typeof damageBarrier === 'function') {
-            damageBarrier(obstacle, applied, { source: projectile.source || 'trebuchet', ringColor: projectile.impactColor });
-          } else if (state.towers && state.towers.includes(obstacle) && typeof damageTower === 'function') {
-            damageTower(obstacle, applied, { source: projectile.source || 'trebuchet', ringColor: projectile.impactColor });
-          } else {
-            const v43Scope = (typeof window !== 'undefined') ? window.__mountedVillageDefenseV43Scope : null;
-            if (v43Scope && typeof v43Scope.damageBuildableObstacle === 'function') {
-              v43Scope.damageBuildableObstacle(obstacle, applied, projectile.source || 'trebuchet');
-            } else {
-              obstacle.hp = Math.max(0, (obstacle.hp || 0) - Math.max(1, applied));
-            }
-          }
-        });
-
-        if (projectile.canHitBase && state.base && distance(impactX, impactY, state.base.x, state.base.y) <= splash + state.base.radius) {
-          const baseDist = distance(impactX, impactY, state.base.x, state.base.y);
-          const baseApplied = (projectile.damage || 1) * (baseDist <= state.base.radius * 0.6 ? 1 : 0.82);
-          damageBase(baseApplied);
-        }
-        return true;
-      }
+      function damageTrebuchetImpact(projectile) { return projectileCombat.impact(projectile); }
 
       // === v85: unified building durability, damage, repair, research log, and true tower lanterns ===
       (function applyBuildingSystemsConsistencyV85() {
@@ -25450,110 +24223,6 @@ function handleTownClick(screenX, screenY) {
           return repaired;
         };
 
-        function enemyTargetV85(enemy, target) {
-          return { ...target, dist: distance(enemy.x, enemy.y, target.x, target.y) };
-        }
-
-        function structureTargetV85(item) {
-          return {
-            x: item.x,
-            y: item.y,
-            radius: item.radius || item.blockRadius || Math.max(item.w || GRID_SIZE, item.h || GRID_SIZE) * 0.35,
-            kind: 'structure',
-            ref: item
-          };
-        }
-
-        function allEnemyTargetsV85(enemy) {
-          const targets = [];
-          if (state.player && state.player.alive) targets.push(enemyTargetV85(enemy, { x: state.player.x, y: state.player.y, radius: state.player.radius, kind: 'player' }));
-          if (state.base && state.base.hp > 0) targets.push(enemyTargetV85(enemy, { x: state.base.x, y: state.base.y, radius: state.base.radius, kind: 'base' }));
-          allLiveStructuresV85()
-            .filter((item) => !(item.kind === 'wall' || item.kind === 'gate'))
-            .forEach((item) => targets.push(enemyTargetV85(enemy, structureTargetV85(item))));
-          return targets;
-        }
-
-        function randomRatTargetV85(enemy) {
-          const now = performance.now ? performance.now() : Date.now();
-          if (enemy._v85TargetUntil > now && enemy._v85Target) {
-            const saved = enemy._v85Target;
-            if (saved.kind === 'player' && state.player && state.player.alive) return { x: state.player.x, y: state.player.y, radius: state.player.radius, kind: 'player' };
-            if (saved.kind === 'base') return { x: state.base.x, y: state.base.y, radius: state.base.radius, kind: 'base' };
-            if (saved.ref && saved.ref.hp > 0) return structureTargetV85(saved.ref);
-          }
-          const pool = allEnemyTargetsV85(enemy);
-          const choice = pool[Math.floor(Math.random() * Math.max(1, pool.length))] || { x: state.base.x, y: state.base.y, radius: state.base.radius, kind: 'base' };
-          enemy._v85Target = choice.kind === 'structure' ? { kind: 'structure', ref: choice.ref } : { kind: choice.kind };
-          enemy._v85TargetUntil = now + 1200;
-          return choice;
-        }
-
-        function damageEnemyTargetV85(enemy, target) {
-          if (!target) return;
-          if (target.kind === 'player') return damagePlayer(enemy.damage);
-          if (target.kind === 'base') return damageBase(enemy.damage);
-          if (target.ref) return damageBuildableObstacleV85(target.ref, enemy.damage, enemy.type || 'enemy');
-        }
-
-        function moveEnemyTowardV85(enemy, target, dt, slowMultiplier, routeMode) {
-          // The planner lives in the v13 closure. Always access it through the
-          // shared bridge; the old typeof check silently chose straight-line movement.
-          return window.__mountedVillageDefenseRoutingBridge.moveEnemyPlanned(enemy, target.x, target.y, dt, slowMultiplier, {
-            targetRadius: target.radius,
-            targetRef: target.ref,
-            routeMode
-          });
-        }
-
-        function driveEnemyToTargetV85(enemy, dt, target, routeMode, slowMultiplier = 1) {
-          if (!target) return false;
-          if (window.TowerDefenseNavigationGeometry.targetDistance(enemy.x, enemy.y, target, GRID_SIZE) > (enemy.radius || 0) + 2) {
-            moveEnemyTowardV85(enemy, target, dt, slowMultiplier, routeMode);
-          } else if (enemy.attackCooldown <= 0) {
-            enemy.attackCooldown = enemy.attackRate;
-            enemy.telegraph = 1;
-            damageEnemyTargetV85(enemy, target);
-          }
-          return true;
-        }
-
-        function tickEnemyBaseV85(enemy, dt) {
-          enemy.attackCooldown = Math.max(0, (enemy.attackCooldown || 0) - Math.max(0, dt || 0));
-          enemy.wobble = (enemy.wobble || 0) + Math.max(0, dt || 0) * 3;
-          enemy.hitFlash = Math.max(0, (enemy.hitFlash || 0) - Math.max(0, dt || 0) * 4);
-          enemy.telegraph = Math.max(0, (enemy.telegraph || 0) - Math.max(0, dt || 0) * 3);
-          enemy.x += (enemy.kbX || 0) * Math.max(0, dt || 0);
-          enemy.y += (enemy.kbY || 0) * Math.max(0, dt || 0);
-          enemy.kbX = (enemy.kbX || 0) * Math.exp(-7 * Math.max(0, dt || 0));
-          enemy.kbY = (enemy.kbY || 0) * Math.exp(-7 * Math.max(0, dt || 0));
-          if (typeof resolveEntityAgainstWalls === 'function') resolveEntityAgainstWalls(enemy, 0);
-          enemy.x = clamp(enemy.x, enemy.radius || 8, WORLD_WIDTH - (enemy.radius || 8));
-          enemy.y = clamp(enemy.y, enemy.radius || 8, WORLD_HEIGHT - (enemy.radius || 8));
-        }
-
-        const updateEnemyBehaviorBaseV85 = updateEnemyBehavior;
-        updateEnemyBehavior = function updateEnemyBehaviorV85(enemy, dt) {
-          const type = enemy && ENEMY_TYPES[enemy.type];
-          if (!enemy || !type) return updateEnemyBehaviorBaseV85(enemy, dt);
-          const player = state.player;
-          const slowMultiplier = state.heroAbilities && state.heroAbilities.slow && state.heroAbilities.slow.active > 0 && player && distance(enemy.x, enemy.y, player.x, player.y) <= 170 ? 0.55 : 1;
-          if (enemy.type === 'raider') {
-            tickEnemyBaseV85(enemy, dt);
-            return driveEnemyToTargetV85(enemy, dt, { x: state.base.x, y: state.base.y, radius: state.base.radius, kind: 'base' }, 'raider-base', slowMultiplier);
-          }
-          if (enemy.type === 'rat') {
-            tickEnemyBaseV85(enemy, dt);
-            return driveEnemyToTargetV85(enemy, dt, randomRatTargetV85(enemy), 'rat-random', slowMultiplier);
-          }
-          if (enemy.type === 'brute' || enemy.type === 'splitter') {
-            tickEnemyBaseV85(enemy, dt);
-            const closest = allEnemyTargetsV85(enemy).sort((a, b) => a.dist - b.dist)[0] || { x: state.base.x, y: state.base.y, radius: state.base.radius, kind: 'base' };
-            return driveEnemyToTargetV85(enemy, dt, closest, enemy.type === 'brute' ? 'brute-closest' : 'packleader-closest', slowMultiplier);
-          }
-          return updateEnemyBehaviorBaseV85(enemy, dt);
-        };
-
         const drawNightLightingBaseV85 = typeof drawNightLightingV33 === 'function' ? drawNightLightingV33 : null;
         if (drawNightLightingBaseV85) {
           drawNightLightingV33 = function drawNightLightingV85() {
@@ -25566,7 +24235,7 @@ function handleTownClick(screenX, screenY) {
             const addLight = (wx, wy, radius, inner, strength, warmth = 0.0, pulsePhase = 0) => {
               if (!Number.isFinite(wx) || !Number.isFinite(wy)) return;
               const s = worldToScreen(wx, wy);
-              const r = Math.max(24, radius || 120);
+              const r = Math.max(24, radius || 120) * getWorldZoomV55();
               if (s.x < -r || s.x > WIDTH + r || s.y < -r || s.y > HEIGHT + r) return;
               const pulse = 1 + Math.sin(now * 0.012 + pulsePhase) * 0.045;
               lights.push({ x: s.x, y: s.y, radius: r * pulse, inner: Math.max(2, inner || 16), strength: Math.max(0, Math.min(1, strength ?? 0.98)), warmth });
@@ -26415,10 +25084,7 @@ function handleTownClick(screenX, screenY) {
           return parts.join(', ') || 'free';
         }
 
-        function canAffordV88(costs) {
-          if (typeof canAfford === 'function') return canAfford(costs || {});
-          return Object.entries(costs || {}).every(([key, value]) => (state[key] || 0) >= value);
-        }
+        function canAffordV88(costs) { return PLACEMENT_RUNTIME.canAfford(costs); }
 
         function buildOptionForV88(key, x, y) {
           const v6Scope = window.__mountedVillageDefenseV6Scope || null;
@@ -26429,33 +25095,7 @@ function handleTownClick(screenX, screenY) {
           return null;
         }
 
-        function footprintForKeyV88(key, x, y) {
-          if (typeof towerPlacementV67 === 'function' && TOWER_TYPES[key]) return towerPlacementV67(x, y, key);
-          const snapped = snapWorldToGrid(x, y);
-          let cols = 1;
-          let rows = 1;
-          if (key === 'house') { cols = 2; rows = 2; }
-          else if (key === 'university') { cols = 2; rows = 3; }
-          else if (key === 'archeryRange' || key === 'stables') { cols = 3; rows = 2; }
-          else if (key === 'bombard') { cols = 2; rows = 2; }
-          else if (key === 'sniper') { cols = 1; rows = 2; }
-          const rect = {
-            x: snapped.col * GRID_SIZE,
-            y: snapped.row * GRID_SIZE,
-            w: cols * GRID_SIZE,
-            h: rows * GRID_SIZE
-          };
-          return {
-            snapped,
-            gridCol: snapped.col,
-            gridRow: snapped.row,
-            footprintCols: cols,
-            footprintRows: rows,
-            rect,
-            centerX: rect.x + rect.w / 2,
-            centerY: rect.y + rect.h / 2
-          };
-        }
+        function footprintForKeyV88(key, x, y) { return PLACEMENT_RUNTIME.footprint(key, x, y); }
 
         function cellOccupiedReasonV88(col, row) {
           if (typeof getTowerAtCell === 'function' && getTowerAtCell(col, row)) return 'Occupied by a tower.';
@@ -26472,43 +25112,7 @@ function handleTownClick(screenX, screenY) {
           return '';
         }
 
-        function inspectPlacementV88(key, x, y) {
-          const buildable = BUILDABLES && BUILDABLES[key] ? BUILDABLES[key] : null;
-          const placement = footprintForKeyV88(key, x, y);
-          const result = { ok: false, reason: '', placement };
-          if (!key || String(key).startsWith('cat_')) return { ...result, reason: '' };
-          if (!buildable && !TOWER_TYPES[key]) return { ...result, reason: 'Unknown build choice.' };
-          const costs = buildable && buildable.costs ? buildable.costs : {};
-          if (!canAffordV88(costs)) return { ...result, reason: 'Need ' + costTextV88(costs) + '.', placement };
-          const researchKey = TOWER_TYPES[key] && typeof getTowerResearchKey === 'function' ? getTowerResearchKey(key) : '';
-          if (researchKey && typeof isTowerUnlocked === 'function' && !isTowerUnlocked(key)) {
-            return { ...result, reason: 'Research this tower first.', placement };
-          }
-          const grid = state && state.map ? state.map.gridMeta : null;
-          if (!grid) return { ...result, reason: 'Map grid is not ready.', placement };
-          const rect = placement.rect;
-          if (rect.x < 0 || rect.y < 0 || rect.x + rect.w > WORLD_WIDTH || rect.y + rect.h > WORLD_HEIGHT) {
-            return { ...result, reason: 'Outside the map edge.', placement };
-          }
-          for (let row = placement.gridRow; row < placement.gridRow + placement.footprintRows; row += 1) {
-            for (let col = placement.gridCol; col < placement.gridCol + placement.footprintCols; col += 1) {
-              if (col < 0 || row < 0 || col >= grid.cols || row >= grid.rows) return { ...result, reason: 'Outside the map edge.', placement };
-              if (typeof cellBlockedByTownCore === 'function' && cellBlockedByTownCore(col, row, 2)) return { ...result, reason: 'The town footprint is here.', placement };
-              if (!grid.noBuild[row] || grid.noBuild[row][col]) return { ...result, reason: 'Blocked by forest, rock, or terrain.', placement };
-              const occupied = cellOccupiedReasonV88(col, row);
-              if (occupied) return { ...result, reason: occupied, placement };
-              if (typeof cellOnEnemyRoute === 'function' && cellOnEnemyRoute(col, row)) return { ...result, reason: 'Enemy spawn routes must stay open.', placement };
-            }
-          }
-          if ((key === 'wall' || key === 'gate') && typeof isBlockedByCamp === 'function' && isBlockedByCamp(placement.centerX, placement.centerY)) {
-            return { ...result, reason: 'Too close to an enemy camp.', placement };
-          }
-          const knightGap = (key === 'wall' || key === 'gate' || key === 'torch') ? 36 : 52;
-          if (state.player && distance(placement.centerX, placement.centerY, state.player.x, state.player.y) < knightGap) {
-            return { ...result, reason: 'Too close to the knight.', placement };
-          }
-          return { ...result, ok: true, reason: '', placement };
-        }
+        function inspectPlacementV88(key, x, y) { return PLACEMENT_RUNTIME.inspect(key, x, y); }
 
         function setPlacementNoticeV88(text, key, x, y) {
           if (!text) return;
@@ -26926,13 +25530,14 @@ function handleTownClick(screenX, screenY) {
           if (!state.v88.debugPathing || !isGameScreenV88()) return;
           const flow = state.runtimeFlow || flowField;
           const grid = state.map && state.map.gridMeta;
+          const zoom = getWorldZoomV55();
           if (!flow || !flow.distanceField) return;
           ctx.save();
           for (let row = 0; row < flow.rows; row += 1) {
             for (let col = 0; col < flow.cols; col += 1) {
-              const sx = col * GRID_SIZE - state.camera.x;
-              const sy = row * GRID_SIZE - state.camera.y;
-              if (sx > WIDTH || sy > HEIGHT || sx + GRID_SIZE < 0 || sy + GRID_SIZE < 64) continue;
+              const sx = (col * GRID_SIZE - state.camera.x) * zoom;
+              const sy = (row * GRID_SIZE - state.camera.y) * zoom;
+              if (sx > WIDTH || sy > HEIGHT || sx + GRID_SIZE * zoom < 0 || sy + GRID_SIZE * zoom < 64) continue;
               const blocked = !!(flow.blocked && flow.blocked[row] && flow.blocked[row][col]);
               const buildBlocked = !!(grid && grid.noBuild && grid.noBuild[row] && grid.noBuild[row][col]);
               const reachable = flow.distanceField[row] && Number.isFinite(flow.distanceField[row][col]);
@@ -26940,12 +25545,12 @@ function handleTownClick(screenX, screenY) {
               else if (!reachable) ctx.fillStyle = 'rgba(159, 120, 255, 0.24)';
               else if (buildBlocked) ctx.fillStyle = 'rgba(240, 205, 115, 0.14)';
               else ctx.fillStyle = 'rgba(121, 201, 140, 0.055)';
-              ctx.fillRect(sx, sy, GRID_SIZE, GRID_SIZE);
+              ctx.fillRect(sx, sy, GRID_SIZE * zoom, GRID_SIZE * zoom);
               if (reachable && !blocked && row % 3 === 0 && col % 3 === 0) {
                 ctx.fillStyle = 'rgba(237,242,221,0.38)';
                 ctx.font = '8px Inter, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(String(Math.round(flow.distanceField[row][col])), sx + GRID_SIZE / 2, sy + 12);
+                ctx.fillText(String(Math.round(flow.distanceField[row][col])), sx + GRID_SIZE * zoom / 2, sy + 12);
               }
             }
           }
@@ -26957,7 +25562,7 @@ function handleTownClick(screenX, screenY) {
             ctx.strokeStyle = routedStall > 1 ? 'rgba(255, 97, 73, 0.95)' : 'rgba(255, 230, 112, 0.82)';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(p.x, p.y, (enemy.radius || 12) + 6, 0, TAU);
+            ctx.arc(p.x, p.y, (enemy.radius || 12) * zoom + 6, 0, TAU);
             ctx.stroke();
           });
           roundRectPathV88(12, 72, 244, 70, 12);
@@ -26981,7 +25586,7 @@ function handleTownClick(screenX, screenY) {
 
         function gameMenuLayoutV88() {
           const w = 348;
-          const h = 354;
+          const h = 408;
           const x = WIDTH - w - 18;
           const y = 62;
           const rows = [
@@ -27060,7 +25665,7 @@ function handleTownClick(screenX, screenY) {
           const status = state.v88.progressStatus || 'Browser progression autosaves when research or records change.';
           ctx.fillStyle = '#9fd1ff';
           ctx.font = '11px Inter, sans-serif';
-          ctx.fillText(status, layout.x + 18, layout.y + layout.h - 18);
+          ctx.fillText(status, layout.x + 18, layout.y + layout.h - 62);
           ctx.restore();
         }
 
@@ -27624,6 +26229,17 @@ function handleTownClick(screenX, screenY) {
         uiDirty = true;
       }
 
+      viewControls = window.TowerDefenseView.createViewControls({
+        canvas, getState: () => state, width: WIDTH, height: HEIGHT,
+        worldWidth: WORLD_WIDTH, worldHeight: WORLD_HEIGHT, syncPointer: syncPointerWorld,
+        onChange: () => { uiDirty = true; }
+      });
+      registerHotPathHookV77('draw', 'view-controls', {post: () => viewControls.refresh()});
+      window.__mountedVillageDefenseV92 = {
+        applied: true, version: '92.0-combat-placement-zoom',
+        getZoom: () => viewControls.getZoom(),
+        note: 'Combat modules, shared placement validation, map zoom and server score submission.'
+      };
       registerButtons();
       window.__mountedVillageDefense = {
         getState: () => state,

@@ -1,5 +1,28 @@
 # Statusrapport – Tower Defense, 10. desember 2026
 
+## Tillegg: versjon 92 – kampmoduler, zoom og byggefeil
+
+Den aktive koden for fiendenes målvalg, nærkamp, avstandsangrep, forsterkninger, grunnleggende skade/belønning, tårnild og prosjektiltreff er flyttet ut til `tower-defense-targeting.js`, `tower-defense-enemy-combat.js` og `tower-defense-combat.js`. Fiendekontrolleren angir nå prioriteringsrekkefølgen eksplisitt i stedet for å stable de aktive v13/v33/v64/v65/v85-overstyringene. Avhengigheter sendes inn gjennom et avgrenset grensesnitt. Historiske grensesnitt, økonomi, enkelte skadeoverstyringer og bygningsholdbarhet ligger fortsatt i HTML-filen; dette er en trinnvis opprydding.
+
+Det er også etablert egne moduler for plasseringsregler og zoom. HTML-filen er redusert med omtrent 1400 linjer. Spilleregler og prioriteringer er ikke rebalansert.
+
+**Byggefeilene:** Den sene plasseringskontrollen lette etter forskning i `state.research`, mens poengene ligger i `state.researchResource`. Fakler manglet i den felles byggekatalogen og ble avvist som ukjent byggetype. Videre kunne rutenettet for bygde hindringer gi nabofelt kunstige blokkeringsmarginer. Universitet og fakler bruker nå samme øvre venstre felt, faktisk fotavtrykk, ressursmodell og validering i forhåndsvisning og bygging. Universitetets oppføring oppdaterer nå også det faktiske kartet gjennom runtime-koblingen.
+
+**Zoom:** Kontrollene ligger under handlingene i spillmenyen. Området er 50–160 %, `+`/`-` endrer zoom og `0` eller prosentknappen gjenoppretter 100 %. Valget lagres. Kamera, pekerkoordinater, rutetegning, lys og minimapets utsnitt følger zoomnivået. Valgt vanskelighetsgrad har også fått bedre tekstkontrast.
+
+**Poengtavle:** Lokal rangering og filtervisning er fjernet, og startskjermen har fått to kolonner. Resultat/navn beholdes og sendes til nettsiden via den eksisterende `community-tower-score`-meldingen. Innsending skriver ikke en lokal rangering, og gamle lokale topplister får ikke hindre serverinnsending. Personlige rekorder, prestasjoner og forskningsprogresjon er separate og beholdes. Ved direkte åpning uten nettsiden forklares det at serverinnsending skjer gjennom nettsiden.
+
+**Kontroller:** 29 rutetester, 130 scenarier sammenlignet med den uendrede v91-koden, 105 scenarier i den faktiske spillmotoren, 12 plasserings-/ressursscenarier og interaksjonstester for zoom, lagring, kartklikk ved 50/160 %, poengtavlefjerning og meldingen til nettsiden. Kampreferansene er fanget fra originalen, med kontroll av at eldre referanser ikke endres når flere tilfeller legges til. Testene kjøres også på GitHub. Nettlesertestene bruker Chrome/Playwright fordi Browser-pluginen ikke er tilgjengelig, og omfatter 1440 × 1000 og 390 × 844.
+
+**Neste sunne utviklingssteg:**
+
+1. Skill ut UI/hendelsesbehandling og byggemenyer, der mange gamle overstyringer fortsatt finnes. Behold testene for faktiske klikk, kostnader og koordinater som krav.
+2. Samle lagring og ressursendringer i én tjeneste. Felles ressursnavn og tydelige svar fra serverinnsending vil forhindre flere feil av samme type som forskningskontrollen.
+3. Profilér store bølger og samle oppdateringskostnader før det tilføyes mange nye enheter. Mobil layout i portrett er fortsatt en egen forbedringsoppgave.
+4. Deretter er gjentatt bygging med Shift, tydelige tastatursnarveier, enkel pause og bedre bølgeinformasjon nyttige QoL-tiltak. Nye fiender bør ha tydelige roller og beskrives med data oppå de nye kampgrensesnittene.
+
+Nedenfor følger den opprinnelige v91-gjennomgangen som historikk.
+
 ## Vurdering
 
 Spillet har mange ferdige systemer: fire karttemaer, fiendetyper, bølger, bygging, økonomi, forskning, følgesvenner, progresjon, prestasjoner og poengtavle. Det er en innholdsrik spillbar prototype. Den største tekniske utfordringen er at mye funksjonalitet fortsatt ligger i én HTML-fil på omtrent 27 700 linjer, bygget opp av historiske lag som overstyrer hverandre. Dette gjør det vanskelig å se hvilken funksjon spillet faktisk bruker.

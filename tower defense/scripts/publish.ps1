@@ -1,5 +1,6 @@
 param(
   [Parameter(Mandatory = $true)][string]$Message,
+  [switch]$SkipBrowserTests,
   [string]$Checkout = (Join-Path $PSScriptRoot '..\.github-sync')
 )
 $ErrorActionPreference = 'Stop'
@@ -19,6 +20,12 @@ if ($dirty) { throw 'Publication checkout contains changes. Review those before 
 if ($LASTEXITCODE -ne 0) { throw 'Navigation tests failed.' }
 & node (Join-Path $PSScriptRoot 'check-syntax.mjs')
 if ($LASTEXITCODE -ne 0) { throw 'Syntax or script references failed.' }
+if (-not $SkipBrowserTests) {
+  foreach ($suite in @('combat-regression-test.cjs', 'runtime-regression-test.cjs', 'ui-regression-test.cjs')) {
+    & node (Join-Path $PSScriptRoot $suite)
+    if ($LASTEXITCODE -ne 0) { throw "Browser suite failed: $suite" }
+  }
+}
 Invoke-Git -GitArgs @('fetch', 'origin', 'main')
 $remoteGameChanges = & git -C $checkoutRoot diff --name-only HEAD origin/main -- 'tower defense'
 if ($LASTEXITCODE -ne 0) { throw 'Could not compare remote game changes.' }
