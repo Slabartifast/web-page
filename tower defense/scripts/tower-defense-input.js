@@ -180,15 +180,9 @@
       }
       function handleResearchClick(screenX, screenY) {
         const state = getState();
-        if (!state.v33ResearchOpen) return false;
-        for (const button of state.v33.ui.researchButtons || []) {
-          if (!d.pointInRect(screenX, screenY, button)) continue;
-          if (button.key === 'close') state.v33ResearchOpen = false;
-          else d.applyResearch(button.key);
-          d.markDirty();
-          return true;
-        }
-        return true;
+        // Purchases/info/close are handled by the canonical research pointer
+        // controller using the shared layout. Swallow its trailing click here.
+        return !!state.v33ResearchOpen;
       }
       function handleIdlePromptClick(screenX, screenY) {
         const state = getState();

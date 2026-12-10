@@ -27,6 +27,7 @@ jobs:
           node "tower defense/scripts/resources-regression-test.cjs"
           node "tower defense/scripts/storage-regression-test.cjs"
           node "tower defense/scripts/input-regression-test.cjs"
+          node "tower defense/scripts/screen-layout-regression-test.cjs"
       - name: Install browser test tools
         run: |
           npm install --prefix "$RUNNER_TEMP/td-browser" --no-save playwright@1.62.1

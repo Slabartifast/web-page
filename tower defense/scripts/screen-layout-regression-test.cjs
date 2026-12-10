@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');require('./tower-defense-screen-layouts.js');
+let state={v65:{researchScroll:0}},jobs=['farmers','researchers'],upgrades=[{key:'market',label:'Market'}];
+let defs=Array.from({length:17},(_,i)=>({key:String(i),label:'Research '+i}));
+const layouts=global.TowerDefenseScreenLayouts.createLayouts({getState:()=>state,width:1120,height:700,getTownJobKeys:()=>jobs,getVillageUpgrades:()=>upgrades,getResearchDefinitions:()=>defs});
+const town=layouts.town();assert.equal(town,layouts.town());assert.equal(town.jobRows.length,2);
+assert.equal(town.upgradeButtons[0].label,'Market');upgrades[0].label='Village market';
+assert.notEqual(layouts.town(),town);assert.equal(town.upgradeButtons[0].label,'Market');assert.equal(layouts.town().upgradeButtons[0].label,'Village market');
+jobs=['farmers','builders','researchers'];assert.equal(layouts.town().jobRows.length,3);
+const first=layouts.research();assert.equal(first,layouts.research());assert.equal(first.cards.length,17);
+state.v65.researchScroll=-30;assert.equal(layouts.research().cards[0].rect.y,first.cards[0].rect.y);assert.equal(state.v65.researchScroll,0);
+state.v65.researchScroll=NaN;layouts.research();assert.equal(state.v65.researchScroll,0);
+state.v65.researchScroll=1e6;const bottom=layouts.research();assert.equal(state.v65.researchScroll,bottom.maxScroll);
+assert.equal(bottom.cards.at(-1).rect.y+bottom.cards.at(-1).rect.h,bottom.viewport.y+bottom.viewport.h);
+defs=defs.concat({key:'new',label:'New research'});assert.equal(layouts.research().cards.at(-1).def.key,'new');
+state={v65:{researchScroll:0}};assert.equal(layouts.research().cards[0].rect.y,first.cards[0].rect.y);assert.equal(state.v65.researchScroll,0);
+console.log('PASS shared layouts: cache identity, definition changes, scroll normalization, clipping bounds and replacement state.');

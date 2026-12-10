@@ -9,8 +9,9 @@
 
 ## Game invariants
 
-- Town/research rendering lives in `tower-defense-town-screen.js` and `tower-defense-research-screen.js`. Run `./scripts/check.ps1 -Suite render` for pixels, canvas commands, hit regions and real interactions against captured v94 functions in the same browser. Fixtures are test-only; do not rewrite their original bodies to conceal differences. Renderers still populate hit regions/clamp scroll and must retain those effects.
-- Rendering still has intentional legacy underpainting. Preserve hook order until a separate consolidation verifies a single screen owner. `node scripts/architecture-audit.cjs` inventories historical layers and candidates; uncalled/test-uncovered code is not automatically dead or safe to delete.
+- Town and research each have one renderer (`createRenderer().draw`) and one shared cached model from `tower-defense-screen-layouts.js`. Drawing, info, clicks and scrolling must use that provider; do not rebuild geometry in feature layers or use stale `state.v33.ui` fields as the input authority. Old draw/layout chains have been removed.
+- Run `./scripts/check.ps1 -Suite render` for the retained v95 foreground/layout contract, one-paint assertions and desktop/mobile interactions for every research card. Retired underpainting is intentionally excluded. `screen-layout-regression-test.cjs` protects cache invalidation, clamping and replacement state. Original reference sources are test-only and must not be rewritten to hide regressions.
+- `node scripts/architecture-audit.cjs` inventories remaining historical layers/candidates. Uncalled/test-uncovered code is not automatically dead or safe to delete; screen consolidation does not imply the remaining game wrappers are retired.
 
 - The user wants every completed game change published to `Slabartifast/web-page`, branch `main`, under `tower defense/`. Verify the GitHub Pages deployment before reporting publication as complete. Preserve newer remote changes, including the parent site's score integration.
 - The editable source is this folder. `.github-sync` is the publication checkout for the larger website, not the main game source. Never publish its other website folders as part of a game change.

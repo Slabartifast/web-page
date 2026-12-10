@@ -395,10 +395,11 @@
   <script src="scripts/tower-defense-resources.js?v=93"></script>
   <script src="scripts/tower-defense-economy.js?v=94"></script>
   <script src="scripts/tower-defense-research.js?v=94"></script>
-  <script src="scripts/tower-defense-town-screen.js?v=95"></script>
-  <script src="scripts/tower-defense-research-screen.js?v=95"></script>
+  <script src="scripts/tower-defense-screen-layouts.js?v=96"></script>
+  <script src="scripts/tower-defense-town-screen.js?v=96"></script>
+  <script src="scripts/tower-defense-research-screen.js?v=96"></script>
   <script src="scripts/tower-defense-storage.js?v=93"></script>
-  <script src="scripts/tower-defense-input.js?v=93"></script>
+  <script src="scripts/tower-defense-input.js?v=96"></script>
   <script src="scripts/tower-defense-state.js"></script>
   <script>
     (() => {
@@ -721,6 +722,11 @@
 
       let viewControls = null;
       let state = createInitialState();
+      const SCREEN_DEFS={jobKeys:()=>[],research:()=>[]};
+      const SCREEN_LAYOUTS=window.TowerDefenseScreenLayouts.createLayouts({getState:()=>state,width:WIDTH,height:HEIGHT,
+        getTownJobKeys:()=>SCREEN_DEFS.jobKeys(),getVillageUpgrades:()=>VILLAGE_UPGRADES,getResearchDefinitions:()=>SCREEN_DEFS.research()});
+      const TOWN_VIEW_DEPS={getState:()=>state,layouts:SCREEN_LAYOUTS};
+      const SCREEN_VIEWS={town:null,research:null};
       const RESOURCE_RUNTIME = window.TowerDefenseResources.createResources({getState: () => state});
       const INPUT_RUNTIME = window.TowerDefenseInput.createInputRuntime({
         canvas, ui, getState: () => state, pointer, keys, width: WIDTH, height: HEIGHT,
@@ -5221,49 +5227,7 @@ function attemptBarrierAction(barrierId, action){ return BUILD_MENU_RUNTIME.atte
           uiDirty = true;
         }
 
-function getTownLayout() {
-  const panelW = Math.min(1000, WIDTH - 44);
-  const panelH = Math.min(680, HEIGHT - 34);
-  const panelX = WIDTH / 2 - panelW / 2;
-  const panelY = HEIGHT / 2 - panelH / 2;
-  const leftX = panelX + 28;
-  const rightX = panelX + panelW - 458;
-  const rowBaseY = panelY + 198;
-  const rowGap = 72;
-  const jobRows = JOB_KEYS.map((key, index) => ({
-    key,
-    y: rowBaseY + index * rowGap,
-    minus: { x: leftX + 284, y: rowBaseY + index * rowGap - 18, w: 28, h: 28 },
-    plus: { x: leftX + 332, y: rowBaseY + index * rowGap - 18, w: 28, h: 28 }
-  }));
-  const hireButtons = [
-    { key: 'archer', x: rightX, y: panelY + 170, w: 206, h: 70 },
-    { key: 'swordsman', x: rightX + 220, y: panelY + 170, w: 206, h: 70 }
-  ];
-  const upgradeButtons = VILLAGE_UPGRADES.map((upgrade, index) => ({
-    key: upgrade.key,
-    x: rightX,
-    y: panelY + 292 + index * 56,
-    w: 426,
-    h: 50
-  }));
-  return {
-    panelX,
-    panelY,
-    panelW,
-    panelH,
-    leftX,
-    rightX,
-    projectionBox: { x: panelX + 28, y: panelY + 90, w: panelW - 56, h: 60 },
-    jobsBox: { x: leftX - 10, y: panelY + 164, w: 392, h: 314 },
-    growthBox: { x: leftX - 10, y: panelY + 498, w: 392, h: 154 },
-    campBox: { x: rightX, y: panelY + 594, w: 426, h: 76 },
-    closeBtn: { x: panelX + panelW - 124, y: panelY + 18, w: 100, h: 34 },
-    jobRows,
-    hireButtons,
-    upgradeButtons
-  };
-}
+
 
 function drawTextBlock(text, x, y, maxWidth, lineHeight, color = '#b8c3a3', maxLines = 2, align = 'left') {
   ctx.save();
@@ -6315,146 +6279,9 @@ drawEnemy = function drawEnemyV7(enemy) {
           ctx.fillText(`Momentum ${Math.round(state.player.momentum * 100)}%`, leftX + 128, topY + 222);
         }
 
-function drawTownScreenOverlay() {
-  if (!state.townOpen || state.phase !== 'build') return;
-  const layout = getTownLayout();
-  const forecast = getTownProjection();
-  const counts = supportCounts();
-  ctx.save();
-  ctx.fillStyle = 'rgba(8, 11, 7, 0.8)';
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.fillStyle = 'rgba(20, 28, 16, 0.98)';
-  ctx.fillRect(layout.panelX, layout.panelY, layout.panelW, layout.panelH);
-  ctx.strokeStyle = 'rgba(240, 205, 115, 0.22)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(layout.panelX + 0.5, layout.panelY + 0.5, layout.panelW - 1, layout.panelH - 1);
 
-  ctx.fillStyle = '#edf2dd';
-  ctx.textAlign = 'left';
-  ctx.font = '700 30px Inter, sans-serif';
-  ctx.fillText(`Town screen Â· day before wave ${Math.min(state.nextWave + 1, waves.length)}`, layout.panelX + 28, layout.panelY + 42);
-  ctx.font = '14px Inter, sans-serif';
-  ctx.fillStyle = '#b8c3a3';
-  ctx.fillText('Assign villagers, project next-dawn income, hire soldiers, and spend gold before night falls.', layout.panelX + 28, layout.panelY + 66);
-  drawButtonRect(layout.closeBtn, 'rgba(26, 34, 21, 0.96)', 'rgba(131, 153, 110, 0.18)', 'Close', 'Esc');
 
-  drawPanelBox(layout.projectionBox, 'Stockpile and next-dawn projection');
-  ctx.font = '700 13px Inter, sans-serif';
-  ctx.fillStyle = '#f0cd73';
-  ctx.fillText(`Gold ${Math.round(state.gold)}`, layout.projectionBox.x + 14, layout.projectionBox.y + 42);
-  ctx.fillStyle = '#bfe2b4';
-  ctx.fillText(`Wood ${Math.round(state.wood)} (+${forecast.woodProduced})`, layout.projectionBox.x + 116, layout.projectionBox.y + 42);
-  ctx.fillStyle = '#d8d0c4';
-  ctx.fillText(`Stone ${Math.round(state.stone)} (+${forecast.stoneProduced})`, layout.projectionBox.x + 272, layout.projectionBox.y + 42);
-  ctx.fillStyle = '#d8f0b3';
-  const foodPrefix = forecast.netFood >= 0 ? '+' : '';
-  ctx.fillText(`Food ${Math.round(state.food)} (${foodPrefix}${forecast.netFood} net)`, layout.projectionBox.x + 448, layout.projectionBox.y + 42);
-  ctx.fillStyle = '#b8c3a3';
-  ctx.font = '12px Inter, sans-serif';
-  ctx.fillText(`Villager upkeep ${forecast.villagerUpkeep} Â· follower upkeep ${forecast.followerUpkeep} Â· builder repairs ${forecast.repairProduced} HP to defenses`, layout.projectionBox.x + 14, layout.projectionBox.y + 56);
 
-  drawPanelBox(layout.jobsBox, `Villager assignments Â· ${state.villagers} total / ${idleVillagers()} idle`);
-  layout.jobRows.forEach((row) => {
-    const rowRect = { x: layout.jobsBox.x + 12, y: row.y - 28, w: layout.jobsBox.w - 24, h: 56 };
-    drawButtonRect(rowRect, 'rgba(14, 18, 11, 0.88)', 'rgba(131, 153, 110, 0.16)', JOB_LABELS[row.key]);
-    const crew = state.jobs[row.key] || 0;
-    let yieldText = '';
-    if (row.key === 'farmers') yieldText = `${crew} crew â†’ +${crew * 11} food per round`;
-    if (row.key === 'lumberjacks') yieldText = `${crew} crew â†’ +${crew * 9} wood per round`;
-    if (row.key === 'quarryers') yieldText = `${crew} crew â†’ +${crew * 7} stone per round`;
-    if (row.key === 'builders') yieldText = `${crew} crew â†’ +${crew * 24} defense repair and +${crew * 8} base repair`;
-    ctx.fillStyle = '#b8c3a3';
-    ctx.font = '12px Inter, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(yieldText, rowRect.x + 12, rowRect.y + 40);
-    drawButtonRect(row.minus, 'rgba(26, 34, 21, 0.96)', 'rgba(131, 153, 110, 0.18)', 'âˆ’', '', { center: true });
-    drawButtonRect(row.plus, 'rgba(26, 34, 21, 0.96)', 'rgba(131, 153, 110, 0.18)', '+', '', { center: true });
-    ctx.fillStyle = '#edf2dd';
-    ctx.font = '700 15px Inter, sans-serif';
-    ctx.fillText(String(crew), row.minus.x + 38, row.y + 4);
-  });
-
-  drawPanelBox(layout.growthBox, 'Population growth and food pressure');
-  ctx.fillStyle = '#edf2dd';
-  ctx.font = '700 14px Inter, sans-serif';
-  ctx.fillText(`Growth progress ${state.villagerProgress.toFixed(1)} / 8.0`, layout.growthBox.x + 14, layout.growthBox.y + 40);
-  ctx.fillStyle = '#d8f0b3';
-  ctx.font = '13px Inter, sans-serif';
-  ctx.fillText(`Projected growth next dawn +${forecast.growthGain.toFixed(1)} Â· next villager food cost ${forecast.growthCost}`, layout.growthBox.x + 14, layout.growthBox.y + 62);
-  ctx.fillStyle = '#b8c3a3';
-  ctx.fillText(`Food produced ${forecast.foodProduced} - upkeep ${forecast.foodUpkeep} = ${forecast.netFood >= 0 ? '+' : ''}${forecast.netFood} net food per round`, layout.growthBox.x + 14, layout.growthBox.y + 84);
-  let growthLine = 'Population growth is stalled. Add farmers or reduce upkeep.';
-  if (forecast.roundsToNextVillager === 1) growthLine = 'At current settings, a new villager is likely next dawn.';
-  else if (forecast.roundsToNextVillager) growthLine = `At current settings, a new villager is likely in about ${forecast.roundsToNextVillager} dawns.`;
-  else if (forecast.growthGain > 0 || forecast.netFood > 0) growthLine = `Need ${forecast.foodMissing} more stored food and ${forecast.growthMissing.toFixed(1)} more growth to gain a villager.`;
-  drawTextBlock(growthLine, layout.growthBox.x + 14, layout.growthBox.y + 108, layout.growthBox.w - 28, 16, '#b8c3a3', 3, 'left');
-
-  ctx.fillStyle = '#edf2dd';
-  ctx.font = '700 17px Inter, sans-serif';
-  ctx.fillText(`Hire soldiers Â· A${counts.archer || 0} / S${counts.swordsman || 0}`, layout.rightX, layout.panelY + 150);
-  layout.hireButtons.forEach((button) => {
-    const def = SUPPORT_TYPES[button.key];
-    const costTextValue = costText({ gold: def.gold, food: def.food });
-    const canPay = canAfford({ gold: def.gold, food: def.food });
-    drawButtonRect(button, 'rgba(17, 22, 13, 0.96)', canPay ? 'rgba(131, 153, 110, 0.16)' : 'rgba(221, 114, 96, 0.24)', def.label, `${costTextValue} Â· upkeep ${def.upkeep} food`, { disabled: !canPay, subMaxLines: 2 });
-  });
-
-  ctx.fillStyle = '#edf2dd';
-  ctx.font = '700 17px Inter, sans-serif';
-  ctx.fillText('Village upgrades', layout.rightX, layout.panelY + 274);
-  layout.upgradeButtons.forEach((button) => {
-    const upgrade = VILLAGE_UPGRADES.find((entry) => entry.key === button.key);
-    const cost = getVillageUpgradeCost(button.key);
-    const disabled = state.gold < cost || (button.key === 'repair' && state.base.hp >= state.base.maxHp);
-    drawButtonRect(button, 'rgba(17, 22, 13, 0.96)', disabled ? 'rgba(221, 114, 96, 0.22)' : 'rgba(131, 153, 110, 0.16)', upgrade.label, `${cost}g Â· ${upgrade.description}`, { disabled, subMaxLines: 2 });
-  });
-
-  drawPanelBox(layout.campBox, 'Border threats');
-  ctx.font = '12px Inter, sans-serif';
-  ctx.fillStyle = '#b8c3a3';
-  ctx.fillText('Night raids no longer rise from fixed camps.', layout.campBox.x + 12, layout.campBox.y + 38);
-  ctx.fillText('Each wave now enters from shifting points along the map border.', layout.campBox.x + 12, layout.campBox.y + 54);
-  ctx.restore();
-}
-
-function handleTownClick(screenX, screenY) {
-  if (!state.townOpen || state.phase !== 'build') return false;
-  const layout = getTownLayout();
-  const inside = screenX >= layout.panelX && screenX <= layout.panelX + layout.panelW && screenY >= layout.panelY && screenY <= layout.panelY + layout.panelH;
-  if (!inside) {
-    state.townOpen = false;
-    uiDirty = true;
-    return true;
-  }
-  const hit = (rect) => screenX >= rect.x && screenX <= rect.x + rect.w && screenY >= rect.y && screenY <= rect.y + rect.h;
-  if (hit(layout.closeBtn)) {
-    state.townOpen = false;
-    uiDirty = true;
-    return true;
-  }
-  for (const row of layout.jobRows) {
-    if (hit(row.minus)) { adjustJob(row.key, -1); return true; }
-    if (hit(row.plus)) { adjustJob(row.key, 1); return true; }
-  }
-  for (const button of layout.hireButtons) {
-    if (hit(button)) { hireSupport(button.key); return true; }
-  }
-  for (const button of layout.upgradeButtons) {
-    if (hit(button)) { attemptVillageUpgrade(button.key); return true; }
-  }
-  if (layout.researchButtons) {
-    for (const button of layout.researchButtons) {
-      if (hit(button)) {
-        const researchApi = window.__mountedVillageDefenseV13 && window.__mountedVillageDefenseV13.applyResearch;
-        if (typeof applyResearchV13 === 'function') applyResearchV13(button.key);
-        else if (typeof researchApi === 'function') researchApi(button.key);
-        else logMessage('Research is not ready yet. Try again after closing and reopening the town screen.', 'bad');
-        return true;
-      }
-    }
-  }
-  return true;
-}
 
         draw = function drawV6() {
           const zoom = (typeof getWorldZoomV55 === 'function') ? getWorldZoomV55() : 1;
@@ -6488,7 +6315,6 @@ function handleTownClick(screenX, screenY) {
           drawMinimap();
           drawRadialMenu();
           drawWaveBriefingOverlay();
-          drawTownScreenOverlay();
           drawOverlay();
           drawStartScreenOverlay();
           ctx.restore();
@@ -6530,10 +6356,6 @@ function handleTownClick(screenX, screenY) {
         INPUT_RUNTIME.listen(canvas, 'click', (event) => {
           updatePointerFromEvent(event);
           if (state.townOpen) {
-            if (handleTownClick(pointer.screenX, pointer.screenY)) {
-              event.stopImmediatePropagation();
-              event.preventDefault();
-            }
             return;
           }
           if (window.__mountedVillageDefenseV65 && typeof window.__mountedVillageDefenseV65.isTownOpenSuppressed === 'function' && window.__mountedVillageDefenseV65.isTownOpenSuppressed()) {
@@ -7620,143 +7442,9 @@ function handleTownClick(screenX, screenY) {
           }
         });
 
-        getTownLayout = function getTownLayoutV10() {
-          const panelW = Math.min(1040, WIDTH - 40);
-          const panelH = Math.min(700, HEIGHT - 28);
-          const panelX = WIDTH / 2 - panelW / 2;
-          const panelY = HEIGHT / 2 - panelH / 2;
-          const leftX = panelX + 26;
-          const rightX = panelX + panelW - 470;
-          const rowBaseY = panelY + 214;
-          const rowGap = 78;
-          const jobRows = JOB_KEYS.map((key, index) => ({
-            key,
-            y: rowBaseY + index * rowGap,
-            minus: { x: leftX + 308, y: rowBaseY + index * rowGap - 18, w: 30, h: 30 },
-            plus: { x: leftX + 356, y: rowBaseY + index * rowGap - 18, w: 30, h: 30 }
-          }));
-          const hireButtons = [
-            { key: 'archer', x: rightX, y: panelY + 178, w: 212, h: 78 },
-            { key: 'swordsman', x: rightX + 226, y: panelY + 178, w: 212, h: 78 }
-          ];
-          const upgradeButtons = VILLAGE_UPGRADES.map((upgrade, index) => ({
-            key: upgrade.key,
-            x: rightX,
-            y: panelY + 300 + index * 58,
-            w: 438,
-            h: 52
-          }));
-          return {
-            panelX, panelY, panelW, panelH, leftX, rightX,
-            projectionBox: { x: panelX + 26, y: panelY + 92, w: panelW - 52, h: 82 },
-            jobsBox: { x: leftX - 8, y: panelY + 184, w: 404, h: 344 },
-            growthBox: { x: leftX - 8, y: panelY + 544, w: 404, h: 128 },
-            campBox: { x: rightX, y: panelY + 610, w: 438, h: 62 },
-            closeBtn: { x: panelX + panelW - 120, y: panelY + 18, w: 96, h: 34 },
-            jobRows, hireButtons, upgradeButtons
-          };
-        };
 
-        drawTownScreenOverlay = function drawTownScreenOverlayV10() {
-          if (!state.townOpen || state.phase !== 'build') return;
-          const layout = getTownLayout();
-          const forecast = getTownProjection();
-          const counts = supportCounts();
-          ctx.save();
-          ctx.fillStyle = 'rgba(8, 11, 7, 0.84)';
-          ctx.fillRect(0, 0, WIDTH, HEIGHT);
-          ctx.fillStyle = 'rgba(18, 24, 14, 0.98)';
-          ctx.fillRect(layout.panelX, layout.panelY, layout.panelW, layout.panelH);
-          ctx.strokeStyle = 'rgba(131, 153, 110, 0.22)';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(layout.panelX + 0.5, layout.panelY + 0.5, layout.panelW - 1, layout.panelH - 1);
-          ctx.textAlign = 'left';
-          ctx.fillStyle = '#edf2dd';
-          ctx.font = '700 20px Inter, sans-serif';
-          ctx.fillText(`Town screen Â· day before wave ${Math.min(state.nextWave + 1, waves.length)}`, layout.panelX + 24, layout.panelY + 34);
-          ctx.font = '14px Inter, sans-serif';
-          ctx.fillStyle = '#b8c3a3';
-          ctx.fillText('Assign villagers, project next-dawn income, hire soldiers, and spend gold before night falls.', layout.panelX + 24, layout.panelY + 58);
-          drawButtonRect(layout.closeBtn, 'rgba(26, 34, 21, 0.96)', 'rgba(131, 153, 110, 0.18)', 'Close', 'Esc', { center: true, subMaxLines: 1 });
 
-          drawPanelBox(layout.projectionBox, 'Stockpile and next-dawn projection');
-          ctx.font = '700 14px Inter, sans-serif';
-          ctx.fillStyle = '#f0cd73';
-          ctx.fillText(`Gold ${Math.round(state.gold)}`, layout.projectionBox.x + 14, layout.projectionBox.y + 42);
-          ctx.fillStyle = '#bfe2b4';
-          ctx.fillText(`Wood ${Math.round(state.wood)} (${formatResDelta(forecast.woodProduced, '')})`, layout.projectionBox.x + 128, layout.projectionBox.y + 42);
-          ctx.fillStyle = '#d8d0c4';
-          ctx.fillText(`Stone ${Math.round(state.stone)} (${formatResDelta(forecast.stoneProduced, '')})`, layout.projectionBox.x + 308, layout.projectionBox.y + 42);
-          ctx.fillStyle = '#d8f0b3';
-          ctx.fillText(`Food ${Math.round(state.food)} (${formatResDelta(forecast.netFood, '')} net)`, layout.projectionBox.x + 500, layout.projectionBox.y + 42);
-          ctx.font = '13px Inter, sans-serif';
-          ctx.fillStyle = '#b8c3a3';
-          const villagerLine = `Upkeep ${forecast.villagerUpkeep} villagers Â· follower upkeep ${forecast.followerUpkeep} Â· builder repairs ${forecast.repairProduced} defense HP and ${forecast.baseRepair} base HP`;
-          drawTextBlock(villagerLine, layout.projectionBox.x + 14, layout.projectionBox.y + 60, layout.projectionBox.w - 28, 16, '#b8c3a3', 2, 'left');
 
-          drawPanelBox(layout.jobsBox, `Villager assignments Â· ${state.villagers} total / ${idleVillagers()} idle`);
-          layout.jobRows.forEach((row) => {
-            const rowRect = { x: layout.jobsBox.x + 12, y: row.y - 30, w: layout.jobsBox.w - 24, h: 60 };
-            drawButtonRect(rowRect, 'rgba(14, 18, 11, 0.88)', 'rgba(131, 153, 110, 0.16)', JOB_LABELS[row.key]);
-            const crew = state.jobs[row.key] || 0;
-            let yieldText = '';
-            if (row.key === 'farmers') yieldText = `${crew} crew â†’ +${crew * ECONOMY_TUNING.foodPerFarmer} food per dawn`;
-            if (row.key === 'lumberjacks') yieldText = `${crew} crew â†’ +${crew * ECONOMY_TUNING.woodPerLumberjack} wood per dawn`;
-            if (row.key === 'quarryers') yieldText = `${crew} crew â†’ +${crew * ECONOMY_TUNING.stonePerQuarryer} stone per dawn`;
-            if (row.key === 'builders') yieldText = `${crew} crew â†’ +${crew * ECONOMY_TUNING.barrierRepairPerBuilder} defense repair and +${crew * ECONOMY_TUNING.baseRepairPerBuilder} base repair`;
-            ctx.fillStyle = '#b8c3a3';
-            ctx.font = '12px Inter, sans-serif';
-            drawTextBlock(yieldText, rowRect.x + 12, rowRect.y + 36, rowRect.w - 110, 14, '#b8c3a3', 2, 'left');
-            drawButtonRect(row.minus, 'rgba(26, 34, 21, 0.96)', 'rgba(131, 153, 110, 0.18)', 'âˆ’', '', { center: true, subMaxLines: 1 });
-            drawButtonRect(row.plus, 'rgba(26, 34, 21, 0.96)', 'rgba(131, 153, 110, 0.18)', '+', '', { center: true, subMaxLines: 1 });
-            ctx.fillStyle = '#edf2dd';
-            ctx.font = '700 16px Inter, sans-serif';
-            ctx.fillText(String(crew), row.minus.x + 40, row.y + 4);
-          });
-
-          drawPanelBox(layout.growthBox, 'Population growth and food pressure');
-          ctx.fillStyle = '#edf2dd';
-          ctx.font = '700 14px Inter, sans-serif';
-          ctx.fillText(`Growth progress ${state.villagerProgress.toFixed(1)} / 8.0`, layout.growthBox.x + 14, layout.growthBox.y + 38);
-          ctx.fillStyle = '#d8f0b3';
-          ctx.font = '13px Inter, sans-serif';
-          ctx.fillText(`Projected growth next dawn +${forecast.growthGain.toFixed(1)} Â· next villager food cost ${forecast.growthCost}`, layout.growthBox.x + 14, layout.growthBox.y + 60);
-          ctx.fillStyle = '#b8c3a3';
-          ctx.fillText(`Food produced ${forecast.foodProduced} - upkeep ${forecast.foodUpkeep} = ${forecast.netFood >= 0 ? '+' : ''}${forecast.netFood} net food`, layout.growthBox.x + 14, layout.growthBox.y + 82);
-          let growthLine = 'Population growth is stalled. Add farmers or reduce upkeep.';
-          if (forecast.projectedNewVillagers > 1) growthLine = `At current settings, about ${forecast.projectedNewVillagers} new villagers are likely next dawn.`;
-          else if (forecast.projectedNewVillagers === 1) growthLine = 'At current settings, a new villager is likely next dawn.';
-          else if (forecast.roundsToNextVillager) growthLine = `At current settings, a new villager is likely in about ${forecast.roundsToNextVillager} dawns.`;
-          else if (forecast.growthGain > 0 || forecast.netFood > 0) growthLine = `Need ${forecast.foodMissing} more stored food and ${forecast.growthMissing.toFixed(1)} more growth to gain a villager.`;
-          drawTextBlock(growthLine, layout.growthBox.x + 14, layout.growthBox.y + 102, layout.growthBox.w - 28, 16, '#b8c3a3', 2, 'left');
-
-          ctx.fillStyle = '#edf2dd';
-          ctx.font = '700 18px Inter, sans-serif';
-          ctx.fillText(`Hire soldiers Â· A${counts.archer || 0} / S${counts.swordsman || 0}`, layout.rightX, layout.panelY + 162);
-          layout.hireButtons.forEach((button) => {
-            const def = SUPPORT_TYPES[button.key];
-            const canPay = canAfford({ gold: def.gold, food: def.food });
-            const detail = `${costText({ gold: def.gold, food: def.food })} Â· upkeep ${def.upkeep} food Â· range ${button.key === 'archer' ? def.range : def.acquireRange}`;
-            drawButtonRect(button, 'rgba(17, 22, 13, 0.96)', canPay ? 'rgba(131, 153, 110, 0.16)' : 'rgba(221, 114, 96, 0.24)', def.label, detail, { disabled: !canPay, subMaxLines: 2 });
-          });
-
-          ctx.fillStyle = '#edf2dd';
-          ctx.font = '700 18px Inter, sans-serif';
-          ctx.fillText('Village upgrades', layout.rightX, layout.panelY + 284);
-          layout.upgradeButtons.forEach((button) => {
-            const upgrade = VILLAGE_UPGRADES.find((entry) => entry.key === button.key);
-            const cost = getVillageUpgradeCost(button.key);
-            const disabled = state.gold < cost || (button.key === 'repair' && state.base.hp >= state.base.maxHp);
-            drawButtonRect(button, 'rgba(17, 22, 13, 0.96)', disabled ? 'rgba(221, 114, 96, 0.22)' : 'rgba(131, 153, 110, 0.16)', upgrade.label, `${cost}g Â· ${upgrade.description}`, { disabled, subMaxLines: 2 });
-          });
-
-          drawPanelBox(layout.campBox, 'Border threats');
-          ctx.font = '12px Inter, sans-serif';
-          ctx.fillStyle = '#b8c3a3';
-          ctx.fillText('Raids now gather beyond the map edge rather than from camps.', layout.campBox.x + 12, layout.campBox.y + 36);
-          ctx.fillText('Expect chaotic entry points and keep the frontier watched.', layout.campBox.x + 12, layout.campBox.y + 52);
-          ctx.restore();
-        };
 
         getTownProjection = function getTownProjectionV10() {
           const followerUpkeep = supportUpkeep();
@@ -8508,28 +8196,9 @@ function handleTownClick(screenX, screenY) {
           logMessage(msg, 'good');
         };
 
-        const townLegacyV95 = window.TowerDefenseTownScreen.createLegacy({
-          getWaves: () => waves,
-          getState: () => state,
-          ECONOMY_TUNING: ECONOMY_TUNING,
-          HEIGHT: HEIGHT,
-          JOB_KEYS: JOB_KEYS,
-          JOB_LABELS: JOB_LABELS,
-          SUPPORT_TYPES: SUPPORT_TYPES,
-          VILLAGE_UPGRADES: VILLAGE_UPGRADES,
-          WIDTH: WIDTH,
-          ctx: ctx,
-          drawButtonRect: function(...a) { return drawButtonRect.apply(this, a); },
-          drawPanelBox: function(...a) { return drawPanelBox.apply(this, a); },
-          getTownForecast: function(...a) { return getTownForecast.apply(this, a); },
-          getTownLayout: function(...a) { return getTownLayout.apply(this, a); },
-          getTownResearchCatalog: function(...a) { return getTownResearchCatalog.apply(this, a); },
-          getVillageUpgradeCost: function(...a) { return getVillageUpgradeCost.apply(this, a); },
-          idleVillagers: function(...a) { return idleVillagers.apply(this, a); },
-          supportCounts: function(...a) { return supportCounts.apply(this, a); }
-        });
 
-        getTownLayout = function getTownLayoutV11() { return townLegacyV95.getTownLayoutV11.apply(this, arguments); };
+
+
 
         function getTownResearchCatalog() {
           return state.researchCatalog || {
@@ -8540,7 +8209,7 @@ function handleTownClick(screenX, screenY) {
           };
         }
 
-        drawTownScreenOverlay = function drawTownScreenOverlayV11() { return townLegacyV95.drawTownScreenOverlayV11.apply(this, arguments); };
+
 
         drawRaidSummaryOverlay = function drawRaidSummaryOverlayV11() {
           if (state.phase !== 'summary' || !state.raidSummary) return;
@@ -10418,48 +10087,7 @@ function handleTownClick(screenX, screenY) {
           return { foodProduced, woodProduced, stoneProduced, repairProduced, baseRepair, foodUpkeep, foodSurplus, projectedNewVillagers, foodAfterBirths };
         }
 
-        function getTownLayoutV31() {
-          const panelW = Math.min(1060, WIDTH - 36);
-          const panelH = Math.min(724, HEIGHT - 24);
-          const panelX = WIDTH / 2 - panelW / 2;
-          const panelY = HEIGHT / 2 - panelH / 2;
-          const leftX = panelX + 28;
-          const rightX = panelX + panelW - 474;
-          const rowBaseY = panelY + 238;
-          const rowGap = 78;
-          const jobRows = JOB_KEYS_V31.map((key, index) => ({
-            key,
-            y: rowBaseY + index * rowGap,
-            minus: { x: leftX + 308, y: rowBaseY + index * rowGap - 18, w: 30, h: 30 },
-            plus: { x: leftX + 356, y: rowBaseY + index * rowGap - 18, w: 30, h: 30 }
-          }));
-          const hireButtons = [
-            { key: 'archer', x: rightX, y: panelY + 196, w: 212, h: 78 },
-            { key: 'swordsman', x: rightX + 226, y: panelY + 196, w: 212, h: 78 }
-          ];
-          const upgradeButtons = VILLAGE_UPGRADES_V31.map((upgrade, index) => ({
-            key: upgrade.key,
-            x: rightX,
-            y: panelY + 322 + index * 58,
-            w: 438,
-            h: 52
-          }));
-          const researchButtons = [
-            { key: 'fletching', x: rightX, y: panelY + 622, w: 212, h: 48 },
-            { key: 'cavalry', x: rightX + 226, y: panelY + 622, w: 212, h: 48 },
-            { key: 'masonry', x: rightX, y: panelY + 676, w: 212, h: 48 },
-            { key: 'logistics', x: rightX + 226, y: panelY + 676, w: 212, h: 48 }
-          ];
-          return {
-            panelX, panelY, panelW, panelH, leftX, rightX,
-            projectionBox: { x: panelX + 26, y: panelY + 92, w: panelW - 52, h: 118 },
-            jobsBox: { x: leftX - 8, y: panelY + 228, w: 404, h: 344 },
-            growthBox: { x: leftX - 8, y: panelY + 588, w: 404, h: 110 },
-            researchBox: { x: rightX, y: panelY + 588, w: 438, h: 136 },
-            closeBtn: { x: panelX + panelW - 120, y: panelY + 18, w: 96, h: 34 },
-            jobRows, hireButtons, upgradeButtons, researchButtons
-          };
-        }
+
 
         function iconReadyV31(key) {
           const img = RESOURCE_ICONS_V31[key];
@@ -10614,149 +10242,7 @@ function handleTownClick(screenX, screenY) {
           ctx.restore();
         };
 
-        drawTownScreenOverlay = function drawTownScreenOverlayV31() {
-          if (!state.townOpen || state.phase !== 'build') return;
-          const layout = getTownLayoutV31();
-          const forecast = getTownForecastV31();
-          const counts = supportCountsV31();
-          ctx.save();
-          ctx.fillStyle = 'rgba(8, 11, 7, 0.78)';
-          ctx.fillRect(0, 0, WIDTH, HEIGHT);
-          ctx.fillStyle = 'rgba(18, 24, 14, 0.97)';
-          ctx.fillRect(layout.panelX, layout.panelY, layout.panelW, layout.panelH);
-          ctx.strokeStyle = 'rgba(131, 153, 110, 0.22)';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(layout.panelX + 0.5, layout.panelY + 0.5, layout.panelW - 1, layout.panelH - 1);
-          ctx.fillStyle = '#edf2dd';
-          ctx.textAlign = 'left';
-          ctx.font = '700 17px Inter, sans-serif';
-          ctx.fillText(`Town screen Â· day before wave ${Math.min((state.nextWave || 0) + 1, waves.length)}`, layout.panelX + 24, layout.panelY + 34);
-          ctx.font = '15px Inter, sans-serif';
-          ctx.fillStyle = '#b8c3a3';
-          ctx.fillText('Assign villagers, review next-dawn production, recruit soldiers, and research permanent bonuses before night falls.', layout.panelX + 24, layout.panelY + 58);
-          drawButtonRectV31(layout.closeBtn, 'rgba(26, 34, 21, 0.96)', 'rgba(131, 153, 110, 0.18)', 'Close', 'Esc', { center: true });
 
-          drawPanelBoxV31(layout.projectionBox, 'Stockpile and next-dawn projection');
-          drawTownResourceV31('gold', 'Gold', state.gold || 0, layout.projectionBox.x + 24, layout.projectionBox.y + 38);
-          drawTownResourceV31('food', 'Food', state.food || 0, layout.projectionBox.x + 214, layout.projectionBox.y + 38, `${forecast.foodSurplus >= 0 ? '+' : ''}${forecast.foodSurplus} next dawn`);
-          drawTownResourceV31('wood', 'Wood', state.wood || 0, layout.projectionBox.x + 390, layout.projectionBox.y + 38, `+${forecast.woodProduced} next dawn`);
-          drawTownResourceV31('stone', 'Stone', state.stone || 0, layout.projectionBox.x + 568, layout.projectionBox.y + 38, `+${forecast.stoneProduced} next dawn`);
-          drawIconV31('villagers', layout.projectionBox.x + 742, layout.projectionBox.y + 38, 34);
-          ctx.fillStyle = '#edf2dd';
-          ctx.font = '700 15px Inter, sans-serif';
-          ctx.fillText(`Villagers ${state.villagers || 0}`, layout.projectionBox.x + 768, layout.projectionBox.y + 42);
-          if (idleVillagersV31() > 0) {
-            ctx.fillStyle = '#ff3333';
-            ctx.font = '900 13px Inter, sans-serif';
-            ctx.fillText(`${idleVillagersV31()} idle`, layout.projectionBox.x + 768, layout.projectionBox.y + 63);
-          }
-          ctx.font = '14px Inter, sans-serif';
-          ctx.fillStyle = '#b8c3a3';
-          ctx.fillText(`Food next dawn: +${forecast.foodProduced} produced Â· -${forecast.foodUpkeep} upkeep Â· ${forecast.foodSurplus >= 0 ? '+' : ''}${forecast.foodSurplus} surplus`, layout.projectionBox.x + 14, layout.projectionBox.y + 92);
-
-          drawPanelBoxV31(layout.jobsBox, `Villager assignments Â· ${state.villagers || 0} total / ${idleVillagersV31()} idle`);
-          layout.jobRows.forEach((row) => {
-            const crew = (state.jobs && state.jobs[row.key]) || 0;
-            const iconKey = row.key === 'farmers' ? 'food' : row.key === 'lumberjacks' ? 'wood' : row.key === 'quarryers' ? 'stone' : 'villagers';
-            drawIconV31('villagers', layout.jobsBox.x + 26, row.y - 8, 28);
-            drawIconV31(iconKey, layout.jobsBox.x + 62, row.y - 8, 24);
-            ctx.fillStyle = '#edf2dd';
-            ctx.font = '700 15px Inter, sans-serif';
-            ctx.fillText(JOB_LABELS_V31[row.key], layout.jobsBox.x + 84, row.y);
-            ctx.font = '13px Inter, sans-serif';
-            ctx.fillStyle = '#b8c3a3';
-            let yieldText = `${crew} crew`;
-            if (row.key === 'farmers') yieldText = `${crew} crew â†’ +${crew * ECONOMY_V31.foodPerFarmer} food per dawn`;
-            if (row.key === 'lumberjacks') yieldText = `${crew} crew â†’ +${crew * ECONOMY_V31.woodPerLumberjack} wood per dawn`;
-            if (row.key === 'quarryers') yieldText = `${crew} crew â†’ +${crew * ECONOMY_V31.stonePerQuarryer} stone per dawn`;
-            if (row.key === 'builders') yieldText = `${crew} crew â†’ +${crew * ECONOMY_V31.barrierRepairPerBuilder} defense repair and +${crew * ECONOMY_V31.baseRepairPerBuilder} base repair`;
-            ctx.fillText(yieldText, layout.jobsBox.x + 84, row.y + 22);
-            drawButtonRectV31(row.minus, 'rgba(26, 34, 21, 0.96)', 'rgba(131, 153, 110, 0.18)', 'âˆ’', '', { center: true });
-            drawButtonRectV31(row.plus, 'rgba(26, 34, 21, 0.96)', 'rgba(131, 153, 110, 0.18)', '+', '', { center: true });
-            ctx.fillStyle = '#edf2dd';
-            ctx.font = '700 16px Inter, sans-serif';
-            ctx.fillText(String(crew), row.minus.x + 42, row.minus.y + 22);
-          });
-
-          drawPanelBoxV31(layout.growthBox, 'Population growth and food pressure');
-          drawIconV31('food', layout.growthBox.x + 28, layout.growthBox.y + 34, 28);
-          ctx.font = '700 14px Inter, sans-serif';
-          ctx.fillStyle = '#edf2dd';
-          ctx.fillText('Each new villager costs 60 food.', layout.growthBox.x + 52, layout.growthBox.y + 38);
-          ctx.font = '14px Inter, sans-serif';
-          ctx.fillStyle = '#b8c3a3';
-          ctx.fillText(`Stored food ${Math.round(state.food || 0)} Â· next dawn ${forecast.foodSurplus >= 0 ? '+' : ''}${forecast.foodSurplus} surplus`, layout.growthBox.x + 14, layout.growthBox.y + 62);
-          ctx.fillText(`Projected births next dawn ${forecast.projectedNewVillagers} Â· food left after births ${Math.round(forecast.foodAfterBirths)}`, layout.growthBox.x + 14, layout.growthBox.y + 86);
-
-          ctx.fillStyle = '#edf2dd';
-          ctx.font = '700 15px Inter, sans-serif';
-          ctx.fillText(`Hire soldiers Â· A${counts.archer || 0} / S${counts.swordsman || 0}`, layout.rightX, layout.panelY + 172);
-          layout.hireButtons.forEach((button) => {
-            const def = SUPPORT_TYPES_V31[button.key];
-            const affordable = (state.gold || 0) >= def.gold && idleVillagersV31() > 0;
-            ctx.fillStyle = affordable ? 'rgba(18, 24, 14, 0.92)' : 'rgba(18, 24, 14, 0.6)';
-            ctx.fillRect(button.x, button.y, button.w, button.h);
-            ctx.strokeStyle = affordable ? 'rgba(131, 153, 110, 0.18)' : 'rgba(131, 153, 110, 0.08)';
-            ctx.strokeRect(button.x + 0.5, button.y + 0.5, button.w - 1, button.h - 1);
-            ctx.fillStyle = affordable ? '#edf2dd' : '#8c9480';
-            ctx.font = '700 15px Inter, sans-serif';
-            ctx.fillText(def.label, button.x + 14, button.y + 24);
-            drawIconV31('gold', button.x + 22, button.y + 48, 20);
-            drawIconV31('villager', button.x + 86, button.y + 48, 20);
-            ctx.font = '13px Inter, sans-serif';
-            ctx.fillStyle = '#b8c3a3';
-            ctx.fillText(`${def.gold}`, button.x + 38, button.y + 52);
-            ctx.fillText('1', button.x + 102, button.y + 52);
-            ctx.fillText(button.key === 'archer' ? 'Ranged follower' : 'Melee follower', button.x + 14, button.y + 69);
-          });
-
-          ctx.fillStyle = '#edf2dd';
-          ctx.font = '700 15px Inter, sans-serif';
-          ctx.fillText('Village upgrades', layout.rightX, layout.panelY + 298);
-          layout.upgradeButtons.forEach((button, index) => {
-            const upgrade = VILLAGE_UPGRADES_V31[index] || { label: button.key, description: '' };
-            const cost = 80 + ((state.upgrades && state.upgrades.village && state.upgrades.village[button.key]) || 0) * 45;
-            const affordable = (state.gold || 0) >= cost;
-            ctx.fillStyle = affordable ? 'rgba(18, 24, 14, 0.92)' : 'rgba(18, 24, 14, 0.6)';
-            ctx.fillRect(button.x, button.y, button.w, button.h);
-            ctx.strokeStyle = affordable ? 'rgba(131, 153, 110, 0.18)' : 'rgba(131, 153, 110, 0.08)';
-            ctx.strokeRect(button.x + 0.5, button.y + 0.5, button.w - 1, button.h - 1);
-            ctx.fillStyle = affordable ? '#edf2dd' : '#8c9480';
-            ctx.font = '700 14px Inter, sans-serif';
-            ctx.fillText(upgrade.label, button.x + 12, button.y + 20);
-            drawIconV31('gold', button.x + 18, button.y + 38, 18);
-            ctx.font = '12px Inter, sans-serif';
-            ctx.fillStyle = '#b8c3a3';
-            ctx.fillText(`${cost} Â· ${upgrade.description}`, button.x + 34, button.y + 40);
-          });
-
-          const researchCatalog = state.researchCatalog || {
-            fletching: { key: 'fletching', label: 'Fletching', gold: 110, desc: 'Towers hit harder and reload faster.' },
-            cavalry: { key: 'cavalry', label: 'Cavalry tack', gold: 120, desc: 'Knight speed improves.' },
-            masonry: { key: 'masonry', label: 'Masonry', gold: 115, desc: 'More base health and sturdier village walls.' },
-            logistics: { key: 'logistics', label: 'Logistics', gold: 105, desc: 'Immediate wood, stone, and food reserves.' }
-          };
-          drawPanelBoxV31(layout.researchBox, `Research tree Â· ${state.researchPoints || 0} dawn available`);
-          drawIconV31('science', layout.researchBox.x + layout.researchBox.w - 28, layout.researchBox.y + 16, 32);
-          layout.researchButtons.forEach((button) => {
-            const research = researchCatalog[button.key];
-            const unlocked = !!(state.research && state.research[button.key]);
-            const affordable = !unlocked && (state.researchPoints || 0) >= 1 && (state.gold || 0) >= research.gold;
-            ctx.fillStyle = unlocked ? 'rgba(36, 58, 31, 0.94)' : affordable ? 'rgba(18, 24, 14, 0.92)' : 'rgba(18, 24, 14, 0.6)';
-            ctx.fillRect(button.x, button.y, button.w, button.h);
-            ctx.strokeStyle = unlocked ? 'rgba(121, 201, 140, 0.28)' : affordable ? 'rgba(131, 153, 110, 0.18)' : 'rgba(131, 153, 110, 0.08)';
-            ctx.strokeRect(button.x + 0.5, button.y + 0.5, button.w - 1, button.h - 1);
-            drawIconV31('science', button.x + 14, button.y + 18, 22, unlocked ? 0.95 : 0.8);
-            ctx.fillStyle = unlocked ? '#d5efd8' : affordable ? '#edf2dd' : '#8c9480';
-            ctx.font = '700 13px Inter, sans-serif';
-            ctx.fillText(unlocked ? `${research.label} âœ“` : research.label, button.x + 30, button.y + 18);
-            ctx.font = '11px Inter, sans-serif';
-            ctx.fillStyle = '#b8c3a3';
-            ctx.fillText(unlocked ? 'Already researched' : `${research.gold}g + 1 dawn`, button.x + 30, button.y + 34);
-            ctx.fillText(research.desc, button.x + 10, button.y + 46);
-          });
-          ctx.restore();
-        };
       })();
 
       // === v32 corrected resource banner patch ===
@@ -11498,7 +10984,8 @@ function handleTownClick(screenX, screenY) {
         function applyResearchV33(key) { return legacyResearchV94.applyResearchV33(key); }
         window.applyResearchV33 = applyResearchV33;
 
-        const townScreenV95 = window.TowerDefenseTownScreen.createTown({
+        SCREEN_DEFS.jobKeys=()=>Object.keys(V33.jobDefs);
+        const townWidgetsV96 = window.TowerDefenseTownScreen.createWidgets({
           getState: () => state,
           HEIGHT: HEIGHT,
           V33: V33,
@@ -11515,29 +11002,19 @@ function handleTownClick(screenX, screenY) {
           roundRectPathV33: function(...a) { return roundRectPathV33.apply(this, a); }
         });
 
-        function getTownLayoutV33() { return townScreenV95.getTownLayoutV33.apply(this, arguments); }
+        function getTownLayoutV33() { return SCREEN_LAYOUTS.town(); }
 
-        function drawResourceChipV33(key, label, value, x, y, sub = '') { return townScreenV95.drawResourceChipV33.apply(this, arguments); }
+        function drawResourceChipV33(key, label, value, x, y, sub = '') { return townWidgetsV96.drawResourceChipV33.apply(this, arguments); }
 
-        function drawTownScreenOverlayV33() { return townScreenV95.drawTownScreenOverlayV33.apply(this, arguments); }
+
 
         function hireSupportV33(typeKey) { return jobsV94.hireSupportV33(typeKey); }
 
-        const researchLegacyV95 = window.TowerDefenseResearchScreen.createLegacy({
-          getState: () => state,
-          HEIGHT: HEIGHT,
-          V33: V33,
-          WIDTH: WIDTH,
-          ctx: ctx,
-          drawButtonV33: function(...a) { return drawButtonV33.apply(this, a); },
-          drawIconV33: function(...a) { return drawIconV33.apply(this, a); },
-          ensureStateV33: function(...a) { return ensureStateV33.apply(this, a); },
-          roundRectPathV33: function(...a) { return roundRectPathV33.apply(this, a); }
-        });
 
-        function drawResearchOverlayV33() { return researchLegacyV95.drawResearchOverlayV33.apply(this, arguments); }
 
-        function drawIdlePromptV33() { return townScreenV95.drawIdlePromptV33.apply(this, arguments); }
+
+
+        function drawIdlePromptV33() { return townWidgetsV96.drawIdlePromptV33.apply(this, arguments); }
 
         function requestTownV33() {
           ensureStateV33();
@@ -11594,7 +11071,6 @@ function handleTownClick(screenX, screenY) {
           showTownNotice: (...args) => {
             if (typeof window.showTownNoticeV74 === 'function') window.showTownNoticeV74(...args);
           },
-          applyResearch: (...args) => applyResearchV33(...args),
           requestTown: (...args) => requestTownV33(...args),
           requestWavePreview: (...args) => requestWavePreviewV33(...args),
           getLastSyntheticTap: () => window.__mvLastSyntheticCanvasTapV62,
@@ -12049,8 +11525,7 @@ function handleTownClick(screenX, screenY) {
             drawActionButtonsV33();
             if (typeof drawZoomControlsV55 === 'function') drawZoomControlsV55();
             drawRaidSummaryOverlayV33();
-            drawTownScreenOverlayV33();
-            drawResearchOverlayV33();
+            SCREEN_VIEWS.town.draw();
             drawIdlePromptV33();
             drawSurvivalResultOverlayV33();
           }
@@ -12139,8 +11614,6 @@ function handleTownClick(screenX, screenY) {
           set forecast(value) { forecastV33 = value; },
           get drawTopBanner() { return drawTopBannerV33; },
           set drawTopBanner(value) { drawTopBannerV33 = value; },
-          get drawTownScreenOverlay() { return drawTownScreenOverlayV33; },
-          set drawTownScreenOverlay(value) { drawTownScreenOverlayV33 = value; },
           roundRectPath: roundRectPathV33,
           drawIcon: drawIconV33,
           getTownLayout: getTownLayoutV33,
@@ -14222,39 +13695,7 @@ function handleTownClick(screenX, screenY) {
           suppressCanvasBuildClickUntilV64 = Math.max(suppressCanvasBuildClickUntilV64, nowV64() + V64.postTransitionClickGuardMs);
         }
 
-        function townLayoutV64() {
-          const margin = 6;
-          const panelW = Math.min(1108, WIDTH - margin * 2);
-          const panelH = Math.min(492, HEIGHT - margin * 2);
-          const panelX = WIDTH / 2 - panelW / 2;
-          const panelY = HEIGHT / 2 - panelH / 2;
-          const innerX = panelX + 22;
-          const innerW = panelW - 44;
-          const topY = panelY + 76;
-          const close = { x: panelX + panelW - 106, y: panelY + 18, w: 82, h: 34 };
-          const projection = { x: innerX, y: topY, w: innerW, h: 74 };
-          const columnsY = topY + 90;
-          const columnsH = panelY + panelH - columnsY - 58;
-          const gap = 14;
-          const colW = Math.floor((innerW - gap * 2) / 3);
-          const jobs = { x: innerX, y: columnsY, w: colW, h: columnsH };
-          const followers = { x: innerX + colW + gap, y: columnsY, w: colW, h: columnsH };
-          const upgrades = { x: innerX + (colW + gap) * 2, y: columnsY, w: innerW - (colW + gap) * 2, h: columnsH };
-          const hireButtons = [
-            { key: 'archer', label: 'Follower archer', cost: 92, rect: { x: followers.x + 14, y: followers.y + 52, w: followers.w - 28, h: 56 } },
-            { key: 'swordsman', label: 'Town guard', cost: 84, rect: { x: followers.x + 14, y: followers.y + 118, w: followers.w - 28, h: 56 } }
-          ];
-          const upgradeButtons = VILLAGE_UPGRADES.map((upgrade, index) => {
-            const y = upgrades.y + 52 + index * 42;
-            return {
-              key: upgrade.key,
-              label: upgrade.label,
-              rect: { x: upgrades.x + 14, y, w: upgrades.w - 64, h: 36 },
-              info: { x: upgrades.x + upgrades.w - 40, y: y + 6, w: 24, h: 24 }
-            };
-          });
-          return { panelX, panelY, panelW, panelH, jobs, followers, upgrades, hireButtons, upgradeButtons, projection, close };
-        }
+        function townLayoutV64() { return SCREEN_LAYOUTS.town(); }
 
         function supportCountsV64() {
           const counts = { archer: 0, swordsman: 0 };
@@ -14264,7 +13705,7 @@ function handleTownClick(screenX, screenY) {
           return counts;
         }
 
-        const townInfoV95 = window.TowerDefenseTownScreen.createTownInfo({
+        Object.assign(TOWN_VIEW_DEPS, {
           getState: () => state,
           VILLAGE_UPGRADES: VILLAGE_UPGRADES,
           ctx: ctx,
@@ -14274,10 +13715,9 @@ function handleTownClick(screenX, screenY) {
           getSupportApi: () => window.__mountedVillageDefenseV69,
           roundRectPathV64: function(...a) { return roundRectPathV64.apply(this, a); },
           supportCountsV64: function(...a) { return supportCountsV64.apply(this, a); },
-          townLayoutV64: function(...a) { return townLayoutV64.apply(this, a); }
         });
 
-        function drawTownInfoOverlayV64() { return townInfoV95.drawTownInfoOverlayV64.apply(this, arguments); }
+
 
         function topFoodInfoRectV64() {
           if (!state || !state.townOpen || state.v33ResearchOpen) return { x: -1000, y: -1000, w: 20, h: 20 };
@@ -14324,25 +13764,11 @@ function handleTownClick(screenX, screenY) {
 
         function applyResearchV64(key) { return researchEffectsV94.applyResearchV64(key); }
 
-        const researchCardsV95 = window.TowerDefenseResearchScreen.createCards({
-          getState: () => state,
-          HEIGHT: HEIGHT,
-          V64: V64,
-          WIDTH: WIDTH,
-          ctx: ctx,
-          drawBubbleV64: function(...a) { return drawBubbleV64.apply(this, a); },
-          drawInfoIconV64: function(...a) { return drawInfoIconV64.apply(this, a); },
-          ensureV64State: function(...a) { return ensureV64State.apply(this, a); },
-          fillWrappedTextV64: function(...a) { return fillWrappedTextV64.apply(this, a); },
-          isResearchUnlockedV64: function(...a) { return isResearchUnlockedV64.apply(this, a); },
-          researchEntriesV64: function(...a) { return researchEntriesV64.apply(this, a); },
-          researchProgressV64: function(...a) { return researchProgressV64.apply(this, a); },
-          roundRectPathV64: function(...a) { return roundRectPathV64.apply(this, a); }
-        });
 
-        function researchLayoutV64() { return researchCardsV95.researchLayoutV64.apply(this, arguments); }
 
-        function drawResearchOverlayV64() { return researchCardsV95.drawResearchOverlayV64.apply(this, arguments); }
+
+
+
 
         function minimapExpandedRectV64() {
           const w = 214;
@@ -14687,9 +14113,7 @@ function handleTownClick(screenX, screenY) {
             drawTowerLanternGlowV64();
             coverBuildPhaseFooterTextV64();
             drawLockedMinimapV64();
-            drawTownInfoOverlayV64();
             drawFoodInfoV64();
-            drawResearchOverlayV64();
           }
         });
 
@@ -14700,35 +14124,7 @@ function handleTownClick(screenX, screenY) {
           const sx = pointer.screenX;
           const sy = pointer.screenY;
 
-          if (state.v33ResearchOpen) {
-            const layout = researchLayoutV64();
-            if (pointInRectV64(sx, sy, layout.close)) {
-              state.v33ResearchOpen = false;
-              uiDirty = true;
-              event.preventDefault();
-              event.stopImmediatePropagation();
-              return;
-            }
-            for (const { def, rect } of layout.cards) {
-              if (pointInRectV64(sx, sy, rect.info)) {
-                state.v64.info.research = state.v64.info.research === def.key ? null : def.key;
-                uiDirty = true;
-                if (typeof consumeEventV65 === 'function') consumeEventV65(event, 360);
-                else {
-                  event.preventDefault();
-                  event.stopImmediatePropagation();
-                }
-                return;
-              }
-              if (pointInRectV64(sx, sy, rect)) {
-                applyResearchV64(def.key);
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                return;
-              }
-            }
-            return;
-          }
+          if (state.v33ResearchOpen) return;
 
           if (state.townOpen && state.phase === 'build') {
             const layout = townLayoutV64();
@@ -15515,7 +14911,8 @@ function handleTownClick(screenX, screenY) {
 
         function applyResearchV65(key) { return researchTreeV94.applyResearchV65(key); }
 
-        const researchScreenV95 = window.TowerDefenseResearchScreen.createTree({
+        SCREEN_DEFS.research=()=>researchDefsV65();
+        const researchRendererV96 = window.TowerDefenseResearchScreen.createRenderer({layouts:SCREEN_LAYOUTS,
           getState: () => state,
           HEIGHT: HEIGHT,
           V65: V65,
@@ -15534,8 +14931,9 @@ function handleTownClick(screenX, screenY) {
           researchUnlockedV65: function(...a) { return researchUnlockedV65.apply(this, a); },
           roundRectPathV65: function(...a) { return roundRectPathV65.apply(this, a); }
         });
+        SCREEN_VIEWS.research=researchRendererV96;
 
-        function researchLayoutV65() { return researchScreenV95.researchLayoutV65.apply(this, arguments); }
+        function researchLayoutV65() { return SCREEN_LAYOUTS.research(); }
 
         function drawInfoIconV65(rect, active) {
           ctx.save();
@@ -15554,7 +14952,7 @@ function handleTownClick(screenX, screenY) {
           ctx.restore();
         }
 
-        function drawResearchOverlayV65() { return researchScreenV95.drawResearchOverlayV65.apply(this, arguments); }
+
 
         function handleResearchPointerV65(event) {
           if (!event || event.target !== canvas || !state || !state.v33ResearchOpen) return false;
@@ -15568,6 +14966,10 @@ function handleTownClick(screenX, screenY) {
             return true;
           }
           if (!hasResearchAccessV65()) {
+            consumeEventV65(event, 900);
+            return true;
+          }
+          if (!pointInRectV65(p.x, p.y, layout.viewport)) {
             consumeEventV65(event, 900);
             return true;
           }
@@ -16083,7 +15485,7 @@ function handleTownClick(screenX, screenY) {
         registerHotPathHookV77('draw', 'v65-research-briefing-report-overlays', {
           post: function drawV65Post() {
             ensureV65State();
-            drawResearchOverlayV65();
+            SCREEN_VIEWS.research.draw();
             drawBriefingBackButtonV65();
             drawDamageReportV65();
           }
@@ -16860,7 +16262,7 @@ function handleTownClick(screenX, screenY) {
           ctx.restore();
         };
 
-        const townHousingV95 = window.TowerDefenseTownScreen.createHousing({
+        Object.assign(TOWN_VIEW_DEPS, {
           getState: () => state,
           HEIGHT: HEIGHT,
           VILLAGE_UPGRADES: VILLAGE_UPGRADES,
@@ -16875,7 +16277,7 @@ function handleTownClick(screenX, screenY) {
           villagerHousingColorV66: function(...a) { return villagerHousingColorV66.apply(this, a); }
         });
 
-        v33Scope.drawTownScreenOverlay = function drawTownScreenOverlayHousingV66() { return townHousingV95.drawTownScreenOverlayHousingV66.apply(this, arguments); };
+
 
         drawFoodInfoV64 = function drawFoodInfoHousingV66() {
           if (!state || !state.townOpen || state.v33ResearchOpen || state.phase !== 'build') return;
@@ -18604,14 +18006,9 @@ function handleTownClick(screenX, screenY) {
           return { ...option, detail: extraDetail ? (option.detail + ' ' + extraDetail) : option.detail, disabled: true, disabledReason: reason };
         }
 
-        const townLocksV95 = window.TowerDefenseTownScreen.createLocks({
-          getState: () => state,
-          ctx: ctx,
-          hasSupportBuildingV69: function(...a) { return hasSupportBuildingV69.apply(this, a); },
-          v65Scope: v65Scope
-        });
 
-        function markTownButtonsLockedV69(layout) { return townLocksV95.markTownButtonsLockedV69.apply(this, arguments); }
+
+
 
         v6Scope.BUILDABLES.stables = { key: 'stables', category: 'support', label: 'Stables', costs: { ...V69.defs.stables.costs }, accent: V69.defs.stables.accent, tag: V69.defs.stables.tag };
         v6Scope.BUILDABLES.archeryRange = { key: 'archeryRange', category: 'support', label: 'Archery range', costs: { ...V69.defs.archeryRange.costs }, accent: V69.defs.archeryRange.accent, tag: V69.defs.archeryRange.tag };
@@ -18836,12 +18233,8 @@ function handleTownClick(screenX, screenY) {
         function currentHousingCapV69() { return housingLimitsV94.currentHousingCapV69(); }
         function enforceHousingCapV69(options = {}) { return housingLimitsV94.enforceHousingCapV69(options); }
         function admitVillagersV69(amount) { return housingLimitsV94.admitVillagersV69(amount); }
-        const drawTownScreenOverlayBaseV69 = drawTownScreenOverlay;
-        drawTownScreenOverlay = function drawTownScreenOverlayV69() {
-          drawTownScreenOverlayBaseV69();
-          if (!state.townOpen || state.phase !== 'build' || state.v33ResearchOpen) return;
-          markTownButtonsLockedV69(v33Scope.getTownLayout());
-        };
+
+
         const applyTownProductionBaseV69 = applyTownProduction;
         applyTownProduction = function applyTownProductionV69() {
           const beforeVillagers = state && state.villagers ? state.villagers : 0;
@@ -20203,25 +19596,7 @@ function handleTownClick(screenX, screenY) {
         renameTownGuardsV72();
         setTownGuardTextV72();
 
-        const drawTownScreenOverlayBaseV72 = drawTownScreenOverlay;
-        drawTownScreenOverlay = function drawTownScreenOverlayV72() {
-          renameTownGuardsV72();
-          setTownGuardTextV72();
-          return drawTownScreenOverlayBaseV72.apply(this, arguments);
-        };
 
-        const makeTownLayoutBaseV72 = (typeof makeTownLayoutV33 === 'function') ? makeTownLayoutV33 : null;
-        if (makeTownLayoutBaseV72) {
-          makeTownLayoutV33 = function makeTownLayoutV72() {
-            const layout = makeTownLayoutBaseV72.apply(this, arguments);
-            if (layout && Array.isArray(layout.hireButtons)) {
-              layout.hireButtons.forEach((button) => {
-                if (button && button.key === 'swordsman') button.label = 'Town guard';
-              });
-            }
-            return layout;
-          };
-        }
 
         const getSupportLabelBaseV72 = (typeof supportTypeLabelV33 === 'function') ? supportTypeLabelV33 : null;
         if (getSupportLabelBaseV72) {
@@ -20527,20 +19902,6 @@ function handleTownClick(screenX, screenY) {
           return handleStartScreenClickBaseV74.apply(this, arguments);
         };
 
-        if (v33Scope && typeof v33Scope.getTownLayout === 'function') {
-          const getTownLayoutBaseV74 = v33Scope.getTownLayout;
-          v33Scope.getTownLayout = function getTownLayoutLabelsV74() {
-            const layout = getTownLayoutBaseV74.apply(this, arguments);
-            if (layout && Array.isArray(layout.hireButtons)) {
-              layout.hireButtons.forEach((button) => {
-                if (!button) return;
-                if (button.key === 'swordsman') button.label = 'Town guard';
-                if (button.key === 'archer') button.label = 'Follower archer';
-              });
-            }
-            return layout;
-          };
-        }
 
       })();
 
@@ -20573,16 +19934,14 @@ function handleTownClick(screenX, screenY) {
           return !!(api && !api.hasSupportBuilding('archeryRange'));
         }
 
-        const drawTownScreenOverlayBaseV75 = v33Scope.drawTownScreenOverlay;
-        const townFinalLocksV95 = window.TowerDefenseTownScreen.createFinalLocks({
+        Object.assign(TOWN_VIEW_DEPS, {
           getState: () => state,
           ctx: ctx,
-          drawTownScreenOverlayBaseV75: drawTownScreenOverlayBaseV75,
           townArchersLockedV75: function(...a) { return townArchersLockedV75.apply(this, a); },
           v33Scope: v33Scope
         });
 
-        v33Scope.drawTownScreenOverlay = function drawTownScreenOverlayV75() { return townFinalLocksV95.drawTownScreenOverlayV75.apply(this, arguments); };
+
 
         INPUT_RUNTIME.listen(window, 'click', (event) => {
           if (!event || !state || event.target !== canvas) return;
@@ -24175,7 +23534,8 @@ function handleTownClick(screenX, screenY) {
           '__mountedVillageDefenseV92',
           '__mountedVillageDefenseV93',
           '__mountedVillageDefenseV94',
-          '__mountedVillageDefenseV95'
+          '__mountedVillageDefenseV95',
+          '__mountedVillageDefenseV96'
         ];
         const modules = {};
         keys.forEach((key) => {
@@ -24251,6 +23611,7 @@ function handleTownClick(screenX, screenY) {
         uiDirty = true;
       }
 
+      SCREEN_VIEWS.town=window.TowerDefenseTownScreen.createRenderer(TOWN_VIEW_DEPS);
       viewControls = window.TowerDefenseView.createViewControls({
         storage: STORAGE_RUNTIME, listen: INPUT_RUNTIME.listen,
         canvas, getState: () => state, width: WIDTH, height: HEIGHT,
@@ -24271,6 +23632,7 @@ function handleTownClick(screenX, screenY) {
       };
       window.__mountedVillageDefenseV94 = {applied: true, version: '94.0-city-economy-research'};
       window.__mountedVillageDefenseV95 = {applied: true, version: '95.0-town-research-rendering'};
+      window.__mountedVillageDefenseV96={applied:true,version:'96.0-single-screen-owners',layouts:SCREEN_LAYOUTS};
       registerButtons();
       window.__mountedVillageDefense = {
         getState: () => state,

@@ -187,7 +187,7 @@ test('research and idle prompt route close, purchase and forced preview separate
   const {h,calls,controller,rect} = townSetup();
   h.state.v33ResearchOpen = true; h.state.v33.ui.researchButtons = [{key:'cartography',...rect(0,0)}];
   assert.equal(controller.handleResearchClick(1,1), true);
-  assert.ok(calls.some(call => call[0] === 'research' && call[1] === 'cartography'));
+  assert.ok(!calls.some(call => call[0] === 'research'),'trailing click must not repeat the canonical pointer purchase');
   h.state.v33ResearchOpen = false; assert.equal(controller.handleResearchClick(1,1), false);
   h.state.v33IdlePrompt = true; h.state.nextWave = 7;
   h.state.v33.ui.idleButtons = {back:rect(0,0),cont:rect(20,0)};

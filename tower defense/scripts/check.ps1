@@ -1,6 +1,6 @@
 param([ValidateSet('quick','ui','render','systems','economy','combat','runtime','full')][string]$Suite = 'quick')
 $ErrorActionPreference = 'Stop'
-$checks = @('check-syntax.mjs','pathing-regression-test.mjs','resources-regression-test.cjs','storage-regression-test.cjs','input-regression-test.cjs')
+$checks = @('check-syntax.mjs','pathing-regression-test.mjs','resources-regression-test.cjs','storage-regression-test.cjs','input-regression-test.cjs','screen-layout-regression-test.cjs')
 if ($Suite -eq 'full') { $checks += @('render-regression-test.cjs','economy-regression-test.cjs','systems-regression-test.cjs','combat-regression-test.cjs','runtime-regression-test.cjs','ui-regression-test.cjs') }
 elseif ($Suite -ne 'quick') { $checks += "$Suite-regression-test.cjs" }
 foreach ($check in $checks) {

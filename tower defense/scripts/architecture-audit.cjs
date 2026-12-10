@@ -17,5 +17,5 @@ const report={htmlLines:html.split('\n').length-(html.endsWith('\n')?1:0),extern
   scopeBridges:new Set([...html.matchAll(/__mountedVillageDefenseV\d+Scope/g)].map(m=>m[0])).size,
   inspectedLegacyCandidates:spans,candidateLines:spans.reduce((sum,item)=>sum+item.lines,0),
   confirmedDeadCodeTotal:null,
-  interpretation:'Candidates are superseded implementations in inspected economy/town paths. Static counts and uncalled test paths are not deletion proof. Active underpainting is not dead code. Archives and test reference fixtures are excluded.'};
+  interpretation:'Remaining candidates are superseded economy implementations. Town/research draw and layout chains have been removed. Static counts and uncalled test paths are not deletion proof. Archives and test reference fixtures are excluded.'};
 console.log(JSON.stringify(report,null,2));

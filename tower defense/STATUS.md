@@ -1,5 +1,25 @@
 # Statusrapport – Tower Defense, 10. desember 2026
 
+## Tillegg: versjon 96 – én skjerm-eier og felles layout
+
+By og forskning har nå hver én tegner og én autoritativ layoutmodell i `tower-defense-screen-layouts.js`. Modellene gjenbrukes av tegning, klikk, hjelpetekster og rulling, og fornyes når definisjoner eller rulleposisjon endres. Eldre kompatibilitetsnavn videresender bare til samme modell. Tegningens gamle klikkfelt er ikke lenger inputens autoritet.
+
+V11-byskjermen, eldre V33/V64-forskningstegning og alternative by-/forskningslayouter er fjernet fra produksjonskoden, sammen med tegningskjeder og den gamle alternative forskningsklikkruten. Låsemarkeringer, tellere, hjelpetekster og varsler er faste seksjoner i byens ene tegner. Forskning har én innmatingsrute for kjøp/info/lukking. Klikk utenfor den synlige rulleflaten kjøper ikke lenger et skjult kort. Spilleregler, priser, progresjon og debouncing er bevart.
+
+Netto er 1101 linjer fjernet fra HTML og kjørt JavaScript (inkludert blanklinjer/kommentarer, testreferanser holdt utenfor). HTML er rundt 23 700 linjer. Direkte overstyringer er redusert fra 305 til 294. Av den tidligere avgrensede kandidatlisten på 714 linjer gjenstår seks gamle produksjonsimplementasjoner på 249 linjer. Dette er fortsatt kandidater, ikke en fullstendig opptelling av død kode. Andre historiske spillag og scope-broer gjenstår.
+
+Skjermtesten sammenligner 28 desktop-/mobiltilstander mot beholdte v95-kontroller og layouter i samme nettleser; den sammenligner ikke lenger med den bevisst fjernede overtegningen. Den krever én tegning per aktiv skjerm, identiske kontroller/klikkfelt og samme modell i input og tegning. Alle forskningskort kjøpes gjennom faktiske klikk på begge skjermstørrelser. Jobber, info, rulling, lukking, skjulte kort og utdaterte klikkfelt testes. Egne modelltester dekker cache, nye definisjoner, rullegrenser og ny spilltilstand. Historiske referanser er kun testdata.
+
+```mermaid
+flowchart LR
+  TownDraw[Én bytegner] --> TownLayout[Felles bymodell]
+  TownInput[Jobber, oppgraderinger og info] --> TownLayout
+  ResearchDraw[Én forskningstegner] --> ResearchLayout[Felles forskningsmodell]
+  ResearchInput[Kort, info, lukking og rulling] --> ResearchLayout
+```
+
+Det konkrete eierskapsproblemet for disse to skjermene er dermed ryddet opp. Den resterende vedlikeholdsrisikoen ligger i andre historiske overstyringer og adaptere i HTML-filen. Neste avgrensede opprydding kan undersøke de seks gamle produksjonsimplementasjonene; det bør ikke gjøres som blind sletting av alle funksjoner som tester ikke kaller.
+
 ## Tillegg: versjon 95 – tegning av by og forskning, arkitekturstatus
 
 Layout, tegning, hjelpetekster, låsemarkeringer og klikkfelter for by- og forskningsskjermer er flyttet til `tower-defense-town-screen.js` og `tower-defense-research-screen.js`. Kallestedene bruker eksplisitte avhengigheter og gjeldende spilltilstand. Tegnere oppdaterer fortsatt klikkfelter og rullegrenser; disse sidevirkningene er bevart. HTML-filen er nå rundt 24 300 linjer, omtrent 770 færre i denne runden.
