@@ -1,5 +1,22 @@
 # Statusrapport – Tower Defense, 10. desember 2026
 
+## Tillegg: versjon 97 – trygg sletting av gamle produksjonsimplementasjoner
+
+De seks kandidatene er undersøkt med søk etter kall, eksporter og lagrede basereferanser, samt runtime-sporing ved både direkte produksjonsberegning og faktisk bølgeslutt. Fem er slettet: den opprinnelige V6-implementasjonen, V9, V10, boligvarianten V66 og V69-wrapperen. Det omfatter 195 linjer gamle funksjonskropper. Den ubrukte V69-basereferansen er også fjernet; en lokal variabeldeklarasjon beholdes for riktig binding.
+
+**V11 var ikke død kode.** `finishWaveV9` ligger i V6-virkeområdet og bruker den lokale `applyTownProduction`, som fremdeles peker på V11. V79 erstatter en separat global funksjon med samme navn og er dermed ikke den normale bølgesluttens produksjonssti. Denne undersøkelsen korrigerer den tidligere antakelsen om at alle seks kandidater var erstattet i praksis. Ingen av de to aktive reglene er endret eller slått sammen. Den globale direktestien skrives nå eksplisitt som `window.applyTownProduction` for å synliggjøre skillet.
+
+Økonomitesten beholder alle 194 uendrede v93-scenarier og sporer nå inngangene eksplisitt. Den krever V11 ved bølgeslutt og V79 ved direkte beregning. Den erstatter også den globale funksjonen midlertidig med en feil i testnettleseren og kontrollerer at bølgeslutt fortsatt bruker sin lokale binding. Dette beskytter mot en fremtidig «opprydding» som utilsiktet endrer spillereglene. Referanseverdier er ikke regenerert.
+
+Den avgrensede kandidatlisten er dermed ferdig behandlet: fem fjernet og én bekreftet aktiv. Dette er ikke bevis på at resten av spillet er uten død kode. Andre historiske funksjonskjeder, kommenterte lag og scope-broer gjenstår. Neste eventuell konsolidering bør først sammenligne de to aktive produksjonsreglene og bevare bølgesluttens oppførsel uttrykkelig.
+
+```mermaid
+flowchart LR
+  Wave[Bølgeslutt: finishWaveV9] --> Local[V6-lokal applyTownProduction / V11]
+  Direct[Globalt direkte kall] --> Global[window.applyTownProduction / V79]
+  Global --> Economy[tower-defense-economy.js]
+```
+
 ## Tillegg: versjon 96 – én skjerm-eier og felles layout
 
 By og forskning har nå hver én tegner og én autoritativ layoutmodell i `tower-defense-screen-layouts.js`. Modellene gjenbrukes av tegning, klikk, hjelpetekster og rulling, og fornyes når definisjoner eller rulleposisjon endres. Eldre kompatibilitetsnavn videresender bare til samme modell. Tegningens gamle klikkfelt er ikke lenger inputens autoritet.

@@ -35,6 +35,8 @@ Movement uses a half-tile navigation lattice, checked segments and exact corner 
 
 ## Tests
 
+Production has two distinct bindings: actual wave completion retains the V6-local V11 implementation, while the separately exposed global direct API uses V79. The five retired V6/V9/V10/V66/V69 implementations are removed. The economy suite traces both routes and verifies that replacing the global API cannot change wave completion. Do not conflate the bindings or regenerate fixtures to hide a balance change.
+
 The render suite checks 28 desktop/mobile states against retained v95 foreground controls and layouts, excluding intentionally retired underpainting. It asserts one paint per active screen and shared layout identity; clicks every research card, jobs, info, scrolling and close; rejects clipped-card clicks and stale hit regions. screen-v95-fixtures.json contains original test-only renderer sources. Historical v94 references remain test data, not shipped renderers. TD_SCREENSHOT_DIR saves evidence. Browser plugin unavailable; existing Playwright/Chrome is used.
 
 For concise development checks use `./scripts/check.ps1` (quick checks only), or add `-Suite ui`, `systems`, `economy`, `combat`, `runtime`, or `full`. Configure the browser environment below for browser suites. Successful checks print one line each; failed checks retain a complete temporary log. Use targeted suites while editing, then the normal complete checks when publishing. `HANDOFF.md` records the current checkpoint for efficient continuation.

@@ -11,14 +11,15 @@ async function main(){
     if(file.endsWith('.html'))body=body.toString()
       .replace('        function applyTownProductionCoreV79()',`window.__TD_DAWN={produce:()=>applyTownProduction(),finish:()=>finishWave()};\n        function applyTownProductionCoreV79()`)
       .replace('        window.__mountedVillageDefenseV33 = {',`window.__TD_TOWN={assign:(...a)=>adjustJobV33(...a),hire:(...a)=>hireSupportV33(...a),forecast:()=>forecastV33()};\n        window.__mountedVillageDefenseV33 = {`)
-      .replace('        window.__mountedVillageDefenseV65 = {',`window.__TD_RESEARCH={defs:()=>researchDefsV65(),cost:d=>researchCostV65(d),progress:()=>researchProgressV65()};\n        window.__mountedVillageDefenseV65 = {`);
+      .replace('        window.__mountedVillageDefenseV65 = {',`window.__TD_RESEARCH={defs:()=>researchDefsV65(),cost:d=>researchCostV65(d),progress:()=>researchProgressV65()};\n        window.__mountedVillageDefenseV65 = {`)
+      .replace(/function (applyTownProduction\w*)\([^\n]*\) \{/g,(match,name)=>match+`window.__productionCalls.push('${name}');`);
     res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript':'text/css');res.end(body);
   }catch{res.writeHead(404).end();}});
   await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({headless:true,...(process.env.TD_CHROME?{executablePath:process.env.TD_CHROME}:{})});
   const page=await browser.newPage(),errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
-  await page.addInitScript(()=>{let seed=17;window.__seed=v=>{seed=v;};Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};window.__clock=5000;Date.now=()=>1700000000000+window.__clock;Object.defineProperty(performance,'now',{value:()=>window.__clock});window.requestAnimationFrame=()=>1;});
+  await page.addInitScript(()=>{let seed=17;window.__productionCalls=[];window.__seed=v=>{seed=v;};Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};window.__clock=5000;Date.now=()=>1700000000000+window.__clock;Object.defineProperty(performance,'now',{value:()=>window.__clock});window.requestAnimationFrame=()=>1;});
   await page.goto(`http://127.0.0.1:${server.address().port}/tower_defense_demo_codex.html`);assert.deepEqual(errors,[],'startup errors');
-  const actual=await page.evaluate(()=>{
+  const result=await page.evaluate(()=>{
     const api=window.__mountedVillageDefense,d=window.__TD_DAWN,t=window.__TD_TOWN,r=window.__TD_RESEARCH,out={};
     function reset(){localStorage.clear();window.__seed(17);window.__clock+=2000;api.dev.runBasicSmokeCheck();const s=api.getState();s.audio.enabled=false;s.logs=[];s.gold=1000;s.wood=100;s.stone=100;s.food=44;s.researchResource=100;s.research={};s.v65=s.v65||{};s.v65.researchLevels={food:0,wood:0,stone:0,repair:0,research:0};s.jobs={farmers:2,lumberjacks:2,quarryers:1,builders:1,researchers:0};s.villagers=8;s.towers=[];s.barriers=[];s.houses=[];s.stablesBuildings=[];s.archeryRangeBuildings=[];s.torches=[];s.university=null;window.__mountedVillageDefenseV65Scope.ensureState();return s;}
     function structure(kind,hp=50,maxHp=260){return {id:kind,kind,x:1200,y:800,gridCol:30,gridRow:20,footprintCols:2,footprintRows:2,hp,maxHp};}
@@ -47,8 +48,22 @@ async function main(){
     for(const difficulty of ['easy','normal','hard'])for(const market of [0,1,3])for(const wave of [1,5]){
       const s=reset();api.setDifficulty(difficulty);s.base.marketLevel=market;s.nextWave=wave;s.phase='wave';s.activeWave={waveNumber:wave,queue:[]};d.finish();out[`income-${difficulty}-${market}-${wave}`]=snap(s);
     }
-    return out;
+    reset();window.__productionCalls=[];d.produce();const direct=window.__productionCalls.slice();
+    const waveState=reset();waveState.nextWave=2;waveState.phase='wave';waveState.activeWave={waveNumber:2,queue:[]};
+    window.__productionCalls=[];d.finish();const wave=window.__productionCalls.slice();
+    const globalProduction=window.applyTownProduction;
+    try {
+      window.applyTownProduction=()=>{throw Error('Wave completion incorrectly used the standalone production API');};
+      const isolated=reset();isolated.nextWave=2;isolated.phase='wave';isolated.activeWave={waveNumber:2,queue:[]};
+      window.__productionCalls=[];d.finish();
+      if(JSON.stringify(window.__productionCalls)!==JSON.stringify(['applyTownProductionV11']))throw Error('Local wave production route changed');
+    } finally {window.applyTownProduction=globalProduction;}
+    return {scenarios:out,routes:{direct,wave}};
   });
+  const actual=result.scenarios;
+  assert.deepEqual(result.routes.direct,['applyTownProductionConsolidatedV79','applyTownProductionCoreV79'],'standalone production route changed');
+  assert.deepEqual(result.routes.wave,['applyTownProductionV11'],'wave completion must retain the V6-local V11 rules');
+  console.log('Production routes:',JSON.stringify(result.routes));
   assert.deepEqual(errors,[],'economy runtime errors');
   // Only values meaningful to the rules are retained; clock/IDs are deterministic.
   if(recording){try{const prior=JSON.parse(await fs.readFile(fixture,'utf8'));for(const [k,v]of Object.entries(prior))assert.deepEqual(actual[k],v,'Existing reference changed: '+k);}catch(e){if(e.code!=='ENOENT')throw e;}await fs.writeFile(fixture,JSON.stringify(actual,null,2)+'\n');console.log('Recorded unchanged v93 economy/research scenarios:',Object.keys(actual).length);}
