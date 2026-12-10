@@ -343,7 +343,7 @@
         if (typeof createRing === 'function') createRing(impactX, impactY, projectile.impactColor || 'rgba(255, 182, 112, 0.65)', 10, Math.max(36, splash), 0.28);
         if (typeof createSplat === 'function') createSplat(impactX, impactY, 'rgba(180, 105, 52, 0.18)', Math.max(42, splash * 0.9));
       } catch (_) {}
-    
+
       const supportBuildings = typeof getSupportBuildings === 'function'
         ? getSupportBuildings()
         : [].concat(state.stablesBuildings || [], state.archeryRangeBuildings || []).filter((building) => building && building.hp > 0);
@@ -354,7 +354,7 @@
         .concat(supportBuildings)
         .concat((state.torches || []).filter((torch) => torch && torch.hp > 0));
       if (state.university && state.university.hp > 0) structures.push(state.university);
-    
+
       structures.forEach((obstacle) => {
         const hitRadius = Math.max(16, obstacle.blockRadius || obstacle.radius || Math.max(obstacle.w || 0, obstacle.h || 0) * 0.35 || 20);
         const dist = distance(impactX, impactY, obstacle.x, obstacle.y);
@@ -374,7 +374,7 @@
           }
         }
       });
-    
+
       if (projectile.canHitBase && state.base && distance(impactX, impactY, state.base.x, state.base.y) <= splash + state.base.radius) {
         const baseDist = distance(impactX, impactY, state.base.x, state.base.y);
         const baseApplied = (projectile.damage || 1) * (baseDist <= state.base.radius * 0.6 ? 1 : 0.82);

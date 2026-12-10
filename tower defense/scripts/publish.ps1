@@ -49,6 +49,7 @@ $workflowRoot = Join-Path $checkoutRoot '.github\workflows'
 New-Item -ItemType Directory -Force -Path $workflowRoot | Out-Null
 Copy-Item -LiteralPath (Join-Path $sourceRoot '.github\workflows\tower-defense-tests.yml') -Destination $workflowRoot -Force
 Invoke-Git -GitArgs @('add', '--sparse', '--', 'tower defense', '.github/workflows/tower-defense-tests.yml')
+Invoke-Git -GitArgs @('diff', '--cached', '--check')
 & git -C $checkoutRoot diff --cached --quiet
 if ($LASTEXITCODE -eq 0) { Write-Output 'GitHub already has the current game files.'; exit 0 }
 if ($LASTEXITCODE -ne 1) { throw 'Could not inspect staged changes.' }

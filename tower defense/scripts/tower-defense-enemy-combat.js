@@ -107,7 +107,7 @@
       const slowMultiplier = state.heroAbilities.slow.active > 0 && distance(enemy.x, enemy.y, player.x, player.y) <= 170 ? 0.55 : 1;
       enemy._dtForSummon = dt;
       tickLegacy(enemy, dt);
-    
+
       if (enemy.type === 'wolf') {
         const target = playerAlive ? player : state.base;
         const targetRadius = playerAlive ? player.radius : state.base.radius;
@@ -122,7 +122,7 @@
         }
         return;
       }
-    
+
       if (type.behavior === 'melee' || type.behavior === 'summoner') {
         const target = targets.melee(enemy);
         const targetRadius = target.radius;
@@ -171,11 +171,11 @@
             }
           }
         }
-    
+
         if (type.behavior === 'summoner' && type.summonPack) summonPack(enemy, type);
         return;
       }
-    
+
       if (type.behavior === 'artillerySiege') {
         const target = targets.artillery(enemy, type);
         const idealRange = type.attackRange;
@@ -214,13 +214,13 @@
         }
         return;
       }
-    
+
       if (type.behavior === 'ranged' || type.behavior === 'bossRanged' || type.behavior === 'siege') {
         const target = targets.ranged(enemy, type);
         const idealRange = type.attackRange;
         const angle = angleTo(enemy.x, enemy.y, target.x, target.y);
         enemy.facing = angle;
-    
+
         if (target.visible && target.dist <= idealRange && !(target.kind === 'player' && target.dist < idealRange * 0.55)) {
           if (enemy.attackCooldown <= 0) fireEnemyShot(enemy, type, target);
         } else if (target.kind === 'player' && target.visible && target.dist < idealRange * 0.55) {
@@ -228,7 +228,7 @@
         } else {
           moveToward(enemy, target.x, target.y, dt, slowMultiplier, { goalRadiusCells: 1, routeMode: target.kind === 'player' ? 'ranged-player' : 'ranged-base' });
         }
-    
+
         if (enemy.type === 'hunter') {
           enemy.hunterLeapCooldown = Math.max(0, (enemy.hunterLeapCooldown || 0) - dt);
           const barrier = safeNearestBarrierTarget(enemy.x, enemy.y, 56);
@@ -243,11 +243,11 @@
             }
           }
         }
-    
+
         if (type.behavior === 'bossRanged' && type.summonPack) summonPack(enemy, type);
         return;
       }
-    
+
       fallback(enemy, dt);
     }
 
