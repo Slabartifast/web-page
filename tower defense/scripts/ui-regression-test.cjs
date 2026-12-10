@@ -82,7 +82,15 @@ async function main(){
   for(const c of cases.filter(c=>c.key==='university')){assert.equal(c.wood,23);assert.equal(c.stone,57);assert.equal(c.research,0);}
   for(const c of cases.filter(c=>c.key==='torch'))assert.equal(c.wood,94);
   for(const zoom of [0.5,1.6]){
-    const point=await frame.evaluate(zoom=>{const t=window.__TD_UI_TEST,s=window.__mountedVillageDefense.getState();window.__uiClock+=2000;s.menu=null;s.v88.menuOpen=false;t.view().setZoom(zoom);t.draw();const p=t.worldToScreen(1100,1020),c=document.querySelector('canvas'),r=c.getBoundingClientRect();return{x:p.x/c.width*r.width,y:p.y/c.height*r.height};},zoom);
+    const point=await frame.evaluate(zoom=>{
+      const t=window.__TD_UI_TEST,s=window.__mountedVillageDefense.getState();
+      window.__uiClock+=2000;s.menu=null;s.v88.menuOpen=false;t.view().setZoom(zoom);
+      // Smoke setup generates a new map and camera. Keep the tested tile visible
+      // at every zoom, independently of the random initial town position.
+      s.camera.x=1100-t.width/(2*zoom);s.camera.y=1020-t.height/(2*zoom);t.draw();
+      const p=t.worldToScreen(1100,1020),c=document.querySelector('canvas'),r=c.getBoundingClientRect();
+      return{x:p.x/c.width*r.width,y:p.y/c.height*r.height};
+    },zoom);
     await frame.locator('canvas').click({position:point});
     const anchor=await frame.evaluate(()=>{const m=window.__mountedVillageDefense.getState().menu;return m&&{col:Math.floor(m.anchorX/40),row:Math.floor(m.anchorY/40)};});
     assert.deepEqual(anchor,{col:27,row:25},`map picking changed at zoom ${zoom}`);
