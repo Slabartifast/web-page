@@ -51,3 +51,7 @@ jobs:
         env:
           TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
         run: node "tower defense/scripts/ui-regression-test.cjs"
+      - name: Preserve town and research drawing and hit regions
+        env:
+          TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
+        run: node "tower defense/scripts/render-regression-test.cjs"

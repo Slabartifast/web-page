@@ -9,6 +9,9 @@
 
 ## Game invariants
 
+- Town/research rendering lives in `tower-defense-town-screen.js` and `tower-defense-research-screen.js`. Run `./scripts/check.ps1 -Suite render` for pixels, canvas commands, hit regions and real interactions against captured v94 functions in the same browser. Fixtures are test-only; do not rewrite their original bodies to conceal differences. Renderers still populate hit regions/clamp scroll and must retain those effects.
+- Rendering still has intentional legacy underpainting. Preserve hook order until a separate consolidation verifies a single screen owner. `node scripts/architecture-audit.cjs` inventories historical layers and candidates; uncalled/test-uncovered code is not automatically dead or safe to delete.
+
 - The user wants every completed game change published to `Slabartifast/web-page`, branch `main`, under `tower defense/`. Verify the GitHub Pages deployment before reporting publication as complete. Preserve newer remote changes, including the parent site's score integration.
 - The editable source is this folder. `.github-sync` is the publication checkout for the larger website, not the main game source. Never publish its other website folders as part of a game change.
 - Run `node scripts/pathing-regression-test.mjs` for navigation changes and `node scripts/runtime-regression-test.cjs` for behavior/collision changes. The latter needs Playwright and Chrome; its environment variables are documented in README.md.

@@ -6,6 +6,8 @@ Published game: https://slabartifast.github.io/web-page/tower%20defense/tower_de
 
 ## Code layout
 
+- `scripts/tower-defense-town-screen.js`, `scripts/tower-defense-research-screen.js`: town/research layouts, drawing, status/tooltips and input hit regions. Factories receive explicit current-state/helper callbacks; existing adapter order is retained.
+
 - `tower_defense_demo_codex.html`: canvas game, legacy feature adapters, drawing and runtime integration.
 - `scripts/tower-defense-content.js`: enemy, tower, upgrade and progression definitions.
 - `scripts/tower-defense-state.js`: initial runtime state.
@@ -31,6 +33,8 @@ The routing bridge is the supported interface between the historical gameplay cl
 Movement uses a half-tile navigation lattice, checked segments and exact corner waypoints. Clearance graphs are cached by map version, radius and faction. Moving targets trigger replanning when their position changes sufficiently. A fresh game state also discards old graphs.
 
 ## Tests
+
+`./scripts/check.ps1 -Suite render` compares 28 desktop/mobile screen states against original v94 function bodies restored only in the test server: identical pixels, canvas commands, hit regions and balances. It also clicks job assignment, research purchase, scroll and close. References are code rather than platform-specific image snapshots; comparison runs in the same browser. `TD_SCREENSHOT_DIR` optionally saves evidence. Browser plugin unavailable; existing Playwright/Chrome is used. `node scripts/architecture-audit.cjs` reports legacy structure and clearly labels dead-code candidates rather than claiming a complete reachability proof.
 
 For concise development checks use `./scripts/check.ps1` (quick checks only), or add `-Suite ui`, `systems`, `economy`, `combat`, `runtime`, or `full`. Configure the browser environment below for browser suites. Successful checks print one line each; failed checks retain a complete temporary log. Use targeted suites while editing, then the normal complete checks when publishing. `HANDOFF.md` records the current checkpoint for efficient continuation.
 
@@ -85,7 +89,7 @@ The surrounding website lives in `Slabartifast/web-page`. This local folder is n
 ./scripts/publish.ps1 -Message 'Describe the completed change'
 ```
 
-The script runs routing, syntax, standalone system tests and all five browser suites, updates the website checkout without rewriting remote history, copies the game files and the game's test workflow, commits them, and pushes `main`. Configure the browser variables above first. `-SkipBrowserTests` is available only for a revision whose browser suites have already passed. It refuses a dirty publication checkout or unreviewed remote changes to the game. Verify the Pages deployment separately; a successful push alone does not prove that the live page has updated.
+The script runs routing, syntax, standalone system tests and all six browser suites, updates the website checkout without rewriting remote history, copies the game files and the game's test workflow, commits them, and pushes `main`. Configure the browser variables above first. `-SkipBrowserTests` is available only for a revision whose browser suites have already passed. It refuses a dirty publication checkout or unreviewed remote changes to the game. Verify the Pages deployment separately; a successful push alone does not prove that the live page has updated.
 
 See `STATUS.md` for the 10 December 2026 audit and remaining work.
 

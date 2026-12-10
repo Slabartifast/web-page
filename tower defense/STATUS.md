@@ -1,5 +1,37 @@
 # Statusrapport – Tower Defense, 10. desember 2026
 
+## Tillegg: versjon 95 – tegning av by og forskning, arkitekturstatus
+
+Layout, tegning, hjelpetekster, låsemarkeringer og klikkfelter for by- og forskningsskjermer er flyttet til `tower-defense-town-screen.js` og `tower-defense-research-screen.js`. Kallestedene bruker eksplisitte avhengigheter og gjeldende spilltilstand. Tegnere oppdaterer fortsatt klikkfelter og rullegrenser; disse sidevirkningene er bevart. HTML-filen er nå rundt 24 300 linjer, omtrent 770 færre i denne runden.
+
+28 skjermtilstander på desktop (1440×1000) og mobil (390×844) sammenlignes med originale v94-funksjoner i samme nettleser. Piksler, Canvas-kommandoer, klikkfelter og ressursbalanser må være identiske. Faktiske klikk på jobber, forskningskjøp, rulling og lukking testes også. Gamle funksjoner finnes kun som testreferanser i testoppsettet; de lastes ikke som en ekstra produksjonsfil.
+
+**Hvor skoen trykker:** Vedlikeholdsrisikoen er fortsatt betydelig i koblingene mellom historiske lag. En runtime-måling viser at byskjermen fortsatt tegner V11 under V66, med V75 som ekstra låsemarkering. Forskningsskjermen kjører V33-, V64- og V65-tegning etter hverandre. Disse lagene er aktive og kan gi overtegning og visuelle rester; de er ikke død kode. Denne runden flytter tegningen og beskytter dagens oppførsel, men konsoliderer ikke denne rekkefølgen.
+
+Statisk inventar i produksjons-HTML: 42 historiske installasjonsfunksjoner, 305 direkte funksjonsoverstyringer fordelt på 150 navn, 60 registrerte hooks og seks scope-broer. Dette er rå strukturtall, ikke antall lag som alle kjører i hver frame. Nye moduler gjør reglene tydeligere og testdekningen reduserer regresjonsrisikoen, men gamle adaptere og eierskapet til layout/hendelser er fortsatt hovedutfordringen.
+
+**Hvor mye død kode?** I det avgrensede utvalget av gamle by-/produksjonsimplementasjoner er 12 kandidater på til sammen 714 linjer kartlagt. De er erstattede implementasjoner som ikke er dagens vanlige sti. Dette er en konkret fjerningsliste for videre analyse, ikke bevis på at alle kan slettes eller et totalt anslag for hele spillet. Eksakt total er ikke fastslått: eksporter, lagrede basereferanser og ulike lokale variabler med samme navn må kontrolleres før sletting. Arkivfiler og testreferanser er holdt utenfor tallene. Kjør `node scripts/architecture-audit.cjs` for navn og linjer.
+
+Neste prioritet bør være én ansvarlig tegner og én layoutmodell per skjerm, med samme modell brukt av input. Deretter kan gamle implementasjoner fjernes én kjede om gangen med referansetestene som kontrakt. Mobil portrett og enkelte eksisterende overlapp/visuelle rester er fortsatt egne forbedringspunkter; ingen spillbalanse er endret her.
+
+Den observerte hovedkoblingen er:
+
+```mermaid
+flowchart TD
+  Draw[Samlet draw-kall] --> Core[Grunntegning: V6]
+  Core --> OldTown[By: V11]
+  Draw --> Hooks[Registrerte draw-hooks]
+  Hooks --> Town[By: V75 → V66]
+  Hooks --> R33[Forskning: V33]
+  Hooks --> R64[Forskning: V64]
+  Hooks --> R65[Forskning: V65]
+  OldTown --> TownModule[town-screen.js]
+  Town --> TownModule
+  R33 --> ResearchModule[research-screen.js]
+  R64 --> ResearchModule
+  R65 --> ResearchModule
+```
+
 ## Tillegg: versjon 94 – byøkonomi og forskning
 
 Aktiv byøkonomi ligger nå i `tower-defense-economy.js`: jobber/rekruttering, boliggrenser og prognoser, daggryets produksjon, matforbruk og befolkningsvekst, reparasjoner og gullinntekt. `tower-defense-research.js` samler forskningskjøp, virkninger, nivåer/progresjon, produksjonsrater og forskningspoeng ved bølgeslutt. Tynne tilpasninger beholder eksisterende kallrekkefølge og dynamiske koblinger til senere regler.
