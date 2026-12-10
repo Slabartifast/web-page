@@ -30,6 +30,8 @@ Movement uses a half-tile navigation lattice, checked segments and exact corner 
 
 ## Tests
 
+For concise development checks use `./scripts/check.ps1` (quick checks only), or add `-Suite ui`, `systems`, `combat`, `runtime`, or `full`. Configure the browser environment below for browser suites. Successful checks print one line each; failed checks retain a complete temporary log. Use targeted suites while editing, then the normal complete checks when publishing. `HANDOFF.md` records the current checkpoint for efficient continuation.
+
 Node.js 24 is used for these checks. No dependencies are needed for the routing suite:
 
 ```powershell

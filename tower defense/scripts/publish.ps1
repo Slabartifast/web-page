@@ -16,20 +16,9 @@ $branch = & git -C $checkoutRoot branch --show-current
 if ($branch -ne 'main') { throw 'Publication checkout must be on main.' }
 $dirty = & git -C $checkoutRoot status --porcelain
 if ($dirty) { throw 'Publication checkout contains changes. Review those before publishing.' }
-& node (Join-Path $PSScriptRoot 'pathing-regression-test.mjs')
-if ($LASTEXITCODE -ne 0) { throw 'Navigation tests failed.' }
-& node (Join-Path $PSScriptRoot 'check-syntax.mjs')
-if ($LASTEXITCODE -ne 0) { throw 'Syntax or script references failed.' }
-foreach ($suite in @('resources-regression-test.cjs', 'storage-regression-test.cjs', 'input-regression-test.cjs')) {
-  & node (Join-Path $PSScriptRoot $suite)
-  if ($LASTEXITCODE -ne 0) { throw "System suite failed: $suite" }
-}
-if (-not $SkipBrowserTests) {
-  foreach ($suite in @('systems-regression-test.cjs', 'combat-regression-test.cjs', 'runtime-regression-test.cjs', 'ui-regression-test.cjs')) {
-    & node (Join-Path $PSScriptRoot $suite)
-    if ($LASTEXITCODE -ne 0) { throw "Browser suite failed: $suite" }
-  }
-}
+$checkSuite = if ($SkipBrowserTests) { 'quick' } else { 'full' }
+& (Join-Path $PSScriptRoot 'check.ps1') -Suite $checkSuite
+if ($LASTEXITCODE -ne 0) { throw 'Publication checks failed; see the retained test log.' }
 Invoke-Git -GitArgs @('fetch', 'origin', 'main')
 $remoteGameChanges = & git -C $checkoutRoot diff --name-only HEAD origin/main -- 'tower defense'
 if ($LASTEXITCODE -ne 0) { throw 'Could not compare remote game changes.' }
@@ -37,7 +26,7 @@ if ($remoteGameChanges) { throw 'The game changed on GitHub. Reconcile those cha
 Invoke-Git -GitArgs @('merge', '--ff-only', 'origin/main')
 $targetRoot = Join-Path $checkoutRoot 'tower defense'
 New-Item -ItemType Directory -Force -Path $targetRoot | Out-Null
-foreach ($name in @('tower_defense_demo_codex.html', 'README.md', 'AGENTS.md', 'STATUS.md')) {
+foreach ($name in @('tower_defense_demo_codex.html', 'README.md', 'AGENTS.md', 'STATUS.md', 'HANDOFF.md')) {
   Copy-Item -LiteralPath (Join-Path $sourceRoot $name) -Destination (Join-Path $targetRoot $name) -Force
 }
 foreach ($name in @('scripts', 'styles', 'graphics')) {

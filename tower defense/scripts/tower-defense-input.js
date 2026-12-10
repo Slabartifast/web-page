@@ -216,8 +216,9 @@
         if (lastSyntheticTap && event.isTrusted && !event.__mvSyntheticTapV62) {
           const dx = (event.clientX || 0) - lastSyntheticTap.x;
           const dy = (event.clientY || 0) - lastSyntheticTap.y;
-          if (d.now() - lastSyntheticTap.t < 900 && Math.hypot(dx, dy) < 28) {
-            const hitsAction = d.getActionButtons().some(button => button && button.rect &&
+          if (d.now() - lastSyntheticTap.t < 900 && Math.hypot(dx, dy) < 32) {
+            const registeredButtons = Array.isArray(state?.v33?.ui?.actionButtons) ? state.v33.ui.actionButtons : [];
+            const hitsAction = registeredButtons.some(button => button && button.rect &&
               d.pointInRect(pointer.screenX, pointer.screenY, button.rect));
             const hitsTownLayer = !!(state && (state.townOpen || state.v33ResearchOpen ||
               state.v33IdlePrompt || state.phase === 'briefing' || state.phase === 'townPlacement'));

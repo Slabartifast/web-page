@@ -1,5 +1,14 @@
 # Tower Defense
 
+## Efficient continuation
+
+- Start by reading `HANDOFF.md`, checking publication checkout status/log, and reading only the relevant module. Do not inventory the full HTML again unless the task requires it.
+- Prefer one agent by default; use parallel agents only when their separate tasks justify the extra context cost.
+- During development run `./scripts/check.ps1 -Suite quick` or the affected `ui`, `systems`, `combat`, or `runtime` suite. It prints summaries and keeps full logs only on failure. Run the full publication checks once after the final code change; do not repeat passed suites without a relevant change or failure.
+- Keep progress messages and tool output short. Update `HANDOFF.md` at completed checkpoints so a resumed session can continue without reconstructing the history. Never include credentials there.
+
+## Game invariants
+
 - The user wants every completed game change published to `Slabartifast/web-page`, branch `main`, under `tower defense/`. Verify the GitHub Pages deployment before reporting publication as complete. Preserve newer remote changes, including the parent site's score integration.
 - The editable source is this folder. `.github-sync` is the publication checkout for the larger website, not the main game source. Never publish its other website folders as part of a game change.
 - Run `node scripts/pathing-regression-test.mjs` for navigation changes and `node scripts/runtime-regression-test.cjs` for behavior/collision changes. The latter needs Playwright and Chrome; its environment variables are documented in README.md.

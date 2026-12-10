@@ -210,11 +210,30 @@ test('synthetic duplicate suppression applies only to nearby trusted action/town
   const {h,calls,d,controller,rect} = townSetup();
   d.getLastSyntheticTap = () => ({x:290,y:200,t:4900});
   d.getActionButtons = () => [{key:'preview',rect:{x:550,y:350,w:20,h:20}}];
+  h.state.v33.ui.actionButtons=d.getActionButtons();
   const duplicate = event('click',{target:h.canvas,clientX:290,clientY:200,isTrusted:true});
   controller.click(duplicate); assert.equal(duplicate.defaultPrevented,true);
   assert.ok(!calls.some(call=>call[0]==='preview'));
   const synthetic = event('click',{target:h.canvas,clientX:290,clientY:200,isTrusted:false,__mvSyntheticTapV62:true});
   controller.click(synthetic); assert.deepEqual(calls.at(-1),['preview',false]);
+});
+
+test('synthetic tap suppression preserves the original 32px and 900ms boundaries and cached buttons', () => {
+  for(const [distance,elapsed,blocked] of [[31,899,true],[32,899,false],[31,900,false]]){
+    const {h,calls,d,controller}=townSetup();
+    d.getLastSyntheticTap=()=>({x:290-distance,y:200,t:5000-elapsed});
+    h.state.v33.ui.actionButtons=[{key:'preview',rect:{x:550,y:350,w:20,h:20}}];
+    d.getActionButtons=()=>h.state.v33.ui.actionButtons;
+    const click=event('click',{target:h.canvas,clientX:290,clientY:200,isTrusted:true});
+    controller.click(click);
+    assert.equal(calls.some(call=>call[0]==='preview'),!blocked,`distance=${distance}, elapsed=${elapsed}`);
+  }
+  const {h,d,controller}=townSetup();
+  d.getLastSyntheticTap=()=>({x:290,y:200,t:4900});
+  h.state.v33.ui.actionButtons=[{key:'preview',rect:{x:550,y:350,w:20,h:20}}];
+  d.getActionButtons=()=>{throw Error('Duplicate suppression must use already registered buttons');};
+  const click=event('click',{target:h.canvas,clientX:290,clientY:200,isTrusted:true});
+  controller.click(click);assert.equal(click.defaultPrevented,true);
 });
 
 test('game menu captures its actions and blocks world clicks until dismissed', () => {

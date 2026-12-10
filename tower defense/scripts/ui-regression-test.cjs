@@ -22,6 +22,9 @@ async function main(){
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
   await page.addInitScript(()=>{
+    // Keep viewport tests independent of asynchronous OS fullscreen resizing.
+    // Production fullscreen remains unchanged and is exercised in live smoke QA.
+    Element.prototype.requestFullscreen=()=>Promise.resolve();
     window.requestAnimationFrame=()=>1;
     window.__uiClock=5000;Object.defineProperty(performance,'now',{value:()=>window.__uiClock});
     window.__uiTexts=[];const fill=CanvasRenderingContext2D.prototype.fillText;
