@@ -1,17 +1,11 @@
 {
-  "updated": "2026-12-10T03:03:58.125443+00:00",
+  "updated": "2026-12-10T22:47:08.011465+00:00",
   "games": [
     {
       "appid": 4530370,
       "name": "Football Manager 27",
       "playtime_2weeks": 654,
       "playtime_forever": 3472
-    },
-    {
-      "appid": 255710,
-      "name": "Cities: Skylines",
-      "playtime_2weeks": 88,
-      "playtime_forever": 7043
     }
   ],
   "all_time": [
