@@ -23,3 +23,13 @@ Nettleserkontroll: berøring, tegnestrøk, fullført hageutfordring, lagre/åpne
 Lava, olje, brennbar lett gass, vind, røyk, gnister og fast vegg. Stein faller. Oppdatert plantevekst gjennom vann og eget stigende varmefelt. Lagring fra første versjon støttes; tidligere stein vil falle. Felt for varme og vind lagres sammen med materialer.
 
 Alle åtte utfordringer har automatiserte løsningsforløp testet med tre tilfeldighetsfrø. Nettlesertest gjennomført via CUA på lokal server: varme-, gass-, vind- og oljeoppgaven ga seiersmelding. Kontrollert 390 og 1024 piksler, lagre/åpne og visuell flamme/røyk-kontroll. Fysisk nettbrett er ikke testet.
+
+## Utvidelse 3
+
+Fire redigerbare verdener: vulkan, hage, elv/demning og is/varme. Verdensvalg og utfordringer åpnes i dialoger. Materialforklaringer ligger i hjelpen; tips til hver verden åpnes separat. Verdensnavn og tips beholdes ved lagring og angre.
+
+Plantevekst: én aktiv vekstspiss per gren, maksimalt ett nytt segment omtrent hvert 1,5 sekund; fire vannceller brukes per nytt segment. Nyvekst behandles ikke på nytt samme steg. Hver spiss har et begrenset vekstbudsjett. Damp sprer seg sideveis og slipper ut ved øvre og sidekant. Fast bunn er standard, åpen bunn kan velges i hjelp og lagres.
+
+Lava: to kontaktende vannceller per størknet lavacelle i spillmodellen. Begge vanncellene blir damp. Delvis nedkjøling følger lavaen hvis den flytter seg. Dette er en spillbalanse, ikke et universelt masse- eller volumforhold for virkelig lava.
+
+Kontrollert: 15 reaksjons-/utfordringstester og fire verdenstester; mobiloppsett, verdensvalg, tips, hjelp, bunnvalg og lagring i nettleser.
