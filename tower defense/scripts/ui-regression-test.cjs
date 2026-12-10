@@ -5,7 +5,7 @@ async function main(){
   server=http.createServer(async(req,res)=>{
     try{
       const url=new URL(req.url,'http://localhost');
-      if(url.pathname==='/host')return res.end('<script>window.scoreMessages=[];addEventListener("message",e=>{if(e.data?.type==="community-tower-score")scoreMessages.push(e.data)})</script><iframe title="Game" src="/tower_defense_demo_codex.html" style="border:0;width:100%;height:900px"></iframe>');
+      if(url.pathname==='/host'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end('<script>window.scoreMessages=[];addEventListener("message",e=>{if(e.data?.type==="community-tower-score")scoreMessages.push(e.data)})</script><iframe title="Game" src="/tower_defense_demo_codex.html" style="border:0;width:100%;height:900px"></iframe>');}
       const file=path.resolve(root,'.'+decodeURIComponent(url.pathname));if(!file.startsWith(root+path.sep))return res.writeHead(403).end();
       let body=await fs.readFile(file);
       if(file.endsWith('tower_defense_demo_codex.html'))body=body.toString().replace('      registerButtons();',`
@@ -93,7 +93,10 @@ async function main(){
     window.__mountedVillageDefenseV41.submitHighScore();return {data,after:localStorage.getItem(key),message:s.v41Result.message};
   });
   assert.equal(stored.after,stored.data,'submission wrote a local leaderboard');
-  await page.waitForFunction(()=>window.scoreMessages.length===1);
+  // RAF is frozen to make the game deterministic. Poll parent messages with a timer,
+  // so a message arriving after the first check cannot stall the test indefinitely.
+  await page.waitForFunction(()=>window.scoreMessages.length>=1,null,{polling:50});
+  assert.equal(await page.evaluate(()=>window.scoreMessages.length),1);
   assert.equal((await page.evaluate(()=>window.scoreMessages[0])).name,'TEST');
   const resultTexts=await frame.evaluate(()=>{window.__uiTexts=[];window.__TD_UI_TEST.draw();return window.__uiTexts;});
   assert.ok(resultTexts.includes('Submit your result'));
