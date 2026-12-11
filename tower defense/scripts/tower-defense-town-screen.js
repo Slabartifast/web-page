@@ -119,8 +119,7 @@
         });
         buttons.upgrades.push(button);
       });
-      const unlockedCount = Object.keys(v33Scope.config.researchCatalog).filter((key) => state.research[key]).length;
-      v33Scope.drawButton(layout.researchBtn, 'Open research tree', `${unlockedCount}/${Object.keys(v33Scope.config.researchCatalog).length} unlocked`, { fill: 'rgba(75,98,60,0.96)', color: '#edf2dd' });
+      v33Scope.drawButton(layout.researchBtn, 'Open research tree', '', { fill: 'rgba(75,98,60,0.96)', color: '#edf2dd' });
 
       ctx.restore();
     }

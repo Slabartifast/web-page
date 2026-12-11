@@ -1,5 +1,5 @@
 (function attachView(global) {
-  function createViewControls({canvas,getState,width,height,worldWidth,worldHeight,syncPointer,onChange,storage,listen}) {
+  function createViewControls({canvas,getState,width,height,worldWidth,worldHeight,syncPointer,onChange,storage,listen,openRunLog}) {
     const STORAGE_KEY = global.TowerDefenseStorage.KEYS.zoom;
     let zoom=1;
     const saved=Number(storage.readRaw(STORAGE_KEY));if(saved>=0.5&&saved<=1.6)zoom=saved;
@@ -15,6 +15,8 @@
     const minus=makeButton('Zoom out','−','Show more of the map (−)',()=>setZoom(zoom-0.1));
     const reset=makeButton('Reset map zoom','100%','Reset to 100% (0)',()=>setZoom(1));
     const plus=makeButton('Zoom in','+','Show less of the map (+)',()=>setZoom(zoom+0.1));
+    const logButton=openRunLog?makeButton('Open run log','Run log','Statistics and copyable combat log',openRunLog):null;
+    toolbar.style.flexWrap='wrap';
     host.appendChild(toolbar);
     function active(){const s=getState();return s&&['build','wave'].includes(s.phase)&&!s.townOpen&&!s.v33ResearchOpen&&!s.v33IdlePrompt;}
     function setZoom(value){
@@ -28,15 +30,17 @@
       syncPointer();onChange();refresh();
     }
     function refresh(){
-      const s=getState(),visible=active()&&s.v88?.menuOpen;
+      const s=getState(),ended=['summary','defeat','victory'].includes(s.phase),visible=(active()&&s.v88?.menuOpen)||ended;
       toolbar.style.display=visible?'flex':'none';
+      for(const item of [minus,reset,plus])item.style.display=ended?'none':'';
+      if(ended)label.style.display='none';
       reset.textContent=Math.round(zoom*100)+'%';minus.disabled=zoom<=0.5;plus.disabled=zoom>=1.6;
       if(!visible)return;
       const r=canvas.getBoundingClientRect(),p=host.getBoundingClientRect();
       const panelWidth=Math.max(128,312/width*r.width);
       toolbar.style.left=Math.min(r.left-p.left+(width-348)/width*r.width,r.right-p.left-panelWidth-6)+'px';
       toolbar.style.top=(r.top-p.top+424/height*r.height)+'px';
-      toolbar.style.width=panelWidth+'px';label.style.display=panelWidth>=220?'':'none';
+      toolbar.style.width=panelWidth+'px';label.style.display=!ended&&panelWidth>=270?'':'none';
     }
     listen(window,'keydown',event=>{
       if(!active()||event.ctrlKey||event.metaKey||event.altKey||/INPUT|TEXTAREA|SELECT/.test(event.target?.tagName)||event.target?.isContentEditable)return;

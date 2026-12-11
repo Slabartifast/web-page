@@ -3,12 +3,13 @@
     const {getState, resources, types:ENEMY_TYPES, worldWidth:WORLD_WIDTH, worldHeight:WORLD_HEIGHT,
       outerFieldRadius:OUTER_FIELD_RADIUS, getEconomyTuning, normalize, distance, clamp, rand,
       createFloater, createRing, createSplat, createBanner, logMessage, playSfx, markUiDirty,
-      killEnemy, spawnEnemy, setGamePhase, phases:PHASES, finalizeRunScore, shakeBaseHit} = deps;
+      getRunLog, killEnemy, spawnEnemy, setGamePhase, phases:PHASES, finalizeRunScore, shakeBaseHit} = deps;
     const TAU = Math.PI * 2;
     const getFloaterLane = (seed, spread = 20) => ((seed % 5) - 2) * spread;
     function damageEnemy(enemy, amount, hitInfo = {}) {
       const state = getState();
       if (!enemy || enemy.hp <= 0) return;
+      getRunLog?.()?.damage(enemy,amount,hitInfo.source,hitInfo.sourceId);
       enemy.hp -= amount;
       enemy.hitFlash = 0.14;
       const knock = hitInfo.knockback || 0;
@@ -56,7 +57,7 @@
                 y: enemy.y + Math.sin(angle) * offset
               },
               waveNumber: enemy.waveNumber,
-              quiet: true
+              quiet: true, reason:'death-spawn'
             });
           }
         });
@@ -89,6 +90,7 @@
     function damageBase(amount) {
       const state = getState();
       if (state.phase !== "wave") return;
+      getRunLog?.()?.taken('town',amount,state.base.hp);
       state.base.hp -= amount;
       createFloater(`-${Math.round(amount)}`, state.base.x + rand(-26, 26), state.base.y - 100, "#ffbcac");
       createRing(state.base.x, state.base.y, "rgba(221, 114, 96, 0.45)", 38, 132, 0.28);
@@ -111,6 +113,7 @@
       if (state.phase !== "wave") return;
       const player = state.player;
       if (!player.alive || player.invuln > 0) return;
+      getRunLog?.()?.taken('knight',amount,player.hp);
       player.hp -= amount;
       player.invuln = 0.38;
       createFloater(`-${Math.round(amount)}`, player.x, player.y - 24, "#fdd8ca");
@@ -146,7 +149,7 @@
         kind: tower.type === 'ballista' ? 'bolt' : tower.type === 'sniper' ? 'sniper' : 'arrow',
         pierce: def.pierce || 0,
         life: tower.type === 'sniper' ? 1.1 : tower.type === 'ballista' ? 1.6 : 1.45,
-        source: `tower:${tower.type}`,
+        source: `tower:${tower.type}`, sourceId: `tower#${tower.id}`,
         knockback: def.knockback,
         impactColor: tower.type === 'sniper' ? 'rgba(215, 238, 255, 0.65)' : def.color,
         team: 'friendly',
@@ -177,7 +180,7 @@
           kind: 'boulder',
           pierce: 0,
           life: 1.8,
-          source: `tower:${tower.type}`,
+          source: `tower:${tower.type}`, sourceId: `tower#${tower.id}`,
           knockback: def.knockback,
           impactColor: 'rgba(255, 152, 60, 0.78)',
           team: 'friendly',
@@ -225,7 +228,7 @@
               spawnOffset: 16, speed: def.projectileSpeed, damage: def.damage,
               radius: def.projectileRadius, color: def.color, team: 'friendly',
               kind: tower.type === 'ballista' ? 'bolt' : tower.type === 'sniper' ? 'sniper' : 'arrow',
-              pierce: def.pierce || 0, life: 1.45, source: tower.type,
+              pierce: def.pierce || 0, life: 1.45, source: tower.type, sourceId: `tower#${tower.id}`,
               knockback: def.knockback, impactColor: def.color
             });
             tower.cooldown = 1 / Math.max(0.08, def.fireRate || 0.08);
@@ -238,10 +241,38 @@
     return {update, fireTower};
   }
 
+  // Broad phase only: retain original array order and exact collision checks.
+  // Rebuild after deaths/spawns; reset each frame because living enemies move.
+  function createCollisionIndex(getEnemies) {
+    let ref=null,length=-1,cells=new Map(),radius=0,dense=false;
+    const size=96,stats={queries:0,candidates:0,fullScan:0};
+    function reset(){ref=null;length=-1;dense=false;}
+    function query(x0,y0,x1,y1){
+      const list=getEnemies();
+      stats.queries++;stats.fullScan+=list.length;
+      if(dense||list.length<24){stats.candidates+=list.length;return list.slice();}
+      if(list!==ref||list.length!==length){
+        ref=list;length=list.length;cells=new Map();radius=0;
+        list.forEach((enemy,order)=>{radius=Math.max(radius,enemy.radius||0);const key=Math.floor(enemy.x/size)+','+Math.floor(enemy.y/size);if(!cells.has(key))cells.set(key,[]);cells.get(key).push({enemy,order});});
+      }
+      if(cells.size<4){dense=true;stats.candidates+=list.length;return list.slice();}
+      if(![x0,y0,x1,y1].every(Number.isFinite))return list.slice();
+      const found=[];
+      for(let x=Math.floor((Math.min(x0,x1)-radius)/size);x<=Math.floor((Math.max(x0,x1)+radius)/size);x++)
+        for(let y=Math.floor((Math.min(y0,y1)-radius)/size);y<=Math.floor((Math.max(y0,y1)+radius)/size);y++)
+          for(const entry of cells.get(x+','+y)||[])found.push(entry);
+      if(found.length>list.length*.65){stats.candidates+=list.length;return list.slice();}
+      found.sort((a,b)=>a.order-b.order);stats.candidates+=found.length;return found.map(entry=>entry.enemy);
+    }
+    return {reset,query,stats};
+  }
+
   function createProjectileCombat({getState, worldWidth:WORLD_WIDTH, worldHeight:WORLD_HEIGHT,
     segmentHitsWall, segmentIntersectsCircle, distance, damageEnemy, damageCamp, damageBarrier,
     damageTower, damagePlayer, damageBase, damageTrebuchetImpact, createBombardImpact, createRing, createSplat, depsStructure, getSupportBuildings}) {
+    const collisionIndex=createCollisionIndex(()=>getState().enemies);
     function update(dt) {
+      collisionIndex.reset();
       const state = getState();
       const remaining = [];
       for (const projectile of state.projectiles) {
@@ -258,7 +289,7 @@
           else createRing(projectile.x, projectile.y, projectile.team === 'enemy' ? 'rgba(255, 182, 112, 0.42)' : 'rgba(208, 225, 240, 0.32)', 2, projectile.radius + 10, 0.16);
         }
         if (keep && projectile.team === 'friendly') {
-          for (const enemy of [...state.enemies]) {
+          for (const enemy of collisionIndex.query(Math.min(prevX,projectile.x)-projectile.radius,Math.min(prevY,projectile.y)-projectile.radius,Math.max(prevX,projectile.x)+projectile.radius,Math.max(prevY,projectile.y)+projectile.radius)) {
             if (projectile.hitIds.has(enemy.id)) continue;
             if (!segmentIntersectsCircle(prevX, prevY, projectile.x, projectile.y, enemy.x, enemy.y, enemy.radius + projectile.radius)) continue;
             projectile.hitIds.add(enemy.id);
@@ -266,19 +297,19 @@
               fromX: projectile.x,
               fromY: projectile.y,
               knockback: projectile.knockback,
-              source: projectile.source,
+              source: projectile.source, sourceId:projectile.sourceId,
               ringColor: projectile.impactColor
             });
             if (projectile.splashRadius > 0) {
               createBombardImpact(projectile.x, projectile.y, projectile.impactSize || projectile.splashRadius);
-              for (const splashEnemy of [...state.enemies]) {
+              for (const splashEnemy of collisionIndex.query(projectile.x-projectile.splashRadius,projectile.y-projectile.splashRadius,projectile.x+projectile.splashRadius,projectile.y+projectile.splashRadius)) {
                 if (!splashEnemy || splashEnemy.hp <= 0 || splashEnemy.id === enemy.id) continue;
                 if (distance(projectile.x, projectile.y, splashEnemy.x, splashEnemy.y) > projectile.splashRadius + splashEnemy.radius) continue;
                 damageEnemy(splashEnemy, projectile.damage * 0.65, {
                   fromX: projectile.x,
                   fromY: projectile.y,
                   knockback: projectile.knockback * 0.55,
-                  source: projectile.source,
+                  source: projectile.source, sourceId:projectile.sourceId,
                   ringColor: 'rgba(255, 152, 60, 0.62)'
                 });
               }
@@ -382,7 +413,7 @@
       }
       return true;
     }
-    return {update, impact};
+    return {update, impact,collisionStats:collisionIndex.stats};
   }
-  global.TowerDefenseCombat = {createDamageCore, createTowerCombat, createProjectileCombat};
+  global.TowerDefenseCombat = {createCollisionIndex,createDamageCore, createTowerCombat, createProjectileCombat};
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,5 +1,30 @@
 # Statusrapport – Tower Defense, 11. desember 2026
 
+## Tillegg: versjon 100 – målt kamp, forskning, fart og ytelse
+
+Kamploggen ligger i en egen modul, med lesbar rapport og JSON under Run log / Copy log. Den følger faktisk skade uten overkill, skade per type og tårn/enhet, fiende-HP og antall som faktisk spawnet, bosslevetid, forsterkninger, bølgetid, kjøp med ressursendringer, rekruttering, bygget/savnet/solgt, ridderdød og gjenopprettet forskning. Ressurser før/etter bølger og CPU-/bildeintervallmålinger gir grunnlag for senere balanse- og ytelsesarbeid. Loggen beholdes i minnet og sendes ikke til noen server. Generelle hendelser begrenses til siste 2 000 med tydelig teller for utelatte hendelser; komplette kjøp, tap, bosser, bølger og summer lagres separat. Rå treff lagres ikke som enkeltstående hendelser.
+
+### Crop rotation og Logistics
+
+Et trippelkjøp fra ett faktisk trykk ble ikke gjenskapt. Alle fem samleteknologier testes med både mus og touch, inkludert kompatibilitetshendelser og forsinket gjentatt pekerhendelse. Ett trykk kjøper ett nivå. Lagret progresjon kan imidlertid gjenopprette tidligere forskningsnivåer: testen viser at gjenopprettet Crop rotation 2 korrekt blir 3 med ett trykk. Dette er en mulig forklaring, ikke en sikker konklusjon om brukerens runde. Rapporten registrerer nå gjenopprettede nivåer og før-/etter-nivå for hvert kjøp, og forskningsklikk har 1 100ms vern. Sekundære pekere og andre museknapper kjøper ikke forskning. Eksisterende progresjon er bevart.
+
+Logistics har nå fem kjøp per runde og prisene 5, 10, 15, 20, 25 forskning. Betaling og visning bruker samme funksjon. Et sjette kjøp hverken betaler eller gir ressurser; MAX vises rødt. Ingen markedspris eller annen produksjonsregel er endret. Town-knappens gamle 4/5-teller er fjernet; forskningens egen fremdrift beholdes.
+
+### Ridderfart
+
+Måling før endringen viste 152 px/s uten trening, men omtrent 164 ved både nivå 1, 2 og 3, selv om de oppgitte toppfartene var 270/388/506. V10 tvang akselerasjonen til samme minimum, og konstant V9-bremsing under aktiv bevegelse satte en terminalfart. Den gamle overstyringen er fjernet og aktiv fremdrift bremses ikke lenger samtidig. Faktisk målt fart er nå 152/270/388/506. Priser, toppfartstall og treningstak er uendret; stoppbremsing og kollisjon beholdes. Riktig fart kan øke ridderens reelle styrke, så neste balansepatch må bruke data fra denne versjonen.
+
+### Ytelse og visning
+
+Prosjektiler undersøker nå nærliggende ruter før de eksisterende eksakte trefftestene. Opprinnelig fienderekkefølge beholdes, og indeksen oppdateres ved død/spawn, også dødsavkom i samme bilde. Små/tette grupper bruker lineært søk for å unngå sorteringskostnad uten gevinst. En egen test sammenligner 300 søk og kontrollerer spawning, fjerning, bevegelse og tette grupper; eksisterende kampreferanser kontrollerer faktisk skade og prosjektiloppførsel.
+
+Visuelle effekter begrenses til 160 skadetall, 120 ringer og 100 splats. Tilfeldighetssekvensen er bevart. Uendrede DOM-statuskontroller begrenses til 10Hz, med umiddelbar kontroll på neste bilde når noe er merket endret. Spilltidssteg, AI, kollisjon og øvrig senbalanse er beholdt. Dette reduserer arbeidsmengde, men er ikke et løfte om at alle langvarige hakkeproblemer på alle maskiner er borte. Loggens CPU- og bildeintervallmålinger skal vise hvor videre arbeid bør settes inn.
+
+Tårnforhåndsvisning viser styrkebeskrivelse og footprint over to linjer; et eldre mellomlag videresender nå begge argumentene korrekt. Tekst om fast-clear-score er fjernet. Nye dialoger er kontrollert på desktop og touch.
+
+De gamle referansefilene er ikke regenerert. Økonomisammenligningen tillater eksplisitt kun de to nye Logistics-resultatene; skjermadapteren tillater kun bestilt tekst-/Logistics-visning. Tidligere v99-unntak er bevart. Full sluttkontroll og GitHub/Pages-verifisering inngår før ferdigmelding.
+
+
 ## Tillegg: versjon 99 – første godkjente balansepatch
 
 ### Tårnbetaling

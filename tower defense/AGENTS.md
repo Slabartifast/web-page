@@ -9,6 +9,10 @@
 
 ## Game invariants
 
+- v100 approved exceptions: Logistics prices5/10/15/20/25 and cap5 per run; actual horse training movement must reach declared speed (old V10 acceleration floor/input drag removed). Research pointer guard1100ms. Preserve other rates/prices and stored research progression. Run `-Suite insights` plus run-log standalone after related changes.
+- Telemetry must not affect combat/score/RNG. Count effective HP damage before subtraction, never overkill; finalize spawn HP after variance. Keep full purchases/losses/bosses separate from bounded general events. No automatic upload/persistence. Preserve individual projectile source IDs and stable collision target order, including death-spawn children during the same projectile update.
+- Collision broad phase is optional pruning only; retain exact hit tests and small/dense fallback. Cosmetic budgets preserve RNG calls. Physics time step unchanged. Frozen v93 economy adapts only two Logistics expected outcomes; v95 view adapter applies only requested presentation changes. Do not rewrite frozen files.
+
 - v99 is an explicitly approved balance exception: Warlord HP800/initial summon12s/later9s, wave5 delays x1.20, no boss crowd copies, atomic existing tower costs. Run `./scripts/check.ps1 -Suite balance` for these rules. Other definitions and wave queues are compared with frozen v98 data. Do not regenerate references to hide differences.
 - Historical combat130 runs with explicit v91 Warlord settings in the test browser only; shipping v99 Warlord is independently verified by the balance suite. Keep this distinction visible. Test active tower keys archer/ballista/sniper/bombard, not only retired basic/rapid keys.
 

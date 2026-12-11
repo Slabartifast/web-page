@@ -4,6 +4,18 @@ Open `tower_defense_demo_codex.html` locally, or serve this folder with any stat
 
 Published game: https://slabartifast.github.io/web-page/tower%20defense/tower_defense_demo_codex.html
 
+## v100 run insights, research and movement
+
+Open **Run log** in the game menu's zoom/control row, or from the wave summary/defeat screen. **Copy log** exports a readable report plus JSON. Clipboard denial falls back to selecting the text for manual copying. Copy before starting a new run or reloading; reports are kept in memory and are never uploaded.
+
+- `scripts/tower-defense-run-log.js` owns recording and the responsive DOM report. It records effective HP damage (overkill excluded), whole-wave and engaged DPS, damage by source and individual tower/soldier ID, kills, actual enemy counts/HP, boss lifetimes, reinforcements, purchases/resource changes, recruited/built/current entities, lost versus sold buildings, knight deaths, wave times and restored research. Reports include wall/simulation time and per-wave CPU/long-frame data. Pause time is excluded from combat time. The last 2,000 general events are retained with an explicit omitted count; purchases, waves, bosses, losses and cumulative statistics remain separate and complete for the run. No per-hit event history is allocated.
+- Logistics costs 5/10/15/20/25 research and has a five-purchase limit per run. Display and payment use the same calculation. Other research rates/prices stay unchanged. Crop rotation was not observed to jump multiple levels in mouse/touch tests. Saved progression can restore level 2, after which one legitimate purchase reaches 3; reports record restored levels and every purchase's before/after levels. Research's pointer guard is 1,100ms and secondary/right-button pointers cannot buy.
+- Horse training now changes real speed: 152/270/388/506 px per simulated second at levels 0–3 without cavalry. The V10 acceleration floor and V9 continuous input drag had limited trained movement to about 164. Declared speed values, training prices and level caps are unchanged. Idle braking and collision remain active.
+- Projectile collisions use an ordered spatial broad phase, with linear fallback for small/dense groups. Exact hit checks, splash/piercing order and newly spawned enemies stay covered. Cosmetic limits: 160 floaters, 120 rings, 100 splats; random draws are preserved. Unchanged DOM status updates are checked at 10Hz, with dirty updates immediate on the next frame. Physics time steps/AI rules are unchanged. These reduce work; long-run device-specific stutter still needs frame data.
+- Removed the town research-button tracker and old fast-clear score text; added visible tower strengths alongside footprints. No extra late-wave HP changes were made.
+
+Use `./scripts/check.ps1 -Suite insights` for mouse/touch research, restored levels, logistics, movement, actual damage attribution/boss summons, visible previews and clipboard/fallback tests. `run-log-regression-test.cjs` covers telemetry accounting/memory boundaries and 300 spatial-query comparisons. Frozen references are untouched: explicit comparison adapters allow the requested two logistics results and presentation changes only. The full existing balance/navigation/combat/economy/system/render/UI checks remain required.
+
 ## v99 first balance patch
 
 - Tower construction now atomically pays its existing wood/stone cost on every wave. Invalid placement, short balances and stale menus cannot charge or create a tower.

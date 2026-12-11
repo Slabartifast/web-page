@@ -1,7 +1,8 @@
-param([ValidateSet('quick','balance','ui','render','systems','economy','combat','runtime','full')][string]$Suite = 'quick')
+param([ValidateSet('quick','balance','insights','ui','render','systems','economy','combat','runtime','full')][string]$Suite = 'quick')
 $ErrorActionPreference = 'Stop'
-$checks = @('check-syntax.mjs','pathing-regression-test.mjs','resources-regression-test.cjs','wave-production-regression-test.cjs','storage-regression-test.cjs','input-regression-test.cjs','screen-layout-regression-test.cjs')
-if ($Suite -eq 'full') { $checks += @('balance-regression-test.cjs','render-regression-test.cjs','economy-regression-test.cjs','systems-regression-test.cjs','combat-regression-test.cjs','runtime-regression-test.cjs','ui-regression-test.cjs','interface-v98-regression-test.cjs') }
+$checks = @('check-syntax.mjs','run-log-regression-test.cjs','pathing-regression-test.mjs','resources-regression-test.cjs','wave-production-regression-test.cjs','storage-regression-test.cjs','input-regression-test.cjs','screen-layout-regression-test.cjs')
+if ($Suite -eq 'full') { $checks += @('run-insights-regression-test.cjs','balance-regression-test.cjs','render-regression-test.cjs','economy-regression-test.cjs','systems-regression-test.cjs','combat-regression-test.cjs','runtime-regression-test.cjs','ui-regression-test.cjs','interface-v98-regression-test.cjs') }
+elseif ($Suite -eq 'insights') { $checks += 'run-insights-regression-test.cjs' }
 elseif ($Suite -ne 'quick') { $checks += "$Suite-regression-test.cjs" }
 foreach ($check in $checks) {
   $log = Join-Path ([IO.Path]::GetTempPath()) ("td-check-" + [guid]::NewGuid().ToString('N') + '.log')

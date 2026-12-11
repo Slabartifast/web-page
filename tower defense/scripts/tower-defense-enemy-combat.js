@@ -88,7 +88,7 @@
               y: enemy.y + Math.sin(angleOff) * (enemy.radius + 22)
             },
             waveNumber: enemy.waveNumber,
-            quiet: true
+            quiet: true, reason:'reinforcement', summonerType:enemy.type
           });
         }
       });

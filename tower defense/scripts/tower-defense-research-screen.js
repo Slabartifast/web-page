@@ -69,7 +69,7 @@
       layout.cards.forEach(({ def, rect }) => {
         if (rect.y + rect.h < layout.viewport.y - 8 || rect.y > layout.viewport.y + layout.viewport.h + 8) return;
         const cost = researchCostV65(def);
-        const maxed = def.kind === 'gather' && researchLevelV65(def.key) >= 3;
+        const maxed = (def.kind === 'gather' && researchLevelV65(def.key) >= 3) || (def.key === 'logistics' && cost === null);
         const unlocked = researchUnlockedV65(def);
         const affordable = cost !== null && (state.researchResource || 0) >= cost && !unlocked;
         const level = def.kind === 'gather' ? researchLevelV65(def.key) : (def.key === 'logistics' ? ((state.v64 && state.v64.researchRepeat && state.v64.researchRepeat.logistics) || 0) : 0);
@@ -85,13 +85,13 @@
         ctx.textAlign = 'left';
         let label = def.label;
         if (def.kind === 'gather') label += '  Lv ' + level + '/3';
-        if (def.key === 'logistics' && level) label += '  x' + level;
+        if (def.key === 'logistics') label += '  Lv ' + level + '/5';
         ctx.fillText(label, rect.x + 14, rect.y + 22);
         ctx.font = '800 11px Inter, sans-serif';
         ctx.fillStyle = maxed ? '#ef6b63' : unlocked ? '#9edcab' : '#9fd1ff';
         const costLine = def.kind === 'gather'
           ? (maxed ? 'MAX' : cost + ' research, repeatable')
-          : (def.key === 'logistics' ? def.cost + ' research, repeatable' : (unlocked ? 'Active' : def.cost + ' research'));
+          : (def.key === 'logistics' ? (maxed ? 'MAX' : cost + ' research, repeatable') : (unlocked ? 'Active' : def.cost + ' research'));
         ctx.fillText(costLine, rect.x + 14, rect.y + 40);
         ctx.font = '10.5px Inter, sans-serif';
         ctx.fillStyle = '#b8c3a3';

@@ -1,5 +1,8 @@
 // Rules extracted from v93. Resolve the current run on every call.
 (function(global) {
+  const LOGISTICS_COSTS=Object.freeze([5,10,15,20,25]);
+  const logisticsLevel=state=>Math.max(0,Math.floor(Number(state.v64?.researchRepeat?.logistics)||0));
+  const logisticsCost=state=>LOGISTICS_COSTS[logisticsLevel(state)]??null;
   function createLegacyResearch({getState,markDirty,V33,ensureStateV33,canAffordV33,spendV33,RESOURCE_RUNTIME,createBanner,logMessage}) {
     function applyResearchV33(key) {
       const state=getState();
@@ -40,7 +43,7 @@
 
     function isResearchUnlockedV64(key) {
       const state=getState();
-      if (key === 'logistics') return false;
+      if (key === 'logistics') return logisticsCost(state)===null;
       return !!(state.research && state.research[key]);
     }
 
@@ -68,11 +71,13 @@
         logMessage(def.label + ' is already researched.', 'bad');
         return false;
       }
-      if ((state.researchResource || 0) < def.cost) {
-        logMessage('Need ' + def.cost + ' research for ' + def.label + '.', 'bad');
+      const cost=key==='logistics'?logisticsCost(state):def.cost;
+      if(cost===null){logMessage('Logistics is MAX (5/5).','bad');return false;}
+      if ((state.researchResource || 0) < cost) {
+        logMessage('Need ' + cost + ' research for ' + def.label + '.', 'bad');
         return false;
       }
-      RESOURCE_RUNTIME.change({researchResource: -(def.cost)});
+      if(!RESOURCE_RUNTIME.spend({research:cost}))return false;
       if (key === 'fletching') {
         state.research.fletching = true;
         state.base.workshopLevel = Math.max(state.base.workshopLevel || 0, (state.base.workshopLevel || 0) + 1);
@@ -130,13 +135,13 @@
         const level = researchLevelV65(def.key);
         return level >= 3 ? null : V65.gatherCostByLevel[level];
       }
-      return def.cost;
+      return def.key==='logistics'?logisticsCost(state):def.cost;
     }
 
     function researchUnlockedV65(def) {
       const state=getState();
       if (def.kind === 'gather') return researchLevelV65(def.key) >= 3;
-      if (def.key === 'logistics') return false;
+      if (def.key === 'logistics') return logisticsCost(state)===null;
       return !!(state.research && state.research[def.key]);
     }
 
@@ -322,5 +327,5 @@
     }
     return {finishWaveV65Pre,finishWaveV65Post};
   }
-  global.TowerDefenseResearch={createDawnBonus,createLegacyResearch,createResearchEffects,createResearchTree,createGatherRates,createGatherUpgrade,createDawnResearch};
+  global.TowerDefenseResearch={LOGISTICS_COSTS,logisticsCost,logisticsLevel,createDawnBonus,createLegacyResearch,createResearchEffects,createResearchTree,createGatherRates,createGatherUpgrade,createDawnResearch};
 })(typeof window!=='undefined'?window:globalThis);

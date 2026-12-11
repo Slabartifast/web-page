@@ -10,14 +10,14 @@ async function main(){
     if(url.pathname==='/favicon.ico')return res.writeHead(204).end();
     const file=path.resolve(root,'.'+(baseline?'/tower_defense_demo_codex.html':decodeURIComponent(url.pathname)));
     if(!file.startsWith(root+path.sep))return res.writeHead(403).end();let body=await fs.readFile(file);
-    if(url.searchParams.has('baseline')&&file.endsWith('tower-defense-town-screen.js'))body=reference.townSource+`
+    if(url.searchParams.has('baseline')&&file.endsWith('tower-defense-town-screen.js'))body=require('./presentation-v100-test-adapter.cjs')(reference.townSource)+`
       (function(){const old=window.TowerDefenseTownScreen;
         old.createWidgets=d=>{const w=old.createTown(d);window.__referenceTownLayout=()=>w.getTownLayoutV33();return w;};
         old.createRenderer=d=>{const base=old.createHousing(d),info=old.createTownInfo({...d,townLayoutV64:()=>d.layouts.town()}),locks=old.createFinalLocks({...d,drawTownScreenOverlayBaseV75:()=>{}});
           return {draw(){if(d.getState().v33ResearchOpen)return;base.drawTownScreenOverlayHousingV66();locks.drawTownScreenOverlayV75();info.drawTownInfoOverlayV64();}};};})();`;
     // Apply only the requested capped-research label/color to the comparison adapter.
     // The retained v95 sources and all gameplay fixtures remain unchanged.
-    if(url.searchParams.has('baseline')&&file.endsWith('tower-defense-research-screen.js'))body=reference.researchSource.replace(/ctx\.fillStyle = unlocked \? '#9edcab' : '#9fd1ff';(?=\s*const costLine = def.kind)/,"ctx.fillStyle = maxed ? '#ef6b63' : unlocked ? '#9edcab' : '#9fd1ff';").replace("maxed ? 'Max level'","maxed ? 'MAX'")+`
+    if(url.searchParams.has('baseline')&&file.endsWith('tower-defense-research-screen.js'))body=require('./presentation-v100-test-adapter.cjs')(reference.researchSource).replace(/ctx\.fillStyle = unlocked \? '#9edcab' : '#9fd1ff';(?=\s*const costLine = def.kind)/,"ctx.fillStyle = maxed ? '#ef6b63' : unlocked ? '#9edcab' : '#9fd1ff';").replace("maxed ? 'Max level'","maxed ? 'MAX'")+`
       (function(){const old=window.TowerDefenseResearchScreen;old.createRenderer=d=>{const tree=old.createTree(d);window.__referenceResearchLayout=()=>tree.researchLayoutV65();return {draw:tree.drawResearchOverlayV65};};})();`;
     if(file.endsWith('tower-defense-town-screen.js')||file.endsWith('tower-defense-research-screen.js')){
       const screen=file.endsWith('tower-defense-town-screen.js')?'town':'research',api=screen==='town'?'TowerDefenseTownScreen':'TowerDefenseResearchScreen';

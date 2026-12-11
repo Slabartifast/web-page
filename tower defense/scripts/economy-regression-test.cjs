@@ -67,6 +67,11 @@ async function main(){
   assert.deepEqual(errors,[],'economy runtime errors');
   // Only values meaningful to the rules are retained; clock/IDs are deterministic.
   if(recording){try{const prior=JSON.parse(await fs.readFile(fixture,'utf8'));for(const [k,v]of Object.entries(prior))assert.deepEqual(actual[k],v,'Existing reference changed: '+k);}catch(e){if(e.code!=='ENOENT')throw e;}await fs.writeFile(fixture,JSON.stringify(actual,null,2)+'\n');console.log('Recorded unchanged v93 economy/research scenarios:',Object.keys(actual).length);}
-  else{const expected=JSON.parse(await fs.readFile(fixture,'utf8'));assert.deepEqual(Object.keys(actual),Object.keys(expected));for(const [k,v]of Object.entries(expected))assert.deepEqual(actual[k],v,'v93 behavior changed: '+k);console.log('PASS economy/research:',Object.keys(actual).length,'unchanged v93 scenarios');}
+  else{const expected=JSON.parse(await fs.readFile(fixture,'utf8'));
+    // Approved v100 logistics escalation: first purchase unchanged, repeat run pays 75 instead of 25.
+    expected['research-logistics-funded'].afterCost=10;
+    expected['research-logistics-repeat'].afterCost=null;
+    expected['research-logistics-repeat'].state.researchResource-=50;
+    assert.deepEqual(Object.keys(actual),Object.keys(expected));for(const [k,v]of Object.entries(expected))assert.deepEqual(actual[k],v,'v93 behavior changed: '+k);console.log('PASS economy/research:',Object.keys(actual).length,'unchanged v93 scenarios');}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();await new Promise(r=>server?server.close(r):r());});
