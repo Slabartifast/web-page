@@ -24,9 +24,14 @@ for (const file of textFiles) {
   catch (error) { throw new Error(`Invalid UTF-8 in published text: ${file}`,{cause:error}); }
 }
 const html = await fs.readFile(path.join(root, 'tower_defense_demo_codex.html'), 'utf8');
+const release = html.match(/RUN_LOG=.*createLog\(.*version:'(\d+)'/)?.[1];
+if (!release) throw new Error('Missing runtime release version');
 let checked = 0;
 for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
   const source = match[1].match(/\bsrc="([^"]+)"/);
+  if (source && new URL(source[1],'https://game.local/').searchParams.get('v') !== release) {
+    throw new Error(`Runtime script cache key must match release ${release}: ${source[1]}`);
+  }
   const file = source ? source[1].split('?')[0] : 'inline-game.js';
   const code = source ? await fs.readFile(path.join(root, file), 'utf8') : match[2];
   new vm.Script(code, { filename: file });
