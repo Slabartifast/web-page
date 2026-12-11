@@ -38,7 +38,8 @@ async function main(){
   assert.ok(texts.includes('Achievements'));assert.ok(texts.includes('Choose difficulty'));
   assert.ok(!texts.some(t=>/high score board|no scores for|ranked by furthest/i.test(t)),'local leaderboard still renders');
   if(out)await page.screenshot({path:path.join(out,'tower-defense-new-start.png')});
-  await frame.evaluate(()=>{window.__mountedVillageDefense.dev.runBasicSmokeCheck();window.__TD_UI_TEST.draw();});
+  // Let the new automatic guide's existing input guard expire after smoke setup.
+  await frame.evaluate(()=>{window.__mountedVillageDefense.dev.runBasicSmokeCheck();window.__uiClock+=2000;window.__TD_UI_TEST.draw();});
   const menuPoint=await frame.evaluate(()=>{const t=window.__TD_UI_TEST,c=document.querySelector('canvas'),r=c.getBoundingClientRect();return{x:(t.width-161)/c.width*r.width,y:22/c.height*r.height};});
   await frame.locator('canvas').click({position:menuPoint});await frame.evaluate(()=>window.__TD_UI_TEST.draw());
   await frame.getByRole('button',{name:'Zoom out',exact:true}).click();
@@ -60,7 +61,7 @@ async function main(){
   assert.equal(await frame.evaluate(()=>window.__TD_UI_TEST.view().getZoom()),0.9,'zoom preference not restored');
   const cases=await frame.evaluate(()=>{
     const api=window.__mountedVillageDefense,t=window.__TD_UI_TEST,results=[];
-    function reset(){window.__uiClock+=2000;api.dev.runBasicSmokeCheck();const s=api.getState();s.map.naturalWalls=[];s.houses=[];s.towers=[];s.barriers=[];s.torches=[];s.stablesBuildings=[];s.archeryRangeBuildings=[];s.university=null;
+    function reset(){window.__uiClock+=2000;api.dev.runBasicSmokeCheck();window.__uiClock+=2000;const s=api.getState();s.map.naturalWalls=[];s.houses=[];s.towers=[];s.barriers=[];s.torches=[];s.stablesBuildings=[];s.archeryRangeBuildings=[];s.university=null;
       s.player.x=600;s.player.y=900;s.base.x=s.map.base.x=600;s.base.y=s.map.base.y=900;s.wood=108;s.stone=112;s.researchResource=3;s.gold=592;t.rebuild();return s;}
     const house={id:'neighbour',kind:'house',gridCol:30,gridRow:20,footprintCols:2,footprintRows:2,x:1240,y:840,w:80,h:80,radius:18,hp:260,maxHp:260};
     for(const key of ['university','torch'])for(const [col,row] of (key==='university'?[[30,22],[28,20],[32,20],[30,17]]:[[30,22],[29,20],[32,20],[30,19]])){

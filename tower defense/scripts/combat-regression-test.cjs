@@ -15,7 +15,7 @@ async function main() {
       let body = await fs.readFile(file);
       if (file.endsWith('tower_defense_demo_codex.html')) {
         if (process.env.TD_BASELINE_HTML) body = await fs.readFile(process.env.TD_BASELINE_HTML);
-        body = body.toString().replace('      registerButtons();', `
+        body = (process.env.TD_BASELINE_HTML?body.toString():require('./frozen-gameplay-setup.cjs')(body.toString())).replace('      registerButtons();', `
           window.__TD_COMBAT_TEST = {
             spawn: (...a) => spawnEnemy(...a), tick: (...a) => updateEnemyBehavior(...a),
             projectiles: dt => updateProjectiles(dt), towers: dt => updateTowers(dt),

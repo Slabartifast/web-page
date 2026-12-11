@@ -1,4 +1,5 @@
-// Rules extracted from v93. Resolve the current run on every call.
+// Preserved economy rules, including separate V11 wave and V79 direct production.
+// Resolve the current run on every call.
 (function(global) {
   function createTownJobs({getState,markDirty,V33,ensureStateV33,ECONOMY_TUNING,RESOURCE_RUNTIME,recordPurchase,rand,createFloater,createBanner,logMessage}) {
     function assignedVillagersV33() {
@@ -112,6 +113,66 @@
       };
     }
     return {liveHousesV66,housingCapacityV66,villagerHousingStatusV66};
+  }
+
+  // Actual wave completion. V11 deliberately remains separate from V79.
+  function createWaveProduction({getState,ECONOMY_TUNING,RESOURCE_RUNTIME,logMessage}) {
+    function produce() {
+      const state=getState();
+      const startFood = state.food;
+      const startWood = state.wood;
+      const startStone = state.stone;
+      const startBaseHp = state.base.hp;
+      const foodUpkeep = Math.ceil(state.villagers * ECONOMY_TUNING.villagerFoodUpkeep);
+      const foodGain = state.jobs.farmers * ECONOMY_TUNING.foodPerFarmer;
+      const woodGain = state.jobs.lumberjacks * ECONOMY_TUNING.woodPerLumberjack;
+      const stoneGain = state.jobs.quarryers * ECONOMY_TUNING.stonePerQuarryer;
+      const builderRepair = state.jobs.builders * ECONOMY_TUNING.barrierRepairPerBuilder;
+      RESOURCE_RUNTIME.set('food', Math.max(0, state.food + foodGain - foodUpkeep));
+      RESOURCE_RUNTIME.change({wood: woodGain});
+      RESOURCE_RUNTIME.change({stone: stoneGain});
+      state.villagerProgress = 0;
+      let villagersGained = 0;
+      if (state.food >= 60) {
+        villagersGained = Math.floor(state.food / 60);
+        RESOURCE_RUNTIME.change({food: -(villagersGained * 60)});
+        state.villagers += villagersGained;
+      }
+      let repairPool = builderRepair;
+      let defenseRepair = 0;
+      state.barriers.filter((barrier) => barrier.hp > 0 && barrier.hp < barrier.maxHp).forEach((barrier) => {
+        if (repairPool <= 0) return;
+        const amount = Math.min(repairPool, barrier.maxHp - barrier.hp);
+        barrier.hp += amount;
+        repairPool -= amount;
+        defenseRepair += amount;
+      });
+      state.towers.filter((tower) => tower.hp > 0 && tower.hp < tower.maxHp).forEach((tower) => {
+        if (repairPool <= 0) return;
+        const amount = Math.min(repairPool, tower.maxHp - tower.hp);
+        tower.hp += amount;
+        repairPool -= amount;
+        defenseRepair += amount;
+      });
+      state.base.hp = Math.min(state.base.maxHp, state.base.hp + Math.floor(state.jobs.builders * ECONOMY_TUNING.baseRepairPerBuilder));
+      const baseHeal = Math.round(state.base.hp - startBaseHp);
+      state.lastTownProductionReport = {
+        foodProduced: Math.round(foodGain),
+        foodUpkeep: Math.round(foodUpkeep),
+        foodSurplus: Math.round(foodGain - foodUpkeep),
+        woodGain: Math.round(state.wood - startWood),
+        stoneGain: Math.round(state.stone - startStone),
+        netFood: Math.round(state.food - startFood),
+        villagersGained,
+        defenseRepair: Math.round(defenseRepair),
+        baseHeal,
+        storedFood: Math.round(state.food)
+      };
+      let msg = `Dawn yields ${woodGain} wood, ${stoneGain} stone, and ${Math.max(0, foodGain - foodUpkeep)} surplus food.`;
+      if (villagersGained > 0) msg += ` ${villagersGained} new villager${villagersGained > 1 ? 's join' : ' joins'} the town.`;
+      logMessage(msg, 'good');
+    }
+    return {produce};
   }
 
   function createDawnProduction({getState,markDirty,ECONOMY_TUNING,v66ApiV79,RESOURCE_RUNTIME,logMessage}) {
@@ -310,5 +371,5 @@
   function dawnIncome(blueprint,marketLevel,tuning) {
     return Math.round(((blueprint ? blueprint.endBonus : 0) * tuning.waveGoldScale) + marketLevel * tuning.marketWaveGold);
   }
-  global.TowerDefenseEconomy={dawnIncome,createRepairs,createHousingForecast,createHousingLimits,createTownJobs,createHousing,createDawnProduction,createDawnSettlement};
+  global.TowerDefenseEconomy={createWaveProduction,dawnIncome,createRepairs,createHousingForecast,createHousingLimits,createTownJobs,createHousing,createDawnProduction,createDawnSettlement};
 })(typeof window!=='undefined'?window:globalThis);

@@ -615,7 +615,13 @@
     }
   };
 
+  const UPGRADE_CAPS = Object.freeze({player: 3, village: 5, tower: 5});
+  function isUpgradeMaxed(kind, key, level) {
+    const keys = {player: ['damage','rate','range','speed','armor'], village: ['walls','archers','market','workshop'], tower: ['damage','range','rate','area']};
+    return !!keys[kind]?.includes(key) && (level || 0) >= UPGRADE_CAPS[kind];
+  }
   global.TowerDefenseContent = {
+    UPGRADE_CAPS, isUpgradeMaxed,
     DIFFICULTIES,
     START_SCREEN_OPTIONS,
     TOWER_TYPES,

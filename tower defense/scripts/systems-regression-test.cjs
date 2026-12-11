@@ -11,7 +11,7 @@ async function main(){
     const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
     const file=path.resolve(servedRoot,'.'+name);if(!file.startsWith(servedRoot+path.sep))return res.writeHead(403).end();
     let body=await fs.readFile(file);
-    if(file.endsWith('.html'))body=body.toString()
+    if(file.endsWith('.html'))body=(recording?body.toString():require('./frozen-gameplay-setup.cjs')(body.toString()))
       .replace('      registerButtons();',`window.__TD_SYSTEMS_TEST={
         menu:(x,y,layer)=>makeBuildMenu(x,y,layer),player:()=>makePlayerMenu(),village:()=>makeVillageMenu(),
         tower:t=>makeTowerMenu(t),select:o=>handleMenuSelection(o),rebuild:()=>CORE_RUNTIME_V6.rebuildRuntimeMap(true),

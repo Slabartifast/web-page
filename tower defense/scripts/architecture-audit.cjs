@@ -16,7 +16,7 @@ const report={htmlLines:html.split('\n').length-(html.endsWith('\n')?1:0),extern
   registeredHooks:[...html.matchAll(/\bregister(?:HotPathHookV77|ChainHookV79)\('/g)].length,
   scopeBridges:new Set([...html.matchAll(/__mountedVillageDefenseV\d+Scope/g)].map(m=>m[0])).size,
   inspectedLegacyCandidates:spans,candidateLines:spans.reduce((sum,item)=>sum+item.lines,0),
-  retainedActiveProduction:{name:'applyTownProductionV11',scope:'V6-local',caller:'finishWaveV9',separateDirectApi:'window.applyTownProduction / V79',evidence:'economy-regression-test.cjs traces both routes and isolates wave completion from the global API'},
+  retainedActiveProduction:{name:'applyTownProductionV11',scope:'V6-local adapter',implementation:'TowerDefenseEconomy.createWaveProduction().produce',caller:'finishWaveV9',separateDirectApi:'window.applyTownProduction / V79',evidence:'economy-regression-test.cjs traces both routes and isolates wave completion from the global API'},
   confirmedDeadCodeTotal:null,
   interpretation:'The inspected retired candidates have been removed. V11 is actively used by wave completion and is not dead code. Zero remaining entries is not proof that the entire game has no dead code. Archives and test references are excluded.'};
 console.log(JSON.stringify(report,null,2));

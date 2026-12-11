@@ -1,4 +1,18 @@
-# Statusrapport – Tower Defense, 10. desember 2026
+# Statusrapport – Tower Defense, 11. desember 2026
+
+## Tillegg: versjon 98 – aktiv bølgeproduksjon i økonomimodulen og tydeligere UI
+
+V11-kroppen er flyttet fra HTML til `TowerDefenseEconomy.createWaveProduction().produce`. Den lokale V6-bindingen som `finishWaveV9` bruker, er beholdt som en tynn adapter. Tilstand og avhengigheter hentes eksplisitt; hver kjøring bruker gjeldende spilltilstand. V79 har fortsatt sin egen fabrikk og inngang. Ingen produksjonsregler, priser, avrundinger eller rekkefølge er slått sammen eller endret. En ny 64-scenariers sammenligning mot den frosne V11-kroppen fra publisert v97 beskytter matgrenser, befolkningsvekst, reparasjonsrekkefølge, rapport/logg og utskiftet spilltilstand.
+
+Hjelpeguiden måler faktiske tekstlinjer og setter av plass til Previous/Next, i stedet for faste seksjonshopp som skjøv siste avsnitt bak knappene. Alle tre sider kontrolleres i både by- og plasseringsmodus på desktop/mobil; teksten avkortes ikke. Kosmetisk kartvalg er hoppet over: Start beholder valgt vanskelighetsgrad, laster progresjon, bruker skogtemaet og går til byplassering med guide.
+
+Oppgraderingsgrenser deles nå mellom kjøpsregler og visning: ridder 3, landsby 5 og tårn 5. Ved grensen vises rød MAX i stedet for pris og tenkt neste forbedring. Samleforskningsgrener viser rød MAX ved 3. Engangsforskning beholder Active; reparasjon, forsterkning og logistikk får ingen ny grense.
+
+De frosne referansefilene for økonomi, kamp, systemer og skjermtegning er uendret. De gamle regelscenarienes testserver beholder deres opprinnelige oppstart med en uttrykkelig testadapter, slik at ny automatisk byplassering ikke endrer referansenes geometri eller tilfeldighetssekvens. Den nye oppstarten testes separat gjennom faktisk Enter og hjelpeguidens pekerhendelser. Skjermsammenligningens adapter tillater bare den bestilte MAX-teksten/fargen i gammel forskningsvisning.
+
+Dette rydder eierskapet til aktiv produksjon, men fjerner ikke resten av den historiske arkitekturen: statisk opptelling viser fortsatt 42 historiske installasjonslag, 290 direkte funksjonsoverstyringer, 60 hook-registreringer og 6 scope-broer. Den undersøkte produksjonslisten har ingen uavklarte kandidater; en troverdig prosent for all død kode finnes fortsatt ikke. Neste strukturgrep bør være en uttrykkelig bølgeslutt-koordinator som dokumenterer kallrekkefølgen før flere gamle wrappers fjernes.
+
+For en senere balansepatch: registrer faktisk mat/vekst/reparasjon/forskning ved bølgeslutt, overlevde bølger og gull/ressurser brukt per strategi. Sammenlign ridderfokus, tårnfokus og økonomifokus på samme oppsett og vanskelighetsgrad. Fastsett først ønsket varighet og trykk tidlig/midt/sent; juster deretter én tallgruppe av gangen. Hold grafikk, kodeflytting og balansering i separate endringer, og oppdater regelfixtures bare ved eksplisitt godkjente regelendringer.
 
 ## Tillegg: versjon 97 – trygg sletting av gamle produksjonsimplementasjoner
 

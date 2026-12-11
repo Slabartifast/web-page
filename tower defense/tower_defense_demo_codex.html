@@ -382,7 +382,7 @@
     </div>
   <div id="v44Joystick"><div id="v44JoystickKnob"></div></div><div id="v44MobileHint" style="opacity: 0;">Touch-drag anywhere on the field to move. Tap to click/select. Use in-game buttons for waves, town placement, upgrades, and menus.</div></div>
 
-  <script src="scripts/tower-defense-content.js"></script>
+  <script src="scripts/tower-defense-content.js?v=98"></script>
   <script src="scripts/tower-defense-phases.js"></script>
   <script src="scripts/navigation-geometry.js?v=91"></script>
   <script src="scripts/tower-defense-targeting.js?v=93"></script>
@@ -393,11 +393,11 @@
   <script src="scripts/tower-defense-pathing.js?v=91"></script>
   <script src="scripts/tower-defense-build-menu.js?v=93"></script>
   <script src="scripts/tower-defense-resources.js?v=93"></script>
-  <script src="scripts/tower-defense-economy.js?v=94"></script>
+  <script src="scripts/tower-defense-economy.js?v=98"></script>
   <script src="scripts/tower-defense-research.js?v=94"></script>
   <script src="scripts/tower-defense-screen-layouts.js?v=96"></script>
-  <script src="scripts/tower-defense-town-screen.js?v=96"></script>
-  <script src="scripts/tower-defense-research-screen.js?v=96"></script>
+  <script src="scripts/tower-defense-town-screen.js?v=98"></script>
+  <script src="scripts/tower-defense-research-screen.js?v=98"></script>
   <script src="scripts/tower-defense-storage.js?v=93"></script>
   <script src="scripts/tower-defense-input.js?v=96"></script>
   <script src="scripts/tower-defense-state.js"></script>
@@ -8021,60 +8021,11 @@ drawEnemy = function drawEnemyV7(enemy) {
           };
         };
 
-        applyTownProduction = function applyTownProductionV11() {
-          const startFood = state.food;
-          const startWood = state.wood;
-          const startStone = state.stone;
-          const startBaseHp = state.base.hp;
-          const foodUpkeep = Math.ceil(state.villagers * ECONOMY_TUNING.villagerFoodUpkeep);
-          const foodGain = state.jobs.farmers * ECONOMY_TUNING.foodPerFarmer;
-          const woodGain = state.jobs.lumberjacks * ECONOMY_TUNING.woodPerLumberjack;
-          const stoneGain = state.jobs.quarryers * ECONOMY_TUNING.stonePerQuarryer;
-          const builderRepair = state.jobs.builders * ECONOMY_TUNING.barrierRepairPerBuilder;
-          RESOURCE_RUNTIME.set('food', Math.max(0, state.food + foodGain - foodUpkeep));
-          RESOURCE_RUNTIME.change({wood: woodGain});
-          RESOURCE_RUNTIME.change({stone: stoneGain});
-          state.villagerProgress = 0;
-          let villagersGained = 0;
-          if (state.food >= 60) {
-            villagersGained = Math.floor(state.food / 60);
-            RESOURCE_RUNTIME.change({food: -(villagersGained * 60)});
-            state.villagers += villagersGained;
-          }
-          let repairPool = builderRepair;
-          let defenseRepair = 0;
-          state.barriers.filter((barrier) => barrier.hp > 0 && barrier.hp < barrier.maxHp).forEach((barrier) => {
-            if (repairPool <= 0) return;
-            const amount = Math.min(repairPool, barrier.maxHp - barrier.hp);
-            barrier.hp += amount;
-            repairPool -= amount;
-            defenseRepair += amount;
-          });
-          state.towers.filter((tower) => tower.hp > 0 && tower.hp < tower.maxHp).forEach((tower) => {
-            if (repairPool <= 0) return;
-            const amount = Math.min(repairPool, tower.maxHp - tower.hp);
-            tower.hp += amount;
-            repairPool -= amount;
-            defenseRepair += amount;
-          });
-          state.base.hp = Math.min(state.base.maxHp, state.base.hp + Math.floor(state.jobs.builders * ECONOMY_TUNING.baseRepairPerBuilder));
-          const baseHeal = Math.round(state.base.hp - startBaseHp);
-          state.lastTownProductionReport = {
-            foodProduced: Math.round(foodGain),
-            foodUpkeep: Math.round(foodUpkeep),
-            foodSurplus: Math.round(foodGain - foodUpkeep),
-            woodGain: Math.round(state.wood - startWood),
-            stoneGain: Math.round(state.stone - startStone),
-            netFood: Math.round(state.food - startFood),
-            villagersGained,
-            defenseRepair: Math.round(defenseRepair),
-            baseHeal,
-            storedFood: Math.round(state.food)
-          };
-          let msg = `Dawn yields ${woodGain} wood, ${stoneGain} stone, and ${Math.max(0, foodGain - foodUpkeep)} surplus food.`;
-          if (villagersGained > 0) msg += ` ${villagersGained} new villager${villagersGained > 1 ? 's join' : ' joins'} the town.`;
-          logMessage(msg, 'good');
-        };
+        const waveProduction = window.TowerDefenseEconomy.createWaveProduction({
+          getState: () => state, ECONOMY_TUNING, RESOURCE_RUNTIME,
+          logMessage: (...args) => logMessage(...args)
+        });
+        applyTownProduction = function applyTownProductionV11() { return waveProduction.produce(); };
 
 
 
@@ -8457,11 +8408,7 @@ drawEnemy = function drawEnemyV7(enemy) {
       (function() {
         const V16 = {
           version: '16.0-consolidated',
-          caps: {
-            player: 3,
-            village: 5,
-            tower: 5
-          },
+          caps: TD_CONTENT.UPGRADE_CAPS,
           campSpawnShare: 0.66,
           enemyVariance: {
             hp: [0.9, 1.12],
@@ -9658,6 +9605,7 @@ drawEnemy = function drawEnemyV7(enemy) {
           version: '20.0-user-requested-patch',
           enemyVariance: V20_ENEMY_VARIANCE,
           canPlaceTownAt,
+          enterTownPlacementMode,
           placeTownAt,
           respawnCost: KNIGHT_RESPAWN_VILLAGER_COST,
           respawnSeconds: KNIGHT_RESPAWN_SECONDS
@@ -14279,8 +14227,14 @@ drawEnemy = function drawEnemyV7(enemy) {
         }
 
         function drawMenuOptionCostV65(option) {
-          const parts = getMenuOptionCostPartsV65(option);
           const compact = option && option.r <= 34;
+          if (TD_CONTENT.isUpgradeMaxed(state.menu && state.menu.kind, option.key, option.level)) {
+            ctx.font = compact ? '900 9px Inter, sans-serif' : '900 11px Inter, sans-serif';
+            ctx.fillStyle = '#ef6b63';
+            ctx.fillText('MAX', option.x, option.y + 18);
+            return;
+          }
+          const parts = getMenuOptionCostPartsV65(option);
           const iconSize = compact ? 8 : 10;
           if (!parts.length) {
             const lower = option.level !== undefined && option.level > 0 ? 'Lv ' + option.level + ' - ' + option.cost : String(option.cost || '');
@@ -14375,7 +14329,8 @@ drawEnemy = function drawEnemyV7(enemy) {
               rows.push({ stat: 'Charge attack', current: currentCharge, change: nextCharge });
             }
           }
-          return rows;
+          return TD_CONTENT.isUpgradeMaxed('player', option.key, option.level)
+            ? rows.map(row => ({...row, change: 'MAX'})) : rows;
         }
 
         function buildTowerUpgradeRowsV65(menu, option) {
@@ -14394,7 +14349,8 @@ drawEnemy = function drawEnemyV7(enemy) {
           else if (option.key === 'range') rows.push({ stat: 'Range', current: formatStatValueV65(stats.range), change: '+' + formatStatValueV65(nextStats.range - stats.range) });
           else if (option.key === 'rate') rows.push({ stat: 'Rate', current: formatStatValueV65(stats.fireRate, 2, '/s'), change: '+' + formatStatValueV65(nextStats.fireRate - stats.fireRate, 2, '/s') });
           else if (option.key === 'area') rows.push({ stat: 'Area', current: formatStatValueV65(stats.splashRadius), change: '+' + formatStatValueV65(nextStats.splashRadius - stats.splashRadius) });
-          return rows;
+          return TD_CONTENT.isUpgradeMaxed('tower', option.key, option.level)
+            ? rows.map(row => ({...row, change: 'MAX'})) : rows;
         }
 
         function canvasPointV65(event) {
@@ -15051,7 +15007,7 @@ drawEnemy = function drawEnemyV7(enemy) {
             ctx.fillText(row.stat, statX, rowY);
             ctx.fillStyle = '#cfd8bf';
             ctx.fillText(row.current, currentX, rowY);
-            ctx.fillStyle = '#9fd1ff';
+            ctx.fillStyle = row.change === 'MAX' ? '#ef6b63' : '#9fd1ff';
             ctx.fillText(row.change, changeX, rowY);
           });
           ctx.restore();
@@ -16273,6 +16229,18 @@ drawEnemy = function drawEnemyV7(enemy) {
           ctx.closePath();
         }
 
+        function wrappedLinesV67(text, maxW) {
+          const lines = [];
+          let line = '';
+          String(text || '').split(/\s+/).filter(Boolean).forEach(word => {
+            const next = line ? line + ' ' + word : word;
+            if (line && ctx.measureText(next).width > maxW) { lines.push(line); line = word; }
+            else line = next;
+          });
+          if (line) lines.push(line);
+          return lines;
+        }
+
         function fillWrappedTextV67(text, x, y, maxW, lineH, maxLines) {
           const words = String(text || '').split(/\s+/).filter(Boolean);
           let line = '';
@@ -16343,6 +16311,16 @@ drawEnemy = function drawEnemyV7(enemy) {
           return now - lastTap.t < 900 && Math.hypot(dx, dy) < 28;
         }
 
+        function showPlacementTutorialV67() {
+          ensureV67State();
+          if (state.v67.tutorialSeen) return;
+          state.v67.tutorialOpen = true;
+          state.v67.tutorialPage = 0;
+          state.v67.tutorialSeen = true;
+          state.v67.tutorialClickBlockUntil = nowV67() + 280;
+          uiDirty = true;
+        }
+
         function tutorialLayoutV67() {
           const compact = HEIGHT <= 540 || WIDTH <= 980 || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
           if (!(state && state.townOpen)) {
@@ -16398,8 +16376,9 @@ drawEnemy = function drawEnemyV7(enemy) {
           const titleFont = compact ? '900 24px Inter, sans-serif' : '900 28px Inter, sans-serif';
           const sectionFont = compact ? '900 13px Inter, sans-serif' : '900 14px Inter, sans-serif';
           const bodyFont = compact ? '12px Inter, sans-serif' : '13px Inter, sans-serif';
-          const bodyLineH = compact ? 16 : 18;
-          const sectionStep = compact ? 68 : 84;
+          const bodyLineH = compact ? 14 : 16;
+          const sectionTop = layout.panelY + (compact ? 138 : 154);
+          const footerTop = layout.prev.y - 12;
           ctx.save();
           ctx.fillStyle = compact ? 'rgba(4, 7, 4, 0.84)' : 'rgba(4, 7, 4, 0.74)';
           ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -16443,17 +16422,25 @@ drawEnemy = function drawEnemyV7(enemy) {
           ctx.fillText(page.title, layout.panelX + 24, layout.panelY + (compact ? 92 : 100));
           ctx.fillStyle = '#b8c3a3';
           ctx.font = '12px Inter, sans-serif';
-          ctx.fillText('Open this guide again from the info mark in the top-right corner of the town screen.', layout.panelX + 24, layout.panelY + (compact ? 112 : 122));
+          ctx.fillText('Reopen this guide with the info button in the town screen.', layout.panelX + 24, layout.panelY + (compact ? 112 : 122));
 
-          let y = layout.panelY + (compact ? 146 : 162);
-          page.sections.forEach((section) => {
+          // Measure actual wrapped content and distribute only the remaining space.
+          // The footer is reserved; no fixed section step can push text beneath it.
+          ctx.font = bodyFont;
+          const sections = page.sections.map(section => ({
+            ...section, lines: wrappedLinesV67(section.text, layout.panelW - 48)
+          }));
+          const contentH = sections.reduce((sum, section) => sum + 16 + section.lines.length * bodyLineH, 0);
+          const gap = Math.min(16, Math.max(0, (footerTop - sectionTop - contentH) / Math.max(1, sections.length - 1)));
+          let y = sectionTop;
+          sections.forEach(section => {
             ctx.fillStyle = '#f0cd73';
             ctx.font = sectionFont;
             ctx.fillText(section.label, layout.panelX + 24, y);
             ctx.fillStyle = '#d7dfcc';
             ctx.font = bodyFont;
-            fillWrappedTextV67(section.text, layout.panelX + 24, y + 20, layout.panelW - 48, bodyLineH, compact ? 2 : 3);
-            y += sectionStep;
+            section.lines.forEach((line, index) => ctx.fillText(line, layout.panelX + 24, y + 16 + index * bodyLineH));
+            y += 16 + section.lines.length * bodyLineH + gap;
           });
 
           [layout.prev, layout.next].forEach((button, index) => {
@@ -16583,11 +16570,7 @@ drawEnemy = function drawEnemyV7(enemy) {
               uiDirty = true;
             }
             if (state && !state.v67.tutorialSeen && updateBeforePhaseV67 !== 'townPlacement' && state.phase === 'townPlacement') {
-              state.v67.tutorialOpen = true;
-              state.v67.tutorialPage = 0;
-              state.v67.tutorialSeen = true;
-              state.v67.tutorialClickBlockUntil = nowV67() + 280;
-              uiDirty = true;
+              showPlacementTutorialV67();
             }
             if (state && state.phase !== 'townPlacement' && !state.townOpen && state.v67.tutorialOpen) {
               state.v67.tutorialOpen = false;
@@ -17067,6 +17050,7 @@ drawEnemy = function drawEnemyV7(enemy) {
           note: 'Integrated town tutorial, touch-safe radial details, tower footprints for sniper and bombard, and bombard splash visuals.'
         };
         window.__mountedVillageDefenseV67Scope = {
+          showPlacementTutorial: showPlacementTutorialV67,
           towerPlacement: towerPlacementV67,
           towerOccupiesCell: towerOccupiesCellV67
         };
@@ -20763,7 +20747,16 @@ drawEnemy = function drawEnemyV7(enemy) {
           if (blocked && blocked.type === CHAIN_STOP_V79) return blocked.value;
           const result = beginRunFromStartScreenCoreV79.apply(this, arguments);
           const after = runChainHookPhaseV79('beginRunFromStartScreen', 'post', this, arguments, false);
-          return after && after.type === CHAIN_STOP_V79 ? after.value : result;
+          if (after && after.type === CHAIN_STOP_V79) return after.value;
+          // Keep initialization and progress loading; omit the cosmetic map picker.
+          if (state.phase === 'mapselect') {
+            selectedMapKeyV22 = 'forest';
+            state.selectedMapKey = 'forest';
+            beginRunFromMapSelectPublicV79();
+            window.__mountedVillageDefenseV20.enterTownPlacementMode();
+            v67ScopeV79.showPlacementTutorial();
+          }
+          return result;
         };
 
         // Compatibility API for direct production; actual wave completion uses
@@ -23349,7 +23342,8 @@ drawEnemy = function drawEnemyV7(enemy) {
           '__mountedVillageDefenseV94',
           '__mountedVillageDefenseV95',
           '__mountedVillageDefenseV96',
-          '__mountedVillageDefenseV97'
+          '__mountedVillageDefenseV97',
+          '__mountedVillageDefenseV98'
         ];
         const modules = {};
         keys.forEach((key) => {
@@ -23377,6 +23371,7 @@ drawEnemy = function drawEnemyV7(enemy) {
             const placeTown = getCurrentTownPlacementAction();
             const placed = !!(placeTown && placeTown(state.player.x, state.player.y));
             steps.push(placed ? 'placeTownAt' : 'placeTownAt-failed');
+            if (placed && state.v67) state.v67.tutorialOpen = false;
           }
           return {
             ok: true,
@@ -23448,6 +23443,7 @@ drawEnemy = function drawEnemyV7(enemy) {
       window.__mountedVillageDefenseV95 = {applied: true, version: '95.0-town-research-rendering'};
       window.__mountedVillageDefenseV96={applied:true,version:'96.0-single-screen-owners',layouts:SCREEN_LAYOUTS};
       window.__mountedVillageDefenseV97={applied:true,version:'97.0-production-pruning'};
+      window.__mountedVillageDefenseV98={applied:true,version:'98.0-wave-economy-and-upgrade-clarity'};
       registerButtons();
       window.__mountedVillageDefense = {
         getState: () => state,

@@ -15,15 +15,17 @@ async function main(){
         old.createWidgets=d=>{const w=old.createTown(d);window.__referenceTownLayout=()=>w.getTownLayoutV33();return w;};
         old.createRenderer=d=>{const base=old.createHousing(d),info=old.createTownInfo({...d,townLayoutV64:()=>d.layouts.town()}),locks=old.createFinalLocks({...d,drawTownScreenOverlayBaseV75:()=>{}});
           return {draw(){if(d.getState().v33ResearchOpen)return;base.drawTownScreenOverlayHousingV66();locks.drawTownScreenOverlayV75();info.drawTownInfoOverlayV64();}};};})();`;
-    if(url.searchParams.has('baseline')&&file.endsWith('tower-defense-research-screen.js'))body=reference.researchSource+`
+    // Apply only the requested capped-research label/color to the comparison adapter.
+    // The retained v95 sources and all gameplay fixtures remain unchanged.
+    if(url.searchParams.has('baseline')&&file.endsWith('tower-defense-research-screen.js'))body=reference.researchSource.replace(/ctx\.fillStyle = unlocked \? '#9edcab' : '#9fd1ff';(?=\s*const costLine = def.kind)/,"ctx.fillStyle = maxed ? '#ef6b63' : unlocked ? '#9edcab' : '#9fd1ff';").replace("maxed ? 'Max level'","maxed ? 'MAX'")+`
       (function(){const old=window.TowerDefenseResearchScreen;old.createRenderer=d=>{const tree=old.createTree(d);window.__referenceResearchLayout=()=>tree.researchLayoutV65();return {draw:tree.drawResearchOverlayV65};};})();`;
     if(file.endsWith('tower-defense-town-screen.js')||file.endsWith('tower-defense-research-screen.js')){
       const screen=file.endsWith('tower-defense-town-screen.js')?'town':'research',api=screen==='town'?'TowerDefenseTownScreen':'TowerDefenseResearchScreen';
       body=body.toString()+`\n(function(){const api=window.${api},create=api.createRenderer;api.createRenderer=d=>{const view=create(d),draw=view.draw;view.draw=function(){const s=d.getState();if(${screen==='town'?"s.townOpen&&s.phase==='build'&&!s.v33ResearchOpen":"s.v33ResearchOpen"})window.__ownerCalls.push('${screen}');return draw.apply(this,arguments);};return view;};})();`;
     }
     if(file.endsWith('.html')){
-      body=body.toString();
-      if(baseline)body=body.replace(/(tower-defense-(?:town|research)-screen\.js\?v=96)/g,'$1&baseline=1');
+      body=require('./frozen-gameplay-setup.cjs')(body.toString());
+      if(baseline)body=body.replace(/(tower-defense-(?:town|research)-screen\.js\?v=\d+)/g,'$1&baseline=1');
       body=body.replace('      registerButtons();','      window.__TD_RENDER={draw:()=>draw(),width:WIDTH,height:HEIGHT};registerButtons();');
       body=body.replace('        window.__mountedVillageDefenseV65 = {','        window.__TD_RENDER_RESEARCH={layout:()=>researchLayoutV65()};window.__mountedVillageDefenseV65 = {');
       body=body.replace(/function ((?:drawTown|drawResearch|drawIdle|getTownLayout|researchLayout)\w*)\([^\n]*\) \{/g,(m,n)=>m+`window.__renderCalls.push('${n}');`);

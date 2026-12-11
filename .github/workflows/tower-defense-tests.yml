@@ -25,6 +25,7 @@ jobs:
       - name: Verify resources, storage and input lifecycles
         run: |
           node "tower defense/scripts/resources-regression-test.cjs"
+          node "tower defense/scripts/wave-production-regression-test.cjs"
           node "tower defense/scripts/storage-regression-test.cjs"
           node "tower defense/scripts/input-regression-test.cjs"
           node "tower defense/scripts/screen-layout-regression-test.cjs"
@@ -56,3 +57,8 @@ jobs:
         env:
           TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
         run: node "tower defense/scripts/render-regression-test.cjs"
+
+      - name: Verify guide layout, direct startup and capped upgrades
+        env:
+          TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
+        run: node "tower defense/scripts/interface-v98-regression-test.cjs"

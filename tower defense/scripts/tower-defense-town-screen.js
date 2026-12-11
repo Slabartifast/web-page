@@ -107,11 +107,13 @@
           ? getSupportApi()
           : null;
         const unlockBlocked = button.key === 'archers' && supportApi && !supportApi.hasSupportBuilding('archeryRange');
-        const affordable = (state.gold || 0) >= cost && !blocked && !unlockBlocked;
-        const subLabel = unlockBlocked ? 'requires archery range' : `${cost}g`;
+        const maxed = window.TowerDefenseContent.isUpgradeMaxed('village', button.key, state.upgrades.village[button.key]);
+        const affordable = (state.gold || 0) >= cost && !blocked && !unlockBlocked && !maxed;
+        const subLabel = maxed ? 'MAX' : unlockBlocked ? 'requires archery range' : `${cost}g`;
         v33Scope.drawButton(button.rect, upgrade ? upgrade.label : button.label, subLabel, {
           center: false,
           disabled: !affordable,
+          ...(maxed ? {disabledSubColor: '#ef6b63'} : {}),
           font: '800 12px Inter, sans-serif',
           subFont: '10px Inter, sans-serif'
         });
@@ -198,11 +200,12 @@
           ctx.fill();
           ctx.strokeStyle = archeryLocked ? 'rgba(102,112,92,0.24)' : 'rgba(240,205,115,0.24)';
           ctx.stroke();
-          ctx.fillStyle = archeryLocked ? '#8e9785' : '#f0cd73';
+          const maxed = window.TowerDefenseContent.isUpgradeMaxed('village', button.key, level);
+          ctx.fillStyle = maxed ? '#ef6b63' : archeryLocked ? '#8e9785' : '#f0cd73';
           ctx.font = '900 11px Inter, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(archeryLocked ? 'Lock' : ('Lv ' + level), pill.x + pill.w / 2, pill.y + pill.h / 2 + 0.5);
+          ctx.fillText(maxed ? 'MAX' : archeryLocked ? 'Lock' : ('Lv ' + level), pill.x + pill.w / 2, pill.y + pill.h / 2 + 0.5);
         }
         if (state.v64.info.village === button.key && upgrade) {
           const text = (button.key === 'archers')

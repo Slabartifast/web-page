@@ -88,9 +88,9 @@
         if (def.key === 'logistics' && level) label += '  x' + level;
         ctx.fillText(label, rect.x + 14, rect.y + 22);
         ctx.font = '800 11px Inter, sans-serif';
-        ctx.fillStyle = unlocked ? '#9edcab' : '#9fd1ff';
+        ctx.fillStyle = maxed ? '#ef6b63' : unlocked ? '#9edcab' : '#9fd1ff';
         const costLine = def.kind === 'gather'
-          ? (maxed ? 'Max level' : cost + ' research, repeatable')
+          ? (maxed ? 'MAX' : cost + ' research, repeatable')
           : (def.key === 'logistics' ? def.cost + ' research, repeatable' : (unlocked ? 'Active' : def.cost + ' research'));
         ctx.fillText(costLine, rect.x + 14, rect.y + 40);
         ctx.font = '10.5px Inter, sans-serif';

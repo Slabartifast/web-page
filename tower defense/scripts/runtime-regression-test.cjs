@@ -18,6 +18,8 @@ async function main() {
       if (file === path.join(root, entry)) {
         body = body.toString().replace('      registerButtons();', `
           window.__TD_TEST = { spawnEnemy, get tickEnemy() { return updateEnemyBehavior; },
+            // Map selection is hidden from players; retain explicit theme coverage here.
+            initTheme: theme => { state.phase = 'mapselect'; state.selectedMapKey = theme; beginRunFromMapSelectPublicV79(); },
             draw: () => draw(), update: dt => update(dt), updateUI: () => updateUI(),
             rebuild: () => CORE_RUNTIME_V6.rebuildRuntimeMap(true),
             open: (...args) => CORE_RUNTIME_V6.isOpenPosition(...args),
@@ -59,7 +61,9 @@ async function main() {
     function run(theme) {
       core.selectedMapKey = theme;
       api.dev.runBasicSmokeCheck();
+      test.initTheme(theme);
       const s = api.getState();
+      if (s.selectedMapKey !== theme) throw Error('Requested runtime theme was not initialized: ' + theme);
       s.phase = 'wave'; s.player.alive = false; s.base.hp = s.base.maxHp = 1e9;
       s.activeWave = null; s.audio.enabled = false;
       return s;

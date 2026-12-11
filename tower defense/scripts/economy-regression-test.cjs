@@ -8,7 +8,7 @@ async function main(){
   server=http.createServer(async(req,res)=>{try{
     const file=path.resolve(served,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!file.startsWith(served+path.sep))return res.writeHead(403).end();
     let body=await fs.readFile(file);
-    if(file.endsWith('.html'))body=body.toString()
+    if(file.endsWith('.html'))body=(recording?body.toString():require('./frozen-gameplay-setup.cjs')(body.toString()))
       .replace('        function applyTownProductionCoreV79()',`window.__TD_DAWN={produce:()=>applyTownProduction(),finish:()=>finishWave()};\n        function applyTownProductionCoreV79()`)
       .replace('        window.__mountedVillageDefenseV33 = {',`window.__TD_TOWN={assign:(...a)=>adjustJobV33(...a),hire:(...a)=>hireSupportV33(...a),forecast:()=>forecastV33()};\n        window.__mountedVillageDefenseV33 = {`)
       .replace('        window.__mountedVillageDefenseV65 = {',`window.__TD_RESEARCH={defs:()=>researchDefsV65(),cost:d=>researchCostV65(d),progress:()=>researchProgressV65()};\n        window.__mountedVillageDefenseV65 = {`)
