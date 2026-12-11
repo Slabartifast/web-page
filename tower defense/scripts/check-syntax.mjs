@@ -4,6 +4,17 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Pages converts Markdown too. Fail before publication on invalid text encoding.
+const textFiles = ['tower_defense_demo_codex.html','README.md','AGENTS.md','STATUS.md','HANDOFF.md','.github/workflows/tower-defense-tests.yml'];
+for (const directory of ['scripts','styles']) {
+  for (const item of await fs.readdir(path.join(root,directory),{withFileTypes:true})) {
+    if (item.isFile() && /\.(?:js|mjs|cjs|json|css|ps1|md)$/.test(item.name)) textFiles.push(`${directory}/${item.name}`);
+  }
+}
+for (const file of textFiles) {
+  try { new TextDecoder('utf-8',{fatal:true}).decode(await fs.readFile(path.join(root,file))); }
+  catch (error) { throw new Error(`Invalid UTF-8 in published text: ${file}`,{cause:error}); }
+}
 const html = await fs.readFile(path.join(root, 'tower_defense_demo_codex.html'), 'utf8');
 let checked = 0;
 for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
