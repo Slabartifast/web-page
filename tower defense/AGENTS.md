@@ -9,6 +9,9 @@
 
 ## Game invariants
 
+- v99 is an explicitly approved balance exception: Warlord HP800/initial summon12s/later9s, wave5 delays x1.20, no boss crowd copies, atomic existing tower costs. Run `./scripts/check.ps1 -Suite balance` for these rules. Other definitions and wave queues are compared with frozen v98 data. Do not regenerate references to hide differences.
+- Historical combat130 runs with explicit v91 Warlord settings in the test browser only; shipping v99 Warlord is independently verified by the balance suite. Keep this distinction visible. Test active tower keys archer/ballista/sniper/bombard, not only retired basic/rapid keys.
+
 - Town and research each have one renderer (`createRenderer().draw`) and one shared cached model from `tower-defense-screen-layouts.js`. Drawing, info, clicks and scrolling must use that provider; do not rebuild geometry in feature layers or use stale `state.v33.ui` fields as the input authority. Old draw/layout chains have been removed.
 - Run `./scripts/check.ps1 -Suite render` for the retained v95 foreground/layout contract, one-paint assertions and desktop/mobile interactions for every research card. Retired underpainting is intentionally excluded. `screen-layout-regression-test.cjs` protects cache invalidation, clamping and replacement state. Original reference sources are test-only and must not be rewritten to hide regressions.
 - `node scripts/architecture-audit.cjs` inventories remaining historical layers/candidates. Uncalled/test-uncovered code is not automatically dead or safe to delete; screen consolidation does not imply the remaining game wrappers are retired.

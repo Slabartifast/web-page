@@ -119,8 +119,20 @@ async function main(){
     await fs.writeFile(fixture,JSON.stringify(actual,null,2)+'\n');console.log('Recorded unchanged v92 system scenarios:',Object.keys(actual).length);
   }else{
     const expected=JSON.parse(await fs.readFile(fixture,'utf8'));assert.deepEqual(Object.keys(actual),Object.keys(expected));
+    // v99 explicitly charges four tower types (also affecting three later
+    // maintenance snapshots after construction). Preserve every
+    // other field and scenario; the frozen v92 fixture itself remains untouched.
+    for(const [type,cost] of Object.entries(require('./balance-v98-fixture.json').buildCosts.tower)){
+      const value=expected[`unlocked-build-${type}`];
+      assert.equal(value.wood,10000);assert.equal(value.stone,10000);
+      value.wood-=cost.wood;value.stone-=cost.stone;
+    }
+    for(const action of ['repair','reinforce','demolish']){
+      const value=expected[`maintenance-action-archer-${action}`];
+      value.wood-=26;value.stone-=16;
+    }
     for(const [key,value] of Object.entries(expected))assert.deepEqual(actual[key],value,`v92 behavior changed: ${key}`);
-    console.log('PASS: unchanged v92 menus, construction, upgrades, resources, keyboard and progression:',Object.keys(actual).length,'scenarios.');
+    console.log('PASS: v92 systems with approved construction costs in seven outcomes:',Object.keys(actual).length,'scenarios.');
     assert.equal(await page.evaluate(()=>{
       const api=window.__mountedVillageDefenseV93,original=api.input.listenerCount;
       for(let i=0;i<3;i++)window.__mountedVillageDefense.resetGame();

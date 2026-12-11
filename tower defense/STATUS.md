@@ -1,5 +1,26 @@
 # Statusrapport – Tower Defense, 11. desember 2026
 
+## Tillegg: versjon 99 – første godkjente balansepatch
+
+### Tårnbetaling
+
+Alle fire tårntyper trekker nå den eksisterende tre-/steinprisen atomisk gjennom den delte ressurstjenesten. Betaling skjer etter godkjent plassering og før tårnet opprettes. Manglende ressurser eller ugyldig plassering gir verken trekk eller nytt tårn. Feilen var ikke bølgespesifikk: V80 forsøkte å bruke V6-lokale hjelpefunksjoner og falt tilbake til en gullgren, mens kostnaden var tre/stein. Menyen kunne kreve at ressursene fantes, uten at de deretter ble trukket. De eldre systemtestene brukte delvis utgåtte tårnnøkler, men fire aktive byggetilfeller fantes også: referansene deres inneholdt gratisbygging som bevart atferd. I v99 tillates bare det godkjente byggetrekket for de fire tårnene, også i tre etterfølgende vedlikeholdsresultater; øvrige felt er identiske og referansefilen er urørt.
+
+### Bossantall og bølge 5
+
+Mengdeøkningen kopierer nå bare vanlige fiender. Samme mengdemultiplikator og antall tillegg beholdes; i bølge 10 erstattes den feilaktig kopierte Siege King-oppføringen med en vanlig ulv fra kopieringsutvalget. Det er én Siege King i denne bølgen. De andre køene i bølge 1–20 er identiske med v98, bortsett fra de bestilte 20 % lengre spawnintervallene i bølge 5.
+
+Warlord grunn-HP er 800 (før 940), første innkalling kommer etter 12 sekunder, deretter brukes 9 sekunders grunnintervall (før 6,5). Eksisterende variasjon på senere intervaller, forsterkningspakke og grense på 15 pakker er bevart. Andre fiendetyper, skade, fart, priser, økonomi og vanskelighetsfaktorer er uendret. Ingen generell HP-økning er lagt til. Korrekt tårnbetaling gjør faktiske investeringer dyrere enn den feilaktige gratisbyggingen, så den samlede opplevde vanskelighetsendringen må spilltestes.
+
+### Kontroll og neste balansearbeid
+
+En ny suite kontrollerer 120 tårntransaksjoner: alle fire typer før bølge 1/4/5/10/15, eksakt beløp, mangel på hver valuta, tom beholdning, blokkert plass og utdaterte menyvalg. Ekte pekerklikk kontrollerer betaling gjennom meny/input. Alle 20 bølgekøer sammenlignes med målte, frosne v98-data og kun de godkjente forskjellene tillates. Andre definisjoner sammenlignes uendret. Warlord HP, første/senere innkalling og 15-pakkersgrensen kontrolleres på Easy/Normal/Hard. Bossdød må la bølgen fortsette mens forsterkninger lever, og bølgen skal fullføres når de er drept.
+
+De gamle v91-kampreferansene er ikke regenerert. Den historiske kampsuiten bruker uttrykkelig gammel Warlord-konfigurasjon for å kontrollere de øvrige 130 scenariene; den nye balanse-suiten bruker de publiserte v99-reglene uten slik tilpasning. Full sluttkontroll og GitHub/Pages-verifisering inngår i publisering.
+
+Regning gir et godt grunnlag for kø-HP, forsterkningslast, maksimal DPS og tilbakebetaling. Den tidligere strategimodellen forutsatte imidlertid klarerte bølger uten tap og nominell kapasitet; den målte ikke menneskelig seiersprosent. Neste justering bør bruke faktiske runder på Easy og Normal, særlig 4–6 og 9–11. Registrer base-/ridder-HP, ødelagte investeringer, bossens levetid og antall innkallinger. Vurder markedets lange tilbakebetaling og ridderens senere nivåtak etter at disse målingene finnes. Ikke innfør markedsgull-buff eller mer fiende-HP samtidig med denne avgrensede patchen.
+
+
 ## Tillegg: versjon 98 – aktiv bølgeproduksjon i økonomimodulen og tydeligere UI
 
 V11-kroppen er flyttet fra HTML til `TowerDefenseEconomy.createWaveProduction().produce`. Den lokale V6-bindingen som `finishWaveV9` bruker, er beholdt som en tynn adapter. Tilstand og avhengigheter hentes eksplisitt; hver kjøring bruker gjeldende spilltilstand. V79 har fortsatt sin egen fabrikk og inngang. Ingen produksjonsregler, priser, avrundinger eller rekkefølge er slått sammen eller endret. En ny 64-scenariers sammenligning mot den frosne V11-kroppen fra publisert v97 beskytter matgrenser, befolkningsvekst, reparasjonsrekkefølge, rapport/logg og utskiftet spilltilstand.

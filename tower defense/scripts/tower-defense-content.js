@@ -517,7 +517,7 @@
     warlord: {
       key: "warlord",
       label: "Warlord",
-      hp: 940,
+      hp: 800,
       speed: 48,
       radius: 27,
       damage: 30,
@@ -526,7 +526,8 @@
       fill: "#e1ad43",
       outline: "#6b4a0d",
       behavior: "summoner",
-      summonCooldown: 6.5,
+      summonCooldown: 9,
+      initialSummonCooldown: 12,
       summonPack: [{ type: "raider", count: 2 }, { type: "wolf", count: 1 }],
       boss: true,
       mass: 3.8,

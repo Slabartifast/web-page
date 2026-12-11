@@ -382,7 +382,7 @@
     </div>
   <div id="v44Joystick"><div id="v44JoystickKnob"></div></div><div id="v44MobileHint" style="opacity: 0;">Touch-drag anywhere on the field to move. Tap to click/select. Use in-game buttons for waves, town placement, upgrades, and menus.</div></div>
 
-  <script src="scripts/tower-defense-content.js?v=98"></script>
+  <script src="scripts/tower-defense-content.js?v=99"></script>
   <script src="scripts/tower-defense-phases.js"></script>
   <script src="scripts/navigation-geometry.js?v=91"></script>
   <script src="scripts/tower-defense-targeting.js?v=93"></script>
@@ -1983,7 +1983,7 @@ function attemptTowerUpgrade(towerId, key) {
           mass: type.mass || 1,
           hitFlash: 0,
           waveNumber,
-          summonCooldown: type.summonCooldown || 0,
+          summonCooldown: type.initialSummonCooldown ?? type.summonCooldown ?? 0,
           phaseTimer: 0,
           boss: !!type.boss,
           telegraph: 0
@@ -4998,7 +4998,7 @@ function attemptBarrierAction(barrierId, action){ return BUILD_MENU_RUNTIME.atte
             mass: type.mass || 1,
             hitFlash: 0,
             waveNumber,
-            summonCooldown: type.summonCooldown || 0,
+            summonCooldown: type.initialSummonCooldown ?? type.summonCooldown ?? 0,
             phaseTimer: 0,
             boss: !!type.boss,
             telegraph: 0
@@ -10961,13 +10961,17 @@ drawEnemy = function drawEnemyV7(enemy) {
             const waveNumber = index + 1;
             if (waveNumber >= 4) {
               const baseEntries = blueprint.entries.slice();
+              const crowdEntries = baseEntries.filter(entry => !ENEMY_TYPES[entry.type]?.boss);
               const multiplier = Math.min(1.85, 1 + (waveNumber - 3) * 0.095);
               const extraCount = Math.ceil(baseEntries.length * (multiplier - 1));
-              for (let i = 0; i < extraCount; i += 1) {
-                const src = baseEntries[i % Math.max(1, baseEntries.length)];
+              for (let i = 0; crowdEntries.length && i < extraCount; i += 1) {
+                const src = crowdEntries[i % crowdEntries.length];
                 blueprint.entries.push({ ...src, delay: Math.max(0.12, (src.delay || 0.4) * Math.max(0.72, 1 - waveNumber * 0.014)) });
               }
               blueprint.entries = blueprint.entries.map((entry) => ({ ...entry, delay: Math.max(0.12, (entry.delay || 0.4) * Math.max(0.76, 1 - (waveNumber - 3) * 0.016)) }));
+              if (waveNumber === 5) {
+                blueprint.entries = blueprint.entries.map(entry => ({...entry, delay: entry.delay * 1.20}));
+              }
             }
             blueprint._v33CrowdApplied = true;
           });
@@ -20953,8 +20957,8 @@ drawEnemy = function drawEnemyV7(enemy) {
           const costs = getTowerBuildCostsV80(typeKey);
           const placement = towerPlacementV67(x, y, typeKey);
           if (!costs || !placement) return;
-          if (typeof canAfford === 'function' ? !canAfford(costs) : (state.gold < (costs.gold || 0))) {
-            const label = typeof costText === 'function' ? costText(costs) : `${costs.gold || 0} gold`;
+          if (!RESOURCE_RUNTIME.canAfford(costs)) {
+            const label = RESOURCE_RUNTIME.missing(costs).map(item => `${item.amount} ${item.key}`).join(', ');
             logMessage(`Need ${label} to place that tower.`, 'bad');
             return;
           }
@@ -20962,8 +20966,7 @@ drawEnemy = function drawEnemyV7(enemy) {
             logMessage('That footprint is blocked. Choose open ground outside the village and away from walls or other works.', 'bad');
             return;
           }
-          if (typeof spendResources === 'function') spendResources(costs);
-          else if (Number.isFinite(costs.gold)) RESOURCE_RUNTIME.change({gold: -(costs.gold)});
+          if (!RESOURCE_RUNTIME.spend(costs)) return;
           recordPurchase();
           state.towers.push({
             id: ++towerIdCounter,
@@ -23343,7 +23346,8 @@ drawEnemy = function drawEnemyV7(enemy) {
           '__mountedVillageDefenseV95',
           '__mountedVillageDefenseV96',
           '__mountedVillageDefenseV97',
-          '__mountedVillageDefenseV98'
+          '__mountedVillageDefenseV98',
+          '__mountedVillageDefenseV99'
         ];
         const modules = {};
         keys.forEach((key) => {
@@ -23444,6 +23448,7 @@ drawEnemy = function drawEnemyV7(enemy) {
       window.__mountedVillageDefenseV96={applied:true,version:'96.0-single-screen-owners',layouts:SCREEN_LAYOUTS};
       window.__mountedVillageDefenseV97={applied:true,version:'97.0-production-pruning'};
       window.__mountedVillageDefenseV98={applied:true,version:'98.0-wave-economy-and-upgrade-clarity'};
+      window.__mountedVillageDefenseV99={applied:true,version:'99.0-first-balance-patch'};
       registerButtons();
       window.__mountedVillageDefense = {
         getState: () => state,

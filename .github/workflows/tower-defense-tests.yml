@@ -33,6 +33,10 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/td-browser" --no-save playwright@1.62.1
           "$RUNNER_TEMP/td-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify approved balance patch and atomic tower construction
+        env:
+          TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
+        run: node "tower defense/scripts/balance-regression-test.cjs"
       - name: Exercise the actual game runtime
         env:
           TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright

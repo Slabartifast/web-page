@@ -4,6 +4,16 @@ Open `tower_defense_demo_codex.html` locally, or serve this folder with any stat
 
 Published game: https://slabartifast.github.io/web-page/tower%20defense/tower_defense_demo_codex.html
 
+## v99 first balance patch
+
+- Tower construction now atomically pays its existing wood/stone cost on every wave. Invalid placement, short balances and stale menus cannot charge or create a tower.
+- Crowd additions copy ordinary enemies only; wave 10 has one Siege King while retaining its crowd count.
+- Warlord: base HP 800, first summon after 12s, subsequent base interval 9s. Existing interval variation, pack and 15-cycle limit remain.
+- Wave 5 spawn intervals are 20% longer after existing crowd tuning. Other prices, growth rates and difficulty modifiers are unchanged.
+- `./scripts/check.ps1 -Suite balance` checks 120 transactions, real input, all 20 wave queues and actual Warlord timing/cap/HP on three difficulties, plus completion after all reinforcements die. `balance-v98-fixture.json` is a frozen measured reference. Never regenerate it to hide changes.
+- The systems127 comparison explicitly adjusts only construction-cost expectations in seven snapshots: four builds and three subsequent archer maintenance outcomes; the original v92 fixture stays untouched.
+- The v91 combat suite explicitly restores historical Warlord content only in its isolated test browser to protect unrelated legacy combat behavior. The balance suite independently tests shipping v99 content. Other fixtures remain unchanged.
+
 ## Code layout
 
 - `scripts/tower-defense-town-screen.js`, `scripts/tower-defense-research-screen.js`: one renderer per screen; retained details/locks are private drawing sections.

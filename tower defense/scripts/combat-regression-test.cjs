@@ -45,6 +45,12 @@ async function main() {
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/tower_defense_demo_codex.html`);
   await page.waitForFunction(()=>window.__TD_COMBAT_TEST);
+  // User-approved v99 Warlord tuning has its own shipping-rules tests.
+  // Retain v91 Warlord settings here to detect changes to all other combat rules.
+  if(!process.env.TD_BASELINE_HTML)await page.evaluate(()=>{
+    const type=window.__TD_COMBAT_TEST.types.warlord;
+    Object.assign(type,{hp:940,summonCooldown:6.5});delete type.initialSummonCooldown;
+  });
   const actual=await page.evaluate(()=>{
     const api=window.__mountedVillageDefense,t=window.__TD_COMBAT_TEST,result={};
     function reset(seed=17){
@@ -155,7 +161,7 @@ async function main() {
       try{assert.deepEqual(comparable[key],expected[key]);}catch(error){differences.push(key);if(differences.length<=3)console.error(key,error.message.slice(0,5000));}
     }
     assert.deepEqual(differences,[],'Combat behavior changed from v91');
-    console.log(`PASS: ${Object.keys(actual).length} combat scenarios match the pre-refactor game exactly.`);
+    console.log(`PASS: ${Object.keys(actual).length} legacy combat scenarios match v91 settings; shipping v99 Warlord rules verified separately.`);
   }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;}).finally(async()=>{await browser?.close();await new Promise(resolve=>server?server.close(resolve):resolve());});
