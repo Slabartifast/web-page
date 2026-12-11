@@ -5,7 +5,15 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Pages converts Markdown too. Fail before publication on invalid text encoding.
-const textFiles = ['tower_defense_demo_codex.html','README.md','AGENTS.md','STATUS.md','HANDOFF.md','.github/workflows/tower-defense-tests.yml'];
+const textFiles = ['tower_defense_demo_codex.html','README.md','AGENTS.md','STATUS.md','HANDOFF.md'];
+// The source owns its workflow; the larger publication repo keeps it one level up.
+let workflow = path.join(root,'.github/workflows/tower-defense-tests.yml');
+try { await fs.access(workflow); }
+catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+  workflow = path.join(root,'../.github/workflows/tower-defense-tests.yml');
+}
+textFiles.push(path.relative(root,workflow));
 for (const directory of ['scripts','styles']) {
   for (const item of await fs.readdir(path.join(root,directory),{withFileTypes:true})) {
     if (item.isFile() && /\.(?:js|mjs|cjs|json|css|ps1|md)$/.test(item.name)) textFiles.push(`${directory}/${item.name}`);
