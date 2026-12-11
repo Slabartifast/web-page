@@ -53,7 +53,7 @@ test('JSON writes preserve formats and safely reject circular values or quota fa
   assert.equal(denied.storage.writeJSON('json', {}), false);
   assert.throws(() => denied.storage.setItem('json', '{}'), /quota/);
 });
-test('existing progression payload and opaque achievement/score blobs round trip unchanged', () => {
+test('legacy payload keeps records and opaque blobs without restoring run research', () => {
   const raw = memoryStorage({[KEYS.bestScores]: '{"normal":42}', [KEYS.survivalScores]: '[{"name":"OLD","wave":4}]',
     [KEYS.achievements]: '{"version":1,"unlocked":{"first":5}}'}), h = harness(raw);
   h.state.activeWave = {waveNumber: 5}; h.state.highestWaveReached = 4; h.state.score = {best: 32.6, final: 20};
@@ -65,8 +65,8 @@ test('existing progression payload and opaque achievement/score blobs round trip
     survivalHighScores: '[{"name":"OLD","wave":4}]', achievements: '{"version":1,"unlocked":{"first":5}}'});
   h.state = {research: {new: true}, v65: {researchLevels: {new: 1}}, v88: {records: {normal: {bestWave: 9}}}};
   assert.equal(h.progression.apply(undefined, 'Loaded from menu'), true);
-  assert.deepEqual(h.state.research, {new: true, old: true});
-  assert.deepEqual(h.state.v65.researchLevels, {new: 1, old: 2});
+  assert.deepEqual(h.state.research, {new: true});
+  assert.deepEqual(h.state.v65.researchLevels, {new: 1});
   assert.deepEqual(h.state.v88.records, saved.difficultyRecords);
   assert.equal(h.state.v88.progressStatus, 'Loaded from menu');
   assert.equal(h.dirty, 2);
@@ -103,7 +103,7 @@ test('failed persistence keeps gameplay usable and reports the existing save fai
   assert.equal(h.state.v88.records.hard.bestWave, 3);
   assert.equal(h.dirty, 1);
   assert.equal(h.progression.apply({research: {new: true}, highScores: 'raw'}), true);
-  assert.equal(h.state.research.new, true);
+  assert.equal(h.state.research.new, undefined);
   assert.equal(h.state.v88.progressStatus, 'Browser progression loaded.');
 });
 test('legacy blob restoration retains sequential failure behavior and does not submit scores', () => {

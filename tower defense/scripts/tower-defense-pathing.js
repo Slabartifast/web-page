@@ -77,14 +77,21 @@
       if (!p) return null;
       const key = [p.mapVersion, radius, friendly, terrainOnly].join(':');
       if (graphCache.has(key)) return graphCache.get(key);
-      const opts = { friendly, mode: 'unit', ignoreBuildables: terrainOnly }, blocked = new Uint8Array(cols * rows);
-      for (let id = 0; id < blocked.length; id += 1) {
-        const point = center(id);
-        blocked[id] = !isOpenPosition(point.x, point.y, radius, opts);
-      }
+      // Tile answers have the same lifetime as this graph's occupancy/edges.
+      // Reuse them across thousands of exact segment checks during a search.
+      const opts = { friendly, mode: 'unit', ignoreBuildables: terrainOnly, routeCellCache: new Map() }, blocked = new Uint8Array(cols * rows);
+      // Resolve occupancy only when a search visits a cell. Direct routes need no grid.
+      blocked.fill(2);
       const graph = { key, blocked, radius, opts, edges: new Map(), fields: new Map() };
       graphCache.set(key, graph);
       return graph;
+    }
+    function blockedAt(graph, id) {
+      if (graph.blocked[id] === 2) {
+        const point = center(id);
+        graph.blocked[id] = !isOpenPosition(point.x, point.y, graph.radius, graph.opts);
+      }
+      return graph.blocked[id];
     }
     function neighbors(graph, id) {
       if (graph.edges.has(id)) return graph.edges.get(id);
@@ -93,8 +100,8 @@
         const c = col + dx, r = row + dy;
         if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
         const next = r * cols + c;
-        if (graph.blocked[next]) continue;
-        if (dx && dy && (graph.blocked[row * cols + c] || graph.blocked[r * cols + col])) continue;
+        if (blockedAt(graph, next)) continue;
+        if (dx && dy && (blockedAt(graph, row * cols + c) || blockedAt(graph, r * cols + col))) continue;
         if (segmentOpen(a, center(next), graph.radius, graph.opts)) result.push({ id: next, cost: dx && dy ? Math.SQRT2 : 1 });
       }
       graph.edges.set(id, result);
@@ -107,7 +114,7 @@
         const c = col + dx, r = row + dy;
         if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
         const id = r * cols + c, point = center(id), d = dist(unit, point);
-        if (!graph.blocked[id] && (!best || d < best.distance) && segmentOpen(unit, point, graph.radius, graph.opts)) best = { id, distance: d };
+        if (!blockedAt(graph, id) && (!best || d < best.distance) && segmentOpen(unit, point, graph.radius, graph.opts)) best = { id, distance: d };
       }
       return best;
     }
@@ -129,7 +136,7 @@
       const r0 = Math.max(0, Math.floor((target.y - range) / step)), r1 = Math.min(rows - 1, Math.ceil((target.y + range) / step));
       for (let r = r0; r <= r1; r += 1) for (let c = c0; c <= c1; c += 1) {
         const id = r * cols + c;
-        if (graph.blocked[id]) continue;
+        if (blockedAt(graph, id)) continue;
         const point = center(id);
         if (targetDistance(point, target) > reach + step * 1.5) continue;
         const end = endpointFrom(point, target, reach);

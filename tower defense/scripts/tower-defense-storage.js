@@ -89,11 +89,8 @@
         markDirty();
         return false;
       }
-      if (!state.research) state.research = {};
-      Object.assign(state.research, progress.research || {});
-      if (!state.v65) state.v65 = {};
-      if (!state.v65.researchLevels) state.v65.researchLevels = {};
-      Object.assign(state.v65.researchLevels, progress.researchLevels || {});
+      // Historical payloads retain their format, but research belongs to this run.
+      // Loading records must neither grant old unlocks nor overwrite live purchases.
       state.v88.records = {...(progress.difficultyRecords || {})};
       try {
         if (progress.highScores) storage.setItem(keys.bestScores, progress.highScores);

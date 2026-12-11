@@ -1,5 +1,5 @@
 (function attachView(global) {
-  function createViewControls({canvas,getState,width,height,worldWidth,worldHeight,syncPointer,onChange,storage,listen,openRunLog}) {
+  function createViewControls({canvas,getState,width,height,worldWidth,worldHeight,syncPointer,onChange,storage,listen,openRunLog,getReportRect}) {
     const STORAGE_KEY = global.TowerDefenseStorage.KEYS.zoom;
     let zoom=1;
     const saved=Number(storage.readRaw(STORAGE_KEY));if(saved>=0.5&&saved<=1.6)zoom=saved;
@@ -37,6 +37,15 @@
       reset.textContent=Math.round(zoom*100)+'%';minus.disabled=zoom<=0.5;plus.disabled=zoom>=1.6;
       if(!visible)return;
       const r=canvas.getBoundingClientRect(),p=host.getBoundingClientRect();
+      if(ended){
+        const box=getReportRect(s.phase);
+        toolbar.style.left=(r.left-p.left+box.x/width*r.width)+'px';
+        toolbar.style.top=(r.top-p.top+box.y/height*r.height)+'px';
+        toolbar.style.width=(box.w/width*r.width)+'px';
+        toolbar.style.minHeight='30px';
+        return;
+      }
+      toolbar.style.minHeight='32px';
       const panelWidth=Math.max(128,312/width*r.width);
       toolbar.style.left=Math.min(r.left-p.left+(width-348)/width*r.width,r.right-p.left-panelWidth-6)+'px';
       toolbar.style.top=(r.top-p.top+424/height*r.height)+'px';

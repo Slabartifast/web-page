@@ -26,6 +26,7 @@ jobs:
         run: |
           node "tower defense/scripts/resources-regression-test.cjs"
           node "tower defense/scripts/run-log-regression-test.cjs"
+          node "tower defense/scripts/runtime-cost-regression-test.cjs"
           node "tower defense/scripts/wave-production-regression-test.cjs"
           node "tower defense/scripts/storage-regression-test.cjs"
           node "tower defense/scripts/input-regression-test.cjs"
@@ -38,6 +39,10 @@ jobs:
         env:
           TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
         run: node "tower defense/scripts/run-insights-regression-test.cjs"
+      - name: Verify fresh runs, support attacks, steering, preview and night HUD
+        env:
+          TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
+        run: node "tower defense/scripts/reliability-regression-test.cjs"
       - name: Verify approved balance patch and atomic tower construction
         env:
           TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright

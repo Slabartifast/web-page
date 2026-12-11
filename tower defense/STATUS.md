@@ -1,3 +1,17 @@
+# v101 — pålitelighet og ytelse, 11. desember 2026
+
+Nye spill nullstiller forskning, oppgraderinger, ressurser, enheter og skadestatistikk. Gamle lagringsformater leses fortsatt, men bare rekorder/prestasjoner/innstillinger beholdes mellom spill. Dette erstatter tidligere omtale av varig forskningsprogresjon nedenfor. Det forklarer også hvorfor tidligere balanseinntrykk kunne variere mellom tilsynelatende nye spill.
+
+Følgebueskyttere og byvakter bruker nå én aktiv kontroller i `tower-defense-support.js`, koblet til riktig V6-binding og den felles ruteplanleggeren. Den separate V75-vaktoppdateringen som nullstilte fart og rute hver bilderamme er tatt ut av kjøringen. Eksisterende målprioriteringer, skadestatistikk, kjøpspriser og leirangrep beholdes. Regresjoner krever både omvei rundt hus og faktisk skade, også gjennom hovedløkken.
+
+Ytelse: rutegrafen undersøker felter ved behov, identiske kollisjonsspørsmål gjenbrukes innen grafens levetid, og unødvendig avstandsfelt til byen beregnes ikke for hver vanlig fiende. Den fysiske kollisjonen leser fortsatt fersk tilstand. Samme lokale Chrome-fixture, 240 bilderammer med 70 fiender, 19 hus og 8 tårn: v100 gjennomsnitt15,8ms/største stopp1420ms; v101 11,1ms/328ms. Dette er én maskins syntetiske CPU-måling, ikke et FPS-løfte. Et kaldt tungt rutesøk kan fortsatt gi synlig stopp. Neste tiltak er en felles tidsramme for ruteberegning og videre måling av faktisk spilling ved bølge10–20.
+
+Ridderen snur og bremser raskt, med samme toppfart og priser. Bølgevisningen har én tegner og felles knappgeometri, kortene holder seg innenfor panelet, og Run log ligger øverst til høyre i bølgerapporten. Tårnlys er lagt inn i den aktive nattmasken, mens kamploggen tegnes én gang etter mørket. Menyknappen er flyttet til venstre, og ressursavstanden følger målt tekstbredde.
+
+Full sluttkontroll er bestått:19 testprogrammer, inkludert frosne kamp-/økonomi-/systemreferanser, reell navigasjon, zoom og serverinnsending. Målrettet kontroll dekker nullstilling og ekte omlasting, soldatangrep/ruting, styring ved30/60/120fps,20 bølgeoppsett, rapportknapp, lyspiksler ved zoom0,5/1/1,6 og store ressursbeløp. Ingen HP-/pris-/inntektspatch er lagt inn. Test nye balanserunder med fersk forskning og de nå fungerende soldatene før fiendene gjøres sterkere.
+
+---
+
 # Statusrapport â€“ Tower Defense, 11. desember 2026
 
 ## Tillegg: versjon 100 â€“ mÃ¥lt kamp, forskning, fart og ytelse

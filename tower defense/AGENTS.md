@@ -9,7 +9,11 @@
 
 ## Game invariants
 
-- v100 approved exceptions: Logistics prices5/10/15/20/25 and cap5 per run; actual horse training movement must reach declared speed (old V10 acceleration floor/input drag removed). Research pointer guard1100ms. Preserve other rates/prices and stored research progression. Run `-Suite insights` plus run-log standalone after related changes.
+- v101: fresh runs must reset all gameplay progression and telemetry; Save/Load restores records only. Keep historical payload formats compatible. Run `-Suite reliability` plus the runtime-cost, storage and pathing suites after related changes. Support AI belongs to the V6-local binding exposed through the bridge; the independent V75 updater is retired. Keep guard priorities/stats and archer/camp behavior, use the shared planner. Do not reintroduce per-frame route/velocity resets.
+- Route cell memoization is scoped to each radius/friendly/terrain graph and its map version. Keep movement collision fresh. Invalidate on construction/destruction/map replacement; test actual arrival and attack. Night lights belong in the active V33 mask; battle log paints once after darkness. WaveScreen owns preview drawing and Back geometry.
+
+
+- v100 approved exceptions: Logistics prices5/10/15/20/25 and cap5 per run; actual horse training movement must reach declared speed (old V10 acceleration floor/input drag removed). Research pointer guard1100ms. Preserve other rates/prices. v101 intentionally stops restoring gameplay research between runs; preserve only records, achievements and settings. Run `-Suite insights` plus run-log standalone after related changes.
 - Telemetry must not affect combat/score/RNG. Count effective HP damage before subtraction, never overkill; finalize spawn HP after variance. Keep full purchases/losses/bosses separate from bounded general events. No automatic upload/persistence. Preserve individual projectile source IDs and stable collision target order, including death-spawn children during the same projectile update.
 - Collision broad phase is optional pruning only; retain exact hit tests and small/dense fallback. Cosmetic budgets preserve RNG calls. Physics time step unchanged. Frozen v93 economy adapts only two Logistics expected outcomes; v95 view adapter applies only requested presentation changes. Do not rewrite frozen files.
 

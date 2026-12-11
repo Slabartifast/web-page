@@ -382,23 +382,26 @@
     </div>
   <div id="v44Joystick"><div id="v44JoystickKnob"></div></div><div id="v44MobileHint" style="opacity: 0;">Touch-drag anywhere on the field to move. Tap to click/select. Use in-game buttons for waves, town placement, upgrades, and menus.</div></div>
 
-  <script src="scripts/tower-defense-run-log.js?v=100"></script>
-  <script src="scripts/tower-defense-content.js?v=100"></script>
+  <script src="scripts/tower-defense-run-log.js?v=101"></script>
+  <script src="scripts/tower-defense-content.js?v=101"></script>
   <script src="scripts/tower-defense-phases.js"></script>
   <script src="scripts/navigation-geometry.js?v=91"></script>
   <script src="scripts/tower-defense-targeting.js?v=93"></script>
   <script src="scripts/tower-defense-placement.js?v=93"></script>
-  <script src="scripts/tower-defense-view.js?v=100"></script>
-  <script src="scripts/tower-defense-combat.js?v=100"></script>
-  <script src="scripts/tower-defense-enemy-combat.js?v=100"></script>
+  <script src="scripts/tower-defense-view.js?v=101"></script>
+  <script src="scripts/tower-defense-support.js?v=101"></script>
+  <script src="scripts/tower-defense-motion.js?v=101"></script>
+  <script src="scripts/tower-defense-wave-screen.js?v=101"></script>
+  <script src="scripts/tower-defense-combat.js?v=101"></script>
+  <script src="scripts/tower-defense-enemy-combat.js?v=101"></script>
   <script src="scripts/tower-defense-pathing.js?v=91"></script>
   <script src="scripts/tower-defense-build-menu.js?v=93"></script>
-  <script src="scripts/tower-defense-resources.js?v=100"></script>
+  <script src="scripts/tower-defense-resources.js?v=101"></script>
   <script src="scripts/tower-defense-economy.js?v=98"></script>
-  <script src="scripts/tower-defense-research.js?v=100"></script>
+  <script src="scripts/tower-defense-research.js?v=101"></script>
   <script src="scripts/tower-defense-screen-layouts.js?v=96"></script>
-  <script src="scripts/tower-defense-town-screen.js?v=100"></script>
-  <script src="scripts/tower-defense-research-screen.js?v=100"></script>
+  <script src="scripts/tower-defense-town-screen.js?v=101"></script>
+  <script src="scripts/tower-defense-research-screen.js?v=101"></script>
   <script src="scripts/tower-defense-storage.js?v=93"></script>
   <script src="scripts/tower-defense-input.js?v=96"></script>
   <script src="scripts/tower-defense-state.js"></script>
@@ -722,9 +725,11 @@
       }
 
       let viewControls = null;
+      let WAVE_VIEW = null;
+      const SUPPORT_AI_DEPS = {};
       var RUN_LOG = null;
       let state = createInitialState();
-      RUN_LOG=window.TowerDefenseRunLog.createLog({getState:()=>state,version:'100'});
+      RUN_LOG=window.TowerDefenseRunLog.createLog({getState:()=>state,version:'101'});
       const SCREEN_DEFS={jobKeys:()=>[],research:()=>[]};
       const SCREEN_LAYOUTS=window.TowerDefenseScreenLayouts.createLayouts({getState:()=>state,width:WIDTH,height:HEIGHT,
         getTownJobKeys:()=>SCREEN_DEFS.jobKeys(),getVillageUpgrades:()=>VILLAGE_UPGRADES,getResearchDefinitions:()=>SCREEN_DEFS.research()});
@@ -3436,61 +3441,7 @@ function attemptTowerUpgrade(towerId, key) {
       }
 
       function drawWaveBriefingOverlay() {
-        if (state.phase !== "briefing") return;
-        const waveIndex = state.briefingWave ?? state.nextWave;
-        const blueprint = waves[waveIndex];
-        if (!blueprint) return;
-        const entries = getWaveBriefingData(waveIndex);
-        ctx.save();
-        ctx.fillStyle = "rgba(8, 11, 7, 0.82)";
-        ctx.fillRect(0, 0, WIDTH, HEIGHT);
-        const panelW = Math.min(860, WIDTH - 120);
-        const panelH = Math.min(520, HEIGHT - 120);
-        const panelX = WIDTH / 2 - panelW / 2;
-        const panelY = HEIGHT / 2 - panelH / 2;
-        ctx.fillStyle = "rgba(20, 28, 16, 0.96)";
-        ctx.fillRect(panelX, panelY, panelW, panelH);
-        ctx.strokeStyle = "rgba(240, 205, 115, 0.28)";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(panelX + 1, panelY + 1, panelW - 2, panelH - 2);
-
-        ctx.fillStyle = "#edf2dd";
-        ctx.textAlign = "center";
-        ctx.font = "700 34px Inter, sans-serif";
-        ctx.fillText(`Wave ${waveIndex + 1}`, WIDTH / 2, panelY + 52);
-        ctx.font = "15px Inter, sans-serif";
-        ctx.fillStyle = "#b8c3a3";
-        ctx.fillText("Press Space or click to ride out.", WIDTH / 2, panelY + 82);
-
-        const cols = entries.length <= 3 ? entries.length : 3;
-        const cardW = Math.min(220, (panelW - 80) / cols);
-        const cardH = 140;
-        const gap = 18;
-        entries.forEach((entry, index) => {
-          const row = Math.floor(index / cols);
-          const col = index % cols;
-          const x = panelX + 30 + col * (cardW + gap);
-          const y = panelY + 120 + row * (cardH + gap);
-          ctx.fillStyle = "rgba(17, 22, 13, 0.96)";
-          ctx.fillRect(x, y, cardW, cardH);
-          ctx.strokeStyle = entry.boss ? "rgba(240, 205, 115, 0.55)" : "rgba(131, 153, 110, 0.24)";
-          ctx.strokeRect(x + 0.5, y + 0.5, cardW - 1, cardH - 1);
-          drawEnemyIcon(entry.typeKey, x + 38, y + 40, 1.1);
-          ctx.fillStyle = "#edf2dd";
-          ctx.textAlign = "left";
-          ctx.font = "700 16px Inter, sans-serif";
-          ctx.fillText(entry.label, x + 76, y + 30);
-          ctx.font = "13px Inter, sans-serif";
-          ctx.fillStyle = "#b1bc9c";
-          ctx.fillText(`Count: ${entry.count}`, x + 76, y + 52);
-          ctx.fillText(`HP: ${entry.hp}`, x + 76, y + 72);
-          ctx.fillText(`Attack: ${entry.damage}`, x + 76, y + 92);
-          if (entry.boss) {
-            ctx.fillStyle = "#f0cd73";
-            ctx.fillText("Boss wave", x + 76, y + 112);
-          }
-        });
-        ctx.restore();
+        // The final WaveScreen renderer owns preview painting after the HUD.
       }
 
       function drawRadialMenu() {
@@ -6858,20 +6809,7 @@ drawEnemy = function drawEnemyV7(enemy) {
           if (keys.has('s') || keys.has('arrowdown')) moveY += 1;
           if (keys.has('a') || keys.has('arrowleft')) moveX -= 1;
           if (keys.has('d') || keys.has('arrowright')) moveX += 1;
-          if (moveX !== 0 || moveY !== 0) {
-            const dir = normalize(moveX, moveY);
-            player.vx += dir.x * player.accel * dt;
-            player.vy += dir.y * player.accel * dt;
-          }
-          const speed = Math.hypot(player.vx, player.vy);
-          if (speed > player.maxSpeed) {
-            const scale = player.maxSpeed / speed;
-            player.vx *= scale;
-            player.vy *= scale;
-          }
-          const dragFactor = (moveX || moveY) ? 1 : Math.exp(-player.drag * dt);
-          player.vx *= dragFactor;
-          player.vy *= dragFactor;
+          window.TowerDefenseMotion.steer(player, moveX, moveY, dt);
           moveEntityWithTileSlide(player, player.vx * dt, player.vy * dt, { friendly: true, padding: 0 });
           player.x = clamp(player.x, player.radius, WORLD_WIDTH - player.radius);
           player.y = clamp(player.y, player.radius, WORLD_HEIGHT - player.radius);
@@ -7856,7 +7794,7 @@ drawEnemy = function drawEnemyV7(enemy) {
             ctx.fillText(String(cell.value), x, y + 22);
           });
           ctx.restore();
-          drawBattleLogOverlayV10();
+          // Battle log is painted once after the night mask by the HUD owner.
           drawBottomPhaseStripV10();
         };
 
@@ -8277,6 +8215,13 @@ drawEnemy = function drawEnemyV7(enemy) {
           get BUILDABLES() { return BUILDABLES; },
           get barrierStats() { return BARRIER_STATS; },
           get supportTypes() { return SUPPORT_TYPES; },
+          get updateSupportUnits() { return updateSupportUnits; },
+          set updateSupportUnits(fn) { updateSupportUnits = fn; },
+          get supportGoal() { return getSupportDesiredPosition; },
+          get supportTarget() { return getSupportCombatTarget; },
+          get campTarget() { return getNearestCampTarget; },
+          damageCamp(...args) { return damageCamp(...args); },
+          drawBattleLog() { drawBattleLogOverlayV10(); },
           get jobLabels() { return JOB_LABELS; },
           get jobNotes() { return JOB_NOTES; },
           get mapThemeConfig() { return MAP_THEME_CONFIG_V22; },
@@ -10446,7 +10391,7 @@ drawEnemy = function drawEnemyV7(enemy) {
             buttons.push({ key: 'town', label: 'Town', rect: { x: WIDTH - 250, y: HEIGHT - 48, w: 112, h: V33.actionH } });
             buttons.push({ key: 'preview', label: 'Preview wave', rect: { x: WIDTH - 130, y: HEIGHT - 48, w: 116, h: V33.actionH } });
           } else if (state.phase === 'briefing') {
-            buttons.push({ key: 'begin', label: 'Begin wave', rect: { x: WIDTH - 144, y: HEIGHT - 48, w: 130, h: V33.actionH } });
+            // WaveScreen owns these buttons and their shared layout.
           } else if (state.phase === 'summary') {
             buttons.push({ key: 'summary', label: 'Continue', rect: { x: WIDTH - 134, y: HEIGHT - 48, w: 120, h: V33.actionH } });
           } else if (state.phase === 'defeat' || state.phase === 'victory') {
@@ -10735,6 +10680,12 @@ drawEnemy = function drawEnemyV7(enemy) {
             if (!torch || torch.hp <= 0) return;
             addLight(torch.x, torch.y, Math.max(305, torch.lightRadius || V33.torchLightRadius), 28, 1.0, 0.34, index * 2.3 + torch.x * 0.01);
           });
+          if (state.research && state.research.towerLanterns) {
+            (state.towers || []).forEach((tower, index) => {
+              if (!tower || tower.hp <= 0) return;
+              addLight(tower.x, tower.y, 218 + (tower.type === 'sniper' ? 34 : tower.type === 'ballista' ? 16 : 0), 22, .86, .16, 8.4 + index * 1.3);
+            });
+          }
           if (state.research && state.research.torchlight && state.player.alive) {
             addLight(state.player.x, state.player.y, Math.max(210, V33.knightLightRadius), 24, 0.92, 0.12, 6.1);
           }
@@ -11363,6 +11314,7 @@ drawEnemy = function drawEnemyV7(enemy) {
             drawAllTorchesV33();
             drawNightLightingV33();
             drawTownTorchGlowV34();
+            CORE_RUNTIME_V6.drawBattleLog();
             drawTopBannerV33();
             drawMinimapV33();
             drawOffscreenIndicatorsV33();
@@ -11449,6 +11401,7 @@ drawEnemy = function drawEnemyV7(enemy) {
         };
         window.__mountedVillageDefenseV33Scope = {
           config: V33,
+          briefingEntries(index) { ensureWaveExistsV33(index); return getWaveBriefingData(index) || []; },
           damageTorch: (...args) => damageTorchV33(...args),
           ensureState: ensureStateV33,
           idleVillagers: idleVillagersV33,
@@ -15244,24 +15197,11 @@ drawEnemy = function drawEnemyV7(enemy) {
         }
 
         function briefingBackRectV65() {
-          return { x: WIDTH - 274, y: HEIGHT - 48, w: 116, h: 34 };
+          return WAVE_VIEW.layout().back;
         }
 
         function drawBriefingBackButtonV65() {
-          if (!state || state.phase !== 'briefing') return;
-          const r = briefingBackRectV65();
-          ctx.save();
-          roundRectPathV65(r.x, r.y, r.w, r.h, 12);
-          ctx.fillStyle = 'rgba(24, 33, 20, 0.96)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(131,153,110,0.32)';
-          ctx.stroke();
-          ctx.fillStyle = '#edf2dd';
-          ctx.font = '900 13px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('Back', r.x + r.w / 2, r.y + r.h / 2 + 1);
-          ctx.restore();
+          // WaveScreen paints the shared Back button once.
         }
 
         function handleBriefingBackV65(event) {
@@ -16034,16 +15974,23 @@ drawEnemy = function drawEnemyV7(enemy) {
             ['food', Math.round(state.food || 0), '#d8f0b3'],
             ['research', Math.round(state.researchResource || 0), '#9fd1ff']
           ];
-          let x = 16;
-          items.forEach(([key, value, color]) => {
+          const widths = items.map(([key, value]) => {
+            ctx.font = key === 'villager' ? '900 18px Inter, sans-serif' : '900 21px Inter, sans-serif';
+            return 38 + ctx.measureText(String(value)).width + 16;
+          });
+          const resourceScale = Math.min(1, (WIDTH - 366) / widths.reduce((a,b) => a+b, 0));
+          ctx.save(); ctx.translate(16, 0); ctx.scale(resourceScale, 1);
+          let x = 0;
+          items.forEach(([key, value, color], index) => {
             v33Scope.drawIcon(key, x + 17, 30, key === 'villager' ? 36 : 32);
             ctx.fillStyle = color;
             ctx.font = key === 'villager' ? '900 18px Inter, sans-serif' : '900 21px Inter, sans-serif';
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             ctx.fillText(String(value), x + 38, 30);
-            x += key === 'villager' ? 108 : (key === 'research' ? 92 : 82);
+            x += widths[index];
           });
+          ctx.restore();
           const idle = v33Scope.idleVillagers();
           if (idle > 0) {
             ctx.fillStyle = '#ff3333';
@@ -19739,6 +19686,11 @@ drawEnemy = function drawEnemyV7(enemy) {
           guardDamage: 26
         };
 
+        Object.assign(SUPPORT_AI_DEPS, {
+          guardConfig: V75, patrolNodes: () => patrolNodesV75(),
+          chooseGuardTarget: (...args) => guardTargetV75(...args)
+        });
+
         function supportApiV75() {
           return (typeof window !== 'undefined' && window.__mountedVillageDefenseV69 && typeof window.__mountedVillageDefenseV69.hasSupportBuilding === 'function')
             ? window.__mountedVillageDefenseV69
@@ -22299,7 +22251,7 @@ drawEnemy = function drawEnemyV7(enemy) {
       (function applyGameMenuDiagnosticsAndFeedbackV88() {
         if (window.__mountedVillageDefenseV88 && window.__mountedVillageDefenseV88.applied) return;
 
-        const MENU_BUTTON_V88 = { x: WIDTH - 178, y: 8, w: 34, h: 28 };
+        const MENU_BUTTON_V88 = { x: WIDTH - 226, y: 8, w: 34, h: 28 };
         const NOTICE_SECONDS_V88 = 2.4;
         const STUCK_PING_SECONDS_V88 = 5.2;
 
@@ -22825,8 +22777,8 @@ drawEnemy = function drawEnemyV7(enemy) {
           const rows = [
             ['resume', 'Resume game', 'Close this menu and continue.'],
             ['debug', 'Pathing debug: ' + (state.v88 && state.v88.debugPathing ? 'on' : 'off'), 'Show routes, blockers, and unreachable pockets.'],
-            ['save', 'Save browser progression', 'Stores research and records in this browser on this device.'],
-            ['load', 'Load browser progression', 'Loads the saved browser progression into the current run.'],
+            ['save', 'Save browser records', 'Stores records in this browser. Research belongs to the current run.'],
+            ['load', 'Load browser records', 'Loads records without changing research in the current run.'],
             ['audio', 'Audio: ' + (state.audio && state.audio.enabled ? 'on' : 'off'), 'Toggle lightweight feedback sounds.'],
             ['clear', 'Clear browser progression', 'Tap twice to erase the browser-stored research/records save.']
           ];
@@ -23066,6 +23018,7 @@ drawEnemy = function drawEnemyV7(enemy) {
 
         window.__mountedVillageDefenseV88 = {
           applied: true,
+          menuButton: MENU_BUTTON_V88,
           saveProgress: saveProgressV88,
           loadProgress: () => applyProgressV88(loadStoredProgressV88(), 'Browser progression loaded into this run.'),
           inspectPlacement: inspectPlacementV88,
@@ -23079,6 +23032,14 @@ drawEnemy = function drawEnemyV7(enemy) {
         const routingBridgeV89 = window.__mountedVillageDefenseRoutingBridge || null;
         if (!CORE_RUNTIME_V6 || !CORE_RUNTIME_V6.rebuildRuntimeMap || !CORE_RUNTIME_V6.isOpenPosition || !CORE_RUNTIME_V6.moveEntityWithTileSlide || !routingBridgeV89) return;
 
+        const blockedCellBaseV101 = CORE_RUNTIME_V6.isCellBlockedForUnits;
+        CORE_RUNTIME_V6.isCellBlockedForUnits = function routeCellLookupV101(col, row, opts = {}) {
+          const cache = opts.routeCellCache;
+          if (!cache) return blockedCellBaseV101(col, row, opts);
+          const key = `${col}:${row}`;
+          if (!cache.has(key)) cache.set(key, blockedCellBaseV101(col, row, opts));
+          return cache.get(key);
+        };
         const router = window.TowerDefensePathing.createRouter({
           getState: () => state,
           gridSize: GRID_SIZE,
@@ -23444,12 +23405,26 @@ drawEnemy = function drawEnemyV7(enemy) {
         uiDirty = true;
       }
 
+      WAVE_VIEW=window.TowerDefenseWaveScreen.createScreen({width:WIDTH,height:HEIGHT,getState:()=>state,getEntries:index=>window.__mountedVillageDefenseV33Scope.briefingEntries(index),drawEnemyIcon,ctx});
+      const supportControllerV101=window.TowerDefenseSupport.createController({
+        ...SUPPORT_AI_DEPS, getState:()=>state, getBridge:()=>window.__mountedVillageDefenseRoutingBridge,
+        types:CORE_RUNTIME_V6.supportTypes, getArcherGoal:index=>CORE_RUNTIME_V6.supportGoal(index),
+        chooseArcherTarget:unit=>CORE_RUNTIME_V6.supportTarget(unit),
+        chooseCampTarget:(...args)=>CORE_RUNTIME_V6.campTarget(...args), fireProjectile, damageCamp:(...args)=>CORE_RUNTIME_V6.damageCamp(...args),
+        damageEnemy:(...args)=>damageEnemy(...args), hasLineOfSight:(...args)=>hasLineOfSight(...args), rand, playSfx
+      });
+      CORE_RUNTIME_V6.updateSupportUnits=supportControllerV101.update;
+      // Retire the independent guard update: it cleared velocity/routes every frame.
+      HOT_PATH_HOOKS_V77.update.find(h=>h.name==='v75-swordsman-patrol-ai').handlers={};
+      registerHotPathHookV77('draw','v101-wave-screen',{post:()=>WAVE_VIEW.draw()});
+      window.__mountedVillageDefenseV101={version:'101.0-runtime-reliability',waveScreen:WAVE_VIEW,support:supportControllerV101};
       const dispatchMenuV100=BUILD_MENU_RUNTIME.handleMenuSelection;
       BUILD_MENU_RUNTIME.handleMenuSelection=function(option){return RUN_LOG.action(option?.label||option?.key||'Menu action',()=>dispatchMenuV100(option),{menu:state.menu?.kind,target:state.menu?.targetId});};
       const logPanelV100=window.TowerDefenseRunLog.createPanel({host:canvas.parentElement,log:RUN_LOG,listen:INPUT_RUNTIME.listen});
       SCREEN_VIEWS.town=window.TowerDefenseTownScreen.createRenderer(TOWN_VIEW_DEPS);
       viewControls = window.TowerDefenseView.createViewControls({
         storage: STORAGE_RUNTIME, listen: INPUT_RUNTIME.listen, openRunLog:()=>logPanelV100.open(),
+        getReportRect:phase=>WAVE_VIEW.reportRect(phase),
         canvas, getState: () => state, width: WIDTH, height: HEIGHT,
         worldWidth: WORLD_WIDTH, worldHeight: WORLD_HEIGHT, syncPointer: syncPointerWorld,
         onChange: () => { uiDirty = true; }

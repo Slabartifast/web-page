@@ -138,7 +138,6 @@
             moveToward(enemy, target.x, target.y, dt, slowMultiplier, { goalRadiusCells: 0, routeMode: 'melee-player' });
           }
         } else {
-          const pathDist = typeof getPathDistance === 'function' ? getPathDistance(enemy.x, enemy.y, enemy.radius || 10) : Number.POSITIVE_INFINITY;
           const towerBlocker = safeNearestTowerTarget(enemy.x, enemy.y, 160);
           const barrier = safeNearestBarrierTarget(enemy.x, enemy.y, 180);
           const blockerTarget = towerBlocker || barrier;
@@ -148,7 +147,9 @@
             towerBlocker
             || (barrier && (
               (!softBarrier && distance(enemy.x, enemy.y, barrier.x, barrier.y) < 110)
-              || (!Number.isFinite(pathDist) && distance(enemy.x, enemy.y, barrier.x, barrier.y) < 170)
+              || (distance(enemy.x, enemy.y, barrier.x, barrier.y) < 170 && !Number.isFinite(
+                typeof getPathDistance === 'function' ? getPathDistance(enemy.x, enemy.y, enemy.radius || 10) : Number.POSITIVE_INFINITY
+              ))
             ))
           );
           if (shouldBreakBarrier) {

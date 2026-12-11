@@ -40,7 +40,7 @@ async function main(){
   if(out)await page.screenshot({path:path.join(out,'tower-defense-new-start.png')});
   // Let the new automatic guide's existing input guard expire after smoke setup.
   await frame.evaluate(()=>{window.__mountedVillageDefense.dev.runBasicSmokeCheck();window.__uiClock+=2000;window.__TD_UI_TEST.draw();});
-  const menuPoint=await frame.evaluate(()=>{const t=window.__TD_UI_TEST,c=document.querySelector('canvas'),r=c.getBoundingClientRect();return{x:(t.width-161)/c.width*r.width,y:22/c.height*r.height};});
+  const menuPoint=await frame.evaluate(()=>{const c=document.querySelector('canvas'),r=c.getBoundingClientRect(),b=window.__mountedVillageDefenseV88.menuButton;return{x:(b.x+b.w/2)/c.width*r.width,y:(b.y+b.h/2)/c.height*r.height};});
   await frame.locator('canvas').click({position:menuPoint});await frame.evaluate(()=>window.__TD_UI_TEST.draw());
   await frame.getByRole('button',{name:'Zoom out',exact:true}).click();
   assert.equal(await frame.evaluate(()=>window.__TD_UI_TEST.view().getZoom()),0.9);

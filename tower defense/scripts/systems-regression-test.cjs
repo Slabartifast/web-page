@@ -131,6 +131,10 @@ async function main(){
       const value=expected[`maintenance-action-archer-${action}`];
       value.wood-=26;value.stone-=16;
     }
+    // v101: historical records load; gameplay research stays in its current run.
+    for(const key of ['progress-restore','progress-clear']){
+      expected[key].research={};expected[key].levels={};
+    }
     for(const [key,value] of Object.entries(expected))assert.deepEqual(actual[key],value,`v92 behavior changed: ${key}`);
     console.log('PASS: v92 systems with approved construction costs in seven outcomes:',Object.keys(actual).length,'scenarios.');
     assert.equal(await page.evaluate(()=>{
@@ -145,8 +149,8 @@ async function main(){
   });
   await page.reload();
   assert.deepEqual(await page.evaluate(()=>{
-    const s=window.__mountedVillageDefense.getState();return {map:s.research.cartography,farming:s.v65.researchLevels.farming};
-  }),{map:true,farming:2},'progression did not survive a real reload');
+    const s=window.__mountedVillageDefense.getState();return {map:!!s.research.cartography,farming:s.v65.researchLevels.farming||0};
+  }),{map:false,farming:0},'old research leaked into a fresh run after reload');
   await page.evaluate(()=>{
     for(const key of ['mountedVillageDefenseProgressV88','mountedVillageDefenseAchievementsV70','mountedVillageDefenseHighScoreV5','mountedVillageDefenseSurvivalHighScoresV41'])localStorage.setItem(key,'{broken JSON');
   });
