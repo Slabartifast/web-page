@@ -1,3 +1,40 @@
+# v102 — fordelte rutesøk og pålitelighet, 11. desember 2026
+
+## Endringene
+
+Tunge rutesøk, målfelter, avstandsfelt og vurdering av gjennombrudd kan nå fortsette over flere bilderammer. Ett felles budsjett sikter mot 3 ms, med høyst 8 192 små arbeidssteg per oppdatering. Identiske målområder og ruter gjenbrukes; en felles rutetrestruktur til byen deles mellom fiender med samme kollisjonsradius. Bevegelse sjekker fortsatt fersk kollisjon. Målprioritet, skade, fart, portregler og gjennombrudd beholdes. Et uferdig avstandsfelt er ukjent, ikke et bevis på at byen er sperret inne.
+
+Planleggeren forbereder kommende bølger mens byen organiseres. Uendrede belegg beholder ferdige beregninger gjennom bølgestart; reell bygging, ødeleggelse, endret terreng eller erstattede kolliderobjekter gjør dem ugyldige. Gamle resultater kan ikke flyttes inn i et nytt kart. Kamploggen registrerer rutetid, kølengde og ventetid slik at neste spilltest kan vise hva som fortsatt er dyrt.
+
+Ridders død koster fremdeles **2 innbyggere**. Tapet fordeles nå mellom ansatte og ledige, og jobbene reduseres sammen med folketallet. Et ødelagt bebodd hus mister opptil **4 innbyggere**; tomme hus dreper ingen. Fordelingen bruker grunnkapasitet 10 og husenes stabile rekkefølge. Ingen tilfeldig trekning eller dobbel belastning. Antall ansatte kan aldri overstige antall innbyggere.
+
+Det var faktisk to tegnelag for bygningshelse. Nå har bygninger én helsestolpe, og ingen stolper tegnes over tap/seier. Bølgeforhåndsvisningen bruker en fast 36-pikslers ramme øverst til venstre, med bevart bildeformat. Run log ligger inne i resultatpanelet, over og til høyre for Restart.
+
+Den aktive V11-produksjonen reparerte bare vegger og tårn. Rester av det eksisterende budsjettet fordeles nå mellom hus, staller, bueskytterhus, fakler og universitet. Vegg-/tårnprioritet, grunnreparasjon og samlet budsjett beholdes; V79s økonomiregler er fortsatt separate. Alle bygningstyper er kontrollert gjennom faktisk bølgeavslutning.
+
+## Ytelse og begrensninger
+
+Én lokal sammenligning med 150 fiender, 29 oppgraderte tårn, 19 hus, lik byggetid og 720 kampoppdateringer: v101 største CPU-bilderamme **400 ms**, v102 **70 ms**; første kampoppdatering **400 → 16 ms**. Rutearbeidets største målte porsjon var 4,1 ms. Dette er et mål på jevnere levering, ikke lavere samlet arbeid: gjennomsnittet var **7,9 → 11,7 ms**, og 95-persentilen **12,8 → 20,4 ms**. Kraftig samtidig spawning og skiftende hindringer kan fremdeles gi en kø og korte stopp. Testen er syntetisk og er ikke et FPS-løfte.
+
+Neste ytelsesarbeid bør måle den nye loggens faktiske rutekø/ventetid og kostnaden i fysisk kollisjon/tegning ved bølge 15–25. Delte beregninger og forberedelse reduserer kald venting, men mer arbeid kan fortsatt flyttes fra hovedtråden senere. Ikke øk fiendeantallet før dette er målt i vanlig spilling.
+
+## Hva den vedlagte runnen sier om balansen
+
+Runnen startet med fersk forskning. Ved slutten av bølge 20 hadde byen allerede **6 431 gull**, før tårnsalget i bølge 21. Bueskyttertårn leverte rundt **58 %** av skaden og snipere **26 %**. Byen avsluttet bølge 11–21 med full helse etter oppgjøret. Bossen i bølge 20 levde bare **23,8 sekunder**, mot **41,0 sekunder** i bølge 10. Dette er et tydelig grunnlag for å undersøke hvor raskt forsvar og økonomi skalerer; tapet i bølge 22 var bevisst fremprovosert og bør ikke tolkes som spillets normale vanskelighetsgrense.
+
+Ingen ny gull- eller pilforskning er implementert, i tråd med brukerens valg. Konkrete forslag til en senere patch:
+
+1. **Handel fremfor en snøballende gulljobb:** Universitet + marked nivå 3, forskningspris 20. Selg 100 tre eller 100 stein for 20 gull, maksimalt tre handler per bølge. Ingen tilbakekjøpssløyfe. Dette er et forsiktig utgangspunkt til testing, ikke en vedtatt pris.
+2. **Undersøk vekst og gullbruk før mer inntekt:** Befolkningen gikk fra 47 til 90 mellom bølge 15 og 19. Prøv først de korrigerte tapene. Et senere eksperiment kan begrense innflytting til seks per bølge etter bølge 10, eller gi nyttige, gjentakbare gullutgifter. Endre én av disse aksene om gangen.
+3. **Mål pilenes treffandel før en skadeforbedring:** Bueskyttere dominerer allerede skaden. Prediktiv sikting eller litt større pilhastighet er et mer kontrollerbart første forsøk enn full homing. En eventuell sen forskningsgren bør ha begrenset styring og en tydelig pris eller bytte mellom presisjon og skuddtakt.
+4. **Mål for bossvarighet:** Hvis målet er omtrent 35 sekunder med samme forsvar som i bølge 20, tilsvarer 23,8-sekundersmålingen rundt 47 % mer effektiv bosshelse. Dette er bare et regnegrunnlag; det må prøves etter feilrettingene og med flere strategier, før en slik HP-økning vedtas.
+
+## Kontroll
+
+Full sluttkontroll er bestått: 20 testprogrammer, inkludert 130 frosne kampreferanser og 105 reelle navigasjonsscenarier. Navigasjon sammenlignes både med de gamle direkte kampreferansene og gjennom den virkelige oppdateringsløkken. Nye tester krever ankomst og angrep/gjennombrudd, bevegelige mål, avbrutte jobber, nye hindringer, forberedelse og ugyldiggjøring. De kontrollerer også faktisk ridderdød, husødeleggelse, alle reparasjonstyper, sprites, én helsestolpe og resultatknappen. De frosne referansefilene er beholdt; V11-sammenligningen tillater bare den beskrevne reparasjonsutvidelsen.
+
+--- Tidligere status ---
+
 # v101 — pålitelighet og ytelse, 11. desember 2026
 
 Nye spill nullstiller forskning, oppgraderinger, ressurser, enheter og skadestatistikk. Gamle lagringsformater leses fortsatt, men bare rekorder/prestasjoner/innstillinger beholdes mellom spill. Dette erstatter tidligere omtale av varig forskningsprogresjon nedenfor. Det forklarer også hvorfor tidligere balanseinntrykk kunne variere mellom tilsynelatende nye spill.

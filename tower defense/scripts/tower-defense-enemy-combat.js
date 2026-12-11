@@ -9,6 +9,11 @@
       damagePlayer, damageBase, damageStructure, damageTower, damageBarrier, damageTorch, damageUniversity,
       fireProjectile, spawnEnemy, rand, createBanner, logMessage } = deps;
     const TAU = Math.PI * 2;
+    function noTownPath(enemy) {
+      const value=typeof getPathDistance==='function'?getPathDistance(enemy.x,enemy.y,enemy.radius||10):Infinity;
+      // A queued distance field is unknown, rather than a sealed-off town.
+      return !Number.isNaN(value)&&!Number.isFinite(value);
+    }
     function tickLegacy(enemy, dt) {
       const state = getState();
       enemy.attackCooldown -= dt;
@@ -147,9 +152,7 @@
             towerBlocker
             || (barrier && (
               (!softBarrier && distance(enemy.x, enemy.y, barrier.x, barrier.y) < 110)
-              || (distance(enemy.x, enemy.y, barrier.x, barrier.y) < 170 && !Number.isFinite(
-                typeof getPathDistance === 'function' ? getPathDistance(enemy.x, enemy.y, enemy.radius || 10) : Number.POSITIVE_INFINITY
-              ))
+              || (distance(enemy.x, enemy.y, barrier.x, barrier.y) < 170 && noTownPath(enemy))
             ))
           );
           if (shouldBreakBarrier) {

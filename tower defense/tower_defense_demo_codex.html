@@ -382,29 +382,29 @@
     </div>
   <div id="v44Joystick"><div id="v44JoystickKnob"></div></div><div id="v44MobileHint" style="opacity: 0;">Touch-drag anywhere on the field to move. Tap to click/select. Use in-game buttons for waves, town placement, upgrades, and menus.</div></div>
 
-  <script src="scripts/tower-defense-run-log.js?v=101"></script>
-  <script src="scripts/tower-defense-content.js?v=101"></script>
-  <script src="scripts/tower-defense-phases.js?v=101"></script>
-  <script src="scripts/navigation-geometry.js?v=101"></script>
-  <script src="scripts/tower-defense-targeting.js?v=101"></script>
-  <script src="scripts/tower-defense-placement.js?v=101"></script>
-  <script src="scripts/tower-defense-view.js?v=101"></script>
-  <script src="scripts/tower-defense-support.js?v=101"></script>
-  <script src="scripts/tower-defense-motion.js?v=101"></script>
-  <script src="scripts/tower-defense-wave-screen.js?v=101"></script>
-  <script src="scripts/tower-defense-combat.js?v=101"></script>
-  <script src="scripts/tower-defense-enemy-combat.js?v=101"></script>
-  <script src="scripts/tower-defense-pathing.js?v=101"></script>
-  <script src="scripts/tower-defense-build-menu.js?v=101"></script>
-  <script src="scripts/tower-defense-resources.js?v=101"></script>
-  <script src="scripts/tower-defense-economy.js?v=101"></script>
-  <script src="scripts/tower-defense-research.js?v=101"></script>
-  <script src="scripts/tower-defense-screen-layouts.js?v=101"></script>
-  <script src="scripts/tower-defense-town-screen.js?v=101"></script>
-  <script src="scripts/tower-defense-research-screen.js?v=101"></script>
-  <script src="scripts/tower-defense-storage.js?v=101"></script>
-  <script src="scripts/tower-defense-input.js?v=101"></script>
-  <script src="scripts/tower-defense-state.js?v=101"></script>
+  <script src="scripts/tower-defense-run-log.js?v=102"></script>
+  <script src="scripts/tower-defense-content.js?v=102"></script>
+  <script src="scripts/tower-defense-phases.js?v=102"></script>
+  <script src="scripts/navigation-geometry.js?v=102"></script>
+  <script src="scripts/tower-defense-targeting.js?v=102"></script>
+  <script src="scripts/tower-defense-placement.js?v=102"></script>
+  <script src="scripts/tower-defense-view.js?v=102"></script>
+  <script src="scripts/tower-defense-support.js?v=102"></script>
+  <script src="scripts/tower-defense-motion.js?v=102"></script>
+  <script src="scripts/tower-defense-wave-screen.js?v=102"></script>
+  <script src="scripts/tower-defense-combat.js?v=102"></script>
+  <script src="scripts/tower-defense-enemy-combat.js?v=102"></script>
+  <script src="scripts/tower-defense-pathing.js?v=102"></script>
+  <script src="scripts/tower-defense-build-menu.js?v=102"></script>
+  <script src="scripts/tower-defense-resources.js?v=102"></script>
+  <script src="scripts/tower-defense-economy.js?v=102"></script>
+  <script src="scripts/tower-defense-research.js?v=102"></script>
+  <script src="scripts/tower-defense-screen-layouts.js?v=102"></script>
+  <script src="scripts/tower-defense-town-screen.js?v=102"></script>
+  <script src="scripts/tower-defense-research-screen.js?v=102"></script>
+  <script src="scripts/tower-defense-storage.js?v=102"></script>
+  <script src="scripts/tower-defense-input.js?v=102"></script>
+  <script src="scripts/tower-defense-state.js?v=102"></script>
   <script>
     (() => {
       const canvas = document.getElementById("gameCanvas");
@@ -729,13 +729,14 @@
       const SUPPORT_AI_DEPS = {};
       var RUN_LOG = null;
       let state = createInitialState();
-      RUN_LOG=window.TowerDefenseRunLog.createLog({getState:()=>state,version:'101'});
+      RUN_LOG=window.TowerDefenseRunLog.createLog({getState:()=>state,version:'102'});
       const SCREEN_DEFS={jobKeys:()=>[],research:()=>[]};
       const SCREEN_LAYOUTS=window.TowerDefenseScreenLayouts.createLayouts({getState:()=>state,width:WIDTH,height:HEIGHT,
         getTownJobKeys:()=>SCREEN_DEFS.jobKeys(),getVillageUpgrades:()=>VILLAGE_UPGRADES,getResearchDefinitions:()=>SCREEN_DEFS.research()});
       const TOWN_VIEW_DEPS={getState:()=>state,layouts:SCREEN_LAYOUTS};
       const SCREEN_VIEWS={town:null,research:null};
       const RESOURCE_RUNTIME = window.TowerDefenseResources.createResources({getState: () => state,onChange:changes=>RUN_LOG?.resources(changes)});
+      const POPULATION_RUNTIME=window.TowerDefenseEconomy.createPopulation({getState:()=>state,markDirty:()=>{uiDirty=true;},onLoss:details=>RUN_LOG.event('villager-loss',details)});
       const INPUT_RUNTIME = window.TowerDefenseInput.createInputRuntime({
         canvas, ui, getState: () => state, pointer, keys, width: WIDTH, height: HEIGHT,
         screenToWorld: (...args) => screenToWorld(...args),
@@ -2909,6 +2910,7 @@ function attemptTowerUpgrade(towerId, key) {
       }
 
       function drawHealthBar(x, y, width, height, value, max, fillColor, bgColor) {
+        if(state.phase==='defeat'||state.phase==='victory')return;
         const pct = max > 0 ? clamp(value / max, 0, 1) : 0;
         ctx.fillStyle = "rgba(14, 18, 11, 0.66)";
         ctx.fillRect(x, y, width, height);
@@ -5373,7 +5375,6 @@ function getTownProjection() {
             }
           }
           if (barrier.hp < barrier.maxHp) {
-            drawHealthBar(-20, 18, 40, 6, barrier.hp, barrier.maxHp, '#d9b68f', '#4e3321');
           }
           ctx.restore();
         }
@@ -5381,7 +5382,6 @@ function getTownProjection() {
         drawTower = function drawTowerV6(tower) {
           originalDrawTower(tower);
           if (tower.maxHp && tower.hp < tower.maxHp) {
-            drawHealthBar(tower.x - 20, tower.y + tower.radius + 18, 40, 6, tower.hp, tower.maxHp, '#d9b68f', '#4e3321');
           }
         };
 
@@ -9343,7 +9343,7 @@ drawEnemy = function drawEnemyV7(enemy) {
           if (wasAlive && !player.alive && !player._v20RespawnCharged) {
             const available = Math.max(0, Math.floor(state.villagers || 0));
             const paid = Math.min(KNIGHT_RESPAWN_VILLAGER_COST, available);
-            state.villagers = Math.max(0, available - KNIGHT_RESPAWN_VILLAGER_COST);
+            POPULATION_RUNTIME.lose(KNIGHT_RESPAWN_VILLAGER_COST,'knight-death');
             player.respawnTimer = KNIGHT_RESPAWN_SECONDS;
             player._v20RespawnCharged = true;
             const msg = paid >= KNIGHT_RESPAWN_VILLAGER_COST
@@ -10637,7 +10637,6 @@ drawEnemy = function drawEnemyV7(enemy) {
             ctx.arc(s.x, s.y - 8, 7, 0, TAU);
             ctx.fill();
           }
-          if (torch.hp < torch.maxHp) drawHealthBar(s.x - 18, s.y + 26, 36, 5, torch.hp, torch.maxHp, '#ffb04a', '#4e3321');
           ctx.restore();
         }
 
@@ -11802,6 +11801,7 @@ drawEnemy = function drawEnemyV7(enemy) {
         });
 
         window.__mountedVillageDefenseV41 = {
+          getResultLayout:getResultLayoutV41,
           loadHighScores: loadHighScoresV41,
           saveHighScores: saveHighScoresV41,
           submitHighScore: submitHighScoreV41,
@@ -14661,7 +14661,6 @@ drawEnemy = function drawEnemyV7(enemy) {
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('U', u.x, u.y + 50);
-          if (u.hp < u.maxHp) drawHealthBar(u.x - 48, u.y + 72, 96, 8, u.hp, u.maxHp, '#9fd1ff', '#314555');
           ctx.restore();
         }
 
@@ -15642,7 +15641,6 @@ drawEnemy = function drawEnemyV7(enemy) {
           ctx.arc(rect.w * 0.27, -rect.h * 0.40, rect.w * 0.11, 0, TAU);
           ctx.fill();
 
-          if (house.hp < house.maxHp) drawHealthBar(-rect.w * 0.34, rect.h * 0.46, rect.w * 0.68, 6, house.hp, house.maxHp, '#f2d4b1', '#4e3321');
           ctx.restore();
         }
 
@@ -16897,7 +16895,6 @@ drawEnemy = function drawEnemyV7(enemy) {
 
         function drawTowerHealthBarV67(tower) {
           if (tower.maxHp && tower.hp < tower.maxHp) {
-            drawHealthBar(tower.x - 20, tower.y + tower.radius + 18, 40, 6, tower.hp, tower.maxHp, '#d9b68f', '#4e3321');
           }
         }
 
@@ -17767,7 +17764,6 @@ drawEnemy = function drawEnemyV7(enemy) {
           ctx.fillStyle = '#dce8bf';
           ctx.fillRect(-rect.w * 0.34, rect.h * 0.02, rect.w * 0.18, rect.h * 0.14);
           ctx.fillRect(rect.w * 0.16, rect.h * 0.02, rect.w * 0.18, rect.h * 0.14);
-          if (building.hp < building.maxHp) drawHealthBar(-rect.w * 0.34, rect.h * 0.44, rect.w * 0.68, 6, building.hp, building.maxHp, def.accent, '#2b2b22');
           ctx.restore();
         }
 
@@ -20767,9 +20763,12 @@ drawEnemy = function drawEnemyV7(enemy) {
 
         update = function updateConsolidatedV77(dt) {
           RUN_LOG.beginFrame(dt);
+          const router=window.__mountedVillageDefenseV89?.router;
+          router?.beginFrame();POPULATION_RUNTIME.normalize();
           runHotPathPreV77('update', this, arguments);
           const result = updateCoreV77.apply(this, arguments);
           runHotPathPostV77('update', this, arguments);
+          if(router)RUN_LOG.routingFrame(router.endFrame());
           RUN_LOG.endFrame();
           return result;
         };
@@ -21441,6 +21440,10 @@ drawEnemy = function drawEnemyV7(enemy) {
 
         function removeDestroyedStructureV85(obstacle) {
           if (!obstacle) return;
+          if((state.houses||[]).includes(obstacle)){
+            const lost=POPULATION_RUNTIME.destroyHouse(obstacle);
+            if(lost)logMessage('House destroyed: '+lost+' inhabitants killed. Job assignments reduced.', 'bad');
+          }
           if (Array.isArray(state.barriers) && state.barriers.includes(obstacle)) state.barriers = state.barriers.filter((entry) => entry !== obstacle && entry.id !== obstacle.id);
           else if (Array.isArray(state.towers) && state.towers.includes(obstacle)) state.towers = state.towers.filter((entry) => entry !== obstacle && entry.id !== obstacle.id);
           else if (Array.isArray(state.houses) && state.houses.includes(obstacle)) state.houses = state.houses.filter((entry) => entry !== obstacle && entry.id !== obstacle.id);
@@ -22580,7 +22583,7 @@ drawEnemy = function drawEnemyV7(enemy) {
         }
 
         function drawStructureHealthOverlaysV88() {
-          if (!isGameScreenV88()) return;
+          if (!['build','wave'].includes(state.phase) || !isGameScreenV88()) return;
           const t = nowSecV88();
           liveStructuresV88().forEach((item) => {
             const flash = Math.max(0, item._v88DamageFlash || 0);
@@ -23048,10 +23051,13 @@ drawEnemy = function drawEnemyV7(enemy) {
           clamp,
           distance,
           normalize,
+          warmRadii:()=> (getWaveBriefingData(state.nextWave)||[]).map(e=>ENEMY_TYPES[e.typeKey].radius),
           isOpenPosition: (x, y, radius, opts = {}) => CORE_RUNTIME_V6.isOpenPosition(x, y, radius, opts),
           isSegmentOpen: (a, b, radius, opts = {}) => window.TowerDefenseNavigationGeometry.isSegmentOpen(
             a, b, radius, GRID_SIZE, WORLD_WIDTH, WORLD_HEIGHT,
             (col, row) => CORE_RUNTIME_V6.isCellBlockedForUnits(col, row, opts)),
+          segmentOpenSteps:(a,b,radius,opts={})=>window.TowerDefenseNavigationGeometry.segmentOpenSteps(
+            a,b,radius,GRID_SIZE,WORLD_WIDTH,WORLD_HEIGHT,(col,row)=>CORE_RUNTIME_V6.isCellBlockedForUnits(col,row,opts)),
           moveEntityWithTileSlide: CORE_RUNTIME_V6.moveEntityWithTileSlide,
           getObstacles: () => []
             .concat(state.barriers || [], state.towers || [], state.houses || [],
@@ -23061,9 +23067,22 @@ drawEnemy = function drawEnemyV7(enemy) {
         });
 
         const rebuildRuntimeMapBaseV89 = CORE_RUNTIME_V6.rebuildRuntimeMap;
+        const topologyRefs=new WeakMap();let topologyRefId=0;
+        const colliderRef=o=>{if(!topologyRefs.has(o))topologyRefs.set(o,++topologyRefId);return topologyRefs.get(o);};
+        function collisionTopologyV102(){
+          if(!state)return '';
+          const shape=o=>[o.id,o.kind,o.type,o.x,o.y,o.w,o.h,o.radius,o.gridCol,o.gridRow,o.footprintCols,o.footprintRows,o.open];
+          const structures=[...(state.barriers||[]),...(state.towers||[]),...(state.houses||[]),...(state.stablesBuildings||[]),...(state.archeryRangeBuildings||[]),...(state.torches||[]),state.university].filter(o=>o&&o.hp>0);
+          return JSON.stringify([state.base.x,state.base.y,state.base.radius,(state.map?.naturalWalls||[]).map(shape),(state.map?.scenery||[]).map(shape),structures.map(o=>[colliderRef(o),shape(o)])]);
+        }
+        let topologyState=state,topologyKey=collisionTopologyV102();
         CORE_RUNTIME_V6.rebuildRuntimeMap = function rebuildRuntimeMapV89(force = false) {
+          const version=state.pathing?.mapVersion;
           const result = rebuildRuntimeMapBaseV89.apply(this, arguments);
-          router.invalidate('runtime-map');
+          const next=collisionTopologyV102(),same=state===topologyState&&next===topologyKey;
+          if(same&&Number.isFinite(version))state.pathing.mapVersion=version;
+          else router.invalidate('runtime-map');
+          topologyState=state;topologyKey=next;
           return result;
         };
 
@@ -23116,7 +23135,7 @@ drawEnemy = function drawEnemyV7(enemy) {
 
         registerHotPathHookV77('launchWave', 'v89-pathing-wave-reset', {
           pre: function launchWaveV89Pre() {
-            router.invalidate('wave-launch');
+            // Static geometry is unchanged by spawning a wave; keep prepared trees.
             (state.enemies || []).forEach((enemy) => router.clearRouteState(enemy));
             (state.supportUnits || []).forEach((unit) => router.clearRouteState(unit));
           }
@@ -23405,7 +23424,9 @@ drawEnemy = function drawEnemyV7(enemy) {
         uiDirty = true;
       }
 
-      WAVE_VIEW=window.TowerDefenseWaveScreen.createScreen({width:WIDTH,height:HEIGHT,getState:()=>state,getEntries:index=>window.__mountedVillageDefenseV33Scope.briefingEntries(index),drawEnemyIcon,ctx});
+      WAVE_VIEW=window.TowerDefenseWaveScreen.createScreen({width:WIDTH,height:HEIGHT,getState:()=>state,getEntries:index=>window.__mountedVillageDefenseV33Scope.briefingEntries(index),drawEnemyIcon,ctx,
+        iconSize:key=>{const t=ENEMY_TYPES[key];return {w:Math.max(34,(t.spriteW||t.radius*3)*.72),h:Math.max(34,(t.spriteH||t.radius*3)*.72)};},
+        getResultLayout:()=>window.__mountedVillageDefenseV41.getResultLayout()});
       const supportControllerV101=window.TowerDefenseSupport.createController({
         ...SUPPORT_AI_DEPS, getState:()=>state, getBridge:()=>window.__mountedVillageDefenseRoutingBridge,
         types:CORE_RUNTIME_V6.supportTypes, getArcherGoal:index=>CORE_RUNTIME_V6.supportGoal(index),
@@ -23448,6 +23469,7 @@ drawEnemy = function drawEnemyV7(enemy) {
       window.__mountedVillageDefenseV98={applied:true,version:'98.0-wave-economy-and-upgrade-clarity'};
       window.__mountedVillageDefenseV99={applied:true,version:'99.0-first-balance-patch'};
       window.__mountedVillageDefenseV100={applied:true,version:'100.0-run-log-research-motion',log:RUN_LOG,openLog:()=>logPanelV100.open()};
+      window.__mountedVillageDefenseV102={version:'102.0-budgeted-routing-population',population:POPULATION_RUNTIME};
       registerButtons();
       window.__mountedVillageDefense = {
         getState: () => state,

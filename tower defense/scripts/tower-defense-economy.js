@@ -1,6 +1,34 @@
 // Preserved economy rules, including separate V11 wave and V79 direct production.
 // Resolve the current run on every call.
 (function(global) {
+  function createPopulation({getState,markDirty=()=>{},onLoss=()=>{}}) {
+    function allocation(entries,count,total) {
+      const shares=entries.map(([key,n],index)=>({key,n,index,take:Math.floor(n*count/Math.max(1,total)),remainder:n*count/Math.max(1,total)%1}));
+      let left=count-shares.reduce((sum,x)=>sum+x.take,0);
+      for(const x of [...shares].sort((a,b)=>b.remainder-a.remainder||a.index-b.index))if(left>0&&x.take<x.n){x.take++;left--;}
+      return shares;
+    }
+    function normalize() {
+      const s=getState();s.jobs ||= {};s.villagers=Math.max(0,Math.floor(s.villagers||0));
+      const entries=Object.entries(s.jobs).map(([k,n])=>[k,Math.max(0,Math.floor(n||0))]),assigned=entries.reduce((a,x)=>a+x[1],0);
+      if(assigned>s.villagers){for(const x of allocation(entries,assigned-s.villagers,assigned))s.jobs[x.key]=x.n-x.take;markDirty();}
+      else for(const [k,n]of entries)s.jobs[k]=n;
+    }
+    function lose(amount,reason) {
+      normalize();const s=getState(),before=s.villagers,count=Math.min(before,Math.max(0,Math.floor(amount||0)));
+      if(!count)return 0;
+      const entries=Object.entries(s.jobs),assigned=entries.reduce((a,x)=>a+x[1],0),lostJobs={};
+      for(const x of allocation([...entries,['__idle',before-assigned]],count,before))if(x.key!=='__idle'){s.jobs[x.key]=x.n-x.take;if(x.take)lostJobs[x.key]=x.take;}
+      s.villagers=before-count;markDirty();onLoss({reason,count,before,after:s.villagers,jobs:lostJobs});return count;
+    }
+    function destroyHouse(house,baseHousing=10,houseCapacity=4) {
+      const s=getState(),houses=(s.houses||[]).filter(h=>h===house||h.hp>0),index=houses.indexOf(house);
+      if(index<0)return 0;
+      const residents=Math.max(0,Math.min(houseCapacity,s.villagers-baseHousing-index*houseCapacity));
+      return lose(residents,'house-destroyed');
+    }
+    return {normalize,lose,destroyHouse};
+  }
   function createTownJobs({getState,markDirty,V33,ensureStateV33,ECONOMY_TUNING,RESOURCE_RUNTIME,recordPurchase,rand,createFloater,createBanner,logMessage}) {
     function assignedVillagersV33() {
       const state=getState();
@@ -154,6 +182,15 @@
         repairPool -= amount;
         defenseRepair += amount;
       });
+      // Use the remainder of the existing budget for every other live building.
+      let others=[...(state.houses||[]),...(state.stablesBuildings||[]),...(state.archeryRangeBuildings||[]),...(state.torches||[]),state.university]
+        .filter(item=>item&&item.hp>0&&Number.isFinite(item.maxHp)&&item.hp<item.maxHp);
+      while(repairPool>.001&&others.length){
+        const share=repairPool/others.length;let spent=0;
+        for(const item of others){const amount=Math.min(share,item.maxHp-item.hp);item.hp+=amount;spent+=amount;}
+        repairPool-=spent;defenseRepair+=spent;
+        others=others.filter(item=>item.hp<item.maxHp-.001);
+      }
       state.base.hp = Math.min(state.base.maxHp, state.base.hp + Math.floor(state.jobs.builders * ECONOMY_TUNING.baseRepairPerBuilder));
       const baseHeal = Math.round(state.base.hp - startBaseHp);
       state.lastTownProductionReport = {
@@ -371,5 +408,5 @@
   function dawnIncome(blueprint,marketLevel,tuning) {
     return Math.round(((blueprint ? blueprint.endBonus : 0) * tuning.waveGoldScale) + marketLevel * tuning.marketWaveGold);
   }
-  global.TowerDefenseEconomy={createWaveProduction,dawnIncome,createRepairs,createHousingForecast,createHousingLimits,createTownJobs,createHousing,createDawnProduction,createDawnSettlement};
+  global.TowerDefenseEconomy={createPopulation,createWaveProduction,dawnIncome,createRepairs,createHousingForecast,createHousingLimits,createTownJobs,createHousing,createDawnProduction,createDawnSettlement};
 })(typeof window!=='undefined'?window:globalThis);

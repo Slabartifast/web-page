@@ -55,5 +55,21 @@
     return true;
   }
 
-  global.TowerDefenseNavigationGeometry = { obstacleRect, targetDistance, segmentRectDistance, isSegmentOpen };
+  // Cooperative counterpart for planning. Physical movement keeps the synchronous test.
+  function* segmentOpenSteps(a, b, radius, gridSize, width, height, isCellBlocked) {
+    if (Math.min(a.x, b.x) < radius || Math.min(a.y, b.y) < radius ||
+        Math.max(a.x, b.x) > width - radius || Math.max(a.y, b.y) > height - radius) return false;
+    const c0 = Math.floor((Math.min(a.x, b.x) - radius) / gridSize);
+    const c1 = Math.floor((Math.max(a.x, b.x) + radius) / gridSize);
+    const r0 = Math.floor((Math.min(a.y, b.y) - radius) / gridSize);
+    const r1 = Math.floor((Math.max(a.y, b.y) + radius) / gridSize);
+    let chunk = 0;
+    for (let row = r0; row <= r1; row++) for (let col = c0; col <= c1; col++) {
+      if (isCellBlocked(col, row) && segmentRectDistance(a, b,
+        { x: col * gridSize, y: row * gridSize, w: gridSize, h: gridSize }) < radius - 1e-7) return false;
+      if (++chunk === 8) { chunk = 0; yield; }
+    }
+    return true;
+  }
+  global.TowerDefenseNavigationGeometry = { obstacleRect, targetDistance, segmentRectDistance, isSegmentOpen, segmentOpenSteps };
 })(typeof window !== 'undefined' ? window : globalThis);

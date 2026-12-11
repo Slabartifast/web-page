@@ -31,6 +31,13 @@
     }
     function beginFrame(dt){if(!ensure())return;const s=getState();flush();const paused=s.v88?.menuOpen&&s.phase==='wave';if(!paused){data.seconds+=Math.max(0,dt||0);if(s.phase==='wave'){const w=wave();data.combatSeconds+=dt;if(w)w.seconds+=dt;if(s.enemies?.length){data.engagedSeconds+=dt;if(w)w.engagedSeconds+=dt;}}}previous=s.phase;}
     function endFrame(){if(!ensure())return;flush();observe();pendingCosts={};const s=getState();if(previous==='wave'&&s.phase!=='wave'){const w=data.waves[data.waves.length-1];if(w){w.outcome=s.phase==='defeat'?'defeat':'cleared';w.endTownHp=s.base.hp;w.endKnightHp=s.player.hp;w.endResources=balances();event('wave-end',{number:w.number,outcome:w.outcome});}}if(s.phase==='defeat'||s.phase==='victory')data.outcome=s.phase;}
+    function routingFrame(stats){
+      if(!ensure())return;
+      const p=data.performance.routing||(data.performance.routing={frames:0,totalMs:0,maxMs:0,peakQueue:0,work:0,completed:0});
+      p.frames++;p.totalMs+=stats.ms;p.maxMs=Math.max(p.maxMs,stats.ms);p.peakQueue=Math.max(p.peakQueue,stats.pending);p.work+=stats.work;p.completed+=stats.completed;
+      p.maxWaitFrames=Math.max(p.maxWaitFrames||0,stats.waitFrames||0,stats.oldestFrames||0);
+      p.maxUnitWaitFrames=Math.max(p.maxUnitWaitFrames||0,stats.unitWaitFrames||0);
+    }
     function frameCost(ms,intervalMs=0){
       if(!ensure())return;
       const p=data.performance;p.frames++;p.totalMs+=ms;p.maxMs=Math.max(p.maxMs,ms);
@@ -74,7 +81,7 @@
       ].join('\n');
     }
 
-    return {event,spawn,damage,taken,resources,purchase,action,beginFrame,endFrame,frameCost,snapshot,report,restored};
+    return {event,spawn,damage,taken,resources,purchase,action,beginFrame,endFrame,routingFrame,frameCost,snapshot,report,restored};
   }
   function createPanel({host,log,listen}){
     const panel=document.createElement('dialog');panel.id='td-run-log';panel.style.cssText='z-index:100;width:min(850px,90vw);max-height:85vh;box-sizing:border-box;background:#10180e;color:#edf2dd;border:1px solid #9caa75;border-radius:12px;padding:18px;';

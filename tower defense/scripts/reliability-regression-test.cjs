@@ -8,7 +8,7 @@ async function main(){
     if(!file.startsWith(root+path.sep))return res.writeHead(403).end();
     let body=await fs.readFile(file);
     if(file.endsWith('.html'))body=body.toString().replace('      registerButtons();',`window.__RELIABILITY={
-      draw:()=>draw(),update:dt=>update(dt),shots:dt=>updateProjectiles(dt),
+      draw:()=>draw(),update:dt=>update(dt),shots:dt=>updateProjectiles(dt),damagePlayer:n=>damagePlayer(n),damageStructure:(b,n)=>window.__mountedVillageDefenseV43Scope.damageBuildableObstacle(b,n,'test'),finish:()=>finishWave(),
       rebuild:()=>CORE_RUNTIME_V6.rebuildRuntimeMap(true),
       spawn:(type,x,y)=>spawnEnemy(type,{position:{x,y},waveNumber:12,quiet:true}),
       support:dt=>CORE_RUNTIME_V6.updateSupportUnits(dt),
@@ -32,11 +32,12 @@ async function main(){
   browser=await chromium.launch({headless:true,...(process.env.TD_CHROME?{executablePath:process.env.TD_CHROME}:{})});
   const errors=[],out=process.env.TD_SCREENSHOT_DIR;if(out)await fs.mkdir(out,{recursive:true});
   const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage();
-  page.on('pageerror',e=>errors.push(e.message));
+  page.on('pageerror',e=>{errors.push(e.message);console.error('Runtime:',e.message);});
   await page.addInitScript(()=>{localStorage.clear();window.requestAnimationFrame=()=>1;window.__trace=[];
-    const proto=CanvasRenderingContext2D.prototype,fill=proto.fillText,image=proto.drawImage;
+    const proto=CanvasRenderingContext2D.prototype,fill=proto.fillText,image=proto.drawImage,rect=proto.fillRect;
     proto.fillText=function(t,x,y,...args){if(window.__capture){const m=this.getTransform();window.__trace.push({kind:'text',text:String(t),x:m.a*x+m.e,y:m.d*y+m.f,w:this.measureText(String(t)).width*m.a,color:this.fillStyle});}return fill.call(this,t,x,y,...args);};
-    proto.drawImage=function(...args){if(window.__capture&&args[0]?.tagName==='CANVAS')window.__trace.push({kind:'layer'});return image.apply(this,args);};
+    proto.fillRect=function(x,y,w,h){if(window.__capture)window.__trace.push({kind:'rect',color:this.fillStyle,x,y,w,h});return rect.call(this,x,y,w,h);};
+    proto.drawImage=function(...args){if(window.__capture&&args[0]?.tagName==='IMG'){const m=this.getTransform(),a=args.slice(-4);window.__trace.push({kind:'image',x:m.a*a[0]+m.e,y:m.d*a[1]+m.f,w:m.a*a[2],h:m.d*a[3]});}if(window.__capture&&args[0]?.tagName==='CANVAS')window.__trace.push({kind:'layer'});return image.apply(this,args);};
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/tower_defense_demo_codex.html`);
   await page.waitForFunction(()=>window.__RELIABILITY,null,{polling:50});
@@ -78,6 +79,33 @@ async function main(){
   });for(const r of soldiers){assert.ok(r.damage>0,`${r.type} never attacked: ${JSON.stringify(r)}`);assert.ok(r.maxY>50,`${r.type} did not detour`);assert.ok(r.maxStep<=286/60+.1,`${r.type} teleported`);}
   // Exercise the full update path too: no second guard update can clear routes/cooldown.
   const dispatch=await page.evaluate(()=>{const t=window.__RELIABILITY;t.setup();const s=window.__mountedVillageDefense.getState();s.player.alive=false;s.player.respawnTimer=9999;s.supportUnits=[{id:'guard-dispatch',type:'swordsman',x:1330,y:900,radius:12,cooldown:0,vx:0,vy:0}];const e=t.spawn('raider',1440,900);e.hp=e.maxHp=10000;e.speed=0;for(let i=0;i<180;i++)t.update(1/60);return {damage:10000-e.hp,actor:window.__mountedVillageDefenseV100.log.snapshot().actors['unit#guard-dispatch']};});assert.ok(dispatch.damage>0);assert.ok(dispatch.actor.damage>0);
+  const warm=await page.evaluate(()=>{
+    const t=window.__RELIABILITY;t.setup();const s=window.__mountedVillageDefense.getState(),router=window.__mountedVillageDefenseV89.router;s.phase='build';
+    for(let i=0;i<1200;i++){t.update(1/60);if(i>10&&!router.getSchedulerStats().pending)break;}
+    const prepared=router.getSchedulerStats().pending,before=s.pathing.mapVersion;t.rebuild();const same=s.pathing.mapVersion;
+    s.houses.push({id:'new-layout',kind:'house',x:1800,y:1300,gridCol:44,gridRow:31,footprintCols:2,footprintRows:2,hp:260,maxHp:260});t.rebuild();const built=s.pathing.mapVersion;
+    s.houses=[];t.rebuild();const removed=s.pathing.mapVersion;t.rebuild();
+    return {prepared,before,same,built,removed,stable:s.pathing.mapVersion};
+  });assert.equal(warm.prepared,0,'build-phase preparation did not finish');assert.equal(warm.same,warm.before,'no-op rebuild discarded prepared trees');assert.ok(warm.built>warm.same&&warm.removed>warm.built);assert.equal(warm.stable,warm.removed);
+  // Actual death/destruction entry points must reduce both people and staffed jobs.
+  const casualties=await page.evaluate(()=>{
+    const t=window.__RELIABILITY,pop=window.__mountedVillageDefenseV102.population;t.setup();let s=window.__mountedVillageDefense.getState();
+    s.villagers=20;s.jobs={farmers:6,lumberjacks:5,quarryers:4,builders:3,researchers:2};s.player.hp=1;s.player.invuln=0;
+    t.damagePlayer(10);const knight={people:s.villagers,jobs:Object.values(s.jobs).reduce((a,b)=>a+b,0)};t.damagePlayer(10);
+    const repeated=s.villagers;t.setup();s=window.__mountedVillageDefense.getState();
+    s.villagers=18;s.jobs={farmers:6,lumberjacks:5,quarryers:3,builders:2,researchers:2};
+    s.houses=[{id:'occupied',kind:'house',x:1600,y:1200,gridCol:39,gridRow:29,footprintCols:2,footprintRows:2,hp:1,maxHp:260},{id:'other',kind:'house',x:1680,y:1200,gridCol:41,gridRow:29,footprintCols:2,footprintRows:2,hp:260,maxHp:260}];
+    t.damageStructure(s.houses[0],100000);t.update(0);
+    return {knight,repeated,house:{people:s.villagers,jobs:Object.values(s.jobs).reduce((a,b)=>a+b,0),houses:s.houses.length},events:window.__mountedVillageDefenseV100.log.snapshot().events.filter(e=>e.kind==='villager-loss')};
+  });assert.deepEqual(casualties.knight,{people:18,jobs:18});assert.equal(casualties.repeated,18);assert.deepEqual(casualties.house,{people:14,jobs:14,houses:1});assert.equal(casualties.events.at(-1).count,4);
+  const repairs=await page.evaluate(()=>{
+    const t=window.__RELIABILITY;t.setup();const s=window.__mountedVillageDefense.getState();s.villagers=10;s.jobs={farmers:0,lumberjacks:0,quarryers:0,builders:6,researchers:0};
+    const building=(id,kind,x,y)=>({id,kind,x,y,gridCol:Math.floor(x/40)-1,gridRow:Math.floor(y/40)-1,footprintCols:2,footprintRows:2,hp:100,maxHp:260});
+    s.houses=[building('house','house',1600,1200)];s.stablesBuildings=[building('stable','stables',1600,1300)];s.archeryRangeBuildings=[building('range','archeryRange',1600,1400)];s.torches=[building('torch','torch',1600,1500)];s.university=building('uni','university',1800,1300);
+    s.towers=[{...building('tower','archer',1800,1500),type:'archer',radius:19,upgrades:{damage:0,range:0,rate:0},cooldown:999}];
+    t.update(0);const items=[...s.houses,...s.stablesBuildings,...s.archeryRangeBuildings,...s.torches,s.university,...s.towers];for(const item of items)item.hp=item.maxHp-10;s.base.hp=s.base.maxHp;
+    t.finish();return items.map(b=>({id:b.id,hp:b.hp,max:b.maxHp}));
+  });for(const b of repairs)assert.equal(b.hp,b.max,`dawn never repaired ${b.id}`);
   // Real steering input: reverse and stop at maximum training; no diagonal speed gain.
   await page.evaluate(()=>{window.__RELIABILITY.setup();const s=window.__mountedVillageDefense.getState();s.phase='build';s.upgrades.player.speed=3;});
   await page.keyboard.down('d');await page.evaluate(()=>{for(let i=0;i<120;i++)window.__RELIABILITY.update(1/60);});await page.keyboard.up('d');await page.keyboard.down('a');
@@ -86,6 +114,16 @@ async function main(){
   // Preview geometry and one owner: all cards and buttons remain inside for 20 waves.
   const previews=await page.evaluate(()=>{const s=window.__mountedVillageDefense.getState(),view=window.__mountedVillageDefenseV101.waveScreen,result=[];s.phase='briefing';for(let n=0;n<20;n++){s.nextWave=s.briefingWave=n;const l=view.layout();result.push(l);window.__RELIABILITY.draw();}return result;});
   for(const l of previews){assert.ok(l.y>=72&&l.y+l.h<=480);for(const c of [...l.cards,l.back,l.begin])assert.ok(c.x>=l.x&&c.x+c.w<=l.x+l.w+.01&&c.y>=l.y&&c.y+c.h<=l.y+l.h+.01);for(const c of l.cards)assert.ok(c.y+c.h<l.back.y);}
+  const icons=await page.evaluate(()=>{const s=window.__mountedVillageDefense.getState(),v=window.__mountedVillageDefenseV101.waveScreen;s.phase='briefing';s.nextWave=s.briefingWave=2;window.__trace=[];window.__capture=true;v.draw();window.__capture=false;return {cards:v.layout().cards,images:window.__trace.filter(e=>e.kind==='image')};});
+  assert.equal(icons.images.length,icons.cards.length);for(let i=0;i<icons.cards.length;i++){const c=icons.cards[i],r=icons.images[i];assert.ok(Math.abs(Math.max(r.w,r.h)-36)<.1);assert.ok(r.x>=c.x+8-.1&&r.y>=c.y+8-.1&&r.x+r.w<=c.x+44.1&&r.y+r.h<=c.y+44.1);}
+  await page.evaluate(()=>{const t=window.__RELIABILITY;t.setup();const s=window.__mountedVillageDefense.getState();s.houses=[{id:'hp-one',kind:'house',x:s.base.x+180,y:s.base.y,gridCol:34,gridRow:21,footprintCols:2,footprintRows:2,hp:130,maxHp:260}];t.rebuild();window.__trace=[];window.__capture=true;t.draw();window.__capture=false;});
+  assert.equal(await page.evaluate(()=>window.__trace.filter(r=>r.kind==='rect'&&r.color==='#9fe0a2'&&r.h===5).length),1,'building has duplicate or missing foreground bars');
+  await page.evaluate(()=>{const s=window.__mountedVillageDefense.getState();s.phase='defeat';window.__trace=[];window.__capture=true;window.__RELIABILITY.draw();window.__capture=false;});
+  assert.equal(await page.evaluate(()=>window.__trace.filter(r=>r.kind==='rect'&&r.color==='#9fe0a2'&&r.h===5).length),0,'green bars paint over defeat');
+  const lossBox=await page.getByRole('button',{name:'Open run log',exact:true}).boundingBox(),lossCanvas=await page.locator('canvas').boundingBox(),resultLayout=await page.evaluate(()=>window.__mountedVillageDefenseV41.getResultLayout());
+  assert.ok(lossBox.x>=lossCanvas.x+resultLayout.x/1120*lossCanvas.width&&lossBox.x+lossBox.width<=lossCanvas.x+(resultLayout.x+resultLayout.w)/1120*lossCanvas.width);
+  assert.ok(lossBox.y+lossBox.height<lossCanvas.y+resultLayout.restart.y/480*lossCanvas.height,'log overlaps restart');
+  if(out)await page.screenshot({path:path.join(out,'v102-defeat-desktop.png')});
   // The Run log DOM button is inside the upper-right corner of the actual summary.
   await page.evaluate(()=>{const s=window.__mountedVillageDefense.getState();s.phase='summary';s.raidSummary={wave:1};window.__RELIABILITY.draw();});
   const report=await page.getByRole('button',{name:'Open run log',exact:true}).boundingBox(),canvas=await page.locator('canvas').boundingBox();

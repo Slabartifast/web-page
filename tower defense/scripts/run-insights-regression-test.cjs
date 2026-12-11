@@ -50,7 +50,7 @@ async function main(){
     }
     await page.evaluate(()=>{const s=window.__mountedVillageDefense.getState();s.phase='defeat';s.v33ResearchOpen=false;window.__INSIGHTS.draw();});
     await page.getByRole('button',{name:'Open run log',exact:true}).click();await page.getByRole('button',{name:'Copy log',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#td-run-log [role=status]').textContent==='Copied.',null,{polling:50});
-    const copied=await page.evaluate(()=>navigator.clipboard.readText());assert.ok(copied.includes('FULL DATA'));assert.ok(copied.includes('"version": "101"'));
+    const copied=await page.evaluate(()=>navigator.clipboard.readText());assert.ok(copied.includes('FULL DATA'));assert.ok(copied.includes('"version": "102"'));
     if(out)await page.screenshot({path:path.join(out,`v100-run-log-${touch?'touch':'mouse'}.png`)});
     await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('denied'))}});document.execCommand=()=>false;});await page.getByRole('button',{name:'Copy log',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#td-run-log [role=status]').textContent.includes('Text selected'),null,{polling:50});
     await page.getByRole('button',{name:'Close log',exact:true}).click();assert.equal(await page.locator('#td-run-log').evaluate(d=>d.open),false);await context.close();

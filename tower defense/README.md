@@ -4,6 +4,16 @@ Open `tower_defense_demo_codex.html` locally, or serve this folder with any stat
 
 Published game: https://slabartifast.github.io/web-page/tower%20defense/tower_defense_demo_codex.html
 
+## v102 budgeted routing, population and repair fixes
+
+Route searches, exact planning geometry, breach analysis and town distance fields now resume across frames. Main updates share a3 ms / 8,192-work-step budget; live collision remains synchronous and fresh. Valid paths continue while new ones are prepared, moving-target requests coalesce, and map/state changes cancel stale jobs. Incomplete town fields are unknown rather than unreachable. Town destination trees are shared across enemies and distance queries. Build-phase work prepares upcoming/previous collision radii; no-op map rebuilds and wave launch keep those caches, while changed geometry or collider identity invalidates them. Out-of-frame diagnostic calls remain synchronous. Reports include aggregate routing time/queue/completion statistics under `performance.routing`.
+
+Knight deaths still cost2 villagers, with proportional losses among assigned and idle people. Destroyed occupied houses kill up to4 residents (base capacity10, houses in stable order); empty housing kills0. Both routes maintain job counts and log their losses. V11's leftover original repair budget now reaches houses, support buildings, torches and the university, without changing existing wall/tower priority, adding resources or adopting V79 production rules.
+
+Each building has one health bar; no bars paint over defeat/victory. Preview enemy art fits a consistent36px box at each card's top-left. The result screen's Run log is positioned inside its actual panel, clear of Restart.
+
+`pathing-budget-regression-test.cjs` covers deferred completion/breach, moving targets, cancellation, map changes, pending fields, geometry parity and casualties. Expanded browser reliability tests exercise actual death/destruction/finishWave entry points, every repair category, sprite bounds and result bars/buttons. Gold/trade and projectile research remain proposals, with no new balance unlocks in this release.
+
 ## v101 reliability and performance
 
 Every new run now starts with fresh research, upgrades, resources, units and damage statistics. Historical records, achievements and preferences remain; legacy save keys/formats remain readable. Save/Load browser records never grants research to a run. This intentionally replaces v100's carryover behavior.

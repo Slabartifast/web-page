@@ -27,6 +27,7 @@ jobs:
           node "tower defense/scripts/resources-regression-test.cjs"
           node "tower defense/scripts/run-log-regression-test.cjs"
           node "tower defense/scripts/runtime-cost-regression-test.cjs"
+          node "tower defense/scripts/pathing-budget-regression-test.cjs"
           node "tower defense/scripts/wave-production-regression-test.cjs"
           node "tower defense/scripts/storage-regression-test.cjs"
           node "tower defense/scripts/input-regression-test.cjs"
