@@ -63,3 +63,13 @@ En synlig Brønn-knapp åpner syv materialvalg: sand, vann, grus, jord, lava, ol
 Maks 24 kilder, én kilde innen syv celler (ny plassering der endrer materialet). Viskelæret fjerner kilder. Pause, angre, verdensbytte og lagring inkluderer kildene; gamle lagringer får tom kildeliste. Brønnens valgt materiale lagres også. sources.mjs isolerer kildeplassering, utslipp og validering fra resten av motoren. Valget bygger på den vanlige faste spout-modellen i sjangeren, se https://people.ece.cornell.edu/land/courses/ece5760/FinalProjects/f2010/ss868/ss868/index.html . Ingen ny motor eller eksterne avhengigheter.
 
 Nettleserkontroll: vann og sand er plassert, slettet/angret og lagret/gjenåpnet. Testene dekker blokkert/åpent utløp, gassretning, normal flytting, kildetak, gamle lagringer, og vann som kjøler lava når strømmen når fram.
+
+## Brønnoppgaver, verdener og større trær (v9)
+
+Bekken til dammen og Sanden i beholderen starter med faste kilder. Målet er henholdsvis 100 vannceller i dammen og 80 sandceller i beholderen. Et stiplet målområde viser hvor materialet skal samles. Oppgavene har tre hintnivåer: observasjon først, egenskaper deretter, og et konkret forslag bare ved videre forespørsel. Hinttelling nullstilles ved ny oppgave og gjenåpning. Måloppnåelse beholder leken, viser grønn oppgaveboks og stjerne ved målet og annonserer seiersmeldingen. Ingen ekstra modal stopper leken.
+
+Tre nye verdener: Regnfabrikken (varme gjennom karbunn, fordamping og regn under tak), De hengende hagene (fosser, jord/gjørme, grus og ulike planter), Øybyggeren (lava/vann gir grus som bygger seg opp i et hav). Eksisterende verdener er oppdatert med påfyll til vulkan/hav, vannet blomsterbed og stort tre, et vedvarende lite utløp i demningen, og oljelampe ved isen. Alle verdener er redigerbare.
+
+Trær vokser til 60 celler i høyden og opptil 43 i bredden, mot 34 × 21 før. Tre overlappende kroner, tykkere nedre stamme og lange greiner gir en mer organisk form. Kronen vokser fra midten og utover. Trevekst skjer én celle per sjette simuleringssteg og bruker fortsatt fire vanndråper per celle; andre arter beholder sine intervaller. Maks 1 100 celler per tre, og den ferdige formen har 927. Eksisterende lagringsfelter brukes fortsatt.
+
+Avgrenset lokal kontroll: de to oppgavene løst med tre tilfeldighetsfrø, redigering/gjenoppbygging av alle syv verdener, dokumenterte automatiske reaksjoner i de nye verdenene og voksenform for plantene. Bekken til dammen er også løst gjennom vanlig tegning i lokal nettleser, med første hint og seiersmarkering kontrollert. Ingen ekstra kontrollrunde av den offentlige siden etter publisering.

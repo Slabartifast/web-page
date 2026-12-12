@@ -3,7 +3,7 @@ import {World,M,W} from './engine.mjs';import {growPlants} from './plants.mjs';i
 const waterRoot=w=>{for(let y=139;y<=142;y++)for(let x=117;x<=123;x++)if(w.at(x,y)!==M.PLANT)w.set(x,y,M.WATER);};
 for(const seed of seeds.slice(1))test(seed.name+' reaches its own bounded, coloured adult form using water at its root',()=>{
  const w=new World(()=>.5);w.set(120,140,M.PLANT,seed.id);w.roots[140*W+120]=140*W+121;
- for(let n=0;n<350;n++){waterRoot(w);w.ticks+=12;growPlants(w);}
+ for(let n=0;n<shapeFor(seed.id).length+10;n++){waterRoot(w);w.ticks+=12;growPlants(w);}
  const body=[...w.cells.keys()].filter(i=>w.cells[i]===M.PLANT);assert.ok(body.length>30);assert.ok(body.length<=seed.cap);
  const height=140-Math.floor(Math.min(...body)/W);assert.equal(height,seed.height);
  const parts=new Set(body.map(i=>w.parts[i]));assert.ok(parts.has(2));if(seed.id===1)assert.ok(parts.has(1));else {assert.ok(parts.has(3));assert.ok(parts.has(4));}

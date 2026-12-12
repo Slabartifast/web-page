@@ -1,32 +1,51 @@
-import {M,W,H,scene} from './engine.mjs?v=8';
+import {M,W,scene} from './engine.mjs?v=9';
+import {sceneTools} from './scene-tools.mjs?v=9';
+import {placeSource} from './sources.mjs?v=9';
 export const worlds=[
- {id:'volcano',icon:'🌋',title:'Vulkanøya',description:'Et glødende fjell og et kjølig hav.',tips:['Kan du lede lavastrømmen ned til havet?','Prøv vann på den røde strømmen.','Kan du bygge en vei forbi vulkanen?']},
- {id:'garden-world',icon:'🌷',title:'Den lille hagen',description:'Bed, frø, trær og en dam.',tips:['Gi frøene litt vann, og vent.','Lag en bekk fra dammen til bedet.','Prøv vind over dammen.']},
- {id:'river',icon:'🏞️',title:'Elva og demningen',description:'Et vannmagasin venter bak demningen.',tips:['Visk bort en liten bit av demningen.','Hva skjer om åpningen blir større?','Kan du lage en bro over elva?']},
- {id:'ice-world',icon:'🏔️',title:'Is og glør',description:'Et isfjell, et varmt basseng og plass til å prøve.',tips:['Legg litt is over det varme bassenget.','Prøv å bygge et tak og se hvor dråpene tar veien.','Åpne «Slik leker du» hvis du vil prøve åpen bunn.']}
+ {id:'rain-factory',icon:'🌧️',title:'Regnfabrikken',description:'Et varmt kar, et kaldt tak og et blomsterbed.',tips:['Følg vannet fra brønnen. Hvor tar det veien?','Prøv å forandre taket eller lage en renne til blomstene.','Hva skjer hvis du slipper det varme og det kalde sammen?']},
+ {id:'hanging-gardens',icon:'🌳',title:'De hengende hagene',description:'Små fosser, vått grus og et tre som vil vokse seg stort.',tips:['Følg bekkene fra den øverste hagen.','Prøv å lede mer vann til de plantene du liker best.','Treet kan drikke gjennom hele kroppen. Se etter nye greiner!']},
+ {id:'island-world',icon:'🏝️',title:'Øybyggeren',description:'To brønner møter et hav. Hva vokser opp fra bunnen?',tips:['Følg strømmen som møter vannet.','Prøv å endre hvor de to brønnene slipper ut materiale.','Kan du bygge en bro eller gjøre plass til en plante på den nye øya?']},
+ {id:'volcano',icon:'🌋',title:'Vulkanøya',description:'Et levende krater og et kjølig hav.',tips:['Kan du lede lavastrømmen ned til havet?','Prøv vann på den røde strømmen.','Brønnene holder vulkanen og havet i gang. Du kan viske dem bort.']},
+ {id:'garden-world',icon:'🌷',title:'Den lille hagen',description:'Et vannet blomsterbed, et stort tre og en dam.',tips:['Gi frøene litt tid til å vokse.','Lag en bekk fra bedet til dammen.','Kan du få enda et stort tre til å vokse?']},
+ {id:'river',icon:'🏞️',title:'Elva og demningen',description:'En liten bekk sildrer gjennom demningen.',tips:['Prøv å endre åpningen i demningen.','Hva skjer om åpningen blir større?','Kan du lage en bro over elva?']},
+ {id:'ice-world',icon:'🏔️',title:'Is og glør',description:'Isfjell, en oljelampe og et varmt basseng.',tips:['Legg litt is over det varme bassenget.','Prøv å bygge et tak og se hvor dråpene tar veien.','Kan du forandre oljelampa så den varmer isen?']}
 ];
-export function makeWorld(w,id){if(!worlds.some(p=>p.id===id))throw Error('Ukjent verden');scene(w,'blank');
-const rect=(x,y,a,b,m)=>{for(let yy=y;yy<y+b;yy++)for(let xx=x;xx<x+a;xx++)w.set(xx,yy,m);};
-rect(0,156,W,4,M.WALL);
-if(id==='volcano'){
- for(let x=12;x<166;x++){let top=151-Math.max(0,92-Math.abs(x-90)*1.22);rect(x,Math.floor(top),1,156-Math.floor(top),M.WALL);}
- rect(75,58,42,34,M.AIR);rect(75,90,42,3,M.WALL);rect(78,63,36,27,M.LAVA);
- for(let n=0;n<61;n++){let x=110+n,y=Math.floor(78+n*.98);w.disk(x,y,3,M.AIR);}
- for(let n=0;n<61;n++){let x=110+n,y=Math.floor(78+n*.98);w.set(x,y,M.LAVA);w.set(x,y+1,M.LAVA);}
- rect(174,137,66,19,M.WATER);rect(182,132,6,5,M.ICE);
-}else if(id==='garden-world'){
- rect(12,142,117,14,M.WALL);rect(15,137,110,5,M.SOIL);for(const [x,kind]of[[28,2],[60,3],[92,1]])w.set(x,136,M.SEED,kind);
- rect(145,132,4,24,M.WALL);rect(217,132,4,24,M.WALL);rect(149,136,68,20,M.WATER);
- rect(190,110,4,26,M.WOOD);for(let y=94;y<114;y++)for(let x=179;x<204;x++)if((x-191)**2+(y-104)**2<115){w.set(x,y,M.PLANT);w.life[y*W+x]=0;}
- rect(37,118,2,19,M.PLANT);for(let x=34;x<42;x++){w.set(x,118,M.PLANT);w.life[118*W+x]=0;}w.life[118*W+37]=0;
-}else if(id==='river'){
- rect(0,143,92,13,M.WALL);rect(92,147,55,9,M.WALL);rect(147,152,93,4,M.WALL);
- rect(0,89,88,54,M.WATER);rect(88,82,5,61,M.WALL);
- rect(152,145,80,7,M.WATER);rect(231,138,4,18,M.WALL);
- rect(122,137,9,10,M.ROCK);rect(17,140,30,3,M.SOIL);
-}else{
- rect(10,99,65,57,M.ICE);rect(9,152,69,4,M.WALL);
- rect(124,133,4,23,M.WALL);rect(213,133,4,23,M.WALL);rect(128,139,85,17,M.LAVA);
- rect(135,73,69,8,M.ICE);rect(86,149,22,7,M.WOOD);
-}
+export function makeWorld(w,id){
+ if(!worlds.some(p=>p.id===id))throw Error('Ukjent verden');scene(w,'blank');
+ const {rect,cup,line,plant}=sceneTools(w);rect(0,156,W,4,M.WALL);
+ if(id==='volcano'){
+  for(let x=12;x<166;x++){let top=151-Math.max(0,92-Math.abs(x-90)*1.22);rect(x,Math.floor(top),1,156-Math.floor(top),M.WALL);}
+  rect(75,58,42,34,M.AIR);rect(75,90,42,3,M.WALL);rect(78,63,36,27,M.LAVA);
+  for(let n=0;n<61;n++){let x=110+n,y=Math.floor(78+n*.98);w.disk(x,y,3,M.AIR);}
+  for(let n=0;n<61;n++){let x=110+n,y=Math.floor(78+n*.98);w.set(x,y,M.LAVA);w.set(x,y+1,M.LAVA);}
+  rect(174,137,66,19,M.WATER);rect(182,132,6,5,M.ICE);placeSource(w,91,62,M.LAVA);placeSource(w,194,113,M.WATER);
+ }else if(id==='garden-world'){
+  rect(12,142,117,14,M.WALL);rect(12,132,3,10,M.WALL);rect(125,132,4,10,M.WALL);rect(15,137,110,5,M.SOIL);
+  for(const [x,kind]of[[28,2],[60,3],[92,1]])w.set(x,136,M.SEED,kind);
+  rect(145,132,4,24,M.WALL);rect(217,132,4,24,M.WALL);rect(149,136,68,20,M.WATER);
+  plant(185,135,1);placeSource(w,62,113,M.WATER);
+ }else if(id==='river'){
+  rect(0,143,92,13,M.WALL);rect(92,147,55,9,M.WALL);rect(147,152,93,4,M.WALL);
+  rect(0,89,88,54,M.WATER);rect(88,82,5,61,M.WALL);rect(88,121,5,4,M.AIR);
+  rect(152,145,80,7,M.WATER);rect(231,138,4,18,M.WALL);rect(122,137,9,10,M.ROCK);rect(17,140,30,3,M.SOIL);placeSource(w,28,55,M.WATER);
+ }else if(id==='ice-world'){
+  rect(10,99,65,57,M.ICE);rect(9,152,69,4,M.WALL);
+  rect(124,133,4,23,M.WALL);rect(213,133,4,23,M.WALL);rect(128,139,85,17,M.LAVA);rect(135,73,69,8,M.ICE);
+  cup(84,136,31,20);rect(88,148,23,4,M.OIL);for(let x=94;x<103;x++){w.set(x,147,M.BURNING_OIL);w.life[147*240+x]=750;}placeSource(w,99,121,M.OIL);
+ }else if(id==='rain-factory'){
+  rect(18,25,205,4,M.WALL);cup(34,124,68,13);rect(38,128,60,5,M.LAVA);
+  cup(34,103,68,22);rect(38,114,60,7,M.WATER);placeSource(w,51,77,M.WATER);
+  cup(128,132,93,24);rect(132,147,85,5,M.SOIL);
+  for(const [x,kind]of[[148,2],[184,3],[206,0]])w.set(x,146,M.SEED,kind);
+  line(110,116,137,135,2);rect(156,43,41,7,M.ICE);
+ }else if(id==='hanging-gardens'){
+  rect(10,86,76,4,M.WALL);rect(10,74,4,16,M.WALL);rect(82,74,4,5,M.WALL);rect(14,82,68,4,M.SOIL);
+  w.set(30,81,M.SEED,2);w.set(60,81,M.SEED,3);placeSource(w,42,30,M.WATER);
+  line(86,88,112,111,2);cup(98,108,60,20);rect(102,120,52,4,M.SOIL);w.set(123,119,M.SEED,2);
+  rect(160,148,66,8,M.SOIL);rect(143,144,12,12,M.ROCK);plant(184,147,1,.15);placeSource(w,183,86,M.WATER);w.set(214,147,M.SEED,0);
+ }else if(id==='island-world'){
+  cup(25,100,190,56);rect(29,116,182,36,M.WATER);
+  for(let x=75;x<122;x++){const top=Math.floor(145-Math.max(0,19-Math.abs(x-98)*.8));rect(x,top,1,152-top,M.ROCK);}
+  rect(90,113,8,3,M.LAVA);rect(165,104,30,12,M.ICE);placeSource(w,93,65,M.LAVA);placeSource(w,115,88,M.WATER);
+ }
 }

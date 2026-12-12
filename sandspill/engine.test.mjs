@@ -1,6 +1,9 @@
+import {sceneTools} from './scene-tools.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {World,W,H,M,scene,progress,challenges} from './engine.mjs';
 export const rng=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
 export function solve(w,id,t){
+ if(id==='well-pond'&&t===0)sceneTools(w).line(94,90,180,112,2);
+ if(id==='well-sand'&&t===0)w.disk(174,79,5,0);
  if(id==='rain'&&t<100)for(let x=85;x<138;x+=8)w.disk(x,145,4,M.FIRE);
  if(id==='filter'&&t<100)w.disk(120,124,8,M.WATER);
  if(id==='mud-cycle'){if(t===0)for(let x=90;x<141;x+=4)w.disk(x,133,3,M.WATER);if(t>30&&t<250)for(let x=85;x<146;x+=6)w.disk(x,133,4,M.FIRE);}

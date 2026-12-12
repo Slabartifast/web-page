@@ -1,6 +1,7 @@
-import {placeSource,emitSources,restoreSources,sourceMaterials} from './sources.mjs?v=8';
-import {transferHeat} from './heat.mjs?v=8';
-import {growPlants} from './plants.mjs?v=8';
+import {wellChallenges,buildWellChallenge,wellProgress,wellTargets} from './well-challenges.mjs?v=9';
+import {placeSource,emitSources,restoreSources,sourceMaterials} from './sources.mjs?v=9';
+import {transferHeat} from './heat.mjs?v=9';
+import {growPlants} from './plants.mjs?v=9';
 export const W=240,H=160;
 export const M={AIR:0,SAND:1,WATER:2,ROCK:3,SOIL:4,SEED:5,WOOD:6,FIRE:7,ICE:8,PLANT:9,STEAM:10,LAVA:11,OIL:12,GAS:13,SMOKE:14,SPARK:15,WALL:16,MUD:17,BURNING_OIL:18};
 export const materials=[
@@ -32,7 +33,7 @@ export class World{
  restore(s){const sources=restoreSources(s?.sources);if(s?.sourceMaterial!==undefined&&!sourceMaterials.includes(s.sourceMaterial))throw Error('Ugyldig brønnmateriale');const valid=(a,max)=>Array.isArray(a)&&a.length===W*H&&a.every(n=>Number.isInteger(n)&&n>=0&&n<=max);if(!s||!valid(s.cells,18)||!valid(s.life,65535))throw Error('Ugyldig verden');for(const k of['heat','wx','wy'])if(s[k]&&(!Array.isArray(s[k])||s[k].length!==W*H||!s[k].every(n=>Number.isFinite(n)&&Math.abs(n)<=2000)))throw Error('Ugyldig felt');for(const [field,max]of [['species',3],['parts',4],['roots',W*H]])if(s[field]&&!valid(s[field],max))throw Error('Ugyldig plantedata');if(s.seedType!==undefined&&(!Number.isInteger(s.seedType)||s.seedType<0||s.seedType>3))throw Error('Ugyldig frøtype');for(const field of ['species','parts','roots']){this[field].fill(0);if(s[field])this[field].set(s[field]);}this.seedType=s.seedType||0;if(s.cooling&&!valid(s.cooling,2))throw Error('Ugyldig nedkjøling');if(s.sap&&!valid(s.sap,4))throw Error('Ugyldig plantesaft');this.sap.fill(0);if(s.sap)this.sap.set(s.sap);this.cooling.fill(0);if(s.cooling)this.cooling.set(s.cooling);this.sources=sources;this.sourceMaterial=s.sourceMaterial||2;this.openBottom=s.openBottom===true;this.cells.set(s.cells);this.life.set(s.life);for(const k of['heat','wx','wy']){this[k].fill(0);if(s[k])this[k].set(s[k]);}for(const k of['grown','melted','quenched','burnedOil','burnedGas','windMoved','rainMade','filtered','mudMade','mudDried'])this[k]=Number.isFinite(s[k])?Math.max(0,s[k]):0;}
  evaporate(x,y){this.set(x,y,this.random()<.85?M.STEAM:M.AIR);}
  ignite(x,y){const n=this.at(x,y);if([M.WOOD,M.PLANT,M.SEED,M.OIL,M.GAS].includes(n)){if(n===M.OIL){this.burnedOil++;this.set(x,y,M.BURNING_OIL);return;}if(n===M.GAS){this.burnedGas++;this.blow(x,y,9,(this.random()-.5)*1.5,-1);}this.set(x,y,M.FIRE);}}
- step(){const done=new Uint8Array(W*H);this.ticks++;emitSources(this);const reverse=this.ticks%2;if(this.ticks%12===0)growPlants(this);
+ step(){const done=new Uint8Array(W*H);this.ticks++;emitSources(this);const reverse=this.ticks%2;if(this.ticks%6===0)growPlants(this);
  transferHeat(this,W,H);
  const move=(x,y,nx,ny)=>{if(nx<0||nx>=W||ny<0||ny>=H)return false;let i=y*W+x,j=ny*W+nx,a=this.cells[i],b=this.cells[j];const gas=[M.GAS,M.SMOKE,M.STEAM,M.SPARK];let allowed=b===0||gas.includes(b)&&!gas.includes(a)&&a!==M.FIRE||([M.SAND,M.SEED,M.SOIL,M.ROCK,M.LAVA,M.MUD].includes(a)&&[M.WATER,M.OIL,M.BURNING_OIL].includes(b))||(a===M.WATER&&[M.OIL,M.BURNING_OIL].includes(b)&&ny>=y)||([M.OIL,M.BURNING_OIL].includes(a)&&b===M.WATER&&ny<y);if(!allowed)return false;this.cells[i]=b;this.cells[j]=a;[this.life[i],this.life[j]]=[this.life[j],this.life[i]];[this.cooling[i],this.cooling[j]]=[this.cooling[j],this.cooling[i]];for(const a of [this.species,this.parts,this.roots])[a[i],a[j]]=[a[j],a[i]];done[i]=done[j]=1;return true;};
  for(let y=H-1;y>=0;y--)for(let xx=0;xx<W;xx++){let x=reverse?W-1-xx:xx,i=y*W+x,m=this.cells[i];if(!m||done[i])continue;if(this.openBottom&&y===H-1&&[M.SAND,M.WATER,M.ROCK,M.SOIL,M.SEED,M.OIL,M.LAVA,M.MUD,M.BURNING_OIL].includes(m)){this.set(x,y,0);continue;}const d=this.random()<.5?-1:1,near=type=>dirs.some(([a,b])=>this.at(x+a,y+b)===type);
@@ -60,7 +61,7 @@ export class World{
  }
  }
 }
-export const challenges=[
+export const challenges=[...wellChallenges,
 {id:'rain',icon:'🌧️',title:'Regn i rommet',text:'Kan du få tjue regndråper til å falle under taket?',hints:['Undersøk det som står under taket. Hva kan du forandre?','Hva pleier å skje med vann når det blir varmt?','Prøv å varme opp vannet med ild ved veden. Følg det som stiger.'],goal:20,tool:1},
 {id:'filter',icon:'🪨',title:'Gjennom gruset',text:'Få vannet til å finne veien ned i det nederste gruslaget.',hints:['Se hvordan gruset ligger. Det er noe annet enn en fast vegg.','Prøv å helle litt vann på gruset og vent.','Hold vannpenselen over grushaugen. Se etter blått, vått grus lenger nede.'],goal:20,tool:0},
 {id:'mud-cycle',icon:'🌱',title:'Fra vått til tørt',text:'Få tolv jordkorn til å skifte form – og tilbake igjen.',hints:['Se på jorda. Prøv å forandre den.','Undersøk hva vann gjør med jorda.','Prøv deretter varme på den våte jorda.'],goal:12,tool:1},
@@ -74,10 +75,11 @@ export const challenges=[
 {id:'lava',icon:'🌋',title:'Lag nytt grus',text:'Kjøl ned lava med vann og lag minst 10 nye gruskorn.',tip:'Tegn vann over eller inntil den glødende lavaen.',goal:10,tool:2},
 {id:'flame',icon:'🔥',title:'Den lille oljelampa',text:'Tenn på oljen. La minst 35 oljedråper bli til flammer.',tip:'Tegn ild rett over oljen. Følg med på røyk og flammer!',goal:35,tool:7}
 ];
-export function progress(w,id){if(id==='rain')return w.rainMade;if(id==='filter'){let wet=0;for(let y=143;y<153;y++)for(let x=80;x<161;x++)if(w.at(x,y)===M.ROCK&&w.cooling[y*W+x])wet++;return wet;}if(id==='mud-cycle')return Math.min(w.mudMade,w.mudDried);if(id==='garden')return w.grown;if(id==='ice')return w.melted;if(id==='lava')return w.quenched;if(id==='flame')return w.burnedOil;let n=0;const boxes={cup:[80,110,160,145,M.WATER],float:[60,66,180,95,M.OIL],gas:[80,24,160,65,M.GAS],wind:[130,100,239,156,M.SAND]};const b=boxes[id];if(b)for(let y=b[1];y<b[3];y++)for(let x=b[0];x<b[2];x++)if(w.at(x,y)===b[4])n++;return n;}
+export function progress(w,id){if(wellTargets[id])return wellProgress(w,id);if(id==='rain')return w.rainMade;if(id==='filter'){let wet=0;for(let y=143;y<153;y++)for(let x=80;x<161;x++)if(w.at(x,y)===M.ROCK&&w.cooling[y*W+x])wet++;return wet;}if(id==='mud-cycle')return Math.min(w.mudMade,w.mudDried);if(id==='garden')return w.grown;if(id==='ice')return w.melted;if(id==='lava')return w.quenched;if(id==='flame')return w.burnedOil;let n=0;const boxes={cup:[80,110,160,145,M.WATER],float:[60,66,180,95,M.OIL],gas:[80,24,160,65,M.GAS],wind:[130,100,239,156,M.SAND]};const b=boxes[id];if(b)for(let y=b[1];y<b[3];y++)for(let x=b[0];x<b[2];x++)if(w.at(x,y)===b[4])n++;return n;}
 export function scene(w,id='free'){w.sources=[];for(const k of['cells','life','heat','wx','wy','cooling','sap','species','parts','roots'])w[k].fill(0);for(const k of['grown','melted','quenched','burnedOil','burnedGas','windMoved','rainMade','filtered','mudMade','mudDried'])w[k]=0;
  const rect=(x,y,a,b,m)=>{for(let j=y;j<y+b;j++)for(let i=x;i<x+a;i++)w.set(i,j,m);},cup=(x,y,width,height)=>{rect(x,y,4,height,M.WALL);rect(x+width-4,y,4,height,M.WALL);rect(x,y+height-4,width,4,M.WALL);};
- if(id==='rain'){rect(0,156,240,4,M.WALL);rect(55,35,130,4,M.WALL);cup(75,113,70,43);rect(79,151,62,1,M.WOOD);rect(79,137,62,3,M.ICE);rect(80,124,60,13,M.WATER);}
+ if(wellTargets[id]){buildWellChallenge(w,id);}
+ else if(id==='rain'){rect(0,156,240,4,M.WALL);rect(55,35,130,4,M.WALL);cup(75,113,70,43);rect(79,151,62,1,M.WOOD);rect(79,137,62,3,M.ICE);rect(80,124,60,13,M.WATER);}
  else if(id==='filter'){rect(0,156,240,4,M.WALL);cup(65,100,110,56);rect(84,131,72,21,M.ROCK);}
  else if(id==='mud-cycle'){rect(0,156,240,4,M.WALL);rect(65,135,110,21,M.SOIL);}
  else if(id==='garden'){rect(25,142,190,18,M.SOIL);for(let x of[65,120,175])rect(x,141,1,1,M.SEED);}
