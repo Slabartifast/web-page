@@ -138,6 +138,17 @@
       transform: translateY(-1px);
     }
 
+    nav a.journey-nav-link,
+    nav a.journey-nav-link:hover,
+    nav a.journey-nav-link.active-tab {
+      color: #ffe099;
+      border-color: #c7a34f;
+      background: linear-gradient(135deg, #233b3e, #12282f);
+      box-shadow: 0 7px 24px rgba(230, 190, 90, 0.18);
+    }
+
+    .journey-frame-wrap { aspect-ratio: auto; height: 1000px; background: #0a161e; }
+
     main {
       margin-top: 22px;
     }
@@ -535,6 +546,7 @@
           <li><a href="#kontakt" class="tab-link" data-tab="kontakt">Kontakt</a></li>
         </ul>
         <ul class="nav-games" aria-label="Spill">
+          <li><a href="#heltenes-reise" class="tab-link game-nav-link journey-nav-link" data-tab="heltenes-reise">Heltenes reise</a></li>
           <li><a href="#tower-defense" class="tab-link game-nav-link" data-tab="tower-defense">tower defense 9000</a></li>
           <li><a href="#fiskespill" class="tab-link game-nav-link" data-tab="fiskespill">fiskespill 3000</a></li>
           <li><a href="#sandspill" class="tab-link game-nav-link" data-tab="sandspill">Sandspill 1000</a></li>
@@ -551,6 +563,15 @@
             <p>Velkommen hit, utrolig at du fant veien. Sett deg ned, ta en stol. Her kan du kose/ukose deg i mitt hjørne.</p>
           </div>
           <img src="meg.jpg" width="230" height="345" alt="Bilde av Ole Aasvik" class="profile-img" />
+        </div>
+      </section>
+
+      <section id="heltenes-reise" class="container game-container">
+        <h2 style="color:#9a7019">Heltenes reise</h2>
+        <p class="game-note">Stjernesteinen er stjålet! Velg helter og dra på et magisk samarbeidseventyr for én til fem spillere. Norsk fortelling, terningkast og troll med litt for store ambisjoner.</p>
+        <p class="game-note"><a href="heltenes-reise/" target="_blank" rel="noopener">Åpne Heltenes reise i eget vindu</a></p>
+        <div class="game-frame-wrap journey-frame-wrap">
+          <iframe class="game-frame deferred-frame" src="about:blank" data-src="heltenes-reise/" title="Heltenes reise – Trollkongens tyveri" loading="lazy" allow="autoplay; fullscreen"></iframe>
         </div>
       </section>
 
