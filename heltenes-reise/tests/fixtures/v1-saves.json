@@ -1,0 +1,325 @@
+{
+  "journey": {
+    "version": 1,
+    "scene": "event",
+    "page": 0,
+    "step": 2,
+    "active": 0,
+    "turn": 0,
+    "heroes": [
+      {
+        "id": "lyra",
+        "name": "Lys",
+        "stats": [
+          1,
+          3,
+          1,
+          2,
+          2
+        ],
+        "used": {
+          "journey": 0,
+          "boss": 0
+        },
+        "help": {
+          "journey": false,
+          "boss": false
+        },
+        "feats": {},
+        "upgrade": null
+      },
+      {
+        "id": "bryn",
+        "name": "Skjold",
+        "stats": [
+          3,
+          1,
+          2,
+          1,
+          2
+        ],
+        "used": {
+          "journey": 0,
+          "boss": 0
+        },
+        "help": {
+          "journey": false,
+          "boss": false
+        },
+        "feats": {},
+        "upgrade": null
+      },
+      {
+        "id": "finn",
+        "name": "Rev",
+        "stats": [
+          2,
+          1,
+          3,
+          2,
+          1
+        ],
+        "used": {
+          "journey": 0,
+          "boss": 0
+        },
+        "help": {
+          "journey": false,
+          "boss": false
+        },
+        "feats": {},
+        "upgrade": null
+      }
+    ],
+    "hearts": 3,
+    "stars": 4,
+    "inventory": [],
+    "found": [],
+    "flags": {},
+    "routes": {
+      "forest": "old",
+      "river": null
+    },
+    "pending": null,
+    "boost": 0,
+    "boostSources": [],
+    "shield": 0,
+    "soloHelp": false,
+    "trolls": null,
+    "boss": null,
+    "history": [],
+    "ending": null,
+    "upgradesSaved": false
+  },
+  "trollPending": {
+    "version": 1,
+    "scene": "event",
+    "page": 0,
+    "step": 6,
+    "active": 0,
+    "turn": 0,
+    "heroes": [
+      {
+        "id": "lyra",
+        "name": "Lys",
+        "stats": [
+          1,
+          3,
+          1,
+          2,
+          2
+        ],
+        "used": {
+          "journey": 0,
+          "boss": 0
+        },
+        "help": {
+          "journey": false,
+          "boss": false
+        },
+        "feats": {},
+        "upgrade": null
+      },
+      {
+        "id": "bryn",
+        "name": "Skjold",
+        "stats": [
+          3,
+          1,
+          2,
+          1,
+          2
+        ],
+        "used": {
+          "journey": 0,
+          "boss": 0
+        },
+        "help": {
+          "journey": false,
+          "boss": false
+        },
+        "feats": {},
+        "upgrade": null
+      },
+      {
+        "id": "finn",
+        "name": "Rev",
+        "stats": [
+          2,
+          1,
+          3,
+          2,
+          1
+        ],
+        "used": {
+          "journey": 0,
+          "boss": 0
+        },
+        "help": {
+          "journey": false,
+          "boss": false
+        },
+        "feats": {},
+        "upgrade": null
+      }
+    ],
+    "hearts": 6,
+    "stars": 0,
+    "inventory": [],
+    "found": [],
+    "flags": {},
+    "routes": {
+      "forest": "mushrooms",
+      "river": "moon"
+    },
+    "pending": {
+      "attr": 2,
+      "mode": "event",
+      "brave": false,
+      "action": 0,
+      "raw": 4,
+      "threshold": 5,
+      "bonus": 0,
+      "sources": [],
+      "starReroll": false,
+      "finnReroll": false,
+      "lyraProgress": false,
+      "actor": 0
+    },
+    "boost": 0,
+    "boostSources": [],
+    "shield": 0,
+    "soloHelp": false,
+    "trolls": {
+      "left": 2,
+      "attempts": 1
+    },
+    "boss": null,
+    "history": [],
+    "ending": null,
+    "upgradesSaved": false,
+    "boostItems": []
+  },
+  "bossPending": {
+    "version": 1,
+    "scene": "boss",
+    "page": 0,
+    "step": 0,
+    "active": 1,
+    "turn": 10,
+    "heroes": [
+      {
+        "id": "lyra",
+        "name": "Lys",
+        "stats": [
+          1,
+          3,
+          1,
+          2,
+          2
+        ],
+        "used": {
+          "journey": 0,
+          "boss": 1
+        },
+        "help": {
+          "journey": false,
+          "boss": false
+        },
+        "feats": {},
+        "upgrade": null
+      },
+      {
+        "id": "bryn",
+        "name": "Skjold",
+        "stats": [
+          3,
+          1,
+          2,
+          1,
+          2
+        ],
+        "used": {
+          "journey": 0,
+          "boss": 0
+        },
+        "help": {
+          "journey": false,
+          "boss": false
+        },
+        "feats": {},
+        "upgrade": null
+      },
+      {
+        "id": "finn",
+        "name": "Rev",
+        "stats": [
+          2,
+          1,
+          3,
+          2,
+          1
+        ],
+        "used": {
+          "journey": 0,
+          "boss": 0
+        },
+        "help": {
+          "journey": false,
+          "boss": false
+        },
+        "feats": {},
+        "upgrade": null
+      }
+    ],
+    "hearts": 6,
+    "stars": 0,
+    "inventory": [
+      "key",
+      "flute"
+    ],
+    "found": [
+      "key",
+      "flute"
+    ],
+    "flags": {},
+    "routes": {
+      "forest": null,
+      "river": null
+    },
+    "pending": {
+      "attr": 0,
+      "mode": "attack",
+      "brave": false,
+      "action": 0,
+      "raw": 5,
+      "threshold": 3,
+      "bonus": 0,
+      "sources": [],
+      "starReroll": false,
+      "finnReroll": false,
+      "lyraProgress": false,
+      "actor": 1
+    },
+    "boost": 0,
+    "boostSources": [],
+    "shield": 0,
+    "soloHelp": false,
+    "trolls": null,
+    "boss": {
+      "phase": 2,
+      "round": 1,
+      "actions": 0,
+      "contributions": [],
+      "resistance": 5,
+      "maxResistance": 7,
+      "combo": false,
+      "previous": null,
+      "flute": false
+    },
+    "history": [],
+    "ending": null,
+    "upgradesSaved": false,
+    "boostItems": []
+  }
+}
