@@ -1,4 +1,4 @@
-import {M,W,H,scene} from './engine.mjs?v=6';
+import {M,W,H,scene} from './engine.mjs?v=7';
 export const worlds=[
  {id:'volcano',icon:'🌋',title:'Vulkanøya',description:'Et glødende fjell og et kjølig hav.',tips:['Kan du lede lavastrømmen ned til havet?','Prøv vann på den røde strømmen.','Kan du bygge en vei forbi vulkanen?']},
  {id:'garden-world',icon:'🌷',title:'Den lille hagen',description:'Bed, frø, trær og en dam.',tips:['Gi frøene litt vann, og vent.','Lag en bekk fra dammen til bedet.','Prøv vind over dammen.']},
@@ -15,7 +15,7 @@ if(id==='volcano'){
  for(let n=0;n<61;n++){let x=110+n,y=Math.floor(78+n*.98);w.set(x,y,M.LAVA);w.set(x,y+1,M.LAVA);}
  rect(174,137,66,19,M.WATER);rect(182,132,6,5,M.ICE);
 }else if(id==='garden-world'){
- rect(12,142,117,14,M.WALL);rect(15,137,110,5,M.SOIL);for(const x of[28,60,92])w.set(x,136,M.SEED);
+ rect(12,142,117,14,M.WALL);rect(15,137,110,5,M.SOIL);for(const [x,kind]of[[28,2],[60,3],[92,1]])w.set(x,136,M.SEED,kind);
  rect(145,132,4,24,M.WALL);rect(217,132,4,24,M.WALL);rect(149,136,68,20,M.WATER);
  rect(190,110,4,26,M.WOOD);for(let y=94;y<114;y++)for(let x=179;x<204;x++)if((x-191)**2+(y-104)**2<115){w.set(x,y,M.PLANT);w.life[y*W+x]=0;}
  rect(37,118,2,19,M.PLANT);for(let x=34;x<42;x++){w.set(x,118,M.PLANT);w.life[118*W+x]=0;}w.life[118*W+37]=0;

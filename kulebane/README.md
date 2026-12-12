@@ -19,3 +19,5 @@ community/kulebane-scores.sql er den anvendte utvidelsen av de tre eksisterende 
 node --test --test-isolation=none kulebane/*.test.mjs
 
 Alle ti oppgaver har løsningsfiksturer ved to tidssteg og med små tegneavvik. Tester dekker kollisjon ved høy fart, poeng, verktøyintroduksjon og aktivering. Nettleserkontroll dekker sprett, katapult, deling/lesing av rekord, gjenåpning og responsive bredder 390 og 768. Fysisk nettbrett/Safari er ikke testet.
+
+Fullskjerm (v3): delt Fullscreen API-modul med Sandspill, iframe-tillatelse på hovedsiden, automatisk tilpasning av lerretet og synlig avslutningsknapp. Innbygd native fullskjerm, målmelding og retur til hovedsiden er kontrollert i nettleser. Nettlesere uten støtte får stor visning som reserve.
