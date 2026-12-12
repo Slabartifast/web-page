@@ -1,15 +1,13 @@
 export const WIDTH=900,HEIGHT=560,RADIUS=10;
-export const levels=[
- {name:'Den første rampen',intro:'Kula vil til bøtta. Tegn en vei den kan rulle på.',start:{x:130,y:85},goal:{x:620,y:425,w:150,h:80},walls:[],hints:['Hva skjer hvis du slipper kula uten å tegne?','En skrå strek kan gi kula fart mot høyre.','Prøv en lang rampe fra under kula til over bøtta.']},
- {name:'Forbi tårnet',intro:'En fast vegg står i veien. Finn en vei rundt.',start:{x:155,y:75},goal:{x:660,y:430,w:130,h:80},walls:[{a:{x:430,y:150},b:{x:430,y:315}}],hints:['Du kan komme rundt en vegg på flere måter.','Se på rommet under veggen.','Prøv en kort rampe først, og en ny rampe lenger nede.']},
- {name:'Den lange omveien',intro:'Denne gangen ligger målet på den andre siden.',start:{x:745,y:65},goal:{x:125,y:435,w:115,h:80},walls:[{a:{x:500,y:100},b:{x:500,y:270}},{a:{x:300,y:320},b:{x:600,y:320}}],hints:['Kula må få fart mot venstre.','Den lange hylla kan hjelpe deg på veien.','Prøv en første rampe over hylla og en ny rampe under den.']}
-];
+import {levels} from './levels.mjs?v=4';
+export {levels};
+export const RULESET='v3';
 export const distanceToSegment=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,q=dx*dx+dy*dy,t=q?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/q)):0,x=a.x+t*dx,y=a.y+t*dy;return {distance:Math.hypot(p.x-x,p.y-y),x,y};};
 export const pointsOf=s=>Array.isArray(s)?s:s.points;
 export const kindOf=s=>Array.isArray(s)?'draw':s.kind;
-export const allowedTools=level=>level>=5?['draw','spring','catapult']:level>=3?['draw','spring']:['draw'];
+export const allowedTools=()=>['draw','spring','catapult'];
 export function segments(strokes){return strokes.filter(s=>kindOf(s)!=='catapult').flatMap(s=>{const points=pointsOf(s);return points.slice(1).map((b,i)=>({a:points[i],b,kind:kindOf(s)}));});}
-export function cost(strokes){let length=0,springs=0,catapults=0;for(const s of strokes){const p=pointsOf(s);if(kindOf(s)==='catapult')catapults++;else {if(kindOf(s)==='spring')springs++;for(let i=1;i<p.length;i++)length+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);}}const ink=Math.ceil(length/2);return {length:Math.round(length),ink,springs,catapults,total:ink+springs*120+catapults*400,score:Math.max(1,10000-ink-springs*120-catapults*400)};}
+export function cost(strokes){let length=0,springs=0,catapults=0;for(const s of strokes){const p=pointsOf(s);if(kindOf(s)==='catapult')catapults++;else {if(kindOf(s)==='spring')springs++;for(let i=1;i<p.length;i++)length+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);}}const ink=Math.ceil(length*6);return {length:Math.round(length),ink,springs,catapults,total:ink+springs*700+catapults*1800,score:Math.max(1,10000-ink-springs*700-catapults*1800)};}
 export function validDrawing(stroke,level,index){const kind=kindOf(stroke),p=pointsOf(stroke);return allowedTools(index).includes(kind)&&validStroke(p,level)&&(kind!=='catapult'||p.length===2&&Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y)>=25&&Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y)<=121)&&(kind!=='spring'||p.length===2);}
 export function validStroke(points,level){return Array.isArray(points)&&points.length>=2&&points.length<=220&&points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=WIDTH&&p.y>=0&&p.y<=HEIGHT)&&segments([points]).every(s=>distanceToSegment(level.start,s.a,s.b).distance>27);}
 export function simplify(points,tolerance=2){if(points.length<3)return points;let max=tolerance,index=-1;for(let i=1;i<points.length-1;i++){const d=distanceToSegment(points[i],points[0],points.at(-1)).distance;if(d>max){max=d;index=i;}}return index<0?[points[0],points.at(-1)]:[...simplify(points.slice(0,index+1),tolerance).slice(0,-1),...simplify(points.slice(index),tolerance)];}
@@ -19,17 +17,6 @@ export class Run{
  for(let pass=0;pass<3;pass++)for(const line of this.lines){const q=distanceToSegment(b,line.a,line.b),r=RADIUS+4;if(q.distance>=r)continue;let nx=(b.x-q.x)/(q.distance||1),ny=(b.y-q.y)/(q.distance||1);if(q.distance<.001){const dx=line.b.x-line.a.x,dy=line.b.y-line.a.y,l=Math.hypot(dx,dy)||1;nx=dy/l;ny=-dx/l;}b.x+=nx*(r-q.distance+.01);b.y+=ny*(r-q.distance+.01);const vn=b.vx*nx+b.vy*ny;if(vn<0){const bounce=line.kind==='spring'&&Math.abs(vn)>65?1.35:Math.abs(vn)>65?.23:0;if(line.kind==='spring'&&bounce)this.springHits++;b.vx-=(1+bounce)*vn*nx;b.vy-=(1+bounce)*vn*ny;const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,friction=.003;b.vx-=vt*friction*tx;b.vy-=vt*friction*ty;}}
  for(const pad of this.launchers){const [a,end]=pad.points;if(!pad.used&&Math.hypot(b.x-a.x,b.y-a.y)<26){const dx=end.x-a.x,dy=end.y-a.y,len=Math.hypot(dx,dy);pad.used=true;this.launches++;const power=320+Math.min(120,len)*3;b.vx=dx/len*power;b.vy=dy/len*power;}}
  b.angle+=b.vx*d/RADIUS;}
- const g=this.level.goal,inside=b.x>g.x+RADIUS&&b.x<g.x+g.w-RADIUS&&b.y>g.y+RADIUS&&b.y<g.y+g.h;if(inside&&Math.hypot(b.vx,b.vy)<75)this.settled+=dt;else this.settled=0;if(this.settled>.3)this.state='won';else if(b.y>HEIGHT+50||b.x< -50||b.x>WIDTH+50||this.time>35)this.state='retry';
+ const g=this.level.goal,inside=b.x>g.x+RADIUS&&b.x<g.x+g.w-RADIUS&&b.y>g.y+RADIUS&&b.y<g.y+g.h;if(inside&&Math.hypot(b.vx,b.vy)<75)this.settled+=dt;else this.settled=0;if(this.settled>.3)this.state='won';else if(b.y< -20||b.y>HEIGHT+50||b.x< -50||b.x>WIDTH+50||this.time>35)this.state='retry';
  }
 }
-
-// New tools arrive separately. Later layouts revisit them in combination.
-levels.push(
- {name:'Et lite sprett',intro:'Nyhet: tegn en rosa sprettflate. Hvor sender den kula?',start:{x:180,y:90},goal:{x:430,y:270,w:150,h:85},walls:[],hints:['Se hvilken vei sprettflaten heller.','En skrå sprettflate kan sende kula opp og til siden.','Prøv en kort rosa flate under kula som heller ned mot høyre.']},
- {name:'Over muren',intro:'Bruk det du har oppdaget om sprett til å komme forbi muren.',start:{x:180,y:85},goal:{x:540,y:330,w:145,h:90},walls:[{a:{x:400,y:255},b:{x:400,y:560}}],hints:['Kan kula komme over muren?','Slipp kula ned på en skrå sprettflate.','Gi den plass til å sprette både oppover og mot høyre.']},
- {name:'Katapult!',intro:'Nyhet: plasser en katapult under kula og dra pilen dit den skal skyte.',start:{x:160,y:100},goal:{x:520,y:290,w:150,h:90},walls:[],hints:['Den runde skålen fanger kula. Pilen viser skyteretningen.','Dra pilen opp og mot høyre. En lengre pil gir mer kraft.','Plasser skålen rett under startkula, og sikt opp mot målet.']},
- {name:'Til den andre siden',intro:'Målet ligger til venstre. Prøv å snu katapulten.',start:{x:750,y:95},goal:{x:180,y:300,w:150,h:90},walls:[{a:{x:480,y:320},b:{x:480,y:560}}],hints:['Pilen bestemmer retningen.','Sikt opp og mot venstre.','Prøv en katapult under startkula med en mellomlang pil.']},
- {name:'Gjennom porten',intro:'Finn en vei gjennom åpningen. Litt mindre kraft kan hjelpe.',start:{x:160,y:90},goal:{x:560,y:355,w:140,h:95},walls:[{a:{x:430,y:0},b:{x:430,y:130}},{a:{x:430,y:310},b:{x:430,y:560}}],hints:['Se hvor åpningen er.','Hva skjer om du gjør pilen kortere?','Prøv å skyte nesten vannrett gjennom porten.']},
- {name:'På øverste hylle',intro:'Bøtta står høyt. Kan du finne en enkel vei opp?',start:{x:180,y:140},goal:{x:580,y:195,w:135,h:85},walls:[{a:{x:510,y:300},b:{x:800,y:300}}],hints:['Kula trenger hjelp til å komme opp.','En pil på skrå oppover gir en bue.','Bygg katapulten under kula og prøv ulike lengder på pilen.']},
- {name:'Oppfinnerprøven',intro:'Den siste banen! Lag din egen løsning, og se om du kan bruke færre streker.',start:{x:740,y:90},goal:{x:150,y:375,w:140,h:90},walls:[{a:{x:460,y:0},b:{x:460,y:140}},{a:{x:460,y:360},b:{x:460,y:560}},{a:{x:580,y:420},b:{x:850,y:420}}],hints:['Se etter en åpen vei til venstre.','En katapult kan sende kula gjennom åpningen.','Start med én katapult. Juster retning og kraft før du legger til flere vegger.']}
-);

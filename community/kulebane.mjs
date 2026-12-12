@@ -1,9 +1,10 @@
+import {RULESET} from '../kulebane/physics.mjs?v=4';
 // Same anonymous identity, score table and public view as the site's other games.
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const client=createClient('https://ookfvlkdcblftmmbohhg.supabase.co','sb_publishable_rpr8RbqhzM7R0t9EtaUA7Q__4GyJlPJ');
 const $=s=>document.querySelector(s),panel=$('#ranking'),list=$('#ranking-list'),status=$('#ranking-status'),form=$('#share-score');
 let level=0,request=0;const results=new Map(),num=new Intl.NumberFormat('nb-NO');
-const mode=i=>'level-'+String(i+1).padStart(2,'0')+'-v2';
+const mode=i=>'level-'+String(i+1).padStart(2,'0')+'-'+RULESET;
 try{$('#player-name').value=localStorage.getItem('communityPlayerName')||'';}catch{}
 async function refresh(){
  const id=++request,index=level;list.textContent='Henter poengtavle …';

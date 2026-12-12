@@ -15,7 +15,7 @@ create table if not exists public.game_scores (
   mode text not null check (
     (game_id = 'tower-defense' and mode in ('easy', 'normal', 'hard'))
     or (game_id = 'fiskespill' and mode = 'standard')
-    or (game_id = 'kulebane' and mode ~ '^level-(0[1-9]|10)-v2$')
+    or (game_id = 'kulebane' and mode ~ '^level-(0[1-9]|10)-v[23]$')
   ),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   player_name text not null check (char_length(btrim(player_name)) between 1 and 20),

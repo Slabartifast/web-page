@@ -55,3 +55,11 @@ Frøknappen åpner fire valg: bregne, tre, rose og solsikke. Ett trykk planter e
 Lavaens varmekilde er redusert fra 650 til 260 spillenheter. Olje avgir gass ved varmefelt 24–100, antennes automatisk over 110 eller ved flammer/kontakt med brennende olje. Brennende olje er en egen flytende tilstand med 600–900 steg drivstoff (20–30 sekunder ved 30 steg/s), svakere varmekilde på 90 og jevn flammetilførsel ved åpen overflate. Vann kan slukke den, og drivstoffet tar slutt. Verdiene er spillregler, ikke temperaturer eller naturkonstanter.
 
 Kontroll: 49 beståtte tester for begge spill, inkludert artsforskjeller, voksenform, vanning, gamle/nye lagringer, brennstoff, gassdannelse og lavakjøling. De elleve utfordringene og alle ti kulebanene består fortsatt.
+
+## Materialbrønner (v8)
+
+En synlig Brønn-knapp åpner syv materialvalg: sand, vann, grus, jord, lava, olje og gass. Trykk plasserer én fast kilde; trekk plasserer flere med mellomrom. Den separate kildelisten påvirkes ikke av partikkelbevegelse, varme eller tyngdekraft. Hver fjerde simuleringsoppdatering forsøkes tre utslipp ved munningen. Kun tomme celler fylles; et blokkert utløp stopper naturlig, uten å slette vegger eller lage ventende partikkelkøer. Gass slippes over brønnen og stiger. Andre materialer slippes under. Partiklene bruker ellers den vanlige fysikken og reaksjonene.
+
+Maks 24 kilder, én kilde innen syv celler (ny plassering der endrer materialet). Viskelæret fjerner kilder. Pause, angre, verdensbytte og lagring inkluderer kildene; gamle lagringer får tom kildeliste. Brønnens valgt materiale lagres også. sources.mjs isolerer kildeplassering, utslipp og validering fra resten av motoren. Valget bygger på den vanlige faste spout-modellen i sjangeren, se https://people.ece.cornell.edu/land/courses/ece5760/FinalProjects/f2010/ss868/ss868/index.html . Ingen ny motor eller eksterne avhengigheter.
+
+Nettleserkontroll: vann og sand er plassert, slettet/angret og lagret/gjenåpnet. Testene dekker blokkert/åpent utløp, gassretning, normal flytting, kildetak, gamle lagringer, og vann som kjøler lava når strømmen når fram.
