@@ -1,11 +1,17 @@
 {
-  "updated": "2026-12-13T04:28:33.009642+00:00",
+  "updated": "2026-12-13T21:39:47.737601+00:00",
   "games": [
     {
       "appid": 4530370,
       "name": "Football Manager 27",
-      "playtime_2weeks": 306,
-      "playtime_forever": 3472
+      "playtime_2weeks": 396,
+      "playtime_forever": 3562
+    },
+    {
+      "appid": 1522820,
+      "name": "Orcs Must Die! 3",
+      "playtime_2weeks": 33,
+      "playtime_forever": 2177
     }
   ],
   "all_time": [
