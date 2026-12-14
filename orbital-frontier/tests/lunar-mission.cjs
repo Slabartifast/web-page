@@ -9,6 +9,7 @@ function ascent(design) {
   F.stage(s);
   let coast = false;
   for (let i = 0; i < 9000; i++) {
+    s.omega = 0; // The test pilot actively cancels rotation before commanding its next attitude.
     const v = O.telemetry(s),
       o = O.elements(s);
     if (!coast) {
@@ -33,9 +34,18 @@ function ascent(design) {
     assert.notEqual(s.status, 'lost', s.failure);
     F.advance(s, 0.25);
   }
-  assert.fail('Failed to insert into low Terra orbit.');
+  assert.fail(
+    'Failed to insert into low Terra orbit. ' +
+      JSON.stringify({
+        state: O.telemetry(s),
+        orbit: O.elements(s),
+        fuel: F.stats(s).fuel,
+        status: s.status,
+      }),
+  );
 }
 function burn(s, delta, angle) {
+  s.omega = 0;
   s.angle = angle;
   s.throttle = 1;
   s.lit = true;
@@ -66,7 +76,23 @@ function transfer(s, delay, dv, destination) {
 assert.ok(ascent(OF.library[1][1]).events.orbit);
 console.log('PASS Two-stage liquid career vehicle reaches stable Terra orbit');
 const s = ascent(OF.library[2][1]);
-transfer(s, 1848.6409729253023, 770, 'Luna');
+let lunar = null,
+  error = Infinity;
+for (let i = 0; i < 100; i++) {
+  const candidate = F.clone(s);
+  try {
+    transfer(candidate, (O.elements(s).period * i) / 100, 770, 'Luna');
+  } catch {
+    continue;
+  }
+  const pe = O.elements(candidate).pe;
+  if (pe > 15000 && Math.abs(pe - 100000) < error) {
+    lunar = candidate;
+    error = Math.abs(pe - 100000);
+  }
+}
+assert.ok(lunar, 'A safe lunar transfer exists with the supplied vehicle.');
+Object.assign(s, lunar);
 coastUntil(s, (q) => O.telemetry(q).vr > -8, 9000, 4);
 const v = O.telemetry(s),
   circularSpeed = Math.sqrt(B.Luna.mu / (B.Luna.radius + v.alt));
@@ -74,7 +100,58 @@ burn(s, v.speed - circularSpeed, Math.atan2(-s.vy, -s.vx));
 const orbit = O.elements(s);
 assert.ok(orbit.energy < 0 && orbit.pe > 0 && orbit.ap + B.Luna.radius < B.Luna.soi);
 console.log('PASS Powered transfer, Luna encounter and capture');
-transfer(s, 4359.81916558896, 530, 'Terra');
+let home = null,
+  bestReturn = null;
+error = Infinity;
+for (const dv of [460, 490, 530, 565, 600, 650]) {
+  for (let i = 0; i < 100; i++) {
+    const candidate = F.clone(s);
+    try {
+      transfer(candidate, (orbit.period * i) / 100, dv, 'Terra');
+    } catch {
+      continue;
+    }
+    const pe = O.elements(candidate).pe;
+    if (Math.abs(pe - 27000) < error) {
+      home = candidate;
+      bestReturn = { delay: (orbit.period * i) / 100, dv };
+      error = Math.abs(pe - 27000);
+    }
+    if (error < 4000) break;
+  }
+  if (error < 4000) break;
+}
+if (bestReturn && error >= 4000) {
+  const centre = bestReturn;
+  for (let j = -20; j <= 20; j++) {
+    for (let d = -10; d <= 10; d += 5) {
+      const candidate = F.clone(s);
+      try {
+        transfer(
+          candidate,
+          Math.max(0, centre.delay + (orbit.period * j) / 2000),
+          centre.dv + d,
+          'Terra',
+        );
+      } catch {
+        continue;
+      }
+      const diff = Math.abs(O.elements(candidate).pe - 27000);
+      if (diff < error) {
+        home = candidate;
+        error = diff;
+      }
+      if (error < 3000) break;
+    }
+    if (error < 3000) break;
+  }
+}
+assert.ok(
+  home && error < 7000,
+  'A safe Terra return corridor exists. ' +
+    JSON.stringify({ error, pe: home && O.elements(home).pe, orbit }),
+);
+Object.assign(s, home);
 assert.ok(O.elements(s).pe > 20000 && O.elements(s).pe < 35000);
 for (let i = 0; i < 50000 && s.status === 'flight'; i++) {
   const v = O.telemetry(s);

@@ -11,7 +11,7 @@ OF.agency = (() => {
       funds: 6500,
       science: 0,
       tech: ['basic'],
-      design: F.clone(OF.starter),
+      design: { name: 'My first rocket', stages: [[]] },
       designs: [],
       contracts: [],
       done: [],
@@ -103,12 +103,38 @@ OF.agency = (() => {
       warnings = [];
     if (!F.has(s, 'crew') && !F.has(s, 'probe')) issues.push('Add a command module.');
     if (a.design.stages.some((st) => !st.length)) issues.push('Fill or remove empty stages.');
-    if (perf.twr <= 1) issues.push('Liftoff needs a thrust-to-weight ratio above 1.');
+    if (!Number.isFinite(perf.twr) || perf.twr <= 1)
+      issues.push('Liftoff needs a thrust-to-weight ratio above 1.');
     if (!a.design.stages[0].some((id) => OF.parts[id].crew || OF.parts[id].probe))
       issues.push('Fit a command module to the upper stage.');
     if (a.mode === 'career' && perf.cost > a.funds) issues.push('Insufficient launch funds.');
     if (!F.has(s, 'chute')) warnings.push('No parachute fitted.');
     if (!F.has(s, 'experiment')) warnings.push('No science instruments fitted.');
+    const ids = a.design.stages.flat(),
+      count = (key) => ids.filter((id) => OF.parts[id][key]).length;
+    if (count('crew') + count('probe') > 1)
+      warnings.push('Multiple command modules add unnecessary mass.');
+    if (count('chute') > 1)
+      warnings.push('Extra parachutes add mass. One canopy is sufficient for a small rocket.');
+    for (const [i, stage] of a.design.stages.entries()) {
+      const axial = stage.filter((id) => !OF.parts[id].side),
+        engines = axial.filter((id) => OF.parts[id].thrust);
+      if (axial.filter((id) => OF.parts[id].solid).length > 1)
+        issues.push(
+          'Stage ' + (i + 1) + ': solid motors cannot be stacked nozzle-to-nose. Use separate stages.',
+        );
+      if (engines.length && !OF.parts[axial.at(-1)].thrust)
+        issues.push('Stage ' + (i + 1) + ': the engine nozzle must be at the bottom.');
+      if (i > 0 && !stage.some((id) => OF.parts[id].separator))
+        issues.push('Add a decoupler to each lower stage.');
+      if (
+        stage.some((id) => OF.parts[id].thrust && !OF.parts[id].solid) &&
+        !stage.some((id) => OF.parts[id].fuel && !OF.parts[id].solid)
+      )
+        issues.push('Liquid engines need a tank in their stage.');
+      if (axial.length > 10) warnings.push('Long stage: broadside airflow can cause tumbling.');
+    }
+    if (perf.twr > 4) warnings.push('High liftoff thrust. Expect strong aerodynamic loads.');
     return { s, perf, issues, warnings };
   }
   function launch(a) {
@@ -120,6 +146,13 @@ OF.agency = (() => {
     a.missions++;
     a.active = F.create(a.design, a.time);
     a.active.id = ++a.serial;
+    a.active.ledger = {
+      funds: a.funds,
+      science: a.science,
+      done: [...a.done],
+      milestones: Object.keys(a.milestones),
+      cost: r.perf.cost,
+    };
     return '';
   }
   function list(a) {
@@ -241,6 +274,13 @@ OF.agency = (() => {
       a.fleet.push(s);
     }
     credit(a, s);
+    const ledger = s.ledger || {
+      funds: a.funds - pay,
+      science: a.science - science,
+      done: [],
+      milestones: [],
+      cost: 0,
+    };
     a.history.unshift({
       name: s.name,
       action,
@@ -251,6 +291,11 @@ OF.agency = (() => {
       science,
       lunar: !!s.events.landing,
       reason: s.failure || '',
+      contracts: a.done.filter((id) => !ledger.done.includes(id)),
+      achievements: Object.keys(a.milestones).filter((id) => !ledger.milestones.includes(id)),
+      earnedFunds: a.funds - ledger.funds,
+      earnedScience: a.science - ledger.science,
+      launchCost: ledger.cost,
     });
     a.time = s.t;
     a.active = null;

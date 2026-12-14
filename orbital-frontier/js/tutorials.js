@@ -10,7 +10,10 @@ OF.tutorials = (() => {
         (a) => a.contracts.includes('spark') || a.done.includes('spark'),
         'Open Contracts and accept First light for a launch advance.',
       ],
-      [(a) => a.active, 'In Assembly bay, inspect the Pioneer I stack, then select Launch vehicle.'],
+      [
+        (a) => a.active,
+        'In Assembly bay, read about each part. Add a capsule, one parachute, one solid motor and a thermometer, then select Launch vehicle.',
+      ],
       [
         (a, s) => s?.events.ignition,
         'On the pad, record a surface temperature in Experiments, then ignite the stage.',

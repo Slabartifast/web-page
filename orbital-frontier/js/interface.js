@@ -127,7 +127,7 @@ const UI = (() => {
   a = disk(() => A.load(initial)) || A.fresh(initial);
   const state = {
     a,
-    page: a.active ? 'Flight' : 'Assembly',
+    page: 'Start',
     stage: Math.max(0, a.design.stages.length - 1),
     filter: 'All parts',
     zoom: 1,
@@ -156,9 +156,12 @@ const UI = (() => {
     $('science').innerHTML = icon('science') + num(a.science);
     $('science').title = 'Science points';
     $('saveMenu').innerHTML = icon('settings');
-    const tabs = a.active
-      ? ['Flight', 'Contracts', 'Agency']
-      : ['Assembly', 'Contracts', 'Research', 'Tracking', 'Agency'];
+    const tabs =
+      state.page === 'Start'
+        ? []
+        : a.active
+          ? ['Flight', 'Contracts', 'Agency']
+          : ['Assembly', 'Contracts', 'Research', 'Tracking', 'Agency', 'Start'];
     $('nav').innerHTML =
       tabs
         .map((t) =>
@@ -235,8 +238,8 @@ const UI = (() => {
               p.mass +
               ' kg · ¤' +
               num(p.cost) +
-              '</small></span><span class="plus">+</span>',
-            'addPart',
+              '</small></span><span class="plus">ⓘ</span>',
+            'partInfo',
             p.id,
             'part',
           ),
@@ -254,7 +257,7 @@ const UI = (() => {
           btn('Next', 'catalogPage', '1', '', page === pages - 1) +
           '</div>'
         : '') +
-      '<div class="hint">Select a part to attach it to the highlighted stage.</div></section>' +
+      '<div class="hint">Select a part to read its purpose and specifications. Use Add part to install it.</div></section>' +
       '<section class="panel workshop"><div class="workhead"><div><div class="micro">Vehicle blueprint</div><h2>' +
       esc(d.name) +
       '</h2></div>' +
@@ -315,13 +318,36 @@ const UI = (() => {
       '<div class="ready ' +
       (r.issues.length || r.warnings.length ? 'warning' : '') +
       '">' +
-      esc([...r.issues, ...r.warnings].join(' ') || '●  Preflight checks passed') +
+      esc(
+        [...r.issues, ...r.warnings].join(' ') ||
+          'Basic launch checks passed. Flight stability still depends on your design and piloting.',
+      ) +
       '</div></div></aside></div>';
     $('filter').onchange = (e) => {
       state.filter = e.target.value;
       state.catalogPage = 0;
       render();
     };
+    const installed = document.createElement('div');
+    installed.className = 'installed';
+    installed.innerHTML =
+      '<h3>Installed parts · selected stage</h3>' +
+      btn('Undo last edit', 'undoBuild', '', '', !state.undo?.length) +
+      (d.stages[n].length
+        ? d.stages[n]
+            .map(
+              (id, i) =>
+                '<div class="docrow"><button data-act="partInfo" data-arg="' +
+                id +
+                '">' +
+                esc(P[id].name) +
+                '</button>' +
+                btn('Remove', 'removeInstalled', i) +
+                '</div>',
+            )
+            .join('')
+        : '<p>Begin with a capsule, then a parachute and one solid motor. Add a thermometer to earn science.</p>');
+    document.querySelector('.workshop').append(installed);
     drawAssembly();
   }
   function drawAssembly() {
@@ -330,7 +356,9 @@ const UI = (() => {
     document.querySelectorAll('[data-thumb]').forEach((c) => OF.art.thumbnail(c, c.dataset.thumb));
   }
   function designs() {
-    const stock = OF.library.filter(([tech]) => A.unlocked(a, tech)).map(([, d]) => d);
+    const stock = OF.library
+      .filter(([tech]) => tech !== 'basic' && A.unlocked(a, tech))
+      .map(([, d]) => d);
     state.library = [...stock, ...a.designs];
     modal(
       'Design library',
@@ -632,7 +660,24 @@ const UI = (() => {
                 (h.reason
                   ? esc(h.reason)
                   : 'Refund ¤ ' + num(h.pay) + ' · ' + esc(h.science) + ' science') +
-                '</span></article>',
+                '</span><details><summary>Flight results</summary><p>Funds earned ¤ ' +
+                num(h.earnedFunds ?? h.pay) +
+                ' · Science earned ' +
+                num(h.earnedScience ?? h.science) +
+                '</p><p>Contracts · ' +
+                esc(
+                  (h.contracts || [])
+                    .map((id) => A.list(a).find((c) => c[0] === id)?.[1] || id)
+                    .join(' · ') || 'None recorded',
+                ) +
+                '</p><p>Milestones · ' +
+                esc(
+                  (h.achievements || [])
+                    .map((id) => OF.milestoneNames[id])
+                    .filter(Boolean)
+                    .join(' · ') || 'None recorded',
+                ) +
+                '</p></details></article>',
             )
             .join('') +
           '</div>'
@@ -720,14 +765,96 @@ const UI = (() => {
     state.page = v.active ? 'Flight' : 'Assembly';
     state.stage = v.design.stages.length - 1;
     state.filter = 'All parts';
+    state.undo = [];
     state.zoom = 1;
     OF.pilot?.reset();
     close();
     persist();
     render();
   }
+  function rememberBuild() {
+    state.undo = state.undo || [];
+    state.undo.push(F.clone(a.design));
+    if (state.undo.length > 20) state.undo.shift();
+  }
+  function startScreen() {
+    const saved = disk(() => A.load(a.mode));
+    $('main').innerHTML =
+      '<section class="welcome"><div class="eyebrow">Build · launch · discover</div><h1>Orbital Frontier</h1><p>Build your own rocket, learn how it flies, and take a small agency from its first launch to the Moon. A simplified 2D spaceflight game with fuel, staging, atmospheric flight and real orbital motion.</p><div class="buttons">' +
+      btn('Continue ' + a.mode, 'continueGame', '', 'primary', !saved) +
+      btn('New career', 'newGame', 'career') +
+      btn('Sandbox', 'newGame', 'sandbox') +
+      '</div><p class="smallnote">A new career begins with an empty assembly bay. Read about each part, build a small rocket, accept a contract and learn by flying. Sandbox unlocks every part.</p></section><div class="mainCards"><article class="entry"><h2>1. Build with a purpose</h2><p>A capsule controls the rocket. A motor lifts it. A parachute brings it home. Start small and inspect the launch checks.</p></article><article class="entry"><h2>2. Fly and observe</h2><p>Keep the nose near your direction of travel. Airflow can turn your vehicle and a broadside rocket creates much more drag.</p></article><article class="entry"><h2>3. Bring something back</h2><p>Record experiments, recover your vehicle and review your flight report. Contracts and science pay for the next step.</p></article></div>';
+  }
+  function newGame(mode, confirmed = false) {
+    const existing = disk(() => A.load(mode));
+    if (existing && !confirmed) {
+      modal(
+        'Start a new ' + mode + '?',
+        '<p>This replaces the ' +
+          esc(mode) +
+          ' autosave. Export it from Saves & settings first if you want to keep it.</p><div class="btnrow">' +
+          btn('Replace autosave', 'confirmNew', mode, 'primary') +
+          btn('Cancel', 'close') +
+          '</div>',
+      );
+      return;
+    }
+    replaceSave(A.fresh(mode));
+    state.undo = [];
+    toast('Start by reading about the capsule in the parts catalog.');
+  }
+  function partInfo(id) {
+    const p = P[id];
+    if (!p) return;
+    const advice = p.solid
+      ? 'A self-contained solid motor. Once lit it burns until empty. Install one per stage, at the bottom.'
+      : p.chute
+        ? 'Slows your descent. Deploy below 5 km and 280 m/s. The canopy pulls the vehicle upright over time.'
+        : p.crew
+          ? 'Provides crew control and a small electrical reserve. Install at the top of your rocket.'
+          : p.probe
+            ? 'Lightweight remote control. Requires electrical charge.'
+            : p.thrust
+              ? 'Burns liquid propellant from tanks in the same stage. Throttle controls thrust. Keep the nozzle at the bottom.'
+              : p.fuel
+                ? 'Stores propellant for liquid engines in this stage. More fuel also increases liftoff mass.'
+                : p.experiment
+                  ? 'Records science in each new environment. Recover the readings or transmit with an antenna.'
+                  : p.separator
+                    ? 'Separates the spent lower stage when you press Space.'
+                    : p.shield
+                      ? 'Protects the vehicle during re-entry and adds braking drag.'
+                      : p.solar
+                        ? 'Generates electrical charge in sunlight.'
+                        : p.legs
+                          ? 'Raises safe landing speed. Cancel horizontal motion before touching down.'
+                          : 'Adds ' +
+                            p.category.toLowerCase() +
+                            ' capability. Its mass and cost affect the whole vehicle.';
+    modal(
+      p.name,
+      '<p>' +
+        advice +
+        '</p><div class="statBlock">' +
+        stat('Dry mass', p.mass + ' kg') +
+        stat('Price', '¤ ' + num(p.cost)) +
+        (p.fuel ? stat('Propellant', p.fuel + ' kg') : '') +
+        (p.thrust ? stat('Thrust', num(p.thrust) + ' N') + stat('Specific impulse', p.isp + ' s') : '') +
+        (p.power ? stat('Charge capacity', p.power) : '') +
+        stat('Attachment', p.side ? 'Symmetric pair' : 'Axial stack') +
+        '</div><div class="btnrow">' +
+        btn('Add part to selected stage', 'installPart', id, 'primary') +
+        btn('Close', 'close') +
+        '</div>',
+    );
+  }
   function render() {
     top();
+    if (state.page === 'Start') {
+      startScreen();
+      return;
+    }
     if (state.page === 'Flight' && a.active) OF.pilot.render();
     else
       (
@@ -774,7 +901,33 @@ const UI = (() => {
       persist();
       render();
     },
+    continueGame: () => {
+      const saved = disk(() => A.load(a.mode));
+      if (saved) replaceSave(saved);
+    },
+    newGame: (mode) => newGame(mode),
+    confirmNew: (mode) => newGame(mode, true),
+    partInfo,
+    installPart: (id) => {
+      close();
+      state.actions.addPart(id);
+    },
+    undoBuild: () => {
+      if (state.undo?.length) {
+        a.design = state.undo.pop();
+        state.stage = Math.min(state.stage, a.design.stages.length - 1);
+        persist();
+        render();
+      }
+    },
+    removeInstalled: (i) => {
+      rememberBuild();
+      a.design.stages[state.stage].splice(Number(i), 1);
+      persist();
+      render();
+    },
     addPart: (id) => {
+      rememberBuild();
       const group = a.design.stages[state.stage];
       if (group.length >= 120) return toast('Stage is full.');
       const rank = (p) =>
@@ -848,6 +1001,7 @@ const UI = (() => {
       toast('Design saved to the library.');
     },
     addStage: () => {
+      rememberBuild();
       if (!A.unlocked(a, 'liquid')) return toast('Research Liquid propulsion to unlock decouplers.');
       if (a.design.stages.length >= 24) return toast('Stage limit reached.');
       a.design.stages.push(['ring']);
@@ -856,6 +1010,7 @@ const UI = (() => {
       render();
     },
     dropStage: () => {
+      rememberBuild();
       if (a.design.stages.length > 1) a.design.stages.splice(state.stage, 1);
       state.stage = Math.min(state.stage, a.design.stages.length - 1);
       persist();
@@ -863,12 +1018,14 @@ const UI = (() => {
       stack();
     },
     removePart: (i) => {
+      rememberBuild();
       a.design.stages[state.stage].splice(Number(i), 1);
       persist();
       render();
       stack();
     },
     move: (arg) => {
+      rememberBuild();
       const [i, delta] = arg.split('/').map(Number),
         g = a.design.stages[state.stage];
       [g[i], g[i + delta]] = [g[i + delta], g[i]];

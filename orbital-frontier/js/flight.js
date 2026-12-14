@@ -45,6 +45,55 @@ OF.flight = (() => {
   function mass(s) {
     return all(s).reduce((v, p) => v + wet(p), 0);
   }
+  function aerodynamics(s) {
+    let length = 0,
+      weighted = 0,
+      total = 0,
+      pressure = 0,
+      area = 0;
+    for (const p of all(s)) {
+      const d = P[p.id],
+        height = (d.height || 8) * 0.075;
+      const centre = length + (d.side ? 0 : height / 2),
+        m = wet(p);
+      weighted += centre * m;
+      total += m;
+      // Integral fins on solid motors shift the pressure centre toward the tail.
+      const surface = d.solid ? height * 1.8 : height * 0.7;
+      pressure += (centre + (d.solid ? height * 0.25 : 0)) * surface;
+      area += surface;
+      if (!d.side) length += height;
+    }
+    return {
+      length,
+      area: Math.max(0.3, area),
+      lever: pressure / (area || 1) - weighted / (total || 1),
+      inertia: Math.max(100, (total * length * length) / 12),
+    };
+  }
+  function rotateInAir(s, dt, density, v) {
+    s.omega = s.omega || 0;
+    if (s.status !== 'flight') return;
+    const shape = aerodynamics(s),
+      speed = v.speed;
+    const direction = Math.atan2(s.vy, s.vx);
+    const error = Math.atan2(Math.sin(s.angle - direction), Math.cos(s.angle - direction));
+    const q = 0.5 * density * speed * speed;
+    const torque = -q * shape.area * shape.lever * Math.sin(error) * 0.09;
+    let acceleration = torque / shape.inertia;
+    if (s.chute) {
+      const aim = direction + Math.PI,
+        offset = Math.atan2(Math.sin(aim - s.angle), Math.cos(aim - s.angle));
+      acceleration += offset * 2.5 - s.omega * 2;
+      s.canopy = Math.min(1, (s.canopy || 0) + dt / 2.5);
+    }
+    s.omega += acceleration * dt;
+    s.omega *= Math.exp(-dt * (density * 0.35 + (s.assist !== 'Manual' && control(s) ? 3 : 0.03)));
+    s.omega = Math.max(-4, Math.min(4, s.omega));
+    s.angle += s.omega * dt;
+    s.aoa = error;
+    s.dynamicPressure = q;
+  }
   function motors(stage, throttle, lit = true) {
     const tank = stage.some((p) => !P[p.id].solid && p.fuel > 0.000001);
     return stage
@@ -96,7 +145,7 @@ OF.flight = (() => {
       dv,
       burn,
       stages,
-      twr: stages[0].thrust / (mass(s) * O.telemetry(s).g),
+      twr: mass(s) ? stages[0].thrust / (mass(s) * O.telemetry(s).g) : 0,
       parts: parts.length,
     };
   }
@@ -135,6 +184,7 @@ OF.flight = (() => {
     if (!B[s.body].atmosphere || v.alt > 5000 || v.speed > 280 || v.vr >= 0)
       return 'Deploy while descending below 5 km and 280 m/s.';
     s.chute = true;
+    s.canopy = 0;
     s.events.chute = true;
     return 'Parachute deployed.';
   }
@@ -223,13 +273,24 @@ OF.flight = (() => {
       s.chute = false;
     }
     const density = rho(s.body, v.alt);
+    rotateInAir(s, dt, density, v);
+    if (s.chute && (thrust > 0 || 0.5 * density * v.speed * v.speed > 60000)) {
+      s.chute = false;
+      s.canopy = 0;
+      s.events.chuteDamaged = true;
+    }
     if (!thrust && !density) {
       Object.assign(s, O.coast(s, dt));
       s.heat = 290 + (s.heat - 290) * Math.exp(-dt / 18);
     } else {
       const shieldArea = v.vr < 0 && !thrust && has(s, 'shield') ? 2.5 : 0;
+      const broadside = aerodynamics(s).area * Math.abs(Math.sin(s.aoa || 0)) * 0.06;
       const area =
-        0.3 + shieldArea + all(s).reduce((val, p) => val + P[p.id].drag, 0) + (s.chute ? 240 : 0);
+        0.3 +
+        broadside +
+        shieldArea +
+        all(s).reduce((val, p) => val + P[p.id].drag, 0) +
+        (s.chute ? 240 * (s.canopy || 0.01) : 0);
       const applied = engines
         .map((e) => {
           const liquid = group.reduce((n, p) => n + (P[p.id].solid ? 0 : p.fuel), 0);
@@ -274,9 +335,17 @@ OF.flight = (() => {
       const landed =
         Math.abs(now.vr) <= limit &&
         Math.abs(now.vh) <= limit * 0.7 &&
+        Math.cos(s.angle - now.angle) > 0.3 &&
         !['Helios', 'Jove'].includes(s.body);
       s.status = landed ? 'landed' : 'lost';
-      s.failure = landed ? '' : 'Surface impact at ' + Math.round(now.speed) + ' m/s.';
+      s.failure = landed
+        ? ''
+        : 'Surface impact at ' +
+          Math.round(now.speed) +
+          ' m/s. ' +
+          (Math.cos(s.angle - now.angle) <= 0.3
+            ? 'Vehicle struck the ground sideways or inverted.'
+            : 'Reduce vertical and horizontal speed before touchdown.');
       s.x = B[s.body].radius * Math.cos(now.angle);
       s.y = B[s.body].radius * Math.sin(now.angle);
       s.vx = 0;
@@ -284,6 +353,7 @@ OF.flight = (() => {
       s.lit = false;
       s.throttle = 0;
       s.auto = false;
+      s.omega = 0;
       if (landed && s.body !== 'Terra') {
         s.events.landing = true;
         if (s.body === 'Luna') s.events[has(s, 'crew') ? 'crewLanding' : 'probeLanding'] = true;
@@ -326,5 +396,6 @@ OF.flight = (() => {
     stepLimit,
     advance,
     powered,
+    aerodynamics,
   };
 })();

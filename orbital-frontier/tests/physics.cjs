@@ -82,6 +82,8 @@ check('Prediction agrees with actual coast and powered atmosphere', () => {
 });
 check('Career launch, altitude contract, recovery, science and research', () => {
   const a = A.fresh('career');
+  assert.equal(a.design.stages.flat().length, 0);
+  a.design = F.clone(OF.starter);
   A.accept(a, 'spark');
   A.accept(a, 'return');
   assert.equal(A.launch(a), '');
@@ -148,5 +150,47 @@ check('Separation discards lower stage and preserves upper stage fuel', () => {
   F.stage(s);
   assert.equal(s.stages.length, 1);
   near(F.stats(s).fuel, 1250, 0.001, 'upper tank');
+});
+check('Empty construction, invalid motor stacks and excess recovery parts', () => {
+  const a = A.fresh('career');
+  assert.ok(A.checkDesign(a).issues.length);
+  assert.equal(F.stats(F.create(a.design)).twr, 0);
+  a.design = {
+    name: 'Invalid stack',
+    stages: [['chute', 'chute', 'chute', 'chute', 'chute', 'pod', 'solid', 'solid', 'solid']],
+  };
+  const checks = A.checkDesign(a);
+  assert.ok(checks.issues.some((s) => s.includes('solid motors')));
+  assert.ok(checks.warnings.some((s) => s.includes('Extra parachutes')));
+  assert.ok(A.launch(a));
+});
+check('Aerodynamic stability, broadside drag and parachute righting', () => {
+  const make = (parts, angle = 0) => {
+    const s = F.create({ name: 'Air test', stages: [parts] });
+    s.status = 'flight';
+    s.x += 2000;
+    s.vx = 140;
+    s.angle = angle;
+    return s;
+  };
+  const stable = make(['chute', 'pod', 'solid'], 0.25);
+  stable.stages[0].find((p) => p.id === 'solid').fuel = 200;
+  F.advance(stable, 1);
+  assert.ok(stable.angle < 0.25, 'Fin-stabilized motor responds to airflow');
+  const unstable = make(['chute', 'pod', 'tank', 'engine'], 0.25);
+  F.advance(unstable, 1);
+  assert.ok(unstable.angle > 0.25, 'Unstable pressure centre creates overturning torque');
+  const axial = make(['chute', 'pod', 'solid']),
+    side = F.clone(axial);
+  side.angle = Math.PI / 2;
+  F.advance(axial, 0.1);
+  F.advance(side, 0.1);
+  assert.ok(side.vx < axial.vx, 'Broadside flow causes more drag');
+  const canopy = make(['chute', 'pod', 'solid'], Math.PI - 0.1);
+  canopy.vx = -60;
+  assert.equal(F.deploy(canopy), 'Parachute deployed.');
+  F.advance(canopy, 4);
+  assert.ok(Math.cos(canopy.angle) > 0.85, 'Canopy pulls the inverted vehicle upright');
+  assert.ok(canopy.canopy === 1);
 });
 module.exports = { OF, check, near, circular };

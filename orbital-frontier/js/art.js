@@ -336,7 +336,7 @@ OF.art = (() => {
     c.scale(scale, scale);
     c.translate(0, -a.height / 2);
     if (fire) {
-      const h = (18 + 30 * fire) * (1 + 0.14 * Math.sin(performance.now() * 0.04)),
+      const h = (65 + 110 * fire) * (1 + 0.14 * Math.sin(performance.now() * 0.04)),
         g = c.createLinearGradient(0, a.height, 0, a.height + h);
       g.addColorStop(0, '#fff9c6');
       g.addColorStop(0.25, '#ffad5e');
@@ -471,125 +471,195 @@ OF.art = (() => {
     const { c, w, h } = surface(canvas),
       v = O.telemetry(s),
       b = B[s.body];
-    const air = Math.max(0, 1 - v.alt / (b.atmosphere || 12000));
-    const g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#0a101b');
-    g.addColorStop(0.62, air > 0.15 ? '#254052' : '#101c2c');
-    g.addColorStop(1, air > 0.15 ? '#9c8073' : '#203342');
-    c.fillStyle = g;
+    const air = Math.max(0, 1 - v.alt / (b.atmosphere || 12000)),
+      density = OF.flight.rho(s.body, v.alt);
+    const sky = c.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, air > 0.3 ? '#16354e' : '#070f1c');
+    sky.addColorStop(1, air > 0.3 ? '#809ca8' : '#1b3043');
+    c.fillStyle = sky;
     c.fillRect(0, 0, w, h);
-    stars(c, w, h, 1 - air * 0.65);
-    const ground = h * 0.82 + Math.log1p(Math.max(0, v.alt) / 450) * h * 0.14;
-    if (v.alt > 13000 && v.alt < b.radius * 5) {
-      const horizon = h * (0.75 + Math.min(0.29, Math.log1p(v.alt / b.radius) * 0.3)),
-        curve = h * 0.12;
+    stars(c, w, h, Math.max(0.05, 1 - air));
+    const height = layout(s.stages).height,
+      factor = Math.min(1.7, (h * 0.29) / height) * zoom;
+    const metresPerPixel = 0.075 / factor;
+    const x = w / 2,
+      y = h * 0.43;
+    // The pad shares the rocket's physical metre scale and leaves the view on ascent.
+    const ground = y + (height * factor) / 2 + Math.max(0, v.alt) / metresPerPixel;
+    if (v.alt > 2000) {
+      const horizon = h * 0.9 + Math.min(h * 0.3, v.alt * 0.000009);
       c.beginPath();
-      c.moveTo(-4, horizon + curve);
-      c.quadraticCurveTo(w / 2, horizon - curve, w + 4, horizon + curve);
-      c.lineTo(w + 4, h);
-      c.lineTo(-4, h);
+      c.moveTo(0, horizon + 25);
+      c.quadraticCurveTo(w / 2, horizon - 30, w, horizon + 25);
+      c.lineTo(w, h);
+      c.lineTo(0, h);
       c.closePath();
-      const limb = c.createLinearGradient(0, horizon, 0, h);
-      limb.addColorStop(0, b.color);
-      limb.addColorStop(0.08, s.body === 'Terra' ? '#3d6c82' : '#535661');
-      limb.addColorStop(1, '#23333e');
-      c.fillStyle = limb;
+      c.fillStyle = s.body === 'Terra' ? '#355869' : '#46505a';
       c.fill();
       if (b.atmosphere) {
         c.beginPath();
-        c.moveTo(-4, horizon + curve);
-        c.quadraticCurveTo(w / 2, horizon - curve, w + 4, horizon + curve);
-        c.strokeStyle = '#acd5dcaa';
-        c.lineWidth = 2;
+        c.moveTo(0, horizon + 25);
+        c.quadraticCurveTo(w / 2, horizon - 30, w, horizon + 25);
+        c.strokeStyle = '#9ac6d58a';
         c.stroke();
-        c.lineWidth = 1;
       }
     }
-    if (ground < h * 1.6) {
+    if (ground < h + 150) {
+      const offset = (v.angle * b.radius) / metresPerPixel;
       for (let band = 0; band < 3; band++) {
-        const points = [[0, h + 1]],
-          base = ground - 38 + band * 23,
-          offset = v.angle * 2800;
-        for (let x = 0; x <= w + 5; x += 5) {
-          const k = x + offset;
-          points.push([
-            x,
-            base +
-              (Math.sin(k * 0.006 + band * 2) +
-                0.53 * Math.sin(k * 0.021 + band) +
-                0.21 * Math.sin(k * 0.052)) *
-                ((2 - band) * 14 + 3),
+        const pts = [[0, h + 1]];
+        for (let px = 0; px <= w + 8; px += 8) {
+          const k = px + offset;
+          pts.push([
+            px,
+            ground + band * 9 - 8 + Math.sin(k * 0.009 + band) * 7 + Math.sin(k * 0.031) * 2,
           ]);
         }
-        points.push([w + 5, h + 1]);
-        path(c, points, ['#45545f', '#314450', s.body === 'Terra' ? '#263c42' : '#353d45'][band]);
+        pts.push([w + 8, h + 1]);
+        path(c, pts, ['#546c72', '#3b5359', '#2a4249'][band]);
       }
-      if (s.body === 'Terra' && Math.abs(v.angle) < 0.004) {
-        const px = w / 2 - v.angle * 170000;
-        rect(c, px - 54, ground - 2, 108, 5, '#687071');
-        rect(c, px - 55, ground + 4, 110, 3, '#232b33');
-        const tx = px - 55;
-        for (const side of [0, 12]) line(c, tx + side, ground - 61, tx + side, ground, '#606a6c', 2);
-        for (let i = 0; i < 4; i++) {
-          const yy = ground - i * 15;
-          line(c, tx, yy, tx + 12, yy - 15, '#718082', 1);
-          line(c, tx + 12, yy, tx, yy - 15, '#718082', 1);
+      if (s.body === 'Terra') {
+        const px = x - offset;
+        rect(c, px - 56, ground, 112, 6, '#91968c');
+        for (const side of [0, 12])
+          line(c, px - 60 + side, ground - 80, px - 60 + side, ground, '#a4b3ae', 2);
+        for (let i = 0; i < 5; i++) {
+          const yy = ground - i * 16;
+          line(c, px - 60, yy, px - 48, yy - 16, '#879b9e');
+          line(c, px - 48, yy, px - 60, yy - 16, '#879b9e');
         }
-        line(c, tx, ground - 61, tx + 30, ground - 61, '#8b9590', 2);
-        ellipse(c, tx + 1, ground - 63, 1.6, 1.6, '#ebac6c');
-        rect(c, px - 122, ground - 10, 37, 12, '#414e55');
-        rect(c, px - 119, ground - 13, 31, 3, '#637077');
-        for (let i = 0; i < 4; i++) rect(c, px - 118 + i * 7, ground - 7, 4, 3, '#c0a780');
+        line(c, px - 60, ground - 80, px - 26, ground - 80, '#c5c7b7', 2);
+        rect(c, px - 165, ground - 15, 55, 15, '#637278');
+        for (let i = 0; i < 5; i++) rect(c, px - 160 + i * 9, ground - 11, 5, 4, '#e3c48d');
       }
-      if (s.body === 'Terra' && v.alt < 15000) {
-        const sea = ground + 27;
-        rect(c, 0, sea, w, Math.max(0, h - sea), '#293d46');
-        for (let i = 0; i < 45; i++) {
-          const xx = (i * 97.1) % w,
-            yy = sea + 5 + ((i * 37) % 83);
-          line(c, xx, yy, xx + 6 + (i % 12), yy, '#799ca320');
+    }
+    // Distant cloud banks and close wisps move by altitude and downrange distance.
+    if (b.atmosphere && v.alt < 16000) {
+      for (let layer = 0; layer < 3; layer++) {
+        const level = [1200, 3400, 7200][layer],
+          scale = [0.09, 0.055, 0.025][layer];
+        const cy = h * 0.5 + (v.alt - level) * scale,
+          offset = v.angle * b.radius * scale;
+        for (let i = -2; i < 7; i++) {
+          const cx = ((((i * 179 - offset + s.t * 1.6) % (w + 380)) + w + 380) % (w + 380)) - 190;
+          for (let j = 0; j < 6; j++)
+            ellipse(
+              c,
+              cx + j * 21,
+              cy + Math.sin(i * 5 + j * 3) * 14,
+              37 + j * 3,
+              14 + (j % 3) * 5,
+              'rgba(222,235,234,' + (0.1 + layer * 0.025) + ')',
+            );
         }
       }
     }
-    const factor = Math.min(1.8, (h * 0.33) / layout(s.stages).height) * zoom;
-    const x = w / 2,
-      y = Math.max(
-        h * 0.49,
-        ground - (layout(s.stages).height * factor) / 2 - 3 - Math.max(0, v.alt) * 2.2,
-      );
+    if (density > 0.02 && v.speed > 70) {
+      const strength = Math.min(1, v.speed / 450);
+      for (let i = 0; i < 28; i++) {
+        const px = (i * 143.7) % w,
+          py = ((((i * 93.1 + s.t * v.vr * 0.8) % (h + 100)) + h + 100) % (h + 100)) - 50;
+        line(
+          c,
+          px,
+          py,
+          px - v.vh * 0.02,
+          py + Math.min(55, v.speed * 0.065),
+          'rgba(224,244,245,' + strength * 0.18 + ')',
+        );
+      }
+    }
     if (s.status !== 'lost') {
+      const rotation = s.angle - v.angle;
+      if (OF.flight.powered(s) && density > 0.005) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rotation);
+        const base = (height * factor) / 2;
+        for (let i = 0; i < 32; i++) {
+          const age = (s.t * 1.3 + i / 11) % 2.8,
+            spread = 7 + age * 29;
+          const xx = Math.sin(i * 12.3) * spread,
+            yy = base + 55 + age * 100;
+          ellipse(
+            c,
+            xx,
+            yy,
+            9 + age * 19,
+            12 + age * 14,
+            'rgba(174,183,184,' + 0.15 * (1 - age / 2.8) + ')',
+          );
+        }
+        c.restore();
+      }
       rocket(
         c,
         s.stages,
         x,
         y,
         factor,
-        s.angle - v.angle,
+        rotation,
         OF.flight.powered(s) ? Math.max(0.4, s.throttle) : 0,
-        s.chute,
+        false,
       );
-      if (flightFX && performance.now() - flightFX.time < 1600) {
-        const t = (performance.now() - flightFX.time) / 1000;
-        rocket(c, [flightFX.stage], x - 15 * t, y + 40 + 80 * t * t, factor, 0.5 * t);
-      }
       if (s.heat > 850) {
-        const a = c.createRadialGradient(x, y, 2, x, y, 75);
-        a.addColorStop(0, '#ff753b44');
-        a.addColorStop(1, '#ff753b00');
-        c.fillStyle = a;
+        const glow = c.createRadialGradient(x, y, 8, x, y, 75);
+        glow.addColorStop(0, '#ff883f33');
+        glow.addColorStop(1, '#ff883f00');
+        c.fillStyle = glow;
         c.fillRect(x - 75, y - 75, 150, 150);
       }
+      if (s.chute) {
+        // Canopy stays above the suspended vehicle as it swings upright.
+        const canopy = Math.max(0.08, s.canopy ?? 1),
+          tipX = x + (Math.sin(rotation) * height * factor) / 2,
+          tipY = y - (Math.cos(rotation) * height * factor) / 2;
+        const top = y - (height * factor) / 2 - 70 * factor;
+        for (const dx of [-48, -24, 0, 24, 48])
+          line(c, x + dx * factor * canopy, top, tipX, tipY, '#d5dcd0', 0.8);
+        c.beginPath();
+        c.ellipse(x, top, 48 * factor * canopy, 28 * factor * canopy, 0, Math.PI, TAU);
+        c.fillStyle = '#f49b60';
+        c.fill();
+        for (const dx of [-24, 0, 24])
+          line(c, x + dx * factor * canopy, top, x, top - 28 * factor * canopy, '#ccded5');
+      }
+      if (density > 0.1 && v.speed > 220) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rotation);
+        for (const sign of [-1, 1]) {
+          c.beginPath();
+          c.moveTo(sign * 4, (-height * factor) / 2 - 7);
+          c.quadraticCurveTo(
+            sign * 25,
+            (-height * factor) / 2 + 10,
+            sign * 30,
+            (-height * factor) / 2 + 46,
+          );
+          c.strokeStyle = '#d5edf099';
+          c.stroke();
+        }
+        c.restore();
+      }
+      if (flightFX && performance.now() - flightFX.time < 1600) {
+        const t = (performance.now() - flightFX.time) / 1000;
+        rocket(c, [flightFX.stage], x - 15 * t, y + 50 + 80 * t * t, factor, 0.5 * t);
+      }
     } else {
-      for (let i = 0; i < 12; i++)
+      for (let i = 0; i < 16; i++)
         rect(
           c,
-          x + Math.sin(i * 39) * 35,
-          Math.min(ground, y + 60) + Math.cos(i * 45) * 4,
-          5,
-          3,
-          '#87634d',
+          x + Math.sin(i * 39) * 44,
+          Math.min(h - 8, ground - 2) + Math.cos(i * 45) * 6,
+          6,
+          4,
+          '#9d714b',
         );
     }
+    const bar = 10 ** Math.floor(Math.log10(90 * metresPerPixel));
+    line(c, w - 125, h - 28, w - 125 + bar / metresPerPixel, h - 28, '#d1ddd5', 2);
+    label(c, bar + ' m', w - 125, h - 36, '#d1ddd5');
     return { w, h };
   }
   function navball(canvas, s) {

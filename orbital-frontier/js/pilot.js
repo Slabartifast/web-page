@@ -87,6 +87,8 @@ OF.pilot = (() => {
     if (s.status === 'pad')
       return 'Run a surface experiment, then press Space or Ignite stage to lift off.';
     if (!F.control(s)) return 'Probe charge depleted. Sunlit panels restore control.';
+    if (s.events.chuteDamaged)
+      return 'Parachute lost to engine exhaust or excessive air load. Use a powered landing or revert this flight.';
     const pressure = 0.5 * F.rho(s.body, v.alt) * v.speed ** 2;
     if (pressure > 80000)
       return (
@@ -217,7 +219,9 @@ OF.pilot = (() => {
       '</div></div></section>' +
       '<section class="panel">' +
       ph('Flight telemetry', 'stats') +
-      '<div class="statBlock" id="resources"></div></section></aside></div>';
+      '<div class="statBlock" id="resources"></div></section><section class="panel">' +
+      ph('Mission journal', 'contracts') +
+      '<div class="flightPanel" id="missionJournal"></div></section></aside></div>';
     $('warp').onchange = (e) => setWarp(Number(e.target.value));
     $('throttle').oninput = (e) => throttle(Number(e.target.value) / 100);
     $('assist').onchange = (e) => {
@@ -280,7 +284,36 @@ OF.pilot = (() => {
       Math.round(
         (Math.atan2(Math.sin(s.angle - v.angle), Math.cos(s.angle - v.angle)) * 180) / Math.PI,
       ) + '° from vertical';
-    $('flightTip').textContent = tip();
+    $('flightTip').innerHTML =
+      esc(tip()) +
+      (s.body === 'Terra' && s.status === 'landed'
+        ? ' ' + btn('Recover & view report', 'finish', 'recover', 'primary')
+        : s.status === 'lost'
+          ? ' ' + btn('View flight report', 'finish', 'lost', 'primary')
+          : '');
+    const completed = game().done.filter((id) => !(s.ledger?.done || []).includes(id));
+    const objectives = [...game().contracts, ...completed];
+    $('missionJournal').innerHTML =
+      objectives
+        .map(
+          (id) =>
+            '<p class="smallnote">' +
+            (completed.includes(id) ? '✓ Completed · ' : '○ Active · ') +
+            esc(A.list(game()).find((c) => c[0] === id)?.[1] || id) +
+            '</p>',
+        )
+        .join('') +
+      '<p class="smallnote">' +
+      s.samples.length +
+      ' observations aboard · ' +
+      A.env(s) +
+      '</p>' +
+      '<details><summary>Flight events</summary>' +
+      ((s.journal || [])
+        .slice(-8)
+        .map((e) => '<p class="smallnote">' + clock(e.time - s.start) + ' · ' + esc(e.text) + '</p>')
+        .join('') || '<p class="smallnote">Milestones and contract results appear here.</p>') +
+      '</details>';
     const lesson = OF.tutorials.current(game());
     if (lesson && $('lessonPrompt'))
       $('lessonPrompt').textContent =
@@ -340,6 +373,41 @@ OF.pilot = (() => {
       projection = OF.map.draw(c, s, view, pred, plan, target, game().fleet);
     } else OF.art.landscape(c, s, zoom, fx);
     OF.art.navball($('navball'), s);
+    flightSound(s);
+  }
+  let flightNoise = null;
+  function flightSound(s) {
+    const ctx = U.state.audio;
+    if (!game().sound || paused || $('dialog').open) {
+      if (flightNoise) flightNoise.gain.gain.value = 0;
+      return;
+    }
+    if (!ctx) return;
+    if (!flightNoise) {
+      const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate),
+        data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const source = ctx.createBufferSource(),
+        filter = ctx.createBiquadFilter(),
+        gain = ctx.createGain();
+      source.buffer = buffer;
+      source.loop = true;
+      filter.type = 'lowpass';
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      gain.gain.value = 0;
+      source.start();
+      flightNoise = { filter, gain };
+    }
+    const v = O.telemetry(s),
+      wind = Math.min(1, (Math.sqrt(F.rho(s.body, v.alt)) * v.speed) / 550);
+    flightNoise.filter.frequency.value = F.powered(s) ? 220 : 700 + wind * 1800;
+    flightNoise.gain.gain.setTargetAtTime(
+      Math.min(0.08, (F.powered(s) ? 0.045 : 0) + wind * 0.035),
+      ctx.currentTime,
+      0.1,
+    );
   }
   function makeNode(time) {
     const s = ship();
@@ -518,6 +586,44 @@ OF.pilot = (() => {
     U.state.agencyTab = 'Mission history';
     U.persist();
     U.render();
+    if (what === 'recover' || what === 'lost') {
+      const contractNames = (rec.contracts || []).map(
+        (id) => A.list(a).find((c) => c[0] === id)?.[1] || id,
+      );
+      const achievements = (rec.achievements || []).map((id) => OF.milestoneNames[id]).filter(Boolean);
+      U.modal(
+        what === 'recover' ? 'Vehicle recovered · flight report' : 'Mission ended · flight report',
+        '<h3>' +
+          esc(rec.name) +
+          '</h3><p>' +
+          esc(rec.reason || 'Your vehicle is safely back on Terra.') +
+          '</p>' +
+          stat('Maximum altitude', km(rec.alt)) +
+          stat('Flight duration', clock(rec.time)) +
+          stat('Launch cost', '¤ ' + num(rec.launchCost || 0)) +
+          stat('Funds earned this flight', '¤ ' + num(rec.earnedFunds || 0)) +
+          stat('Science earned this flight', num(rec.earnedScience || 0)) +
+          '<h3>Completed contracts</h3><p>' +
+          esc(
+            contractNames.join(' · ') ||
+              'No accepted contract completed. Choose a contract before your next launch.',
+          ) +
+          '</p>' +
+          '<h3>New milestones</h3><p>' +
+          esc(achievements.join(' · ') || 'Try a new altitude or environment on your next flight.') +
+          '</p>' +
+          '<p class="smallnote">Your flight is stored in Space centre → Mission history. ' +
+          (a.science >= 7
+            ? 'You have enough science to check the research centre.'
+            : 'Take a thermometer into a new environment to earn more science.') +
+          '</p>' +
+          '<div class="btnrow">' +
+          btn('Build next rocket', 'afterReport', 'Assembly', 'primary') +
+          btn('Choose contracts', 'afterReport', 'Contracts') +
+          btn('Research', 'afterReport', 'Research') +
+          '</div>',
+      );
+    }
     note(
       what === 'recover'
         ? 'Vehicle recovered · ¤ ' + num(rec.pay) + ' refund · ' + rec.science + ' science.'
@@ -572,6 +678,39 @@ OF.pilot = (() => {
     );
   }
   Object.assign(actions, {
+    afterReport: (page) => {
+      U.close();
+      U.state.page = page;
+      U.render();
+    },
+    touchdown: () => {
+      const s = ship();
+      if (!s) return;
+      s.reviewed = true;
+      U.modal(
+        s.status === 'lost'
+          ? 'Contact lost'
+          : s.body === 'Terra'
+            ? 'Touchdown on Terra'
+            : 'Surface contact',
+        '<p>' +
+          esc(
+            s.failure ||
+              'Your vehicle has landed. Recover it to file science, collect recovery rewards and see the flight report.',
+          ) +
+          '</p>' +
+          stat('Peak altitude', km(s.maxAlt)) +
+          stat('Readings aboard', s.samples.length) +
+          '<div class="btnrow">' +
+          (s.status === 'lost'
+            ? btn('View flight report', 'finish', 'lost', 'primary')
+            : s.body === 'Terra'
+              ? btn('Recover & view report', 'finish', 'recover', 'primary')
+              : btn('Surface experiments', 'experiments')) +
+          btn('Stay with vehicle', 'close') +
+          '</div>',
+      );
+    },
     map: () => {
       map = !map;
       refresh();
@@ -723,11 +862,16 @@ OF.pilot = (() => {
   function credit() {
     const msgs = A.credit(game(), ship());
     if (msgs.length) {
+      sJournal(ship(), msgs);
       note(msgs.join(' · '));
       U.sound(620);
       U.top();
       U.persist();
     }
+  }
+  function sJournal(s, messages) {
+    s.journal = s.journal || [];
+    for (const text of messages) s.journal.push({ time: s.t, text });
   }
   function tick(real) {
     const s = ship();
@@ -851,6 +995,8 @@ OF.pilot = (() => {
     credit();
   }
   function frame(now) {
+    if (flightNoise && (!ship() || document.hidden || hiddenByHost || U.state.page !== 'Flight'))
+      flightNoise.gain.gain.value = 0;
     const delta = lastTime ? Math.min(0.3, (now - lastTime) / 1000) : 0;
     lastTime = now;
     if (ship() && !document.hidden && !hiddenByHost && U.state.page === 'Flight') {
@@ -870,6 +1016,8 @@ OF.pilot = (() => {
         U.persist();
         lastSave = now;
       }
+      if (['landed', 'lost'].includes(ship().status) && !ship().reviewed && !$('dialog').open)
+        actions.touchdown();
     }
     requestAnimationFrame(frame);
   }

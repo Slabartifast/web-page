@@ -232,7 +232,7 @@ OF.milestoneNames = {
 OF.guides = [
   [
     'Assembly & launch',
-    'Select a stage, then click a part to attach it. The starter carries a capsule, parachute, motor and thermometer. Accept First light in Contracts, then launch.',
+    'Start with an empty assembly bay. Select a part to read about it, then use Add part. Build a capsule with one parachute, one solid motor and a thermometer. Use Remove beside an installed part or Undo last edit to revise your design. Accept First light and Bring it home in Contracts, then launch.',
   ],
   [
     'Reaching space',

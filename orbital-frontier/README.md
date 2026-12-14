@@ -1,14 +1,26 @@
 # Orbital Frontier
 
-Open `index.html` in a desktop or tablet browser. The entire game runs locally from this directory. GitHub Pages can serve the same files directly. The game uses relative paths, system fonts, Canvas 2D and browser storage. It requires no build, network services or API keys.
+Open `index.html` in a desktop or tablet browser. The start screen offers Continue, New career and Sandbox. New agencies begin with an empty assembly bay. Existing saves retain their vehicles and progress. The entire game runs locally from this directory. GitHub Pages can serve the same files directly. The game uses relative paths, system fonts, Canvas 2D and browser storage.
+
+## Revision of the first-flight experience
+
+The improvement plan follows the player's first mission in order.
+
+1. Explain the game and preserve the choice to resume. The start screen introduces the build, flight and recovery loop, and confirms replacement of an existing autosave.
+2. Teach construction through decisions. Part cards open specifications and advice. Adding a part is an explicit action. Installed parts have visible removal controls and a twenty-edit undo history. Basic validation blocks stacked axial solid motors, obstructed nozzles, missing stage separators and liquid engines without propellant tanks. Excess canopies, excess command pods and high TWR raise warnings.
+3. Make flight readable. Ground equipment and the vehicle share a metre scale. The launch pad leaves the camera during ascent. Altitude-driven cloud layers, moving airflow, smoke, a longer exhaust plume and an on-screen scale bar provide visual references. Enable Sound in settings for engine rumble and air noise.
+4. Connect the design to its behaviour. The simplified aerodynamic model estimates mass centre, pressure centre and rotational inertia from the actual parts. Airflow produces torque and extra broadside drag. Fin-equipped solid motors tend to align into the airflow. Unstable designs can overturn. Canopies inflate over time, pull the vehicle upright, and can be destroyed by engine exhaust or excessive dynamic pressure. Safe touchdown also requires a sufficiently upright vehicle.
+5. End the mission clearly. Landing and vehicle loss open a result dialog. Recovery files observations and opens a flight report with funds, science, contract results and milestones. Results remain under Mission history. The flight journal shows accepted objectives, completed contracts, stored observations and recent achievement events.
+
+The next development pass should balance the first three contracts through human play sessions, improve centre-of-mass and centre-of-pressure visualization in the assembly bay, and expand the failure explanations and orbital tutorial. The aerodynamic estimates use a compact 2D rigid-body approximation with forgiving coefficients. Planet surfaces remain spherical, and the visible mountains provide scenery. Docking, extraction and the wider technology tree still need the same depth of human playtesting as the opening missions.
 
 ## First flight
 
 1. Open **Contracts** and accept **First light** and **Bring it home**. Each pays an advance.
-2. In **Assembly bay**, launch **Pioneer I**. On the pad, open **Experiments** and record the surface temperature.
+2. In **Assembly bay**, read about each part. Add a capsule, one parachute, one solid motor and a thermometer, then launch. On the pad, open **Experiments** and record the surface temperature.
 3. Press **Space** to ignite. Record another temperature in the atmosphere. The solid motor burns to exhaustion. Use 5× warp during the climb and descent.
 4. Deploy the parachute while descending below 5 km and 280 m/s. Deploying around 500–1,000 m shortens the canopy ride.
-5. After touchdown, choose **Mission menu → Recover vehicle**. Recovery returns a portion of the parts cost and files your science. Research **Liquid propulsion** for tanks, throttleable engines, decouplers and the **Meridian II** library design.
+5. After touchdown, choose **Recover & view report** in the landing dialog. Recovery returns a portion of the parts cost and files your science. Research **Liquid propulsion** for tanks, throttleable engines, decouplers and the optional **Meridian II** library design.
 
 The flight handbook offers six guided lessons. A lesson follows actual actions and milestones while you play. You can end it at any time.
 
