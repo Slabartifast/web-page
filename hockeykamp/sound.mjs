@@ -1,0 +1,8 @@
+// Small, self-contained sounds, created only after a user gesture.
+export class HockeySound{
+ constructor(){this.enabled=true;this.context=null;this.last={};}
+ unlock(){try{if(!this.context){const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)return;this.context=new Audio();this.master=this.context.createGain();this.master.gain.value=this.enabled?.65:0;this.master.connect(this.context.destination);}if(this.enabled)this.context.resume().catch(()=>{});}catch{ /* Silent fallback when audio is unavailable. */ }}
+ setEnabled(enabled){this.enabled=enabled;if(this.master)this.master.gain.setValueAtTime(enabled?.65:0,this.context.currentTime);if(enabled)this.unlock();}
+ tone(freq,start,length,volume,type='sine'){const c=this.context,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,start);o.frequency.exponentialRampToValueAtTime(freq*.65,start+length);g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(volume,start+.003);g.gain.exponentialRampToValueAtTime(.0001,start+length);o.connect(g);g.connect(this.master);o.start(start);o.stop(start+length+.01);o.onended=()=>{o.disconnect();g.disconnect();};}
+ play({type,speed=300}){if(!this.enabled||!this.context||this.context.state!=='running')return;const now=this.context.currentTime;if(type==='goal'){for(const[n,f]of[523,659,784].entries())this.tone(f,now+n*.10,.20,.10,'triangle');return;}if(now-(this.last[type]??-1)<.045||speed<25)return;this.last[type]=now;const volume=Math.min(.12,.025+speed/12000);this.tone(type==='racket'?360:170,now,type==='racket'?.075:.045,volume,type==='racket'?'triangle':'sine');}
+}
