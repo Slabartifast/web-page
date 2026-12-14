@@ -1,4 +1,29 @@
 'use strict';
+// The physical separator positions are the sole source of staging boundaries.
+OF.stack = {
+  split(parts) {
+    const groups = [[]];
+    for (const p of parts) {
+      const id = typeof p === 'string' ? p : p.id;
+      if (OF.parts[id].separator && groups.at(-1).length) groups.push([]);
+      groups.at(-1).push(p);
+    }
+    return groups;
+  },
+  normalize(design) {
+    design.stages = this.split(design.stages.flat());
+    return design;
+  },
+  safety(group) {
+    const axial = group.filter((p) => !OF.parts[typeof p === 'string' ? p : p.id].side);
+    const ids = axial.map((p) => (typeof p === 'string' ? p : p.id));
+    const motors = ids.filter((id) => OF.parts[id].thrust);
+    if (motors.length > 1) return 'Multiple axial motors share one stage. Put a decoupler between them.';
+    if (motors.length && !OF.parts[ids.at(-1)].thrust)
+      return 'Engine exhaust is blocked by a part below its nozzle.';
+    return '';
+  },
+};
 OF.flight = (() => {
   const P = OF.parts,
     B = OF.bodies,
@@ -9,7 +34,9 @@ OF.flight = (() => {
   const has = (s, k) => s.stages.some((stage) => stage.some((p) => P[p.id][k]));
   const wet = (p) => P[p.id].mass + p.fuel;
   function create(design, time = 0) {
-    const stages = design.stages.map((stage) => stage.map((id) => ({ id, fuel: P[id].fuel || 0 })));
+    const stages = OF.stack
+      .split(design.stages.flat())
+      .map((stage) => stage.map((id) => ({ id, fuel: P[id].fuel || 0 })));
     const s = {
       name: design.name,
       body: 'Terra',
@@ -69,6 +96,8 @@ OF.flight = (() => {
       area: Math.max(0.3, area),
       lever: pressure / (area || 1) - weighted / (total || 1),
       inertia: Math.max(100, (total * length * length) / 12),
+      massCentre: weighted / (total || 1),
+      pressureCentre: pressure / (area || 1),
     };
   }
   function rotateInAir(s, dt, density, v) {
@@ -88,7 +117,9 @@ OF.flight = (() => {
       s.canopy = Math.min(1, (s.canopy || 0) + dt / 2.5);
     }
     s.omega += acceleration * dt;
-    s.omega *= Math.exp(-dt * (density * 0.35 + (s.assist !== 'Manual' && control(s) ? 3 : 0.03)));
+    s.omega *= Math.exp(
+      -dt * (density * 0.35 + (s.guidance && s.assist !== 'Manual' && control(s) ? 3 : 0.03)),
+    );
     s.omega = Math.max(-4, Math.min(4, s.omega));
     s.angle += s.omega * dt;
     s.aoa = error;
@@ -97,7 +128,12 @@ OF.flight = (() => {
   function motors(stage, throttle, lit = true) {
     const tank = stage.some((p) => !P[p.id].solid && p.fuel > 0.000001);
     return stage
-      .filter((p) => P[p.id].thrust && (P[p.id].solid ? p.fuel > 0.000001 : tank))
+      .filter(
+        (p) =>
+          P[p.id].thrust &&
+          (P[p.id].side || !OF.stack.safety(stage)) &&
+          (P[p.id].solid ? p.fuel > 0.000001 : tank),
+      )
       .map((p) => {
         const d = P[p.id],
           thrust = lit ? d.thrust * (d.solid ? 1 : throttle) : 0;
@@ -162,15 +198,24 @@ OF.flight = (() => {
       }
   }
   function stage(s) {
+    OF.stack.normalize(s);
     if (s.lock) return 'Staging is locked.';
     if (!['flight', 'pad', 'landed'].includes(s.status)) return 'Vehicle lost.';
     if (!s.lit) {
+      const unsafe = OF.stack.safety(s.stages.at(-1));
+      if (unsafe) {
+        s.status = 'lost';
+        s.failure = 'Engine ignition destroyed the vehicle. ' + unsafe;
+        return s.failure;
+      }
       if (!motors(s.stages.at(-1), 1).length) return 'No fuelled engine in this stage.';
       s.lit = true;
       s.events.ignition = true;
       return 'Engine ignition.';
     }
     if (s.stages.length === 1) return deploy(s);
+    if (!s.stages.at(-1).some((p) => P[p.id].separator))
+      return 'No physical decoupler to separate this stage.';
     s.stages.pop();
     s.ec = Math.min(s.ec, capacity(s));
     s.chute = false;
@@ -194,6 +239,10 @@ OF.flight = (() => {
     return Math.atan2(n.dy, n.dx);
   }
   function align(s, dt) {
+    if (!s.guidance) {
+      s.assist = 'Manual';
+      return;
+    }
     const rad = Math.atan2(s.y, s.x),
       pro = Math.atan2(s.vy, s.vx);
     const aim = {
@@ -247,7 +296,15 @@ OF.flight = (() => {
     if (['Ares', 'Vesper', 'Jove', 'Rhea'].includes(s.body)) s.events.planet = true;
   }
   function step(s, dt) {
+    OF.stack.normalize(s);
     if (s.status === 'lost') {
+      s.t += dt;
+      return;
+    }
+    const unsafe = OF.stack.safety(s.stages.at(-1));
+    if (s.lit && unsafe) {
+      s.status = 'lost';
+      s.failure = 'Vehicle destroyed by trapped engine exhaust. ' + unsafe;
       s.t += dt;
       return;
     }
@@ -371,7 +428,8 @@ OF.flight = (() => {
     if (s.chute && density)
       return Math.min(0.12, (0.6 * mass(s)) / (120 * density * Math.max(v.speed, 1)));
     if (powered(s) || density) return 0.12;
-    return O.safeStep(s);
+    const eclipseStep = has(s, 'solar') ? Math.min(600, O.elements(s).period / 48) : Infinity;
+    return Math.min(O.safeStep(s), eclipseStep);
   }
   function advance(s, seconds) {
     const end = s.t + seconds;

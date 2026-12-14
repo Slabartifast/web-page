@@ -1146,3 +1146,81 @@ input[type='file'] {
 .startLink {
   margin-left: auto;
 }
+.stackRows {
+  margin-top: 14px;
+}
+.stackRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 3px;
+  border-bottom: 1px solid var(--edge);
+  position: relative;
+}
+.stackRow.selected {
+  background: #27333a;
+}
+.stackRow .partName {
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+.stackRow .dragGrip {
+  touch-action: none;
+  cursor: grab;
+  background: transparent;
+  border: 0;
+  font-size: 24px;
+  color: #9db1bc;
+  padding: 5px;
+}
+.stackRow button {
+  font-size: 12px;
+  padding: 6px;
+}
+.stackNumber {
+  font: 10px var(--mono);
+  color: var(--muted);
+}
+.separatorRow {
+  border: 1px solid #c08d55;
+  border-radius: 4px;
+  background: #3b3025 !important;
+  margin: 10px 0;
+}
+.stackRow.dragging {
+  opacity: 0.45;
+}
+.stackRow.dropBefore:before,
+.stackRow.dropAfter:after {
+  content: '';
+  height: 3px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--orange);
+  z-index: 1;
+}
+.stackRow.dropBefore:before {
+  top: -3px;
+}
+.stackRow.dropAfter:after {
+  bottom: -3px;
+}
+@media (max-width: 530px) {
+  .stackRow {
+    gap: 2px;
+  }
+  .stackRow button {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .stackRow .dragGrip {
+    font-size: 21px;
+  }
+  .stackNumber {
+    display: none;
+  }
+}

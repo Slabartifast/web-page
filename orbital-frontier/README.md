@@ -12,7 +12,7 @@ The improvement plan follows the player's first mission in order.
 4. Connect the design to its behaviour. The simplified aerodynamic model estimates mass centre, pressure centre and rotational inertia from the actual parts. Airflow produces torque and extra broadside drag. Fin-equipped solid motors tend to align into the airflow. Unstable designs can overturn. Canopies inflate over time, pull the vehicle upright, and can be destroyed by engine exhaust or excessive dynamic pressure. Safe touchdown also requires a sufficiently upright vehicle.
 5. End the mission clearly. Landing and vehicle loss open a result dialog. Recovery files observations and opens a flight report with funds, science, contract results and milestones. Results remain under Mission history. The flight journal shows accepted objectives, completed contracts, stored observations and recent achievement events.
 
-The next development pass should balance the first three contracts through human play sessions, improve centre-of-mass and centre-of-pressure visualization in the assembly bay, and expand the failure explanations and orbital tutorial. The aerodynamic estimates use a compact 2D rigid-body approximation with forgiving coefficients. Planet surfaces remain spherical, and the visible mountains provide scenery. Docking, extraction and the wider technology tree still need the same depth of human playtesting as the opening missions.
+The next development pass should balance the first three contracts through human play sessions, expand recovery and orbital tutorials through more human playtesting. The aerodynamic estimates use a compact 2D rigid-body approximation with forgiving coefficients. Planet surfaces remain spherical, and the visible mountains provide scenery. Docking, extraction and the wider technology tree still need the same depth of human playtesting as the opening missions.
 
 ## First flight
 
@@ -26,7 +26,17 @@ The flight handbook offers six guided lessons. A lesson follows actual actions a
 
 ## Construction and flight
 
-Select a stage before adding parts. The assembly bay snaps axial parts into the stack and installs radial equipment symmetrically. Use **Edit stack** to change the order, name the vehicle or remove parts. Added stages go under the stack. The launch stage fires first. There is no propellant crossfeed between stages. Save named designs in the local library.
+The builder shows a single stack from nose to tail. Drag the grip beside a part or decoupler to reorder it, including across stage boundaries. The up/down buttons provide a keyboard alternative. Click a row to select the group for new parts. The assembly bay installs radial equipment symmetrically. Use Rename to name the vehicle, × to remove a part, or Undo edit to reverse a change.
+
+Physical decouplers define the stages. The lowest group ignites first. A later press of Space detaches that group at its decoupler and ignites the group above. Each stage has one axial engine with a clear nozzle and its own fuel supply. One external radial booster pair can supplement an axial engine. Multiple axial engines in one group or hardware below a nozzle block launch. Igniting such a configuration in an old or imported active flight destroys the vehicle through trapped exhaust.
+
+Existing saved designs are regrouped by the locations of their physical decouplers. A misplaced decoupler may expose a construction error that must be corrected before the next launch. Agency funds, science and mission records are retained.
+
+Gold markers show the full-fuel and empty-fuel mass centres. Cyan marks the pressure centre used by the simplified aerodynamic model. Pressure behind mass provides a restoring tendency for nose-first flight. This static check does not account for every flight attitude or guarantee orbital insertion.
+
+All attitude assistance, including Hold, requires Flight systems research. Early career flight uses manual A/D steering. The Guide to first orbit button walks through construction, pitch targets, staging, coasting and a horizontal burn near apoapsis. Its advice uses the current trajectory and available thrust. It never applies flight controls for the player.
+
+Satellite systems research requires Orbital engineering and Flight systems, and unlocks compact solar panels and a telemetry radio. Existing exploration solar arrays and antennas remain available through their original research nodes. A probe core, a solar panel, radio and stored charge form a working satellite. Batteries provide an eclipse reserve. A possible launch stack has the probe equipment at the top, a decoupler, a vacuum engine with its tank, another decoupler, then the lower-stage tanks and engine. Insert into the contract's 100–150 km orbit, detach the propulsion stage, and choose Deploy satellite from Mission menu. The readiness checklist explains any unmet conditions. Deployed probes remain controllable in Tracking station.
 
 | Control | Action |
 | --- | --- |
@@ -44,7 +54,7 @@ For a first orbit with Meridian II, launch upright, then pitch east progressivel
 
 In map view, set Luna as the target and choose **Fit target**. Add a node on the current trajectory and adjust its time, prograde delta-v and outward radial delta-v. Amber shows the post-burn projection, with a future target marker and a sphere-of-influence ring at closest approach. From low Terra orbit, start with +680 to +800 m/s prograde and move the node around the orbit until the planner reports a lunar encounter. The node preview models an instantaneous velocity change. Actual burns take time. Start a manual burn about half a burn duration before the node, then trim the outcome on the map. Time warp drops during burns and on approach to transition regions.
 
-The **Luna Pathfinder** design unlocks with Orbital engineering. Slow near lunar periapsis to capture. On the way home, plan a Terra periapsis around 20–30 km and carry a heat shield and parachute. Coasting shields provide extra entry drag. Terrain in the close camera depicts the landscape. Collision altitude follows the body's reference radius.
+The **Luna Pathfinder** design unlocks with Heavy lift. Its four physical stages use one axial engine each and a detachable return capsule. Slow near lunar periapsis to capture. On the way home, plan a Terra periapsis around 20–30 km and carry a heat shield and parachute. Coasting shields provide extra entry drag. Terrain in the close camera depicts the landscape. Collision altitude follows the body's reference radius.
 
 ## Career, exploration and saves
 
@@ -71,6 +81,7 @@ The scripts load in the order shown in `index.html` and share the `OF` namespace
 | `tutorials.js` | Optional lessons and their progression conditions |
 | `art.js`, `map.js` | Procedural vehicle artwork, landscapes, navball, system map and trajectory overlays |
 | `interface.js` | Assembly, libraries, career screens, research tree, settings and manual saves |
+| `builder.js` | Inline stack editing, pointer drag for mouse/touch and physical decoupler layers |
 | `pilot.js` | Fixed-time simulation clock, keyboard/touch flight controls, warp limits, node editing, burn execution and flight HUD |
 
 Simulation quantities use metres, seconds, kilograms, newtons, kelvin and radians. The active state is relative to its dominant body. Planetary and lunar centres follow circular orbits. Inside a sphere of influence the vehicle experiences local inverse-square gravity. On a sphere change, its position and velocity are transformed at the same epoch. Celestial bodies have stationary, spherical surfaces in their local frames.
@@ -92,7 +103,7 @@ Powered and atmospheric flight use midpoint integration with short substeps. Out
 Run the complete deterministic suite with Node.js from this directory.
 
 ```sh
-node tests/lunar-mission.cjs
+node tests/run.cjs
 ```
 
 The suite checks circular orbits, ellipse/parabola/hyperbola energy conservation, time reversibility, Hohmann transfers, propellant flow, rocket-equation delta-v, trajectory agreement, SOI changes, staging, surface contacts, early career economics and science. It replays a multistage ascent and a separate Terra–Luna–Terra mission using the shipped library vehicles, engine burns, drag and parachute recovery. Run `node tests/physics.cjs` for the shorter core suite.

@@ -293,12 +293,12 @@ OF.art = (() => {
         line(c, 0, -8, 12, 16, '#a4b0b1', 2);
         line(c, 2, 3, 12, 16, '#727f81', 1.4);
         rect(c, 8, 15, 9, 2, '#d17c4e');
-      } else if (id === 'solar') {
+      } else if (id === 'solar' || id === 'solarSmall') {
         rect(c, 0, -1, 8, 2, '#89969d');
         rect(c, 7, -7, 23, 14, '#436382');
         for (let i = 9; i < 30; i += 4) line(c, i, -7, i, 7, '#92a5a4', 0.6);
         line(c, 7, 0, 30, 0, '#a7b1af', 0.5);
-      } else if (id === 'radio') {
+      } else if (id === 'radio' || id === 'comms') {
         line(c, 1, 0, 10, -18, '#a6ada9', 1);
         ellipse(c, 10, -18, 1.5, 1.5, '#ec8c59');
       } else if (id === 'radial') {
@@ -412,6 +412,48 @@ OF.art = (() => {
     };
     pad();
     rocket(c, d.stages, x, y, scale);
+    if (d.stages.flat().length) {
+      const vehicle = OF.flight.create(d),
+        loaded = OF.flight.aerodynamics(vehicle);
+      const dry = OF.flight.clone(vehicle);
+      OF.flight.all(dry).forEach((p) => (p.fuel = 0));
+      const empty = OF.flight.aerodynamics(dry),
+        origin = y - (l.height * scale) / 2;
+      for (const [metres, title, color, dx] of [
+        [loaded.massCentre, 'CoM · fuelled', '#f4bd65', -42],
+        [empty.massCentre, 'CoM · empty', '#dacbb1', -71],
+        [loaded.pressureCentre, 'CoP · airflow', '#85dbe7', 42],
+      ]) {
+        const yy = origin + (metres / 0.075) * scale,
+          xx = x + dx * scale;
+        line(c, x, yy, xx, yy, color);
+        ellipse(c, xx, yy, 5, 5, '#14212b', color);
+        line(c, xx - 3, yy, xx + 3, yy, color);
+        line(c, xx, yy - 3, xx, yy + 3, color);
+        c.textAlign = dx < 0 ? 'right' : 'left';
+        label(
+          c,
+          title,
+          dx < 0 ? Math.max(110, xx - 8) : Math.min(w - 110, xx + 8),
+          yy + (dx === -42 ? 18 : -10),
+          color,
+          10,
+        );
+        c.textAlign = 'left';
+      }
+      label(
+        c,
+        loaded.lever > 0.05
+          ? 'Nose-first airflow stable'
+          : loaded.lever < -0.05
+            ? 'Nose-first airflow unstable'
+            : 'Weak static stability',
+        20,
+        h - 53,
+        loaded.lever > 0.05 ? '#9ed0b1' : '#f3b77e',
+        10,
+      );
+    }
     if (labels && w > 340) {
       const items = l.sections.filter((p) => !P[p.id].side && P[p.id].height >= 22);
       for (const [i, p] of items

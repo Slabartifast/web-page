@@ -31,6 +31,13 @@ OF.tech = [
   ['basic', 'Experimental rocketry', 0, [], 'Capsules, solid motors and recovery.'],
   ['liquid', 'Liquid propulsion', 7, ['basic'], 'Throttleable engines, tanks and decouplers.'],
   ['guidance', 'Flight systems', 6, ['basic'], 'Attitude control, batteries and radio links.'],
+  [
+    'satellite',
+    'Satellite systems',
+    10,
+    ['orbital', 'guidance'],
+    'Compact solar panels and a telemetry radio for long-lived satellites.',
+  ],
   ['orbital', 'Orbital engineering', 16, ['liquid'], 'Vacuum engines, heat shields and probe cores.'],
   [
     'survey',
@@ -98,6 +105,11 @@ part('sample', 'Sample container', 'Science', 'auto', 24, 130, 0, {
 part('battery', 'Battery pack', 'Electrical', 'guidance', 25, 110, 14, { power: 650 });
 part('solar', 'Solar arrays', 'Electrical', 'survey', 32, 250, 0, { side: true, solar: true });
 part('radio', 'Antenna pair', 'Utility', 'guidance', 12, 130, 0, { side: true, radio: true });
+part('solarSmall', 'Compact solar panels', 'Electrical', 'satellite', 12, 180, 0, {
+  side: true,
+  solar: true,
+});
+part('comms', 'Telemetry radio', 'Utility', 'satellite', 6, 85, 0, { side: true, radio: true });
 part('legs', 'Landing legs', 'Utility', 'survey', 48, 160, 0, { side: true, legs: true });
 part('wheel', 'Reaction wheel', 'Utility', 'guidance', 23, 180, 13, { wheel: true });
 part('port', 'Docking port', 'Utility', 'station', 42, 350, 14, { dock: true });
@@ -116,13 +128,14 @@ OF.library = [
     },
   ],
   [
-    'orbital',
+    'heavy',
     {
       name: 'Luna Pathfinder',
       stages: [
-        ['chute', 'pod', 'thermo', 'shield', 'tank', 'tank', 'vac'],
+        ['chute', 'pod', 'thermo', 'shield'],
+        ['ring', 'tank', 'tank', 'vac'],
         ['ring', 'tank', 'tank', 'tank', 'engine'],
-        ['ring', 'tank', 'tank', 'tank', 'tank', 'tank', 'engine', 'engine'],
+        ['ring', 'tank', 'tank', 'tank', 'tank', 'tank', 'deep'],
       ],
     },
   ],
@@ -154,7 +167,7 @@ OF.contracts = [
   [
     'sat',
     'Our first satellite',
-    'Release a powered probe with an antenna in a 100–150 km Terra orbit.',
+    'Deploy a powered probe with radio and solar panels in a 100–150 km Terra orbit. Use Deploy satellite in Mission menu.',
     'orbit',
     18000,
     10,

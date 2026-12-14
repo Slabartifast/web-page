@@ -91,12 +91,20 @@ OF.agency = (() => {
       check(!a.rollback.rollback);
       validate(a.rollback, mode);
     }
+    OF.stack.normalize(a.design);
+    a.designs.forEach((d) => OF.stack.normalize(d));
+    for (const v of [a.active, ...a.fleet].filter(Boolean)) {
+      OF.stack.normalize(v);
+      v.guidance = unlocked(a, 'guidance');
+      if (!v.guidance) v.assist = 'Manual';
+    }
     return a;
   }
   function unlocked(a, tech) {
     return a.mode === 'sandbox' || a.tech.includes(tech);
   }
   function checkDesign(a) {
+    OF.stack.normalize(a.design);
     const s = F.create(a.design),
       perf = F.stats(s),
       issues = [],
@@ -119,6 +127,13 @@ OF.agency = (() => {
     for (const [i, stage] of a.design.stages.entries()) {
       const axial = stage.filter((id) => !OF.parts[id].side),
         engines = axial.filter((id) => OF.parts[id].thrust);
+      const safety = OF.stack.safety(stage);
+      if (safety) issues.push('Stage ' + (a.design.stages.length - i) + ': ' + safety);
+      if (!engines.length && i > 0) issues.push('Each lower stage needs an engine below its decoupler.');
+      if (stage.filter((id) => OF.parts[id].side && OF.parts[id].thrust).length > 1)
+        issues.push('Only one symmetric booster pair fits on each stage.');
+      if (stage.some((id) => !unlocked(a, OF.parts[id].tech)))
+        issues.push('Research the technology for every installed part before launch.');
       if (axial.filter((id) => OF.parts[id].solid).length > 1)
         issues.push(
           'Stage ' + (i + 1) + ': solid motors cannot be stacked nozzle-to-nose. Use separate stages.',
@@ -146,6 +161,7 @@ OF.agency = (() => {
     a.missions++;
     a.active = F.create(a.design, a.time);
     a.active.id = ++a.serial;
+    a.active.guidance = unlocked(a, 'guidance');
     a.active.ledger = {
       funds: a.funds,
       science: a.science,
@@ -258,16 +274,7 @@ OF.agency = (() => {
     }
     if (action === 'park') {
       if (s.status === 'lost') return false;
-      const o = O.elements(s);
-      if (
-        s.body === 'Terra' &&
-        o.pe >= 100000 &&
-        o.ap <= 150000 &&
-        F.has(s, 'probe') &&
-        F.has(s, 'radio') &&
-        s.ec > 0
-      )
-        s.events.satellite = true;
+      if (satelliteStatus(s).every((x) => x.ok)) s.events.satellite = true;
       s.throttle = 0;
       s.auto = false;
       s.node = null;
@@ -306,6 +313,19 @@ OF.agency = (() => {
     const elapsed = Math.max(0, a.time - v.t);
     F.advance(v, elapsed);
   }
+  function satelliteStatus(s) {
+    const o = O.elements(s);
+    return [
+      {
+        label: 'Terra orbit, periapsis and apoapsis 100–150 km',
+        ok: s.body === 'Terra' && o.pe >= 100000 && o.ap <= 150000,
+      },
+      { label: 'Probe core', ok: F.has(s, 'probe') },
+      { label: 'Radio link', ok: F.has(s, 'radio') },
+      { label: 'Solar generation', ok: F.has(s, 'solar') },
+      { label: 'Stored charge for eclipse', ok: s.ec >= 5 && F.capacity(s) >= 75 },
+    ];
+  }
   function research(a, id) {
     const t = OF.tech.find((k) => k[0] === id);
     if (!t || unlocked(a, id) || !t[3].every((p) => unlocked(a, p)) || a.science < t[2]) return false;
@@ -331,5 +351,6 @@ OF.agency = (() => {
     finish,
     track,
     research,
+    satelliteStatus,
   };
 })();

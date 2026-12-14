@@ -4,7 +4,7 @@ const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const context = vm.createContext({});
-for (const name of ['catalog', 'orbits', 'flight', 'planner', 'agency']) {
+for (const name of ['catalog', 'orbits', 'flight', 'planner', 'agency', 'tutorials']) {
   vm.runInContext(readFileSync(path.join(__dirname, '../js', name + '.js'), 'utf8'), context);
 }
 const OF = vm.runInContext('OF', context);

@@ -97,6 +97,15 @@ OF.pilot = (() => {
         ' kPa. Throttle back while climbing through dense air.'
       );
     if (s.heat > 850) return 'Heat rising. Reduce speed or raise your entry periapsis.';
+    if (
+      s.body === 'Terra' &&
+      v.vr < 0 &&
+      v.alt < 100000 &&
+      s.stages.length > 1 &&
+      F.has(s, 'crew') &&
+      F.has(s, 'chute')
+    )
+      return 'Prepare for re-entry. Separate spent propulsion at the decoupler before deploying the capsule parachute. Check that the capsule keeps its shield and chute.';
     if (s.body === 'Terra' && v.vr < 0 && v.alt < 5000 && v.speed < 280 && !s.chute && F.has(s, 'chute'))
       return 'Recovery window open. Deploy your parachute now.';
     if (s.body === 'Luna' && o.energy >= 0)
@@ -148,11 +157,12 @@ OF.pilot = (() => {
     if (!s) return;
     const help = A.unlocked(a, 'guidance'),
       adv = A.unlocked(a, 'orbital');
+    s.guidance = help;
+    if (!help) s.assist = 'Manual';
     const assists = [
       'Manual',
-      'Hold',
-      ...(help ? ['Prograde', 'Retrograde', 'Radial out', 'Radial in'] : []),
-      ...(adv ? ['Node'] : []),
+      ...(help ? ['Hold', 'Prograde', 'Retrograde', 'Radial out', 'Radial in'] : []),
+      ...(help && adv ? ['Node'] : []),
     ];
     $('main').innerHTML =
       U.header(
@@ -225,10 +235,14 @@ OF.pilot = (() => {
     $('warp').onchange = (e) => setWarp(Number(e.target.value));
     $('throttle').oninput = (e) => throttle(Number(e.target.value) / 100);
     $('assist').onchange = (e) => {
-      if (!operable()) return;
+      if (!operable() || !help) return;
       s.assist = e.target.value;
       s.hold = s.angle;
     };
+    $('assist').disabled = !help;
+    $('assist').title = help
+      ? 'Researched attitude assistance'
+      : 'Research Flight systems to unlock attitude hold. A / D steer manually.';
     if (map) {
       $('target').onchange = (e) => {
         target = e.target.value;
@@ -308,6 +322,13 @@ OF.pilot = (() => {
       ' observations aboard · ' +
       A.env(s) +
       '</p>' +
+      (F.has(s, 'probe')
+        ? '<details><summary>Satellite readiness</summary>' +
+          A.satelliteStatus(s)
+            .map((item) => '<p class="smallnote">' + (item.ok ? '✓ ' : '○ ') + esc(item.label) + '</p>')
+            .join('') +
+          '<p class="smallnote">When all checks pass, select Deploy satellite from Mission menu. Your probe remains in the tracking station.</p></details>'
+        : '') +
       '<details><summary>Flight events</summary>' +
       ((s.journal || [])
         .slice(-8)
@@ -563,6 +584,15 @@ OF.pilot = (() => {
         clock(s.t - s.start) +
         '</p><div class="btnrow">' +
         (home ? btn('Recover vehicle', 'finish', 'recover', 'primary') : '') +
+        (F.has(s, 'probe')
+          ? btn(
+              'Deploy satellite',
+              'deploySatellite',
+              '',
+              'primary',
+              !A.satelliteStatus(s).every((item) => item.ok),
+            )
+          : '') +
         (s.status === 'lost'
           ? btn('Close flight report', 'finish', 'lost', 'primary')
           : btn('Park & return to centre', 'finish', 'park')) +
@@ -678,6 +708,11 @@ OF.pilot = (() => {
     );
   }
   Object.assign(actions, {
+    deploySatellite: () => {
+      if (!A.satelliteStatus(ship()).every((item) => item.ok)) return;
+      finish('park');
+      note('Satellite deployed. Radio and solar power checked. Open Tracking station to take control.');
+    },
     afterReport: (page) => {
       U.close();
       U.state.page = page;
@@ -760,7 +795,7 @@ OF.pilot = (() => {
       render();
     },
     aimNode: () => {
-      if (!operable()) return;
+      if (!operable() || !A.unlocked(game(), 'guidance')) return;
       ship().assist = 'Node';
       hud();
     },

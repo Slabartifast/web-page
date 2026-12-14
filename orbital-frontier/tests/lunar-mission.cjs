@@ -153,6 +153,8 @@ assert.ok(
 );
 Object.assign(s, home);
 assert.ok(O.elements(s).pe > 20000 && O.elements(s).pe < 35000);
+// Separate the propulsion hardware before re-entry, leaving the shielded capsule.
+while (s.stages.length > 1) F.stage(s);
 for (let i = 0; i < 50000 && s.status === 'flight'; i++) {
   const v = O.telemetry(s);
   F.advance(s, v.alt > 71000 ? Math.min(120, F.stepLimit(s)) : 1);

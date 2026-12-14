@@ -181,6 +181,7 @@ const UI = (() => {
         .join('') + '<span class="navStatus"><i class="statusDot"></i>Terra space agency</span>';
   }
   function assembly() {
+    OF.stack.normalize(a.design);
     const d = a.design,
       n = (state.stage = Math.min(state.stage, d.stages.length - 1)),
       r = A.checkDesign(a),
@@ -261,7 +262,7 @@ const UI = (() => {
       '<section class="panel workshop"><div class="workhead"><div><div class="micro">Vehicle blueprint</div><h2>' +
       esc(d.name) +
       '</h2></div>' +
-      btn(icon('edit') + ' Edit stack', 'stack') +
+      btn(icon('edit') + ' Rename', 'stack') +
       '</div><div class="canvaswrap"><canvas class="drawing" id="blueprint" aria-label="Side elevation of ' +
       esc(d.name) +
       '"></canvas><span class="canvasOverlay">Side elevation</span><div class="canvasZoom">' +
@@ -287,31 +288,14 @@ const UI = (() => {
       stat('Liftoff TWR', s.twr.toFixed(2), 'good') +
       stat('Burn duration', Math.round(s.burn) + ' s') +
       stat('Launch cost', '¤ ' + num(s.cost), 'gold') +
-      '</div></section>' +
-      '<section class="panel">' +
-      ph('Staging sequence', 'stage') +
-      '<div class="stages">' +
-      s.stages
-        .map((st, i) =>
-          btn(
-            '<span class="stageNum">' +
-              String(i + 1).padStart(2, '0') +
-              '</span><span>' +
-              (i === 0 ? 'Liftoff stage' : 'Upper stage') +
-              '<small>' +
-              num(st.dv) +
-              ' m/s · ' +
-              d.stages[st.i].length +
-              ' parts</small></span>',
-            'selectStage',
-            st.i,
-            'stage ' + (n === st.i ? 'active' : ''),
-          ),
-        )
-        .join('') +
-      '</div><div class="stageTools">' +
-      btn('+ Add stage', 'addStage') +
-      btn('Edit parts', 'stack') +
+      stat('Static margin', F.aerodynamics(r.s).lever.toFixed(2) + ' m') +
+      '<p class="smallnote">Gold = mass centre. Cyan = pressure centre. Pressure behind mass helps a nose-first rocket align with the airflow. Empty-fuel mass centre is shown too.</p>' +
+      '<div class="btnrow">' +
+      btn('Guide to first orbit', 'startGuide', '2') +
+      '</div>' +
+      (A.unlocked(a, 'orbital')
+        ? '<p class="smallnote">Satellite payload · probe core, battery, solar panel and radio. Satellite systems research unlocks compact panels and telemetry radio. Park a powered probe in the contract orbit to deploy it.</p>'
+        : '') +
       '</div></section>' +
       '<div class="launchArea">' +
       btn(icon('rocket') + ' Launch vehicle', 'launch', '', 'primary launch', !!r.issues.length) +
@@ -330,24 +314,8 @@ const UI = (() => {
     };
     const installed = document.createElement('div');
     installed.className = 'installed';
-    installed.innerHTML =
-      '<h3>Installed parts · selected stage</h3>' +
-      btn('Undo last edit', 'undoBuild', '', '', !state.undo?.length) +
-      (d.stages[n].length
-        ? d.stages[n]
-            .map(
-              (id, i) =>
-                '<div class="docrow"><button data-act="partInfo" data-arg="' +
-                id +
-                '">' +
-                esc(P[id].name) +
-                '</button>' +
-                btn('Remove', 'removeInstalled', i) +
-                '</div>',
-            )
-            .join('')
-        : '<p>Begin with a capsule, then a parachute and one solid motor. Add a thermometer to earn science.</p>');
     document.querySelector('.workshop').append(installed);
+    OF.builder.mount(installed);
     drawAssembly();
   }
   function drawAssembly() {
@@ -379,29 +347,12 @@ const UI = (() => {
     );
   }
   function stack() {
-    const group = a.design.stages[state.stage];
     modal(
-      'Edit vehicle stack',
-      '<label class="field">Vehicle name<input maxlength="50" id="vehicleName" value="' +
+      'Vehicle name',
+      '<label class="field">Vehicle name<input id="vehicleName" maxlength="50" value="' +
         esc(a.design.name) +
-        '"></label><div class="docrow"><strong>Selected stage · nose to tail</strong>' +
-        btn('Remove stage', 'dropStage', '', '', a.design.stages.length === 1) +
-        '</div>' +
-        group
-          .map(
-            (id, i) =>
-              '<div class="docrow"><span>' +
-              P[id].name +
-              '</span><div class="buttons">' +
-              btn('↑', 'move', i + '/-1', '', i === 0) +
-              btn('↓', 'move', i + '/1', '', i === group.length - 1) +
-              btn('Remove', 'removePart', i) +
-              '</div></div>',
-          )
-          .join('') +
-        '<div class="btnrow">' +
-        btn('Done', 'doneStack', '', 'primary') +
-        '</div>',
+        '"></label>' +
+        btn('Done', 'doneStack', '', 'primary'),
     );
     $('vehicleName').oninput = (e) => {
       a.design.name = e.target.value.slice(0, 50) || 'Untitled vehicle';
@@ -456,6 +407,7 @@ const UI = (() => {
   }
   function research() {
     const nodes = {
+      satellite: [835, 135],
       basic: [87, 77],
       liquid: [263, 39],
       guidance: [263, 117],
@@ -920,13 +872,12 @@ const UI = (() => {
         render();
       }
     },
-    removeInstalled: (i) => {
-      rememberBuild();
-      a.design.stages[state.stage].splice(Number(i), 1);
-      persist();
-      render();
-    },
     addPart: (id) => {
+      if (!A.unlocked(a, P[id].tech)) return;
+      if (P[id].separator) {
+        state.actions.addStage();
+        return;
+      }
       rememberBuild();
       const group = a.design.stages[state.stage];
       if (group.length >= 120) return toast('Stage is full.');
@@ -948,16 +899,13 @@ const UI = (() => {
                       : 4;
       const i = group.findIndex((k) => rank(P[k]) > rank(P[id]));
       group.splice(i < 0 ? group.length : i, 0, id);
+      OF.stack.normalize(a.design);
       persist();
       render();
       sound(350);
     },
     catalogPage: (n) => {
       state.catalogPage = (state.catalogPage || 0) + Number(n);
-      render();
-    },
-    selectStage: (n) => {
-      state.stage = Number(n);
       render();
     },
     zoom: (n) => {
@@ -999,39 +947,6 @@ const UI = (() => {
       persist();
       render();
       toast('Design saved to the library.');
-    },
-    addStage: () => {
-      rememberBuild();
-      if (!A.unlocked(a, 'liquid')) return toast('Research Liquid propulsion to unlock decouplers.');
-      if (a.design.stages.length >= 24) return toast('Stage limit reached.');
-      a.design.stages.push(['ring']);
-      state.stage = a.design.stages.length - 1;
-      persist();
-      render();
-    },
-    dropStage: () => {
-      rememberBuild();
-      if (a.design.stages.length > 1) a.design.stages.splice(state.stage, 1);
-      state.stage = Math.min(state.stage, a.design.stages.length - 1);
-      persist();
-      render();
-      stack();
-    },
-    removePart: (i) => {
-      rememberBuild();
-      a.design.stages[state.stage].splice(Number(i), 1);
-      persist();
-      render();
-      stack();
-    },
-    move: (arg) => {
-      rememberBuild();
-      const [i, delta] = arg.split('/').map(Number),
-        g = a.design.stages[state.stage];
-      [g[i], g[i + delta]] = [g[i + delta], g[i]];
-      persist();
-      render();
-      stack();
     },
     launch: () => {
       const error = A.launch(a);
@@ -1150,6 +1065,7 @@ const UI = (() => {
     close,
     state,
     persist,
+    rememberBuild,
     top,
     render,
     sound,
