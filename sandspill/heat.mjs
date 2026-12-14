@@ -1,6 +1,6 @@
 // Heat is an illustrative game field, not degrees Celsius. Thick solids take
 // longer to warm because energy must diffuse through every layer.
-const solid=new Uint8Array(19);for(const m of [1,2,3,4,6,8,9,12,16,17,18])solid[m]=1;
+const solid=new Uint8Array(22);for(const m of [1,2,3,4,6,8,9,12,16,17,18,19,20,21])solid[m]=1;
 export function transferHeat(world,W,H){
  const {cells,heat,nextHeat:next}=world;next.fill(0);
  for(let i=0;i<heat.length;i++){

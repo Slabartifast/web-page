@@ -1,4 +1,4 @@
-import {seeds,shapeFor} from './botany.mjs?v=9';
+import {seeds,shapeFor} from './botany.mjs?v=10';
 // Connected plant bodies share water; one small growth step per colony.
 export function growPlants(w){const {cells}=w,W=240,H=160,PLANT=9,WATER=2,MUD=17,seen=new Uint8Array(cells.length);for(let start=0;start<cells.length;start++){if(cells[start]!==PLANT||seen[start])continue;const kind=w.species[start],root=w.roots[start],config=seeds[kind];if(w.ticks%config.interval!==0)continue;const body=[start],wet=new Set();seen[start]=1;let baseY=0;for(let n=0;n<body.length;n++){const i=body[n],x=i%W,y=Math.floor(i/W);baseY=Math.max(baseY,y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||xx>=W||yy<0||yy>=H)continue;const j=yy*W+xx;if(cells[j]===PLANT&&w.species[j]===kind&&w.roots[j]===root&&!seen[j]){seen[j]=1;body.push(j);}if(cells[j]===WATER||cells[j]===MUD)wet.add(j);}}
  if(body.length>=config.cap)continue;for(const i of body){const x=i%W,y=Math.floor(i/W);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&xx<W&&yy>=0&&yy<H&&(cells[yy*W+xx]===WATER||cells[yy*W+xx]===MUD))wet.add(yy*W+xx);}}

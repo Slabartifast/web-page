@@ -1,6 +1,6 @@
-import {M,W,scene} from './engine.mjs?v=9';
-import {sceneTools} from './scene-tools.mjs?v=9';
-import {placeSource} from './sources.mjs?v=9';
+import {M,W,scene} from './engine.mjs?v=10';
+import {sceneTools} from './scene-tools.mjs?v=10';
+import {placeSource} from './sources.mjs?v=10';
 export const worlds=[
  {id:'rain-factory',icon:'🌧️',title:'Regnfabrikken',description:'Et varmt kar, et kaldt tak og et blomsterbed.',tips:['Følg vannet fra brønnen. Hvor tar det veien?','Prøv å forandre taket eller lage en renne til blomstene.','Hva skjer hvis du slipper det varme og det kalde sammen?']},
  {id:'hanging-gardens',icon:'🌳',title:'De hengende hagene',description:'Små fosser, vått grus og et tre som vil vokse seg stort.',tips:['Følg bekkene fra den øverste hagen.','Prøv å lede mer vann til de plantene du liker best.','Treet kan drikke gjennom hele kroppen. Se etter nye greiner!']},
@@ -14,11 +14,14 @@ export function makeWorld(w,id){
  if(!worlds.some(p=>p.id===id))throw Error('Ukjent verden');scene(w,'blank');
  const {rect,cup,line,plant}=sceneTools(w);rect(0,156,W,4,M.WALL);
  if(id==='volcano'){
-  for(let x=12;x<166;x++){let top=151-Math.max(0,92-Math.abs(x-90)*1.22);rect(x,Math.floor(top),1,156-Math.floor(top),M.WALL);}
-  rect(75,58,42,34,M.AIR);rect(75,90,42,3,M.WALL);rect(78,63,36,27,M.LAVA);
-  for(let n=0;n<61;n++){let x=110+n,y=Math.floor(78+n*.98);w.disk(x,y,3,M.AIR);}
-  for(let n=0;n<61;n++){let x=110+n,y=Math.floor(78+n*.98);w.set(x,y,M.LAVA);w.set(x,y+1,M.LAVA);}
-  rect(174,137,66,19,M.WATER);rect(182,132,6,5,M.ICE);placeSource(w,91,62,M.LAVA);placeSource(w,194,113,M.WATER);
+  for(let x=12;x<170;x++){const top=Math.floor(151-Math.max(0,99-Math.abs(x-90)*1.24));rect(x,top,1,156-top,M.WALL);}
+  // A deep chamber, three submerged pumps and one open chimney. The rising
+  // magma has to reach the crater before spilling down the mountain.
+  rect(67,98,47,48,M.AIR);rect(84,49,13,51,M.AIR);
+  rect(67,124,47,22,M.LAVA);rect(84,91,13,33,M.LAVA);
+  for(const x of[74,90,106])placeSource(w,x,137,M.LAVA);
+  rect(80,49,21,7,M.AIR);rect(174,138,66,18,M.WATER);rect(185,129,13,9,M.ICE);
+  placeSource(w,213,143,M.WATER);
  }else if(id==='garden-world'){
   rect(12,142,117,14,M.WALL);rect(12,132,3,10,M.WALL);rect(125,132,4,10,M.WALL);rect(15,137,110,5,M.SOIL);
   for(const [x,kind]of[[28,2],[60,3],[92,1]])w.set(x,136,M.SEED,kind);

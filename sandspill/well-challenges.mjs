@@ -1,5 +1,5 @@
-import {sceneTools} from './scene-tools.mjs?v=9';
-import {placeSource} from './sources.mjs?v=9';
+import {sceneTools} from './scene-tools.mjs?v=10';
+import {placeSource} from './sources.mjs?v=10';
 export const wellChallenges=[
  {id:'well-pond',icon:'🏞️',title:'Bekken til dammen',text:'Få bekken fra brønnen til å fylle den tomme dammen.',hints:['Følg vannet. Hvor havner det nå, og hvor vil du ha det?','Vann følger underlaget og renner nedover. Kan du forandre veien?','Prøv en skrå vegg fra åpningen ved bekken og bort mot dammen.'],goal:100,tool:16},
  {id:'well-sand',icon:'⏳',title:'Sanden i beholderen',text:'Få sanden fra brønnen ned i beholderen.',hints:['Følg sanden. Hva stopper den?','Kan du forandre noe som ligger mellom brønnen og beholderen?','En liten åpning i taket kan være nok. Viskelæret kan lage åpninger.'],goal:80,tool:1}

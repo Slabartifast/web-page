@@ -1,5 +1,17 @@
 # Sandspill 1000
 
+## Vulkan, trykk, TNT, salt og mark (desember 2026)
+
+Væskebrønner fyller nå også over egen høyde. Når utløpet er neddykket, finner pumpen den sammenhengende væskeregionen og fyller de laveste tilgjengelige luftcellene langs overflaten. Vegger og andre materialer overskrives aldri. Tilkoblede pumper deler ett søk og beholder hver sin strømningsmengde. Sand og gass bruker fortsatt sine vanlige utløp. Vulkanøya har tre lavabrønner dypt i et hulrom med en åpen skorstein. Magma stiger til krateret og renner over kanten.
+
+`blast.mjs` gir TNT en avgrenset trykkbølge som følger åpne veier og stoppes av Vegg. Sammenhengende ladningsceller behandles samlet. Mengde og materialenes relative spillmasse påvirker impuls; grus har større masse enn sand. Korn får bevegelsesmengde, tyngde, luftmotstand og kollisjon gjennom oppdelte bevegelsessteg. Ingen virkelige eksplosivmengder, energier eller ballistiske måleenheter brukes. Flyttefeltene lagres med verdenen, og eldre lagringer støttes.
+
+Salt løser seg i vann, smelter is til saltvann, gir en høyere fordampingsterskel og blir igjen når vann fordamper. Effektene er forsterket og modellen bruker ikke grader Celsius. Saltvann har egen farge. Kilder om kokepunkt/frysepunkt og krystallisering ligger i spillets hjelp (APS og ACS). Sand blir fortsatt ikke til glass.
+
+`worms.mjs` eier inntil 32 mark som tegnes over materialrutene. Ett trykk gir én mark; dra gir avstand mellom dem. De beveger seg mot fuktig, planterik jord og formerer seg langsomt i gode leveområder. Mark lagres, kan angres og fjernes med viskelær. Detaljer og reaksjonstips ligger i hjelpen.
+
+Målrettet lokal kontroll: nye tester i `eruption.test.mjs` dekker stigende væsker, separate pumpebudsjetter, utbrudd, TNT-antennelse, mengde/masse, skjerming, kanalstyring, kollisjoner, salt, mark og lagring. Eksisterende brønn-/verdenstester og utvalgte bevegelses-/plante-/lagringstester er kjørt. Lokal nettleserkontroll av materialvalg, vulkan, hjelp og fullskjerm. Ingen kontrollrunde på den publiserte siden.
+
 Et selvstendig sandlaboratorium for mus, penn og berøring. Åpnes via `../#sandspill` eller direkte i denne mappen. Ingen eksterne pakker, API-er eller nedlastede bilde-/lydfiler. Emoji gjengis av enheten. Egen implementasjon inspirert av falling sand-sjangeren; ingen Sandspiel-kode eller grafikk er brukt.
 
 ## Modell
