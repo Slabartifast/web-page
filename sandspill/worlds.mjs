@@ -1,13 +1,13 @@
-import {M,W,scene} from './engine.mjs?v=10';
-import {sceneTools} from './scene-tools.mjs?v=10';
-import {placeSource} from './sources.mjs?v=10';
+import {M,W,scene} from './engine.mjs?v=11';
+import {sceneTools} from './scene-tools.mjs?v=11';
+import {placeWorm} from './worms.mjs?v=11';
+import {placeSource} from './sources.mjs?v=11';
 export const worlds=[
+ {id:'cannon',icon:'💥',title:'Kanonverkstedet',description:'En ladet lekekanon, to kar og en stabel is. Fyr av, bygg om og prøv igjen.',tips:['Alt kan bygges om.','Hva skjer når du forandrer åpningen?','Prøv ulike løse materialer.']},
  {id:'rain-factory',icon:'🌧️',title:'Regnfabrikken',description:'Et varmt kar, et kaldt tak og et blomsterbed.',tips:['Følg vannet fra brønnen. Hvor tar det veien?','Prøv å forandre taket eller lage en renne til blomstene.','Hva skjer hvis du slipper det varme og det kalde sammen?']},
  {id:'hanging-gardens',icon:'🌳',title:'De hengende hagene',description:'Små fosser, vått grus og et tre som vil vokse seg stort.',tips:['Følg bekkene fra den øverste hagen.','Prøv å lede mer vann til de plantene du liker best.','Treet kan drikke gjennom hele kroppen. Se etter nye greiner!']},
- {id:'island-world',icon:'🏝️',title:'Øybyggeren',description:'To brønner møter et hav. Hva vokser opp fra bunnen?',tips:['Følg strømmen som møter vannet.','Prøv å endre hvor de to brønnene slipper ut materiale.','Kan du bygge en bro eller gjøre plass til en plante på den nye øya?']},
  {id:'volcano',icon:'🌋',title:'Vulkanøya',description:'Et levende krater og et kjølig hav.',tips:['Kan du lede lavastrømmen ned til havet?','Prøv vann på den røde strømmen.','Brønnene holder vulkanen og havet i gang. Du kan viske dem bort.']},
- {id:'garden-world',icon:'🌷',title:'Den lille hagen',description:'Et vannet blomsterbed, et stort tre og en dam.',tips:['Gi frøene litt tid til å vokse.','Lag en bekk fra bedet til dammen.','Kan du få enda et stort tre til å vokse?']},
- {id:'river',icon:'🏞️',title:'Elva og demningen',description:'En liten bekk sildrer gjennom demningen.',tips:['Prøv å endre åpningen i demningen.','Hva skjer om åpningen blir større?','Kan du lage en bro over elva?']},
+ {id:'river',icon:'🏞️',title:'Stans det store vannet',description:'Et stort vannkar lekker mot dalen. Klarer du å bygge en demning som holder vannet tilbake?',tips:['Vannet vil ned i dalen.','Hvor vil du ha demningen din?','Du kan også forandre selve vannkaret.']},
  {id:'ice-world',icon:'🏔️',title:'Is og glør',description:'Isfjell, en oljelampe og et varmt basseng.',tips:['Legg litt is over det varme bassenget.','Prøv å bygge et tak og se hvor dråpene tar veien.','Kan du forandre oljelampa så den varmer isen?']}
 ];
 export function makeWorld(w,id){
@@ -22,15 +22,12 @@ export function makeWorld(w,id){
   for(const x of[74,90,106])placeSource(w,x,137,M.LAVA);
   rect(80,49,21,7,M.AIR);rect(174,138,66,18,M.WATER);rect(185,129,13,9,M.ICE);
   placeSource(w,213,143,M.WATER);
- }else if(id==='garden-world'){
-  rect(12,142,117,14,M.WALL);rect(12,132,3,10,M.WALL);rect(125,132,4,10,M.WALL);rect(15,137,110,5,M.SOIL);
-  for(const [x,kind]of[[28,2],[60,3],[92,1]])w.set(x,136,M.SEED,kind);
-  rect(145,132,4,24,M.WALL);rect(217,132,4,24,M.WALL);rect(149,136,68,20,M.WATER);
-  plant(185,135,1);placeSource(w,62,113,M.WATER);
  }else if(id==='river'){
-  rect(0,143,92,13,M.WALL);rect(92,147,55,9,M.WALL);rect(147,152,93,4,M.WALL);
-  rect(0,89,88,54,M.WATER);rect(88,82,5,61,M.WALL);rect(88,121,5,4,M.AIR);
-  rect(152,145,80,7,M.WATER);rect(231,138,4,18,M.WALL);rect(122,137,9,10,M.ROCK);rect(17,140,30,3,M.SOIL);placeSource(w,28,55,M.WATER);
+  // A large raised reservoir, a visible breach and an open valley for
+  // the child's own dam. No completed dam is supplied.
+  cup(8,40,96,107);rect(12,52,88,91,M.WATER);rect(100,100,4,12,M.AIR);
+  rect(104,143,22,13,M.WALL);line(126,144,158,154,2);rect(174,151,58,5,M.SOIL);
+  plant(211,150,1,.18);plant(185,150,2,.45);placeSource(w,35,88,M.WATER);
  }else if(id==='ice-world'){
   rect(10,99,65,57,M.ICE);rect(9,152,69,4,M.WALL);
   rect(124,133,4,23,M.WALL);rect(213,133,4,23,M.WALL);rect(128,139,85,17,M.LAVA);rect(135,73,69,8,M.ICE);
@@ -45,10 +42,12 @@ export function makeWorld(w,id){
   rect(10,86,76,4,M.WALL);rect(10,74,4,16,M.WALL);rect(82,74,4,5,M.WALL);rect(14,82,68,4,M.SOIL);
   w.set(30,81,M.SEED,2);w.set(60,81,M.SEED,3);placeSource(w,42,30,M.WATER);
   line(86,88,112,111,2);cup(98,108,60,20);rect(102,120,52,4,M.SOIL);w.set(123,119,M.SEED,2);
-  rect(160,148,66,8,M.SOIL);rect(143,144,12,12,M.ROCK);plant(184,147,1,.15);placeSource(w,183,86,M.WATER);w.set(214,147,M.SEED,0);
- }else if(id==='island-world'){
-  cup(25,100,190,56);rect(29,116,182,36,M.WATER);
-  for(let x=75;x<122;x++){const top=Math.floor(145-Math.max(0,19-Math.abs(x-98)*.8));rect(x,top,1,152-top,M.ROCK);}
-  rect(90,113,8,3,M.LAVA);rect(165,104,30,12,M.ICE);placeSource(w,93,65,M.LAVA);placeSource(w,115,88,M.WATER);
+  rect(160,148,66,8,M.SOIL);rect(143,144,12,12,M.ROCK);plant(184,147,1,.15);placeSource(w,183,86,M.WATER);w.set(214,147,M.SEED,0);placeWorm(w,178,150);placeWorm(w,205,150);
+ }else if(id==='cannon'){
+  line(36,135,70,82,2);line(52,145,86,92,2);line(36,135,52,145,2);
+  // Unlit charge and loose gravel: the player decides when to fire.
+  rect(44,127,8,9,M.TNT);rect(54,113,7,8,M.ROCK);
+  cup(130,130,42,26);cup(187,117,43,39);rect(197,87,23,27,M.ICE);
+
  }
 }

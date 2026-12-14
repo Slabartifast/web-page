@@ -1,5 +1,17 @@
 # Sandspill 1000
 
+## Små lekesett og åpne byggemål (desember 2026)
+
+Spillet åpner nå på en blank tegneflate og har to valg: **Tom verden** og **Små lekesett**. Tom verden starter et tomt lerret og kan angres. Velgeren samler seks lekesett uten oppgaver og fire med oppgaver. Alle kan endres og lekes videre i; oppgavesettene starter på pause. Den gamle knappen for ny verden og hintknappene er fjernet.
+
+De fire målene er Bekken til dammen, Grus til værs, Skatten i saltvannet og Ditt eget regnvær. TNT-settet inneholder bare mål-koppen og gulvet; saltsettet bare saltvann og gulv; regnsettet bare gulv. Spilleren bygger alt utstyr selv. Grus teller bare når det har fått en TNT-impuls og er i koppen. Salt teller ved faktisk fordamping av saltvann, og takregn teller kondensering under et tegnet tak. Nye tellinger og grusets opphav følger lagring, angre og bevegelse. Gamle lagringer uten disse feltene støttes.
+
+De enkle fyll/slipp/tenn-oppgavene, grusfilteret og den lett løste sandtak-oppgaven er tatt ut av utvalget. Den lille hagen og Øybyggeren er tatt ut som overlapp med De hengende hagene og Vulkanøya; lagrede materialer i tidligere verdener beholdes. Hagene har nå mark. Kanonverkstedet har en ferdig lekekanon for fri eksperimentering; dette er eget lekesett, ikke TNT-oppgaven. Stans det store vannet har et stort hevet vannkar med en bred lekkasje mot en åpen dal der spilleren kan bygge sin egen demning.
+
+Trykkbølgens retning beholder nå forflytningen fra bølgens opphav fremfor å normaliseres ved hvert rutenettsteg. Dette fjerner en skjevhet i skrå skudd uten å endre skjerming eller materialmasse.
+
+Lokal kontroll: alle fire byggemål løst med tre tilfeldighetsfrø, seks tester av startinnhold/progresjon/lagring/lekkasje, fire relevante TNT-/kollisjons-/lagringstester samt resettester av endrede lekesett. Nettleserkontroll av meny, tom verden, den bare mål-koppen, fullskjerm, vannlekkasjen og faktisk avfyring i Kanonverkstedet. Ingen ny kontrollrunde på produksjon etter publisering.
+
 ## Vulkan, trykk, TNT, salt og mark (desember 2026)
 
 Væskebrønner fyller nå også over egen høyde. Når utløpet er neddykket, finner pumpen den sammenhengende væskeregionen og fyller de laveste tilgjengelige luftcellene langs overflaten. Vegger og andre materialer overskrives aldri. Tilkoblede pumper deler ett søk og beholder hver sin strømningsmengde. Sand og gass bruker fortsatt sine vanlige utløp. Vulkanøya har tre lavabrønner dypt i et hulrom med en åpen skorstein. Magma stiger til krateret og renner over kanten.

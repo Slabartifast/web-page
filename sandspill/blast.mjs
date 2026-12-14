@@ -16,14 +16,16 @@ export function detonate(w,start){
    dist[j]=d+1;queue.push(j);
    const sx=j%W-i%W,sy=Math.floor(j/W)-Math.floor(i/W);
    // The path bends around walls: a narrow muzzle directs the wave outwards.
-   let ux=dx[i]*.65+sx,uy=dy[i]*.65+sy,len=Math.hypot(ux,uy)||1;dx[j]=ux/len;dy[j]=uy/len;
-   const m=w.cells[j];if(!m)continue;
+   // Retain the full direction from the wave's origin. Normalising at every
+   // grid step biases diagonal shots towards the last horizontal/vertical step.
+   const ux=dx[i]+sx,uy=dy[i]+sy,len=Math.hypot(ux,uy)||1;dx[j]=ux;dy[j]=uy;
+   const m=w.cells[j];if(!m)continue;if(m===3)w.discovery[j]=1;
    if(m===19){w.heat[j]=200;continue;} // nearby separate charges ignite next step
    if([6,9,5].includes(m))w.set(j%W,Math.floor(j/W),7);
    else if(m===8)w.set(j%W,Math.floor(j/W),2);
    else if([12,13].includes(m))w.ignite(j%W,Math.floor(j/W));
    const impulse=strength*Math.pow(1-(d+1)/(reach+1),1.4)/particleMass(w.cells[j]);
-   w.vx[j]=Math.max(-6,Math.min(6,w.vx[j]+dx[j]*impulse));w.vy[j]=Math.max(-6,Math.min(6,w.vy[j]+dy[j]*impulse));
+   w.vx[j]=Math.max(-6,Math.min(6,w.vx[j]+ux/len*impulse));w.vy[j]=Math.max(-6,Math.min(6,w.vy[j]+uy/len*impulse));
   }
  }
  w.worms=w.worms.filter(p=>dist[p.y*W+p.x]<0);w.blasts++;
@@ -40,7 +42,7 @@ export function flyParticles(w,done){
    const nx=x+Math.round(mx*n/steps),ny=y+Math.round(my*n/steps),j=ny*W+nx;
    if(j===at)continue;
    if(nx<0||nx>=W||ny<0||ny>=H||![0,10,13,14,15].includes(w.cells[j])){collision=true;break;}
-   for(const field of ['cells','life','cooling','sap','species','parts','roots','vx','vy','rx','ry'])[w[field][at],w[field][j]]=[w[field][j],w[field][at]];
+   for(const field of ['cells','life','cooling','sap','species','parts','roots','discovery','vx','vy','rx','ry'])[w[field][at],w[field][j]]=[w[field][j],w[field][at]];
    done[at]=done[j]=handled[at]=handled[j]=1;at=j;
   }
   done[at]=handled[at]=1;
