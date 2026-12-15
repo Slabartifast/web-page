@@ -23442,6 +23442,7 @@ drawEnemy = function drawEnemyV7(enemy) {
       window.__mountedVillageDefenseV101={version:'101.0-runtime-reliability',waveScreen:WAVE_VIEW,support:supportControllerV101};
       const universityMaintenanceV103=window.TowerDefenseBuildMenu.createUniversityMaintenance({getState:()=>state,resources:RESOURCE_RUNTIME,rebuild:()=>CORE_RUNTIME_V6.rebuildRuntimeMap(true),markDirty:()=>{uiDirty=true;},logMessage});
       window.__mountedVillageDefenseV65.openMaintenance=universityMaintenanceV103.open;
+      window.__mountedVillageDefenseV65.makeMaintenanceMenu=universityMaintenanceV103.makeMenu;
       const dispatchUniversityV103=BUILD_MENU_RUNTIME.handleMenuSelection;
       BUILD_MENU_RUNTIME.handleMenuSelection=option=>state.menu?.kind==='university'?universityMaintenanceV103.handle(option):dispatchUniversityV103(option);
       window.__mountedVillageDefenseV103={version:'103.0-footprints-maintenance-balance',university:universityMaintenanceV103};

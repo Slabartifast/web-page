@@ -264,6 +264,11 @@
         const tower = getCurrentTower(menu.targetId);
         return tower ? makeTowerMenu(tower) : null;
       }
+      if (menu.kind === 'university') {
+        const university=state.university,api=getUniversityBuildApiCurrent();
+        return university && university.hp>0 && university.id===menu.targetId
+          ? api.makeMaintenanceMenu(university) : null;
+      }
       if (menu.kind === 'barrier') {
         const barrier = state.barriers.find((entry) => entry.id === menu.targetId && entry.hp > 0);
         return barrier ? makeBarrierMenu(barrier) : null;
