@@ -3,13 +3,13 @@
   const { clamp, lerp, weightedPick } = App.utils;
   const ACTIVE_BAITS = new Set(["sluk", "spinner", "pilk"]);
 
-  function getEligibleFish(state, map) {
+  function getEligibleFish(state, map, point) {
     const rodData = App.getRodData(state.equipment.rodLevel) || App.getRodData(1);
     const lineData = App.getLineData(state.equipment.lineLevel) || App.getLineData(1);
     const boatData = App.getBoatData(state.equipment.boatLevel) || App.getBoatData(0);
     const castingSkill = App.getSkillLevel(state, "casting");
 
-    return (App.getFishingHabitat ? App.getFishingHabitat(state).fishPool : map.fishPool)
+    return (App.getFishingHabitat ? App.getFishingHabitat(state, point).fishPool : map.fishPool)
       .map((entry) => {
         const fish = App.getFishById(entry.fishId);
         if (!fish) {
@@ -22,7 +22,7 @@
         if (!ACTIVE_BAITS.has(state.activeBaitId) && fish.qualityTier > 1) {
           weight *= Math.pow(0.72, fish.qualityTier - 1);
         }
-        const depth = state.fishing.waterDepth || 0;
+        const depth = point ? App.getWaterDepth(map, point.x, point.y) : state.fishing.waterDepth || 0;
         const requiredDepth = Math.max(0, (fish.basePrice - 30) * 0.65);
         if (depth < requiredDepth) weight *= 0.45 + 0.55 * Math.pow(depth / Math.max(1, requiredDepth), 2);
         weight *= 0.8 + Math.min(1, depth / 180) * Math.max(0, fish.qualityTier - 1) * 0.45;
@@ -34,6 +34,7 @@
       })
       .filter(Boolean);
   }
+  App.getFishChoicesAt = (state, point) => getEligibleFish(state, App.getMapById(state.currentMapId), point);
 
   function buildCatch(state, map, reactionScore, reelScore, castStrength, hookedFishId) {
     const choices = getEligibleFish(state, map);
