@@ -48,6 +48,7 @@
       state.inventory=[];
     }
     state.missedRestaurant=!!missed;
+    state.restaurantOpenedAt=state.dayTimeRemaining;
     state.dayTimeRemaining = 0;
     state.phase = missed ? "evening" : "restaurant";
     state.ui.activePanel = null;
