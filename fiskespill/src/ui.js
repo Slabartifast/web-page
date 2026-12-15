@@ -14,6 +14,7 @@
 
   App.initializeUI = function initializeUI(game) {
     const refs = {
+      worldActionButton: byId("worldActionButton"),
       moneyValue: byId("moneyValue"),
       caughtValue: byId("caughtValue"),
       catchOverlay: byId("catchOverlay"),
@@ -117,6 +118,7 @@
     };
 
     game.refs = refs;
+    refs.worldActionButton.addEventListener("click", () => game.actions.worldInteract());
 
     refs.startGameButton.addEventListener("click", () => game.actions.beginCareer());
     refs.continueButton.addEventListener("click", () => game.actions.continueCareer());
@@ -737,7 +739,9 @@
       panel.classList.toggle("active", panel.id === `panel-${activePanel}`);
     });
 
-    refs.endDayButton.disabled = phase !== "day" || !!state.pendingCatch;
+    refs.worldActionButton.textContent = App.getWorldInteraction(state)?.name || "Finn en bygning";
+    refs.endDayButton.textContent = "Åpne restaurant";
+    refs.endDayButton.disabled = phase !== "day" || !!state.pendingCatch || !App.nearHome(state);
     refs.touchControls.classList.toggle("hidden", phase !== "day" || !!activePanel);
     refs.joystickTouchArea.classList.toggle("hidden", phase !== "day" || !!activePanel);
     refs.logDock.classList.toggle("hidden", phase !== "day");
