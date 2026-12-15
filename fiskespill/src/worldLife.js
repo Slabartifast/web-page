@@ -73,7 +73,7 @@
     }
   });
   const fishCache=new Map();
-  App.getAmbientFish=(s,time)=>{
+  App.getNaturalFish=(s,time)=>{
     const out=[];
     const gear=[s.equipment.rodLevel,s.equipment.lineLevel,s.equipment.boatLevel,s.activeBaitId,s.skills.casting].join("/");
     for(const a of fishSpots){
@@ -99,6 +99,7 @@
     }
     return out;
   };
+  App.getAmbientFish=(s,time)=>App.getNaturalFish(s,time);
   function detail(ctx,d,t){
     const {x,y,type,seed}=d,w=Math.sin(t*1.1+seed)*2;
     ctx.save();ctx.translate(Math.round(x),Math.round(y));
@@ -151,7 +152,14 @@
       if(a.opacity<.025)continue;
       const img=imageFor(a.id);if(!img.complete||!img.naturalWidth)continue;
       ctx.save();ctx.translate(a.x,a.y);ctx.scale(a.heading,1);ctx.globalAlpha=a.opacity;
-      ctx.rotate(Math.sin(time*3+a.seed)*.04);ctx.drawImage(img,-22,-9,44,18);
+      ctx.rotate(Math.sin(time*3+a.seed)*(a.reacting?.08:.04));
+      const stretch=1+Math.sin(time*(a.reacting?9:4)+a.seed)*.055;
+      ctx.scale(stretch,1/stretch);ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(img,-22,-9,44,18);
+      for(let i=1;i<(a.count||1);i++){
+        ctx.globalAlpha=a.opacity*.7;
+        ctx.drawImage(img,-22-i*13,-9+(i%2?10:-9),32,13);
+      }
       ctx.restore();
     }
     // Small wildlife: butterflies in meadows and gulls above the harbour.
