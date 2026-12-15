@@ -48,8 +48,8 @@
     if(b.zone==="elvebredden") return Math.min(x-b.x,b.x+b.w-x)*1.3;
     return Math.max(10,Math.min(280, Math.max(y-3350,x-3500)*0.45));
   };
-  App.getFishingHabitat = (s) => {
-    const p=s.fishing.castPoint || s.player, body=App.getWaterBody(p.x,p.y);
+  App.getFishingHabitat = (s,point) => {
+    const p=point || s.fishing.castPoint || s.player, body=App.getWaterBody(p.x,p.y);
     let zone=body?.zone || "skogstjern";
     if(zone==="fjordkanten"&&App.getWaterDepth(App.WORLD,p.x,p.y)>180) zone="dypfjorden";
     return {id:zone, fishPool:pools[zone], difficulty:oldMaps.find(m=>m.id===zone)?.difficulty||1};
