@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fjord &amp; Fritert</title>
-    <link rel="stylesheet" href="./styles.css?v=career-depth-20261215" />
+    <link rel="stylesheet" href="./styles.css?v=bait-economy-20261215" />
   </head>
   <body>
     <div class="app-shell">
@@ -45,7 +45,7 @@
                   <h1>Fjord &amp; Fritert</h1>
                   <p class="phase-lead">Fang fisk, velg hvordan du serverer den, og bygg et rykte som fyller restauranten.</p>
                   <div class="title-progress" id="titleProgress"></div>
-                  <div class="title-achievements" id="titleAchievements"></div>
+                  <div class="title-achievements" id="titleOppdrag"></div>
                   <div class="title-actions">
                     <button class="primary-button" id="continueButton" type="button">Fortsett</button>
                     <button class="secondary-button" id="newCareerButton" type="button">Ny karriere</button>
@@ -156,7 +156,7 @@
                   </div>
                   <div class="summary-scroll" tabindex="0" aria-label="Fangster og achievements">
                     <section class="report-block"><h3>Dagens fangster</h3><div id="summaryFishList" class="report-fish-list"></div></section>
-                    <section class="report-block"><h3>Achievements</h3><div id="summaryAchievements" class="summary-achievements"></div></section>
+                    <section class="report-block"><h3>Oppdrag</h3><div id="summaryOppdrag" class="summary-achievements"></div></section>
                     <section class="report-block"><h3>Fra dagen</h3><div class="summary-lines" id="summaryLines"></div></section>
                   </div>
                   <div class="report-footer"><button class="secondary-button" id="reportBackButton" type="button">← Rykte og inntekt</button><button class="primary-button" id="reportNextButton" type="button">Utvikle fiskeren</button></div>
@@ -204,7 +204,9 @@
               </article>
             </section>
 
-            <section class="panel-drawer" id="panelDrawer">
+            <div id="panelBackdrop" class="panel-backdrop hidden"></div>
+            <button class="primary-button context-restaurant hidden" id="endDayButton" type="button">Åpne restaurant</button>
+            <section class="panel-drawer" id="panelDrawer" role="dialog" aria-labelledby="panelTitle">
               <div class="panel-header">
                 <button class="secondary-button panel-close" id="closePanelButton" type="button">Lukk ×</button>
                 <button class="secondary-button hidden" id="backMenuButton" type="button">← Meny</button>
@@ -218,6 +220,8 @@
                 <div id="mapPanel"></div>
               </div>
 
+              <div class="panel-body" id="panel-equipment"><div id="equipmentPanel"></div></div>
+              <div class="panel-body" id="panel-balance"><div id="balancePanel"></div></div>
               <div class="panel-body" id="panel-shop">
                 <div id="shopPanel"></div>
               </div>
@@ -229,12 +233,10 @@
               <div class="panel-body" id="panel-journal">
                 <div id="journalPanel"></div>
               </div>
-              <div class="panel-body" id="panel-achievements"><div id="achievementsPanel"></div></div>
 
               <div class="panel-body" id="panel-menu">
                 <div id="menuPanel"></div>
               </div>
-              <div class="panel-body" id="panel-focus"><div id="focusPanel"></div></div>
               <div class="panel-body" id="panel-quests"><div id="questsPanel"></div></div>
             </section>
 
@@ -302,45 +304,45 @@
             </section>
 
             <nav class="bottom-nav">
-              <button class="nav-button" data-panel="focus" type="button">Dagens fokus</button>
+              <button class="nav-button" data-panel="equipment" type="button">Utstyr</button>
               <button class="nav-button" data-panel="quests" type="button">Oppdrag</button>
               <button class="nav-button" id="worldActionButton" type="button">Samhandle</button>
+              <button class="nav-button" data-panel="skills" type="button">Ferdigheter</button>
               <button class="nav-button" data-panel="menu" type="button">Meny</button>
-              <button class="nav-button nav-end-day" id="endDayButton" type="button">Avslutt dagen</button>
             </nav>
           </div>
         </div>
       </section>
     </div>
 
-    <script src="./src/gameState.js?v=career-depth-20261215"></script>
-    <script src="./src/spriteData.js?v=career-depth-20261215"></script>
-    <script src="./src/fishData.js?v=career-depth-20261215"></script>
-    <script src="./src/fishArt.js?v=career-depth-20261215"></script>
-    <script src="./src/maps.js?v=career-depth-20261215"></script>
-    <script src="./src/worldGeometry.js?v=career-depth-20261215"></script>
-    <script src="./src/world.js?v=career-depth-20261215"></script>
-    <script src="./src/worldMap.js?v=career-depth-20261215"></script>
-    <script src="./src/villageSprites.js?v=career-depth-20261215"></script>
-    <script src="./src/houseSprites.js?v=career-depth-20261215"></script>
-    <script src="./src/environmentArt.js?v=career-depth-20261215"></script>
-    <script src="./src/worldArtData.js?v=career-depth-20261215"></script>
-    <script src="./src/worldArt.js?v=career-depth-20261215"></script>
-    <script src="./src/fishingFeatures.js?v=career-depth-20261215"></script>
-    <script src="./src/worldLife.js?v=career-depth-20261215"></script>
-    <script src="./src/fishSchools.js?v=career-depth-20261215"></script>
-    <script src="./src/terrainArt.js?v=career-depth-20261215"></script>
-    <script src="./src/terrain.js?v=career-depth-20261215"></script>
-    <script src="./src/worldRender.js?v=career-depth-20261215"></script>
-    <script src="./src/shop.js?v=career-depth-20261215"></script>
-    <script src="./src/player.js?v=career-depth-20261215"></script>
-    <script src="./src/fishBehavior.js?v=career-depth-20261215"></script>
-    <script src="./src/fisherArtData.js?v=career-depth-20261215"></script>
-    <script src="./src/fisherAnimator.js?v=career-depth-20261215"></script>
-    <script src="./src/fishing.js?v=career-depth-20261215"></script>
-    <script src="./src/restaurant.js?v=career-depth-20261215"></script>
-    <script src="./src/ui.js?v=career-depth-20261215"></script>
-    <script src="./src/saveSystem.js?v=career-depth-20261215"></script>
-    <script src="./src/main.js?v=career-depth-20261215"></script>
+    <script src="./src/gameState.js?v=bait-economy-20261215"></script>
+    <script src="./src/spriteData.js?v=bait-economy-20261215"></script>
+    <script src="./src/fishData.js?v=bait-economy-20261215"></script>
+    <script src="./src/fishArt.js?v=bait-economy-20261215"></script>
+    <script src="./src/maps.js?v=bait-economy-20261215"></script>
+    <script src="./src/worldGeometry.js?v=bait-economy-20261215"></script>
+    <script src="./src/world.js?v=bait-economy-20261215"></script>
+    <script src="./src/worldMap.js?v=bait-economy-20261215"></script>
+    <script src="./src/villageSprites.js?v=bait-economy-20261215"></script>
+    <script src="./src/houseSprites.js?v=bait-economy-20261215"></script>
+    <script src="./src/environmentArt.js?v=bait-economy-20261215"></script>
+    <script src="./src/worldArtData.js?v=bait-economy-20261215"></script>
+    <script src="./src/worldArt.js?v=bait-economy-20261215"></script>
+    <script src="./src/fishingFeatures.js?v=bait-economy-20261215"></script>
+    <script src="./src/worldLife.js?v=bait-economy-20261215"></script>
+    <script src="./src/fishSchools.js?v=bait-economy-20261215"></script>
+    <script src="./src/terrainArt.js?v=bait-economy-20261215"></script>
+    <script src="./src/terrain.js?v=bait-economy-20261215"></script>
+    <script src="./src/worldRender.js?v=bait-economy-20261215"></script>
+    <script src="./src/shop.js?v=bait-economy-20261215"></script>
+    <script src="./src/player.js?v=bait-economy-20261215"></script>
+    <script src="./src/fishBehavior.js?v=bait-economy-20261215"></script>
+    <script src="./src/fisherArtData.js?v=bait-economy-20261215"></script>
+    <script src="./src/fisherAnimator.js?v=bait-economy-20261215"></script>
+    <script src="./src/fishing.js?v=bait-economy-20261215"></script>
+    <script src="./src/restaurant.js?v=bait-economy-20261215"></script>
+    <script src="./src/ui.js?v=bait-economy-20261215"></script>
+    <script src="./src/saveSystem.js?v=bait-economy-20261215"></script>
+    <script src="./src/main.js?v=bait-economy-20261215"></script>
   </body>
 </html>

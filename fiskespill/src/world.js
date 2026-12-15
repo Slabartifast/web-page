@@ -11,7 +11,7 @@
     { id: "restaurant", name: "Fjord & Fritert", x: 2400, y: 2900, sprite: 0, action: "restaurant" },
     { id: "tackle", name: "Fiskeutstyr", x: 2150, y: 2900, sprite: 1, category: "fishing" },
     { id: "bait", name: "Agn og sluk", x: 2640, y: 2900, sprite: 2, category: "bait" },
-    { id: "builder", name: "Båtbygger", x: 3150, y: 3200, sprite: 3, category: "fishing" },
+    { id: "builder", name: "Båtbygger", x: 3150, y: 3200, sprite: 3, category: "boat" },
     { id: "workshop", name: "Restaurantverksted", x: 2160, y: 3240, sprite: 1, category: "restaurant", collisionHalfWidth:104 },
     ...[[1950,2770],[2850,2780],[3100,2920],[1950,3230],[2700,2570]].map(([x,y],i)=>({id:"house"+i,name:"",x,y,sprite:i%4,decorative:true})),
   ];
@@ -82,6 +82,9 @@
       .sort((a,b)=>Math.hypot(s.player.x-a.x,s.player.y-a.y-85)-Math.hypot(s.player.x-b.x,s.player.y-b.y-85))[0] || null;
   };
   App.revealWorld = s => {
+    if(s.onBoat && (s.player.x>4550 || s.player.y>4150)) {
+      if(!s.stats.boatEdge) {s.stats.boatEdge=true;App.syncQuests(s);}
+    }
     if(!s.exploredCells || typeof s.exploredCells!=="object") s.exploredCells={};
     const size=160, cx=Math.floor(s.player.x/size),cy=Math.floor(s.player.y/size);
     if(s._lastExploreCell===cx+","+cy) return;

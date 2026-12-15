@@ -894,3 +894,16 @@ canvas {
   .touch-action-button { min-width: 112px; min-height: 82px; }
   .summary-hero-row { grid-template-columns: 1fr; }
 }
+
+/* Center purchases and longer reference panels within the playable screen. */
+.panel-backdrop { position:absolute; inset:0; z-index:30; pointer-events:auto; background:rgba(20,38,40,.28); }
+.panel-drawer.centered { left:50%; top:50%; bottom:auto; transform:translate(-50%,-50%); width:min(880px,calc(100% - 40px)); height:calc(100% - 170px); max-height:740px; z-index:31; overflow:hidden; padding:20px; border:2px solid #a1aaa5; background:#fffaf1; }
+.panel-drawer.centered.active { display:flex; flex-direction:column; }
+.panel-drawer.centered .panel-header { flex-shrink:0; }
+.panel-drawer.centered .panel-body.active { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding-right:8px; }
+.panel-drawer.centered .panel-header h2 { font-size:1.4rem; }
+.shop-wallet { position:sticky; top:0; z-index:2; background:#e6efdd; border:2px solid #7e9e78; border-radius:12px; padding:10px 12px; font-weight:700; }
+.context-restaurant { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(var(--bottom-bar-height) + 22px); z-index:8; pointer-events:auto; min-height:44px; box-shadow:0 3px 9px #253b3155; }
+.balance-export { display:block; width:100%; min-height:260px; height:40vh; margin-top:12px; padding:10px; font:12px monospace; color:#213c40; background:#fff; border:2px solid #9aa9a2; border-radius:10px; user-select:text; }
+.quest-card.earned { background:#edf3e5; }
+@media(max-width:700px) { .panel-drawer.centered { padding:12px; width:calc(100% - 16px); height:calc(100% - 150px); } .shop-categories { flex-wrap:wrap; } .context-restaurant { bottom:calc(var(--bottom-bar-height) + 12px); } }

@@ -8,7 +8,8 @@
    const fishing=s.fishing,bait=fishing.castPoint;
    const baitOut=bait&&["waiting","bite"].includes(fishing.mode);
    const movingLure=activeBaits.has(s.activeBaitId)&&fishing.jigTimer>0;
-   const radius=movingLure?185:activeBaits.has(s.activeBaitId)?80:145;
+   const habitatRate=App.getBaitHabitatRate(s,bait);
+   const radius=(movingLure?185:activeBaits.has(s.activeBaitId)?80:145)*Math.max(.3,Math.sqrt(habitatRate));
    s.fishSchools=natural.map(n=>{
      let f=previous.get(n.seed);
      if(!f||!App.getFishingHabitat(s,n).fishPool.some(e=>e.fishId===f.id))

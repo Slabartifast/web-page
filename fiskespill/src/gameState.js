@@ -72,82 +72,7 @@
     },
   };
 
-  App.QUESTS = [
-    {
-      id: "quest_abbor",
-      title: "Abbor på kroken",
-      description: "Fang 5 abbor.",
-      type: "catchCount",
-      fishId: "abbor",
-      target: 5,
-      rewardMoney: 120,
-      rewardXp: 30,
-      unlockRequirement: { type: "start" },
-    },
-    {
-      id: "quest_big_orret",
-      title: "Fin fjelltur",
-      description: "Fang en ørret over 1 kg.",
-      type: "catchWeight",
-      fishId: "orret",
-      target: 1,
-      rewardMoney: 180,
-      rewardXp: 35,
-      unlockRequirement: { type: "start" },
-    },
-    {
-      id: "quest_discover_five",
-      title: "Nye arter",
-      description: "Oppdag 5 fiskearter.",
-      type: "discoverCount",
-      target: 5,
-      rewardMoney: 220,
-      rewardXp: 50,
-      unlockRequirement: { type: "level", amount: 2 },
-    },
-    {
-      id: "quest_torsk_delivery",
-      title: "Torsk til huset",
-      description: "Selg 3 torsk i restauranten.",
-      type: "sellCount",
-      fishId: "torsk",
-      target: 3,
-      rewardMoney: 280,
-      rewardXp: 65,
-      unlockRequirement: { type: "mapUnlocked", mapId: "fjordkanten" },
-    },
-    {
-      id: "quest_evening_income",
-      title: "God kveldskasse",
-      description: "Tjen 500 kr på en kveld.",
-      type: "bestDayRevenue",
-      target: 500,
-      rewardMoney: 260,
-      rewardXp: 55,
-      unlockRequirement: { type: "level", amount: 3 },
-    },
-    {
-      id: "quest_first_boat",
-      title: "På vannet",
-      description: "Kjøp din første båt.",
-      type: "boatLevel",
-      target: 1,
-      rewardMoney: 350,
-      rewardXp: 90,
-      unlockRequirement: { type: "level", amount: 3 },
-    },
-    {
-      id: "quest_halibut",
-      title: "Storfangst",
-      description: "Fang en kveite.",
-      type: "catchCount",
-      fishId: "kveite",
-      target: 1,
-      rewardMoney: 800,
-      rewardXp: 150,
-      unlockRequirement: { type: "boatLevel", amount: 1 },
-    },
-  ];
+  // Oppdrag and achievements share one set of milestones below.
 
   App.SKILLS = {
     casting: {
@@ -179,24 +104,63 @@
     kitchen: { id: "kitchen", name: "Kjøkkenhånd", maxLevel: 5,
       description: "+2 matpoeng per nivå. Du får mer ut av råvaren og oppskriften." },
   };
+  const milestone=(id,name,hint,progress,target=1,rewardMoney=15)=>({id,name,title:name,hint,description:hint,progress,target,rewardMoney,rewardXp:10,check:s=>progress(s)>=target});
+  const count=id=>s=>s.stats.catchesByFishId[id]||0;
+  const recipe=id=>s=>s.stats.recipesServed?.[id]||0;
   App.ACHIEVEMENTS = [
-    { id: "first_catch", name: "Første napp", hint: "Fang din første fisk.", check: (s) => s.stats.totalCaught >= 1 },
-    { id: "five_species", name: "Artsjeger", hint: "Oppdag fem arter.", check: (s) => App.getDiscoveredFishCount(s) >= 5 },
-    { id: "heavy", name: "Tung dag", hint: "Fang 10 kg fisk totalt.", check: (s) => s.stats.totalWeight >= 10 },
-    { id: "boat", name: "På bølgene", hint: "Kjøp en båt.", check: (s) => s.equipment.boatLevel >= 1 },
-    { id: "cook", name: "Første servering", hint: "Server din første fisk.", check: (s) => s.stats.totalSold >= 1 },
-    { id: "tank", name: "Til senere", hint: "Spar fisk i tanken.", check: (s) => s.fishTank.length >= 1 },
-    { id: "reputation", name: "Godt rykte", hint: "Nå 20 i rykte.", check: (s) => s.reputation >= 20 },
-    { id: "restaurant", name: "Flere bord", hint: "Oppgrader restauranten to ganger.", check: (s) => s.equipment.restaurantLevel >= 3 },
-    { id: "explorer", name: "Vannvandrer", hint: "Besøk fem fiskeplasser.", check: (s) => (s.visitedMapIds || []).length >= 5 },
-    { id: "veteran", name: "Fast fisker", hint: "Start dag 10.", check: (s) => s.day >= 10 },
+    milestone("first_catch","Første napp","Fang din første fisk.",s=>s.stats.totalCaught,1,10),
+    milestone("ten_catches","En stødig start","Fang ti fisk.",s=>s.stats.totalCaught,10),
+    milestone("fifty_catches","Fiskelykke","Fang femti fisk.",s=>s.stats.totalCaught,50,25),
+    milestone("five_species","Artsjeger","Oppdag fem arter.",s=>App.getDiscoveredFishCount(s),5),
+    milestone("ten_species","Nysgjerrig fisker","Oppdag ti arter.",s=>App.getDiscoveredFishCount(s),10,25),
+    milestone("heavy","Tung dag","Fang 10 kg fisk totalt.",s=>s.stats.totalWeight,10),
+    milestone("abbor_five","Stripete venner","Fang fem abbor.",count("abbor"),5),
+    milestone("tiny_friends","Småfisk teller","Fang ti lauer eller mort.",s=>count("laue")(s)+count("mort")(s),10),
+    milestone("mountain_char","Fjellets sølv","Fang en røye.",count("roye")),
+    milestone("river_salmon","Mot strømmen","Fang en laks.",count("laks"),1,25),
+    milestone("first_pike","Tenner på kroken","Fang en gjedde.",count("gjedde")),
+    milestone("cod_three","Torsk til huset","Fang tre torsk.",count("torsk"),3),
+    milestone("halibut","Flat overraskelse","Fang en kveite.",count("kveite"),1,25),
+    milestone("sea_edge","Ved verdens ende","Kjør båten til østre eller søndre kartkant.",s=>+!!s.stats.boatEdge,1,20),
+    milestone("shelter","Fiske rundt naturen","Fang tre fisk ved naturlig ly.",s=>s.stats.coverCatches||0,3),
+    milestone("school","Les vannet","Fang tre fisk fra en stim du lokket til agnet.",s=>s.stats.schoolCatches||0,3),
+    milestone("release","Tilbake til vannet","Slipp ut fem fangede fisk.",s=>s.stats.released||0,5),
+    milestone("bait_variety","Prøv noe nytt","Fang fisk med tre ulike agn eller sluk.",s=>Object.keys(s.stats.baitCatches||{}).length,3),
+    milestone("four_waters","Vannvandrer","Fang fisk i tjern, elv, fjellvann og sjø.",s=>Object.keys(s.stats.fishedZones||{}).length,4,25),
+    milestone("cook","Første servering","Server ditt første fiskemåltid.",s=>s.stats.totalServed||0),
+    milestone("pike_cakes","Farmors gjeddekaker","Server tre porsjoner gjeddekaker.",s=>s.stats.pikeCakePortions||0,3,20),
+    milestone("recipe_kaker","Kaker til alle","Server fem porsjoner fiskekaker.",recipe("kaker"),5),
+    milestone("recipe_kokt","Rolig småkoking","Server fem porsjoner kokt fisk.",recipe("kokt"),5),
+    milestone("recipe_stekt","Gylden skorpe","Server fem gode stekte fiskemåltider.",s=>s.stats.goodFried||0,5),
+    milestone("recipe_variety","En variert meny","Server tre ulike tilberedninger.",s=>Object.keys(s.stats.recipesServed||{}).length,3),
+    milestone("tank","Til senere","Spar fisk i tanken.",s=>s.fishTank.length),
+    milestone("happy_evening","Alle gikk mette","Ha fem fornøyde gjester uten avviste eller sultne.",s=>+!!s.stats.happyEvening),
+    milestone("reputation","Godt rykte","Nå 20 i rykte.",s=>s.reputation,20,20),
+    milestone("coast_favourite","Bygdas favoritt","Nå 50 i rykte.",s=>s.reputation,50,25),
+    milestone("veteran","Fast fisker","Start dag ti.",s=>s.day,10),
   ];
+  App.QUESTS=App.ACHIEVEMENTS;
+  App.BALANCE_VERSION="2026-12-15-bait-economy-v2";
+  App.recordBalanceEvent=function(state,type,data={}) {
+    if(!Array.isArray(state.balanceLog))state.balanceLog=[];
+    state.balanceLog.push({day:state.day,clock:Math.round(360+(180-state.dayTimeRemaining)*4),type,...data});
+    if(state.balanceLog.length>800){state.balanceDiscarded=(state.balanceDiscarded||0)+state.balanceLog.length-800;state.balanceLog=state.balanceLog.slice(-800);}
+  };
+  App.exportBalanceLog=state=>JSON.stringify({format:"Fjord & Fritert balanselogg",version:App.BALANCE_VERSION,
+    day:state.day,level:state.level,xp:state.xp,money:state.money,reputation:state.reputation,
+    developerMode:!!state.devFreeUpgrades,equipment:state.equipment,skills:state.skills,activeBait:state.activeBaitId,
+    stats:state.stats,lastDaySummary:state.lastDaySummary,discardedEvents:state.balanceDiscarded||0,events:state.balanceLog||[]},null,2);
   App.syncAchievements = function (state) {
-    state.achievements = state.achievements || [];
-    for (const entry of App.ACHIEVEMENTS) {
-      if (state.achievements.some((earned) => earned.id === entry.id) || !entry.check(state)) continue;
-      state.achievements.push({ id: entry.id, day: state.day });
-      App.addMessage(state, `Achievement: ${entry.name}!`);
+    state.achievements=state.achievements||[];
+    for(const entry of App.ACHIEVEMENTS) {
+      if(state.achievements.some(e=>e.id===entry.id)||!entry.check(state))continue;
+      state.achievements.push({id:entry.id,day:state._hydrating?0:state.day});
+      if(!state._hydrating) {
+        state.money+=entry.rewardMoney;
+        App.gainXp(state,entry.rewardXp);
+        App.addMessage(state,`Oppdrag fullført: ${entry.name}! +${entry.rewardMoney} kr`);
+        App.recordBalanceEvent(state,"milestone",{id:entry.id,reward:entry.rewardMoney});
+      }
     }
   };
 
@@ -352,7 +316,7 @@
   App.createInitialState = function createInitialState() {
     const state = App.createEmptyStateTemplate();
     state.catchLog = [
-      "Morgenen starter hjemme ved brygga. Velg område og se hva du får på kroken.",
+      "Kom hjem med dagens fangst innen kl 18",
     ];
     return App.hydrateState(state);
   };
@@ -423,6 +387,9 @@
       },
       merged.ui || {}
     );
+    if(merged.ui.activePanel==="achievements")merged.ui.activePanel="quests";
+    if(merged.ui.activePanel==="focus")merged.ui.activePanel="equipment";
+    if(merged.ui.activePanel==="shop"){merged.ui.activePanel=null;merged.ui.shopBuildingId=null;}
     merged.dayStats = App.utils.deepMerge(
       App.createDayStats(merged.xp),
       merged.dayStats || {}
@@ -433,7 +400,9 @@
     if (!merged.phase) {
       merged.phase = "welcome";
     }
+    merged._hydrating=true;
     App.syncQuests(merged);
+    delete merged._hydrating;
     return merged;
   };
 
@@ -598,6 +567,7 @@
   };
 
   App.getQuestProgressValue = function getQuestProgressValue(state, quest) {
+    if(quest.progress)return quest.progress(state);
     switch (quest.type) {
       case "catchCount":
         return state.stats.catchesByFishId[quest.fishId] || 0;
@@ -627,31 +597,10 @@
     return `${Math.min(current, quest.target)} / ${quest.target}`;
   };
 
-  App.syncQuests = function syncQuests(state) {
-    const completed = new Set(state.questState.completedQuestIds || []);
-    for (let i = 0; i < App.QUESTS.length; i += 1) {
-      const quest = App.QUESTS[i];
-      if (completed.has(quest.id)) {
-        continue;
-      }
-      if (!App.meetsRequirement(state, quest.unlockRequirement)) {
-        continue;
-      }
-      if (App.getQuestProgressValue(state, quest) >= quest.target) {
-        completed.add(quest.id);
-        state.money += quest.rewardMoney;
-        App.gainXp(state, quest.rewardXp, `Oppdrag fullført: ${quest.title}`);
-        App.addMessage(state, `Belønning: ${quest.rewardMoney} kr for "${quest.title}".`);
-      }
-    }
-    state.questState.completedQuestIds = Array.from(completed);
-    state.questState.activeQuestIds = App.QUESTS.filter(
-      (quest) =>
-        !completed.has(quest.id) && App.meetsRequirement(state, quest.unlockRequirement)
-    )
-      .slice(0, 3)
-      .map((quest) => quest.id);
+  App.syncQuests = function (state) {
     App.syncAchievements(state);
+    state.questState.completedQuestIds=state.achievements.map(e=>e.id);
+    state.questState.activeQuestIds=App.QUESTS.filter(e=>!state.questState.completedQuestIds.includes(e.id)).map(e=>e.id);
   };
 
   App.beginCareer = function beginCareer(state) {
@@ -662,7 +611,8 @@
     App.startWorldDay(state);
     state.ui.activePanel = null;
     state.fishing = App.createEmptyFishingState();
-    App.addMessage(state, "Klokka er 06. Tilbake ved restauranten innen 18!");
+    App.addMessage(state, "Kom hjem med dagens fangst innen kl 18");
+    App.recordBalanceEvent(state,"day_start",{money:state.money,reputation:state.reputation,equipment:{...state.equipment},skills:{...state.skills},free:!!state.devFreeUpgrades});
   };
 
   App.advanceToNextDay = function advanceToNextDay(state) {
@@ -673,8 +623,8 @@
     App.startWorldDay(state);
     state.ui.activePanel = null;
     state.fishing = App.createEmptyFishingState();
-    App.addMessage(state, `Dag ${state.day} starter. Kom hjem med dagens fangst.`);
+    App.addMessage(state, "Kom hjem med dagens fangst innen kl 18");
+    App.recordBalanceEvent(state,"day_start",{money:state.money,reputation:state.reputation,equipment:{...state.equipment},skills:{...state.skills},free:!!state.devFreeUpgrades});
     App.syncAchievements(state);
   };
 })();
-

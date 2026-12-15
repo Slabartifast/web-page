@@ -1,0 +1,85 @@
+window.FjordFritert.installPlaytest=function(game){
+ const A=window.FjordFritert,bar=document.createElement("div");
+ bar.style.cssText="position:fixed;top:0;left:0;z-index:10000;background:#203e37;color:white;font:12px sans-serif;padding:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%";
+ bar.innerHTML='<button id="test-tjern">Tjern ved stim</button><button id="test-press">Space</button><label><input type="checkbox" id="test-auto"> Testhånd</label><span id="test-status"></span>';
+ document.body.append(bar);
+ const hide=document.createElement("button");hide.textContent="Skjul testknapper";hide.onclick=()=>{bar.hidden=true;bar.style.display="none";};bar.append(hide);
+ const evening=document.createElement("button");evening.textContent="Test kveld";bar.append(evening);
+ evening.onclick=()=>{
+   const s=game.state;s.phase="restaurant";s.ui.activePanel=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();
+   const fish={id:"test-abbor",fishId:"abbor",name:"Abbor",weightKg:2,baseSaleValue:50,quality:55,taste:50,qualityLabel:"Fin"};
+   s.inventory=[fish];s.customerMix=["lokale","turister","familier"];s.dayStats.caughtCount=2;s.dayStats.catches=[fish,{...fish,id:"test-mort",fishId:"mort",name:"Mort",weightKg:.4}];s.dayStats.xpGained=80;
+   s.restaurantPlan={};A.runRestaurantService(s);
+ };
+ let crossing=false;
+ for(const [label,x,y,cross] of [["Gå over bro",1460,1965,true],["Gå til bryggekant",2890,3450,"pier"],["Ved brygga",2890,3315,false],["Ved verksted",2160,3325,false],["Ved båtbygger",3150,3285,false],["Ved fiskeutstyr",2150,2985,false],["Ved agnbutikk",2640,2985,false],["Hjem",2400,3000,false]]){
+   const button=document.createElement("button");button.textContent=label;bar.append(button);
+   button.onclick=()=>{
+     const s=game.state;s.phase="day";s.ui.activePanel=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();s.onBoat=false;s.dayTimeRemaining=180;
+     s.player.x=x;s.player.y=y;s.equipment.boatLevel=1;crossing=cross;
+   };
+ }
+ const species=document.createElement("select"),gear=document.createElement("select"),fight=document.createElement("button");
+ species.setAttribute("aria-label","Testart");gear.setAttribute("aria-label","Testutstyr");
+ species.innerHTML=Object.values(A.FISH).map(f=>'<option value="'+f.id+'">'+f.name+'</option>').join("");
+ gear.innerHTML='<option value="1">Startutstyr</option><option value="2">Mellomutstyr</option><option value="3">Godt utstyr</option>';
+ fight.textContent="Start fiskekamp";bar.append(species,gear,fight);
+ fight.onclick=()=>{
+   const s=game.state,id=species.value;
+   s.phase="day";s.ui.activePanel=null;s.pendingCatch=null;s.dayTimeRemaining=180;
+   s.equipment.rodLevel=Number(gear.value);s.equipment.reelLevel=Number(gear.value)===1?1:3;
+   s.fishing=A.createEmptyFishingState();
+   const point=A.getFishById(id).waterType==="ferskvann"?id==="laks"?{x:1510,y:1690}:id==="roye"?{x:1400,y:550}:{x:800,y:2450}:{x:4100,y:3800};
+   s.onBoat=A.getFishById(id).waterType==="saltvann";
+   s.player.x=s.onBoat?point.x:id==="laks"?1360:id==="roye"?1200:1900;
+   s.player.y=s.onBoat?point.y:id==="laks"?1690:id==="roye"?1120:2330;
+   s.fishing.castPoint=point;s.fishing.waterDepth=A.getWaterDepth(A.WORLD,point.x,point.y);
+   s.fishing.mode="hooking";s.fishing.hookedFishId=id;s.fishing.hookMarker=.5;s.fishing.hookCenter=.5;
+   A.handleFishingInput(s,A.WORLD,{interactPressed:true});A.renderUI(game);
+ };
+ bar.querySelector("#test-tjern").onclick=()=>{
+   const s=game.state;
+   s.phase="day";s.ui.activePanel=null;s.fishing=A.createEmptyFishingState();s.dayTimeRemaining=180;s.worldTime=4;
+   s.pendingCatch=null;s.onBoat=false;s.currentMapId="verden";s.player.x=1900;s.player.y=2330;
+   s.fishSchools=null;A.updateFishSchools(s,.05);
+   const fish=s.fishSchools.find(f=>f.seed%5<3&&f.x>1500&&f.x<1860&&Math.abs(f.y-2330)<200);
+   if(fish){
+     let edge=fish.x;while(A.getWaterBody(edge,fish.y)&&edge<2300)edge+=2;
+     s.player.x=edge+24;s.player.y=fish.y;
+   }
+   s.player.facingX=-1;s.player.facingY=0;A.renderUI(game);
+ };
+ bar.querySelector("#test-press").onclick=()=>game.input.touchPressed.add("interact");
+ let last=0,previous=0,frameTotal=0,frameCount=0,lastReport=0;
+ const diagnostics=document.createElement("span");diagnostics.id="test-diagnostics";bar.append(diagnostics);
+ function tick(now){
+   if(previous){frameTotal+=now-previous;frameCount++;}previous=now;
+   if(now-lastReport>1000){
+     const cache=A.getTerrainCacheInfo();
+     diagnostics.textContent=Math.round(1000*frameCount/frameTotal)+" FPS · terreng "+cache.chunks+"/"+cache.limit+" · vannrute "+A.getWorldAnimation("sea",game.state.worldTime||0)?.index+" · "+Math.round(game.state.player.x)+","+Math.round(game.state.player.y);
+     frameTotal=frameCount=0;lastReport=now;
+   }
+   const s=game.state,f=s.fishing;
+   if(crossing==="pier"){
+     game.input.touchHeld.add("down");if(s.player.y>=A.PIER.y+A.PIER.h-2){crossing=false;game.input.touchHeld.delete("down");}
+   } else if(crossing&&s.player.x<1860)game.input.touchHeld.add("right");
+   else {crossing=false;game.input.touchHeld.delete("right");game.input.touchHeld.delete("down");}
+   if(bar.querySelector("#test-auto").checked&&f.mode==="reeling"&&now-last>140){
+     last=now;
+     if(f.marker+f.markerVelocity*.18>f.fishPosition)game.input.touchHeld.add("interact");
+     else game.input.touchHeld.delete("interact");
+   } else if(f.mode!=="reeling")game.input.touchHeld.delete("interact");
+   const point=f.castPoint;
+   let msg=f.mode+" · "+f.progress?.toFixed(2);
+   if(point){
+     const base=A.getFishChoicesAt(s,point),boosted=A.getCastFishChoices(s,A.WORLD);
+     const top=Object.entries(A.getSchoolInfluence(s,point)).sort((a,b)=>b[1]-a[1])[0];
+     if(top&&base.some(e=>e.fish.id===top[0])){
+       const pct=(entries)=>Math.round(entries.find(e=>e.fish.id===top[0]).weight/entries.reduce((n,e)=>n+e.weight,0)*100);
+       msg+=" · "+A.getFishById(top[0]).name+" "+pct(base)+"% → "+pct(boosted)+"%";
+     }
+   }
+   bar.querySelector("#test-status").textContent=msg;
+   requestAnimationFrame(tick);
+ }requestAnimationFrame(tick);
+};

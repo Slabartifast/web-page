@@ -9,7 +9,7 @@ function run(id,gear=1,policy="tracking"){
  for(let trial=0;trial<60;trial++){
   const s=A.createInitialState();s.phase="day";s.currentMapId="verden";
   s.equipment.rodLevel=gear;s.equipment.reelLevel=gear===1?1:3;
-  s.fishing.castPoint=["laue","mort","abbor"].includes(id)?{x:800,y:2450}:id==="laks"?{x:1510,y:1690}:{x:3950,y:3650};
+  s.fishing.castPoint=["laue","mort","abbor"].includes(id)?{x:800,y:2450}:id==="laks"?{x:1510,y:1690}:id==="torsk"?{x:2890,y:3380}:{x:3950,y:3650};
   s.fishing.waterDepth=A.getWaterDepth(A.WORLD,s.fishing.castPoint.x,s.fishing.castPoint.y);
   s.fishing.mode="hooking";s.fishing.hookedFishId=id;s.fishing.hookMarker=.5;s.fishing.hookCenter=.5;
   A.handleFishingInput(s,A.WORLD,{interactPressed:true});

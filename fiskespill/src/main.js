@@ -535,6 +535,7 @@
           s.onBoat=!s.onBoat;s.player.x=s.onBoat?App.BOAT_LAUNCH.x:App.DOCK.x;s.player.y=s.onBoat?App.BOAT_LAUNCH.y:3315;
           App.saveGame(s,true);return;
         }
+        game.shopNotice="";
         s.ui.shopCategory=target.category;s.ui.shopBuildingId=target.id;s.ui.activePanel="shop";App.renderUI(game);
       },
       continueCareer() {
@@ -663,7 +664,7 @@
         App.renderUI(game);
       },
       chooseShopCategory(category) {
-        if (!["fishing", "bait", "restaurant"].includes(category)) return;
+        if (!["fishing", "boat", "bait", "restaurant"].includes(category)) return;
         if(game.state.phase==="day" && category!==App.BUILDINGS.find(b=>b.id===game.state.ui.shopBuildingId)?.category) return;
         game.state.ui.shopCategory = category;
         game.shopNotice = "";
@@ -678,7 +679,9 @@
         App.renderUI(game);
       },
       chooseBait(baitId) {
-        const result = App.purchaseItem(game.state, "bait", baitId);
+        const result = game.state.ui.activePanel==="equipment"
+          ? {ok:App.setActiveBait(game.state,baitId)} : App.purchaseItem(game.state,"bait",baitId);
+        game.shopNotice=result.message||"";
         if (result.ok) {
           App.saveGame(game.state, true);
         } else {
@@ -706,6 +709,9 @@
         if (game.state.phase !== "day") {
           return;
         }
+        if(panelId==="achievements")panelId="quests";
+        if(panelId==="shop")return; // Shops open only at their own building.
+        if(panelId==="balance")game.balanceExport=App.exportBalanceLog(game.state);
         game.state.ui.activePanel = game.state.ui.activePanel === panelId ? null : panelId;
         App.renderUI(game);
       },

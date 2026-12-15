@@ -50,7 +50,7 @@
       basePrice: 32,
       qualityTier: 2,
       minRodLevel: 1,
-      weightRangeKg: [0.4, 3.8],
+      weightRangeKg: [0.15, 3.8],
       baseDifficulty: 1.6,
       preferredBaits: ["spinner", "mark"],
       description: "Et sikkert trekkplaster på menyen når den er fersk.",
@@ -89,7 +89,7 @@
       basePrice: 64,
       qualityTier: 3,
       minRodLevel: 2,
-      weightRangeKg: [0.8, 4.0],
+      weightRangeKg: [0.15, 4.0],
       baseDifficulty: 2.2,
       preferredBaits: ["spinner", "mark"],
       description: "Klar og kjølig ferskvannsfisk med fin kvalitet.",
@@ -141,7 +141,7 @@
       basePrice: 42,
       qualityTier: 3,
       minRodLevel: 2,
-      weightRangeKg: [0.8, 8.0],
+      weightRangeKg: [0.18, 8.0],
       baseDifficulty: 1.7,
       preferredBaits: ["reke", "sild"],
       description: "En klassiker i fish & chips-kurven.",
@@ -270,4 +270,3 @@
     return selected;
   };
 })();
-

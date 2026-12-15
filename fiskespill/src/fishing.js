@@ -67,22 +67,23 @@
     const minWeight = fish.weightRangeKg[0];
     const maxWeight = fish.weightRangeKg[1];
     const sea=App.getWaterBody?.(state.fishing.castPoint?.x,state.fishing.castPoint?.y)?.zone==="fjordkanten";
-    const exceptional=Math.random()<.006;
     const depth=state.fishing.waterDepth||0;
-    const sizeCeiling=sea&&!exceptional?clamp(.07+depth/700+(state.equipment.rodLevel-1)*.08+(state.equipment.lineLevel-1)*.03+castingSkill*.01+(state.onBoat ? .25 : 0),.07,1):1;
-    const weightBias = clamp((Math.pow(Math.random(), 1.25) +
-      rodData.sizeBonus * 0.45 + lineData.heavyBonus * 0.2 +
-      castingSkill * 0.012 + (castStrength || 0) * 0.06 +
-      Math.min(0.05, (state.fishing.waterDepth || 0) / 5000))*sizeCeiling, 0, 1);
-    const weightKg = lerp(minWeight, maxWeight, weightBias);
-    const sizeBonus = weightKg >= lerp(minWeight, maxWeight, 0.7) ? 0.7 : 0.25;
-    const taste = clamp(20 + fish.qualityTier * 9 + Math.random() * 45, 5, 99);
-    const fight = clamp(12 + fish.baseDifficulty * 17 + Math.random() * 24, 5, 99);
-    const quality = clamp(18 + fish.qualityTier * 7 + Math.random() * 48 +
-      reactionScore * 5 + reelScore * 5 + Math.min(7, (state.fishing.waterDepth || 0) / 25) +
-      (ACTIVE_BAITS.has(state.activeBaitId) ? 3 : -3) - (sea&&!state.onBoat&&!exceptional?12+Math.max(0,fish.qualityTier-2)*3:0), 5, 99);
-    const qualityScore = quality / 25 + fish.qualityTier * 0.18 + sizeBonus * 0.5 +
-      rodData.easeBonus + reelData.controlBonus + reelingSkill * 0.05;
+    const gear=state.equipment.rodLevel-1, line=state.equipment.lineLevel-1;
+    // A long right tail: gear shifts ordinary sizes, trophies remain unusual.
+    const exceptional=Math.random()<.0015+gear*.0004+depth/200000;
+    const commonCeiling=sea
+      ? clamp((state.onBoat?.18:.035)+depth/2400+gear*.035+line*.015+castingSkill*.006,.035,.65)
+      : clamp(.18+depth/1800+gear*.035+line*.015+castingSkill*.006,.18,.65);
+    const weightBias=exceptional ? .45+.55*Math.pow(Math.random(),1.5)
+      : Math.pow(Math.random(),2.8)*commonCeiling*(.9+.1*(castStrength||0));
+    const weightKg=lerp(minWeight,maxWeight,weightBias);
+    const taste=clamp(38+fish.qualityTier*2+Math.random()*27,5,99);
+    const fight=clamp(12+fish.baseDifficulty*17+Math.random()*24,5,99);
+    const exceptionalQuality=Math.random()<.008;
+    const quality=clamp(18+Math.pow(Math.random(),1.8)*43+gear*2.2+reelingSkill*.8+
+      reactionScore*2+reelScore*2+Math.min(7,depth/35)+(ACTIVE_BAITS.has(state.activeBaitId)?2:-2)+
+      (exceptionalQuality?24+Math.random()*8:0),5,99);
+    const qualityScore=quality/20+.2;
     const qualityInfo = App.getQualityInfo(qualityScore);
     const qualityRank = App.QUALITY_CLASSES.indexOf(qualityInfo);
     const baseSaleValue = Math.max(
@@ -105,6 +106,9 @@
       rarity: fish.rarity,
       caughtOnDay: state.day,
       coverName:App.getFishCoverAt?.(state.fishing.castPoint)?.name||"",
+      baitId:state.activeBaitId,depth,castStrength,exceptional,
+      habitat:App.getFishingHabitat?.(state)?.id||map.id,
+      schoolInfluence:state.fishing.hookedSchoolInfluence||0,
       mapId: map.id,
     };
   }
@@ -144,6 +148,7 @@
     const rodData = App.getRodData(state.equipment.rodLevel) || App.getRodData(1);
 
     fishing.hookedFishId = preview ? preview.fish.id : null;
+    fishing.hookedSchoolInfluence=App.getSchoolInfluence?.(state,fishing.castPoint)?.[fishing.hookedFishId]||0;
     if(preview && App.consumeSchoolFish) App.consumeSchoolFish(state,preview.fish.id);
     fishing.mode = "hooking";
     fishing.hookMarker = Math.random() * 0.2;
@@ -207,6 +212,7 @@
     if (fishing.mode === "aiming" && input.interactPressed) {
       const castContext = App.getCastContext(state, map, fishing.castPower, fishing.aim);
       if (!castContext.ok) {
+        App.recordBalanceEvent(state,"failed_cast",{reason:castContext.reason,bait:state.activeBaitId,power:fishing.castPower});
         state.fishing = App.createEmptyFishingState();
         App.addMessage(state, castContext.reason);
         return;
@@ -218,6 +224,8 @@
       fishing.castStrength = fishing.castPower;
       fishing.castPoint = castContext.castPoint;
       fishing.waterDepth = castContext.waterDepth;
+      App.recordBalanceEvent(state,"cast",{bait:state.activeBaitId,point:{...fishing.castPoint},depth:fishing.waterDepth,power:fishing.castPower,
+        habitat:App.getFishingHabitat?.(state)?.id,onBoat:!!state.onBoat,baitRate:App.getBaitHabitatRate(state)});
       fishing.message = "Kast!";
       const cover=App.getFishCoverAt?.(fishing.castPoint);
       fishing.hint=cover?.name||"";
@@ -251,7 +259,7 @@
       const fraction = Math.min(14, distance - 25) / distance;
       fishing.castPoint.x += (state.player.x - fishing.castPoint.x) * fraction;
       fishing.castPoint.y += (state.player.y - fishing.castPoint.y) * fraction;
-      fishing.waterDepth = Math.max(0, fishing.waterDepth - 14);
+      fishing.waterDepth = App.getWaterDepth(map,fishing.castPoint.x,fishing.castPoint.y);
       if (!App.isPointInWater(map, fishing.castPoint.x, fishing.castPoint.y)) {
         state.fishing = App.createEmptyFishingState();
         App.addMessage(state, "Agnet er på land. Kast igjen.");
@@ -313,15 +321,16 @@
       fishing.timer += deltaSeconds;
       if (fishing.timer >= fishing.waitTime*(1-(App.getFishCoverAt?.(fishing.castPoint)?.strength||0)*.14)) {
         const bonus=App.getSchoolBiteBonus ? App.getSchoolBiteBonus(state) : 0;
-        const chance = Math.min(.96, ACTIVE_BAITS.has(state.activeBaitId)
+        const chance = App.getBaitHabitatRate(state)*Math.min(.96, ACTIVE_BAITS.has(state.activeBaitId)
           ? (fishing.jigTimer > 0 ? 0.65+bonus : 0.035+bonus*.2) : 0.72+bonus);
         if (Math.random() > chance) {
           fishing.timer = 0;
-          fishing.waitTime = 1.2 + Math.random() * 1.4;
+          fishing.waitTime = (1.2 + Math.random() * 1.4) / Math.max(.35,App.getBaitHabitatRate(state));
           return;
         }
         const instincts = App.getSkillLevel(state, "instincts");
         fishing.mode = "bite";
+        App.recordBalanceEvent(state,"bite",{bait:state.activeBaitId,depth:fishing.waterDepth,waitSeconds:fishing.waitTime});
         fishing.bitingFishId = weightedPick(getEligibleFish(state,map), entry=>entry.weight)?.fish.id || null;
         fishing.biteWindow = clamp(1.9 + instincts * 0.2 - map.difficulty * 0.1, 1.2, 2.7);
         fishing.timer = fishing.biteWindow;
@@ -335,6 +344,7 @@
     if (fishing.mode === "bite") {
       fishing.timer -= deltaSeconds;
       if (fishing.timer <= 0) {
+        App.recordBalanceEvent(state,"missed_bite",{fish:fishing.bitingFishId,bait:state.activeBaitId});
         state.fishing = App.createEmptyFishingState();
         App.addMessage(state, "For sent! Fisken slapp unna.");
       }
@@ -349,6 +359,7 @@
       }
       fishing.hookTime -= deltaSeconds;
       if (fishing.hookTime <= 0) {
+        App.recordBalanceEvent(state,"missed_hook",{fish:fishing.hookedFishId});
         state.fishing = App.createEmptyFishingState();
         App.addMessage(state, "For sent med tilslaget.");
       }
@@ -409,6 +420,12 @@
           return;
         }
         state.pendingCatch = catchData;
+        App.recordBalanceEvent(state,"catch",{fish:catchData.fishId,kg:+catchData.weightKg.toFixed(3),quality:+catchData.quality.toFixed(1),
+          value:catchData.baseSaleValue,bait:catchData.baitId,depth:catchData.depth,habitat:catchData.habitat,school:catchData.schoolInfluence,cover:catchData.coverName});
+        state.stats.baitCatches ||= {};state.stats.baitCatches[catchData.baitId]=(state.stats.baitCatches[catchData.baitId]||0)+1;
+        state.stats.fishedZones ||= {};state.stats.fishedZones[catchData.habitat==="apenthav"||catchData.habitat==="dypfjorden"?"fjordkanten":catchData.habitat]=true;
+        if(catchData.coverName)state.stats.coverCatches=(state.stats.coverCatches||0)+1;
+        if(catchData.schoolInfluence>0)state.stats.schoolCatches=(state.stats.schoolCatches||0)+1;
         state.dayStats.caughtCount += 1;
         state.dayStats.catches.unshift(catchData);
         state.dayStats.catches = state.dayStats.catches.slice(0, 30);
@@ -428,6 +445,7 @@
       }
 
       if (fishing.progress <= 0 && fishing.elapsed > 6) {
+        App.recordBalanceEvent(state,"lost_fish",{fish:fishing.hookedFishId,seconds:fishing.elapsed});
         state.fishing = App.createEmptyFishingState();
         App.addMessage(state, "Fisken ristet seg løs etter en seig dragkamp.");
       }
@@ -450,7 +468,10 @@
       const released = state.inventory.splice(index, 1, catchData)[0];
       App.addMessage(state, `${catchData.name} inn, ${released.name} ut.`);
     } else return false;
+    if(action==="release"||action==="replace")state.stats.released=(state.stats.released||0)+1;
+    App.recordBalanceEvent(state,"catch_decision",{fish:catchData.fishId,action,bagKg:+App.getBagWeight(state).toFixed(3),capacity:App.getBagCapacity(state)});
     state.pendingCatch = null;
+    App.syncQuests(state);
     return true;
   };
 })();

@@ -79,7 +79,7 @@
   ];
   App.TANKS = [
     { level: 0, name: "Ingen fisketank", cost: 0, capacity: 0, note: "Kjøp en tank for å spare fisk." },
-    { level: 1, name: "Liten fisketank", cost: 0, capacity: 5, note: "Lagrer 5 kg levende fisk til senere kvelder." },
+    { level: 1, name: "Liten fisketank", cost: 320, capacity: 5, note: "Lagrer 5 kg levende fisk til senere kvelder." },
     { level: 2, name: "Større fisketank", cost: 650, capacity: 12, note: "Lagrer 12 kg levende fisk." },
     { level: 3, name: "Fjordbasseng", cost: 1750, capacity: 25, note: "Lagrer 25 kg levende fisk." },
   ];
@@ -91,10 +91,11 @@
   ];
   App.CHAIRS = [
     { level: 0, name: "Ingen ekstra stoler", cost: 0, seats: 0, note: "Grunnkapasitet." },
-    { level: 1, name: "Flere bord", cost: 450, seats: 10, note: "+10 sitteplasser." },
-    { level: 2, name: "Utvidet sal", cost: 1250, seats: 30, note: "+30 sitteplasser." },
-    { level: 3, name: "Stor sal", cost: 3100, seats: 60, note: "+60 sitteplasser." },
-    { level: 4, name: "Festivalservering", cost: 9000, seats: 100, note: "+100 sitteplasser." },
+    { level: 1, name: "Flere bord", cost: 320, seats: 2, note: "4 sitteplasser totalt." },
+    { level: 2, name: "Utvidet sal", cost: 950, seats: 6, note: "8 sitteplasser totalt." },
+    { level: 3, name: "Stor sal", cost: 2600, seats: 18, note: "20 sitteplasser totalt." },
+    { level: 4, name: "Festsal", cost: 8500, seats: 48, note: "50 sitteplasser totalt." },
+    { level: 5, name: "Festivalservering", cost: 19000, seats: 98, note: "100 sitteplasser totalt." },
   ];
   App.COMFORTS = [
     { level: 0, name: "Enkel innredning", cost: 0, bonus: 0, note: "Nøkternt og rent." },
@@ -128,7 +129,7 @@
       id: "mark",
       name: "Mark",
       cost: 0,
-      description: "Klassikeren. Litt slim, mye arbeidsglede.",
+      description: "God i ferskvann. Svært lite effektiv i sjøen.",
       bonusSpecies: ["laue", "mort", "abbor", "orret", "harr", "roye"],
     },
     mais: {
@@ -140,17 +141,17 @@
     },
     sluk: {
       id: "sluk",
-      name: "Sluk",
+      name: "Norskesilden",
       cost: 210,
-      description: "For fisk som liker fart, glimt og dårlig impulskontroll.",
-      bonusSpecies: ["gjedde", "laks", "sei", "lyr"],
+      description: "Sjøsluk. Sveiv langs kysten etter torsk, sei og makrell.",
+      bonusSpecies: ["torsk", "makrell", "sei", "lyr"],
     },
     spinner: {
       id: "spinner",
       name: "Spinner",
       cost: 260,
-      description: "Allsidig og litt flørtete. Ørreten tar den personlig.",
-      bonusSpecies: ["orret", "harr", "gjedde", "makrell"],
+      description: "Ferskvannssluk. Ørret, røye og gjedde liker glimt og fart.",
+      bonusSpecies: ["orret", "harr", "gjedde", "roye"],
     },
     reke: {
       id: "reke",
@@ -226,6 +227,15 @@
     return 1;
   };
 
+  // A small positive chance remains for unusual bait/habitat combinations.
+  App.getBaitHabitatRate = function (state, point) {
+    const p=point || state.fishing.castPoint || state.player;
+    const sea=App.getWaterBody?.(p.x,p.y)?.zone === "fjordkanten";
+    const rates=sea ? {mark:.018,mais:.009,spinner:.1,sluk:1,reke:.95,sild:.85,pilk:.85}
+      : {mark:1,mais:.9,spinner:1,sluk:.48,reke:.13,sild:.16,pilk:.06};
+    const rate=rates[state.activeBaitId] || .1;
+    return state.activeBaitId==="pilk" && sea ? rate*(.15+.85*Math.min(1,(state.fishing.waterDepth||0)/170)) : rate;
+  };
   App.getBaitModifier = function getBaitModifier(fish, baitId) {
     const bait = App.BAITS[baitId];
     if (!bait) {
@@ -236,15 +246,23 @@
   };
 
   App.setActiveBait = function setActiveBait(state, baitId) {
-    if (!state.ownedBaits[baitId]) {
+    if (!App.BAITS[baitId] || state.fishing.mode!=="idle" || !state.ownedBaits[baitId]) {
       return false;
     }
     state.activeBaitId = baitId;
+    App.recordBalanceEvent?.(state,"equip",{bait:baitId});
     App.addMessage(state, `Du gjør klar ${App.BAITS[baitId].name.toLowerCase()}.`);
     return true;
   };
 
   App.purchaseItem = function purchaseItem(state, type, itemId) {
+    if (state.phase === "day") {
+      const building=App.BUILDINGS?.find(b=>b.id===state.ui.shopBuildingId);
+      const allowed={tackle:["rod","reel","line","bag"],builder:["boat"],bait:["bait"],
+        workshop:["restaurant","kitchen","chairs","comfort","service","wholesale","tank"]};
+      if (!building || !App.getWorldInteraction || App.getWorldInteraction(state)?.id!==building.id ||
+          !allowed[building.id]?.includes(type)) return {ok:false,message:"Denne varen kjøpes i riktig butikk. Gå til inngangen."};
+    }
     if (type === "bait") {
       const bait = App.BAITS[itemId];
       if (!bait) {
@@ -258,6 +276,7 @@
         return { ok: false, message: "Du har ikke nok penger." };
       }
       if (!state.devFreeUpgrades) state.money -= bait.cost;
+      App.recordBalanceEvent?.(state,"purchase",{type,itemId,cost:state.devFreeUpgrades?0:bait.cost,free:!!state.devFreeUpgrades});
       state.ownedBaits[itemId] = true;
       state.activeBaitId = itemId;
       App.addMessage(state, `Du kjøpte ${bait.name.toLowerCase()}${state.devFreeUpgrades ? " gratis" : ` for ${bait.cost} kr`}.`);
@@ -303,8 +322,8 @@
 
     if (!state.devFreeUpgrades) state.money -= nextItem.cost;
     state.equipment[category.key] = nextItem.level;
+    App.recordBalanceEvent?.(state,"purchase",{type,level:nextItem.level,cost:state.devFreeUpgrades?0:nextItem.cost,free:!!state.devFreeUpgrades});
     App.addMessage(state, `Du kjøpte ${nextItem.name.toLowerCase()}${state.devFreeUpgrades ? " gratis" : ` for ${nextItem.cost} kr`}.`);
     return { ok: true, message: `${nextItem.name} er nå i bruk.` };
   };
 })();
-

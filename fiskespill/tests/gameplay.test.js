@@ -96,6 +96,7 @@ assert.equal(state.inventory.length, 2);
 assert.equal(state.inventory[1].id, "new");
 
 state.money = 1000;
+state.phase = "afterShop";
 assert.equal(App.purchaseItem(state, "bag").ok, true);
 assert.equal(App.getBagCapacity(state), 10);
 const hydrated = App.hydrateState(JSON.parse(JSON.stringify(state)));
@@ -103,6 +104,7 @@ assert.equal(App.getBagCapacity(hydrated), 10);
 assert.equal(App.getTankCapacity(state), 0);
 assert.equal(App.purchaseItem(state, "tank").ok, true);
 assert.equal(App.getTankCapacity(state), 5);
+state.phase = "day";
 assert.equal(App.endDay(state), true);
 assert.equal(state.phase, "restaurant");
 assert.equal(App.setRestaurantChoice(state, first.id, "tank"), true);

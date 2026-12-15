@@ -37,7 +37,7 @@
       phaseOverlay: byId("phaseOverlay"),
       titleScreen: byId("titleScreen"),
       titleProgress: byId("titleProgress"),
-      titleAchievements: byId("titleAchievements"),
+      titleOppdrag: byId("titleOppdrag"),
       continueButton: byId("continueButton"),
       newCareerButton: byId("newCareerButton"),
       titleFullscreenButton: byId("titleFullscreenButton"),
@@ -80,18 +80,19 @@
       summaryXp: byId("summaryXp"),
       summaryWish: byId("summaryWish"),
       summaryLines: byId("summaryLines"),
-      summaryAchievements: byId("summaryAchievements"),
+      summaryOppdrag: byId("summaryOppdrag"),
       panelDrawer: byId("panelDrawer"),
       backMenuButton: byId("backMenuButton"),
       panelTitle: byId("panelTitle"),
       panelMeta: byId("panelMeta"),
       mapPanel: byId("mapPanel"),
       shopPanel: byId("shopPanel"),
+      equipmentPanel: byId("equipmentPanel"),
+      balancePanel: byId("balancePanel"),
+      panelBackdrop: byId("panelBackdrop"),
       skillsPanel: byId("skillsPanel"),
       journalPanel: byId("journalPanel"),
-      achievementsPanel: byId("achievementsPanel"),
       menuPanel: byId("menuPanel"),
-      focusPanel: byId("focusPanel"),
       questsPanel: byId("questsPanel"),
       catchLog: byId("catchLog"),
       logDock: byId("logDock"),
@@ -123,6 +124,17 @@
     };
 
     game.refs = refs;
+    refs.panelBackdrop.addEventListener("click",()=>game.actions.closePanel());
+    refs.equipmentPanel.addEventListener("click",event=>{
+      const button=event.target.closest("[data-bait-id]");
+      if(button)game.actions.chooseBait(button.dataset.baitId);
+    });
+    refs.balancePanel.addEventListener("click",async event=>{
+      if(!event.target.closest("[data-copy-balance]"))return;
+      const area=refs.balancePanel.querySelector("textarea"),notice=refs.balancePanel.querySelector("[role=status]");
+      try {await navigator.clipboard.writeText(area.value);notice.textContent="Kopiert. Lim loggen inn i samtalen.";}
+      catch {area.focus();area.select();notice.textContent="Teksten er valgt. Bruk Kopier i menyen, eller Ctrl+C.";}
+    });
     refs.closePanelButton.addEventListener("click", () => game.actions.closePanel());
     refs.closeRestaurantButton.addEventListener("click", () => game.actions.closeRestaurant());
     refs.worldActionButton.addEventListener("click", () => game.actions.togglePanel("maps"));
@@ -226,13 +238,13 @@
   function getPanelConfig(panelId) {
     const configs = {
       maps: { title: "Fjordbygda", meta: "Kartet fylles ut mens du utforsker. Den røde markøren er deg." },
-      shop: { title: "Butikker", meta: "Fiskeutstyr, agn og restaurant." },
+      equipment: { title: "Utstyr", meta: "Bytt mellom agn og sluk du eier. Nye kjøp finnes i butikkene." },
+      balance: { title: "Balanselogg", meta: "Kopier loggen etter noen dager og del den i samtalen." },
+      shop: { title: "Butikker", meta: "Sammenlign, kjøp og gjør deg klar til neste tur." },
       skills: { title: "Ferdigheter", meta: "Bruk erfaringspoeng på fordeler som faktisk merkes." },
       journal: { title: "Dagbok", meta: "Her bor rekordene og alle fiskene du skrøt av." },
-      achievements: { title: "Achievements", meta: "Små milepæler som belønner nysgjerrighet." },
       menu: { title: "Meny", meta: "Oppdrag, lagring og en liten huskelapp." },
-      focus: { title: "Dagens fokus", meta: "Ønskefisken gir bedre pris i kveld." },
-      quests: { title: "Oppdrag", meta: "Mål som gir penger og erfaring." },
+      quests: { title: "Oppdrag", meta: "Utforsk, fisk og lag mat. Små engangsbelønninger; alle milepæler er samlet her." },
     };
     return configs[panelId] || { title: "Panel", meta: "" };
   }
@@ -276,7 +288,7 @@
     if (type === "rod") {
       return [
         `Kastelengde: ca. ${92 + item.level * 22} grunnpoeng før du lader opp ekstra.`,
-        `Sjansen for finere fisk øker med ${formatPercent(item.rareBonus)}.`,
+        `Bedre odds på sjeldnere arter: +${formatPercent(item.rareBonus)}.`,
         `Innsveivingen blir ${formatPercent(item.easeBonus)} snillere.`,
         item.note,
       ];
@@ -399,19 +411,21 @@
     const restaurantNext = App.getRestaurantData(state.equipment.restaurantLevel + 1);
     const tankCurrent = App.getTankData(state.equipment.tankLevel);
     const tankNext = App.TANKS.find((item) => item.level === state.equipment.tankLevel + 1);
-    const category = state.ui.shopCategory || "fishing";
-    const categories = state.phase === "day" ? `<p class="shop-location">${App.BUILDINGS.find(b=>b.id===state.ui.shopBuildingId)?.name || "Butikk"} · andre varer finnes i de andre bygningene.</p>` : `<div class="shop-categories">${[["fishing", "Fiskeutstyr"], ["bait", "Agn og sluk"], ["restaurant", "Restaurant"]].map(([id, label]) => `<button type="button" data-action="shop-category" data-category="${id}" class="secondary-button ${category === id ? "active" : ""}">${label}</button>`).join("")}</div>`;
+    const category = (state.phase==="day" ? App.BUILDINGS.find(b=>b.id===state.ui.shopBuildingId)?.category : state.ui.shopCategory) || "fishing";
+    const categories = state.phase === "day" ? `<p class="shop-location">${App.BUILDINGS.find(b=>b.id===state.ui.shopBuildingId)?.name || "Butikk"} · andre varer finnes i de andre bygningene.</p>` : `<div class="shop-categories">${[["fishing", "Fiskeutstyr"], ["boat", "Båt"], ["bait", "Agn og sluk"], ["restaurant", "Restaurant"]].map(([id, label]) => `<button type="button" data-action="shop-category" data-category="${id}" class="secondary-button ${category === id ? "active" : ""}">${label}</button>`).join("")}</div>`;
 
     return `
       ${state.devFreeUpgrades ? '<p class="shop-price">Utviklermodus: alle kjøp er gratis.</p>' : ''}
+      <p class="shop-wallet" role="status">Penger: ${App.utils.formatKr(state.money)}</p>
+      ${game.shopNotice ? `<p class="shop-notice" role="status">${game.shopNotice}</p>` : ""}
       ${categories}
       ${category === "fishing" ? `
       ${renderUpgradeCard("Fiskestang", rodCurrent, rodNext, "rod", state)}
       ${renderUpgradeCard("Snelle", reelCurrent, reelNext, "reel", state)}
       ${renderUpgradeCard("Snøre", lineCurrent, lineNext, "line", state)}
-      ${renderUpgradeCard("Båt", boatCurrent, boatNext, "boat", state)}
       ${renderUpgradeCard("Fiskebag", bagCurrent, bagNext, "bag", state)}
       ` : ""}
+      ${category === "boat" ? renderUpgradeCard("Båt", boatCurrent, boatNext, "boat", state) : ""}
       ${category === "restaurant" ? `
       ${renderUpgradeCard("Restaurant", restaurantCurrent, restaurantNext, "restaurant", state)}
       ${renderUpgradeCard("Kjøkken", App.KITCHENS[state.equipment.kitchenLevel], App.KITCHENS[state.equipment.kitchenLevel + 1], "kitchen", state)}
@@ -432,9 +446,11 @@
     if (!candidates.length) return `<p class="phase-lead">Ingen fisk i dag. Det blir en rolig kveld.</p>`;
     return candidates.map(({ fish, source }) => {
       const choice = App.getRestaurantChoice(state, fish, source);
-      const options = recipes.map((recipe) => `<option value="${recipe.id}" ${choice === recipe.id ? "selected" : ""}>${recipe.name} — ${recipe.description}</option>`).join("");
+      const options = recipes.map((recipe) => `<option value="${recipe.id}" ${choice === recipe.id ? "selected" : ""}>${App.getRecipeName(fish,recipe)} — ${recipe.description}</option>`).join("");
+      const chosenRecipe=recipes.find(r=>r.id===choice);
+      const advice=chosenRecipe?App.getDishFoodScore(state,fish,chosenRecipe):null;
       return `<article class="restaurant-fish"><img src="${App.getFishSprite(fish.fishId)}" alt="" />
-        <div><strong>${fish.name}</strong><small>${fish.weightKg.toFixed(1)} kg · ${fish.qualityLabel} · ${source === "tank" ? "i tanken" : "i bagen"}</small></div>
+        <div><strong>${fish.name}</strong><small>${fish.weightKg.toFixed(1)} kg · ${fish.qualityLabel} · ${source === "tank" ? "i tanken" : "i bagen"}</small>${advice!==null?`<small>Forventet mat: ${Math.round(advice)}/100${choice==="stekt"&&advice<45?" · svak råvare til steking":""}</small>`:""}</div>
         <select aria-label="Tilbered ${fish.name}" data-restaurant-fish="${fish.id}">
           ${options}<option value="tank" ${choice === "tank" ? "selected" : ""} ${fish.weightKg > App.getTankCapacity(state) ? "disabled" : ""}>Spar i tanken</option>
         </select></article>`;
@@ -525,37 +541,27 @@
   }
 
   function renderQuests(game) {
-    const activeQuests = game.state.questState.activeQuestIds
-      .map((questId) => App.QUESTS.find((entry) => entry.id === questId))
-      .filter(Boolean);
-    if (!activeQuests.length) {
-      return `<article class="quest-card"><p class="journal-meta">Ingen aktive oppdrag akkurat nå.</p></article>`;
-    }
-
-    return activeQuests
-      .map((quest) => {
-        const value = App.getQuestProgressValue(game.state, quest);
-        const ratio = Math.max(0, Math.min(1, value / quest.target));
-        return `
-          <article class="quest-card">
-            <div class="card-head">
-              <strong>${quest.title}</strong>
-              <span class="tag">${quest.rewardMoney} kr</span>
-            </div>
-            <p class="journal-meta">${quest.description}</p>
-            <p class="journal-meta">${App.getQuestProgressText(game.state, quest)}</p>
-            <div class="quest-progress"><div style="width:${ratio * 100}%"></div></div>
-          </article>
-        `;
-      })
-      .join("");
+    const state=game.state,earned=new Set(state.achievements.map(e=>e.id));
+    return '<p>'+App.ACHIEVEMENTS.filter(e=>earned.has(e.id)).length+' / '+App.ACHIEVEMENTS.length+' fullført</p>'+App.QUESTS.slice().sort((a,b)=>+earned.has(a.id)-+earned.has(b.id)).map(q=>{
+      const done=earned.has(q.id),current=Math.min(q.target,q.progress(state));
+      return `<article class="quest-card ${done?"earned":""}"><div class="card-head"><strong>${done?"✓ ":""}${q.name}</strong><span class="tag">${done?"Fullført":q.rewardMoney+" kr · "+q.rewardXp+" XP"}</span></div><p>${q.hint}</p><small>${Math.round(current*10)/10} / ${q.target}</small><div class="quest-progress"><div style="width:${100*current/q.target}%"></div></div></article>`;
+    }).join("");
+  }
+  function renderEquipment(game) {
+    const s=game.state;
+    return `<article class="menu-card"><strong>${App.getRodData(s.equipment.rodLevel).name}</strong><p>${App.getReelData(s.equipment.reelLevel).name} · ${App.getLineData(s.equipment.lineLevel).name}</p><small>Ta opp snøret før du bytter agn.</small></article>`+Object.values(App.BAITS).filter(b=>s.ownedBaits[b.id]).map(b=>`<article class="shop-card"><div class="card-head"><strong>${b.name}</strong><span class="tag">${s.activeBaitId===b.id?"I bruk":"Eies"}</span></div><p>${b.description}</p><button type="button" class="secondary-button" data-bait-id="${b.id}" ${s.fishing.mode!=="idle"||s.activeBaitId===b.id?"disabled":""}>${s.activeBaitId===b.id?"Valgt":"Bruk "+b.name}</button></article>`).join("");
+  }
+  function renderBalance(game) {
+    const escape=text=>text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    return `<p>Inneholder fangst, agn, utstyr, kundetall, inntekter og rykte. De siste 800 hendelsene lagres med karrieren. Gratis testkjøp merkes.</p><button type="button" class="primary-button" data-copy-balance>Kopier balanselogg</button><p role="status" aria-live="polite"></p><textarea class="balance-export" aria-label="Kopierbar balanselogg" readonly spellcheck="false">${escape(game.balanceExport||App.exportBalanceLog(game.state))}</textarea>`;
   }
 
   function renderMenu(game) {
     return `
       <article class="menu-card"><button class="secondary-button" type="button" data-action="panel" data-panel="skills">Ferdigheter</button>
       <button class="secondary-button" type="button" data-action="panel" data-panel="journal">Dagbok</button>
-      <button class="secondary-button" type="button" data-action="panel" data-panel="achievements">Achievements</button></article>
+      <button class="secondary-button" type="button" data-action="panel" data-panel="quests">Oppdrag</button></article>
+      <article class="menu-card"><button class="secondary-button" type="button" data-action="panel" data-panel="balance">Kopier balanselogg</button></article>
       <article class="menu-card"><h3>Utviklerinnstilling</h3><p>For rask testing. Kjøp og ferdighetsøkninger blir gratis.</p>
       <button class="secondary-button" type="button" data-action="dev" aria-pressed="${game.state.devFreeUpgrades}">${game.state.devFreeUpgrades ? "Gratis oppgraderinger: På" : "Gratis oppgraderinger: Av"}</button></article>
       <article class="menu-card">
@@ -578,13 +584,6 @@
         </div>
       </article>
     `;
-  }
-
-  function renderAchievements(state) {
-    return App.ACHIEVEMENTS.map((entry) => {
-      const earned = state.achievements.find((item) => item.id === entry.id);
-      return `<article class="achievement-card ${earned ? "earned" : ""}"><strong>${earned ? "✓ " : "○ "}${entry.name}</strong><span>${earned ? `Oppnådd dag ${earned.day}` : entry.hint}</span></article>`;
-    }).join("");
   }
 
   function renderLogs(game) {
@@ -644,9 +643,10 @@
     refs.headerXpText.textContent = `${Math.floor(headerProgress.current)} / ${headerProgress.needed} XP`;
 
     if(activePanel==="maps") setHtml(refs.mapPanel, App.renderWorldMap(state));
-    setHtml(refs.focusPanel, `<article class="menu-card"><h3>${demandFish ? demandFish.name : "Fangst"}</h3><p>${state.dailyDemand ? state.dailyDemand.text : "Velg fiskeplass."}</p></article>`);
     setHtml(refs.questsPanel, renderQuests(game));
     setHtml(refs.shopPanel, renderShop(game));
+    setHtml(refs.equipmentPanel,renderEquipment(game));
+    if(activePanel==="balance")setHtml(refs.balancePanel,renderBalance(game));
     setHtml(refs.skillsPanel, renderSkills(game));
     const shopScroll = refs.afterShopPanel.scrollTop;
     setHtml(refs.afterShopPanel, renderShop(game));
@@ -663,7 +663,6 @@
     refs.shopBalance.textContent = `Penger: ${App.utils.formatKr(state.money)}${state.devFreeUpgrades ? " · Gratis testmodus" : ""}`;
     refs.shopNotice.textContent = game.shopNotice || "";
     setHtml(refs.journalPanel, renderJournal(game));
-    setHtml(refs.achievementsPanel, renderAchievements(state));
     setHtml(refs.menuPanel, renderMenu(game));
     setHtml(refs.mapSelectPanel, renderMapCards(game, "Fisk her i dag"));
     setHtml(refs.catchLog, renderLogs(game));
@@ -682,12 +681,12 @@
     refs.titleScreen.classList.toggle("hidden", phase !== "title");
     refs.titleFullscreenButton.textContent = document.fullscreenElement ? "Avslutt fullskjerm" : "Full skjerm";
     refs.continueButton.disabled = !game.hasSavedCareer;
-    const earned = state.achievements || [];
+    const earned = (state.achievements || []).filter(item=>App.ACHIEVEMENTS.some(entry=>entry.id===item.id));
     const upgrades = [`Stang ${state.equipment.rodLevel}`, `Snelle ${state.equipment.reelLevel}`, `Restaurant ${state.equipment.restaurantLevel}`].join(" · ");
     refs.titleProgress.textContent = game.hasSavedCareer
       ? `Dag ${state.day} · Nivå ${state.level} · Rykte ${state.reputation.toFixed(1)} · ${upgrades}`
       : "Ingen lagret karriere ennå.";
-    refs.titleAchievements.textContent = `${earned.length}/${App.ACHIEVEMENTS.length} achievements · ${earned.slice(-2).map((item) => App.ACHIEVEMENTS.find((entry) => entry.id === item.id)?.name).filter(Boolean).join(" · ") || "Første venter på deg"}`;
+    refs.titleOppdrag.textContent = `${earned.length}/${App.ACHIEVEMENTS.length} oppdrag · ${earned.slice(-2).map((item) => App.ACHIEVEMENTS.find((entry) => entry.id === item.id)?.name).filter(Boolean).join(" · ") || "Første venter på deg"}`;
     refs.welcomeScreen.classList.toggle("hidden", phase !== "welcome");
     refs.mapSelectScreen.classList.toggle("hidden", phase !== "mapSelect");
     refs.summaryScreen.classList.toggle("hidden", phase !== "summary");
@@ -727,13 +726,17 @@
     const catches=summary?.catches || state.dayStats?.catches || [];
     setHtml(refs.summaryFishList,catches.length ? catches.map(fish=>'<article class="report-fish"><img src="'+App.getFishSprite(fish.fishId)+'" alt="'+fish.name+'"><div><strong>'+fish.name+'</strong><span>'+fish.weightKg.toFixed(1)+' kg · '+fish.qualityLabel+'</span></div></article>').join("") : '<p>Ingen fangster denne dagen.</p>');
     const today=earned.filter(item=>item.day===summary?.dayNumber);
-    setHtml(refs.summaryAchievements,today.length ? today.map(item=>{const a=App.ACHIEVEMENTS.find(a=>a.id===item.id);return '<article class="achievement-card earned"><strong>'+a.name+'</strong><span>'+(a.description||'Oppnådd i dag')+'</span></article>';}).join("") : '<p>Ingen nye i dag · '+earned.length+'/'+App.ACHIEVEMENTS.length+' oppnådd totalt.</p>');
+    setHtml(refs.summaryOppdrag,today.length ? today.map(item=>{const a=App.ACHIEVEMENTS.find(a=>a.id===item.id);return '<article class="achievement-card earned"><strong>'+a.name+'</strong><span>'+(a.description||'Oppnådd i dag')+'</span></article>';}).join("") : '<p>Ingen nye i dag · '+earned.length+'/'+App.ACHIEVEMENTS.length+' oppnådd totalt.</p>');
 
     refs.panelDrawer.classList.toggle("active", phase === "day" && !!activePanel);
     refs.panelDrawer.classList.toggle("map-open", activePanel === "maps");
+    const centered=["shop","equipment","quests","skills","balance"].includes(activePanel);
+    refs.panelDrawer.classList.toggle("centered",centered);
+    refs.panelBackdrop.classList.toggle("hidden",phase!=="day"||!centered);
+    refs.panelDrawer.setAttribute("aria-modal",centered?"true":"false");
     refs.backMenuButton.classList.toggle("hidden", !["skills", "journal", "achievements"].includes(activePanel));
     const panelConfig = getPanelConfig(activePanel);
-    refs.panelTitle.textContent = panelConfig.title;
+    refs.panelTitle.textContent = activePanel==="shop" ? App.BUILDINGS.find(b=>b.id===state.ui.shopBuildingId)?.name||panelConfig.title : panelConfig.title;
     refs.panelMeta.textContent = panelConfig.meta;
     refs.navButtons.forEach((button) => {
       button.classList.toggle("active", button.dataset.panel === activePanel);
@@ -744,6 +747,7 @@
 
     refs.worldActionButton.textContent = "Kart";
     refs.endDayButton.textContent = "Åpne restaurant";
+    refs.endDayButton.classList.toggle("hidden",phase!=="day"||!!state.pendingCatch||!!activePanel||fishing.mode!=="idle"||!App.nearHome(state));
     refs.endDayButton.disabled = phase !== "day" || !!state.pendingCatch || !!activePanel || !App.nearHome(state);
     refs.touchControls.classList.toggle("hidden", phase !== "day" || !!activePanel);
     refs.joystickTouchArea.classList.toggle("hidden", phase !== "day" || !!activePanel);
