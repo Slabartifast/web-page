@@ -1,0 +1,38 @@
+const fs=require("fs"),vm=require("vm"),assert=require("assert/strict");
+const math=Object.create(Math);
+const c=vm.createContext({window:{},Image:class{constructor(){this.complete=false;}},console,Math:math,Date});
+for(const f of ["gameState","spriteData","fishData","fishArt","maps","worldGeometry","world","shop","player","fishBehavior","fishing","restaurant","worldLife","fishSchools"])
+ vm.runInContext(fs.readFileSync("src/"+f+".js","utf8"),c);
+const A=c.window.FjordFritert,s=A.createInitialState();A.beginCareer(s);
+s.player.x=800;s.player.y=2450;s.fishing.castPoint={x:800,y:2450};s.fishing.waterDepth=A.getWaterDepth(A.WORLD,800,2450);
+const chance=(choices,id)=>choices.find(e=>e.fish.id===id).weight/choices.reduce((n,e)=>n+e.weight,0);
+const base=A.getCastFishChoices(s,A.WORLD);
+s.fishSchools=[{id:"mort",seed:4,x:810,y:2450,opacity:.2,count:3}];
+const boosted=A.getCastFishChoices(s,A.WORLD);
+assert.ok(chance(boosted,"mort")>chance(base,"mort"),"Kast nær en stim må øke artens sannsynlighet");
+assert.ok(chance(boosted,"mort")<1,"En stim skal ikke garantere art");
+s.fishSchools[0].x=1100;
+assert.equal(chance(A.getCastFishChoices(s,A.WORLD),"mort"),chance(base,"mort"));
+s.fishSchools=[{id:"kveite",seed:4,x:800,y:2450,opacity:.2,count:3}];
+assert.ok(!A.getCastFishChoices(s,A.WORLD).some(e=>e.fish.id==="kveite"),"Påvirkning skal aldri innføre feil art i vannet");
+s.fishSchools=null;s.fishing=A.createEmptyFishingState();s.worldTime=4;
+A.updateFishSchools(s,.05);
+const target=s.fishSchools.find(f=>f.seed%5<3&&f.opacity>.04&&A.getWaterBody(f.x+50,f.y));
+assert.ok(target);
+s.fishing.mode="waiting";s.fishing.castPoint={x:target.x+50,y:target.y};
+const start=Math.hypot(target.x-s.fishing.castPoint.x,target.y-s.fishing.castPoint.y),seed=target.seed;
+for(let i=0;i<50;i++){s.worldTime+=.05;A.updateFishSchools(s,.05);}
+const followed=s.fishSchools.find(f=>f.seed===seed);
+assert.ok(followed.reacting);
+assert.ok(Math.hypot(followed.x-s.fishing.castPoint.x,followed.y-s.fishing.castPoint.y)<start,"Fisken må svømme mot agnet");
+s.fishing.timer=2;s.fishing.waitTime=1;math.random=()=>0;
+A.updateFishing(s,{},.05,A.WORLD);
+assert.equal(s.fishing.mode,"bite");
+const bitten=s.fishing.bitingFishId;
+s.fishSchools=[];
+A.handleFishingInput(s,A.WORLD,{interactPressed:true});
+assert.equal(s.fishing.hookedFishId,bitten,"Arten som bet må låses før tilslag");
+assert.equal(Object.keys(A.FISH_ART).length,14);
+for(const id of Object.keys(A.FISH))assert.match(A.getFishSprite(id),/^data:image\/png;base64,/);
+assert.equal(A.getFishSprite("mort"),A.SPRITES.mort,"Brukerens tegninger må beholdes");
+console.log("School targeting, attraction, bite identity and all 18 species sprites passed");

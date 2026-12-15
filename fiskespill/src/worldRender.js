@@ -8,18 +8,17 @@
 
    const paths=App.WORLD_PATHS;
    if(!App.drawTerrainPaths?.(ctx,paths))paths.forEach(points=>{ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();});
-   ctx.fillStyle="#927052";
-   App.BRIDGES.forEach(b=>{ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle="#cead7b";ctx.lineWidth=3;
-     for(let x=b.x+10;x<b.x+b.w;x+=18){ctx.beginPath();ctx.moveTo(x,b.y);ctx.lineTo(x,b.y+b.h);ctx.stroke();}});
-   ctx.fillRect(2820,3270,145,140);
+   App.BRIDGES.forEach((b,i)=>App.drawWorldProp?.(ctx,i?"bridge-arch":"bridge",b.x+b.w/2,b.y+b.h/2,b.w));
+   App.drawWorldProp?.(ctx,"pier-end",2892,3270,145,0);
    ctx.font="bold 16px sans-serif";ctx.textAlign="center";ctx.fillStyle="#294638";
-   [[2000,2250,"← Skogstjern · bro"],[2000,1300,"↑ Fjellvann"],[2650,3080,"↓ Havn og båter"]].forEach(([x,y,label])=>{
+   [[2200,2240,"← Skogstjern · bro"],[980,1220,"↑ Fjellvann"],[2650,3080,"↓ Havn og båter"]].forEach(([x,y,label])=>{
      ctx.fillStyle="#dec799";ctx.fillRect(x-105,y-20,210,30);ctx.fillStyle="#294638";ctx.fillText(label,x,y);
    });
    App.drawWorldLife(ctx,s,time);
    App.BUILDINGS.slice().sort((a,b)=>a.y-b.y).forEach(b=>{
      if(b.id==="workshop"&&workshop.complete&&workshop.naturalWidth){
-       ctx.imageSmoothingEnabled=false;ctx.drawImage(workshop,b.x-95,b.y-140,190,190);
+       const width=240,height=width*workshop.naturalHeight/workshop.naturalWidth;
+       ctx.imageSmoothingEnabled=false;ctx.drawImage(workshop,b.x-width/2,b.y+50-height,width,height);
      } else if(b.decorative && houses.complete&&houses.naturalWidth){
        const half=houses.naturalWidth/2;
        ctx.imageSmoothingEnabled=false;

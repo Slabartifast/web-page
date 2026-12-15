@@ -229,7 +229,7 @@
     // A quiet base while the embedded tiles finish decoding on first launch.
     ctx.save();
     map.waterBodies.forEach(body => {
-      if(body.type === "rect") drawRect(ctx,body); else drawEllipse(ctx,body);
+      App.traceWaterBody(ctx,body);
       ctx.fillStyle=map.palette.water;ctx.fill();
     });
     ctx.restore();
@@ -415,13 +415,15 @@
       return;
     }
     const viewport = App.getPlayableViewport();
+    const lookUp=App.getWorldInteraction(game.state)?.id==="workshop"?80:0;
+    game.camera.lookUp=(game.camera.lookUp||0)+(lookUp-(game.camera.lookUp||0))*.12;
     game.camera.x = clamp(
       game.state.player.x - viewport.width / 2,
       0,
       Math.max(0, map.size.width - viewport.width)
     );
     game.camera.y = clamp(
-      game.state.player.y - viewport.height / 2,
+      game.state.player.y - viewport.height / 2 - game.camera.lookUp,
       0,
       Math.max(0, map.size.height - viewport.height)
     );
@@ -564,7 +566,7 @@
         if(target.action==="restaurant") { game.actions.endDay(); return; }
         if(target.action==="boat") {
           if(!s.equipment.boatLevel) { App.addMessage(s,"Kjøp båt hos båtbyggeren."); return; }
-          s.onBoat=!s.onBoat;s.player.x=App.DOCK.x;s.player.y=s.onBoat?3380:3280;
+          s.onBoat=!s.onBoat;s.player.x=s.onBoat?App.BOAT_LAUNCH.x:App.DOCK.x;s.player.y=s.onBoat?App.BOAT_LAUNCH.y:3315;
           App.saveGame(s,true);return;
         }
         s.ui.shopCategory=target.category;s.ui.shopBuildingId=target.id;s.ui.activePanel="shop";App.renderUI(game);

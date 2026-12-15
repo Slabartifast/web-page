@@ -5,19 +5,15 @@
   const tiles = {}, chunks = new Map(), CHUNK = 256, STEP = 2, LIMIT = 96;
   let ready = false;
 
-  function signedDistance(b,x,y) {
-    if(b.type === "ellipse") return (1-Math.hypot((x-b.x)/b.rx,(y-b.y)/b.ry))*Math.min(b.rx,b.ry);
-    const dx=Math.max(b.x-x,0,x-b.x-b.w),dy=Math.max(b.y-y,0,y-b.y-b.h);
-    return dx||dy ? -Math.hypot(dx,dy) : Math.min(x-b.x,b.x+b.w-x,y-b.y,b.y+b.h-y);
-  }
   // The union matters at river mouths: overlapping water must never draw an inland bank.
   App.getTerrainRegion = function(x,y) {
     let distance=-Infinity,body=null;
     for(const b of App.WORLD.waterBodies){
-      const d=signedDistance(b,x,y);
+      const d=App.getBodySignedDistance(b,x,y);
       if(d>distance){distance=d;body=b;}
     }
     if(x>3500&&y>3350)distance=Math.hypot(x-3500,y-3350);
+    if(distance>=0&&distance<80)distance=App.getShoreDistance(x,y);
     return {water:distance>=0,distance,body,bank:body.zone==="skogstjern"?"pond-edge":
       body.zone==="elvebredden"?"river-edge":body.zone==="fjellvann"?"mountain-edge":"beach-edge"};
   };
@@ -35,12 +31,20 @@
   function bake(cx,cy){
     const canvas=document.createElement("canvas");canvas.width=canvas.height=CHUNK/STEP;
     const ctx=canvas.getContext("2d"),image=ctx.createImageData(canvas.width,canvas.height),data=image.data;
+    // Sample the geometry once per 8 world pixels, then interpolate the field.
+    // Curved rivers therefore cost no polygon traversal for every painted pixel.
+    const field=[],count=CHUNK/8+1;
+    for(let y=0;y<count;y++)for(let x=0;x<count;x++)field.push(App.getTerrainRegion(cx*CHUNK+x*8,cy*CHUNK+y*8));
     for(let py=0;py<canvas.height;py++)for(let px=0;px<canvas.width;px++){
-      const x=cx*CHUNK+px*STEP+1,y=cy*CHUNK+py*STEP+1,r=App.getTerrainRegion(x,y),d=r.distance;
+      const x=cx*CHUNK+px*STEP+1,y=cy*CHUNK+py*STEP+1,gx=(px*STEP+1)/8,gy=(py*STEP+1)/8;
+      const ix=Math.floor(gx),iy=Math.floor(gy),fx=gx-ix,fy=gy-iy;
+      const a=field[iy*count+ix],b=field[iy*count+ix+1],c=field[(iy+1)*count+ix],e=field[(iy+1)*count+ix+1];
+      const d=mix(mix(a.distance,b.distance,fx),mix(c.distance,e.distance,fx),fy);
+      const r={...(fy<.5?(fx<.5?a:b):(fx<.5?c:e)),distance:d,water:d>=0};
       const tx=x/STEP,ty=y/STEP;
       let first="grass",second="grass",blend=0,forest=0;
       if(r.water){
-        const depth=App.getWaterDepth(App.WORLD,x,y);
+        const depth=App.getDepthForBody(r.body,x,y,d);
         if(r.body.zone==="skogstjern"){first="pond-shallow";second="pond-deep";blend=smooth(25,230,depth);}
         else if(r.body.zone==="elvebredden"){first="river";second="fjord";blend=smooth(30,155,depth)*.35;}
         else if(r.body.zone==="fjellvann"){first="river";second="fjord";blend=smooth(0,240,depth);}
@@ -78,9 +82,7 @@
     return c;
   }
   function outline(ctx,b){
-    ctx.beginPath();
-    if(b.type==="ellipse")ctx.ellipse(b.x,b.y,b.rx,b.ry,0,0,Math.PI*2);
-    else ctx.rect(b.x,b.y,b.w,b.h);
+    App.traceWaterBody(ctx,b);
   }
   function intersects(b,v){
     const x=b.type==="ellipse"?b.x-b.rx:b.x,y=b.type==="ellipse"?b.y-b.ry:b.y;
@@ -97,14 +99,17 @@
     for(const b of map.waterBodies){
       if(!intersects(b,view))continue;
       const river=b.zone==="elvebredden",pond=b.zone==="skogstjern";
-      const tile=tiles[river?"river":pond?"pond-shallow":"fjord"];
-      if(!tile.pattern)tile.pattern=ctx.createPattern(tile.shimmer,"repeat");
       ctx.save();outline(ctx,b);ctx.clip();
-      ctx.globalAlpha=(pond?.12:river?.22:.19)+Math.sin(time*.9)*.025;
-      const flowX=pond?Math.sin(time*.32)*3:time*1.4,flowY=river?time*10:Math.sin(time*.4)*4+time*.8;
-      ctx.translate(flowX,flowY);
-      ctx.scale(2,2);ctx.fillStyle=tile.pattern;
-      ctx.fillRect((view.x-flowX-4)/2,(view.y-flowY-4)/2,view.width/2+4,view.height/2+4);
+      ctx.globalAlpha=pond?.5:river?.55:.6;
+      // Stagger painted frames in space and time to avoid synchronised rows.
+      const cell=river?144:176,row=pond?140:110,kind=river?"river":pond?"pond":"sea";
+      for(let gy=Math.floor(view.y/row)-1;gy<=(view.y+view.height)/row;gy++)
+        for(let gx=Math.floor(view.x/cell)-1;gx<=(view.x+view.width)/cell;gx++){
+          const seed=Math.abs(gx*37+gy*101),frame=App.getWorldAnimation?.(kind,time,seed%4);
+          if(!frame)continue;
+          const x=gx*cell+(gy%2)*cell*.45+(seed%53),y=gy*row+(seed%31);
+          ctx.drawImage(frame.img,x,y,pond?100:130,pond?65:75);
+        }
       ctx.restore();
     }
     ctx.restore();return true;
@@ -134,8 +139,25 @@
       if(name==="sea-shallow")c.drawImage(img,0,0,64,40,0,0,64,64);
       else c.drawImage(img,0,0,64,64);
       const pixels=c.getImageData(0,0,64,64).data;
+      if(name==="grass"){
+        // Discard the contaminated outer edge and mirror clean interior pixels.
+        // Opposite borders now match exactly, without a pale averaged seam.
+        const clean=new Uint8ClampedArray(pixels);
+        for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+          const sx=8+(x<32?x:63-x),sy=8+(y<32?y:63-y);
+          for(let ch=0;ch<4;ch++)pixels[(y*64+x)*4+ch]=clean[(sy*64+sx)*4+ch];
+        }
+        // Remove broad lighting patches that otherwise repeat as a checkerboard.
+        const even=new Uint8ClampedArray(pixels),mean=[0,0,0];
+        for(let i=0;i<4096;i++)for(let ch=0;ch<3;ch++)mean[ch]+=even[i*4+ch]/4096;
+        for(let y=0;y<64;y++)for(let x=0;x<64;x++)for(let ch=0;ch<3;ch++){
+          let local=0;
+          for(let dy=-8;dy<=8;dy+=4)for(let dx=-8;dx<=8;dx+=4)local+=even[(((y+dy+64)%64)*64+(x+dx+64)%64)*4+ch]/25;
+          pixels[(y*64+x)*4+ch]=clamp(mean[ch]+(even[(y*64+x)*4+ch]-local)*.8,0,255);
+        }
+      }
       // Feather opposite texture edges. Bank tiles repeat only along the shore.
-      for(let axis=0;axis<(name.endsWith("-edge")?1:2);axis++){
+      for(let axis=0;axis<(name==="grass"?0:name.endsWith("-edge")?1:2);axis++){
         const before=new Uint8ClampedArray(pixels);
         for(let along=0;along<64;along++)for(let edge=0;edge<10;edge++){
           const i=(axis?edge*64+along:along*64+edge)*4;
@@ -147,14 +169,8 @@
           }
         }
       }
-      const shimmer=document.createElement("canvas");shimmer.width=shimmer.height=64;
-      const sc=shimmer.getContext("2d"),si=sc.createImageData(64,64);
-      for(let i=0;i<pixels.length;i+=4){
-        const light=(pixels[i]+pixels[i+1]+pixels[i+2])/3;
-        si.data[i]=200;si.data[i+1]=235;si.data[i+2]=230;si.data[i+3]=clamp((light-95)*2.2,0,110);
-      }
       const ground=c.createImageData(64,64);ground.data.set(pixels);c.putImageData(ground,0,0);
-      sc.putImageData(si,0,0);tiles[name]={pixels,shimmer,canvas};
+      tiles[name]={pixels,canvas};
       loaded++;ready=loaded===entries.length;
     };
     img.src=src;

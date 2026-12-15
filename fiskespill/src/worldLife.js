@@ -19,7 +19,7 @@
     buckets.get(key).push({type,x,y,seed});
   }
 
-  const clearings=[{x:1190,y:2330,r:125},{x:1060,y:2690,r:110},{x:540,y:2180,r:95}];
+  const clearings=[{x:1900,y:2330,r:95},{x:1100,y:2070,r:80},{x:560,y:2760,r:85}];
   function clear(x,y,margin=75){
     return !App.getWaterBody(x,y)&&pathDistance(x,y)>margin&&
       !App.BUILDINGS.some(b=>Math.hypot(x-b.x,y-b.y)<160)&&
@@ -33,6 +33,8 @@
     {x:270,y:2450,rx:160,ry:310,n:18},
     {x:730,y:2860,rx:380,ry:150,n:23},
     {x:1860,y:1430,rx:140,ry:260,n:12},
+    {x:3050,y:2280,rx:200,ry:280,n:14},
+    {x:2520,y:1630,rx:170,ry:130,n:8},
   ];
   groves.forEach((g,gi)=>{
     for(let i=0;i<g.n*5&&trees.filter(t=>t.g===gi).length<g.n;i++){
@@ -63,24 +65,36 @@
   // Village gardens and shade trees are deliberately placed beside houses.
   [["oak",1850,2940],["birch",2920,2620],["bush",1910,2830],["flowers",2000,2840],
     ["bush",2810,2840],["flowers",2900,2840],["bush",2650,2640]].forEach(([type,x,y],i)=>add(type,x,y,7000+i));
-  for(const b of App.WORLD.waterBodies.filter(b=>b.type==="ellipse")){
-    for(let i=0;i<75;i++){
-      const a=(i+hash(i+32)*.8)*Math.PI*2/75;
-      if(hash(i+270)<.3)continue;
-      add(b.zone==="skogstjern"?"reed":"stone",b.x+Math.cos(a)*(b.rx+13),b.y+Math.sin(a)*(b.ry+12),i);
-      if(b.zone==="skogstjern"&&i%3===0)add("lily",b.x+Math.cos(a)*b.rx*.88,b.y+Math.sin(a)*b.ry*.88,i);
+  // Banks use the same curved geometry as collision and fishing.
+  for(const body of App.WORLD.waterBodies.filter(b=>b.type==="polygon")){
+    let serial=0;
+    for(let j=0;j<body.points.length;j++){
+      const p=body.points[j],q=body.points[(j+1)%body.points.length],dx=q[0]-p[0],dy=q[1]-p[1],length=Math.hypot(dx,dy)||1;
+      const pieces=Math.max(1,Math.floor(length/100)),nx=dy/length,ny=-dx/length;
+      for(let k=0;k<pieces;k++){
+        const id=serial++,u=(k+.3)/pieces,x=p[0]+dx*u,y=p[1]+dy*u;
+        const ox=x+nx*20,oy=y+ny*20;
+        if(App.getWaterBody(ox,oy)||App.BRIDGES.some(b=>ox>b.x-30&&ox<b.x+b.w+30&&oy>b.y-30&&oy<b.y+b.h+30))continue;
+        if(id%3!==0)add(body.zone==="fjellvann"?"stone":"reed",ox,oy,id+8000);
+        if(body.zone==="skogstjern"&&id%4===0&&App.getWaterBody(x-nx*35,y-ny*35)?.zone==="skogstjern")add("lily",x-nx*35,y-ny*35,id);
+      }
     }
   }
-  for(let i=0;i<100;i++){
-    const y=900+i*24;
-    if(App.BRIDGES.some(b=>y>b.y-30&&y<b.y+b.h+30))continue;
-    add("reed",i%2?1434:1666,y,i+200);
+  for(let i=0;i<80;i++){
+    const x=30+i*43+hash(i+333)*48;
+    if(x>2750&&x<3030)continue;
+    if(i%4===0)add("kelp",x+12,3395+hash(i)*85,i);
+    if(i%7<3)add("stone",x,3322+hash(i+44)*23,i+9200);
   }
-  for(let i=0;i<90;i++){
-    const x=30+i*38;
-    add("foam",x,3352,i);
-    if(i%3===0)add("kelp",x+12,3388+hash(i)*90,i);
-    if(i%4===0)add("stone",x+hash(i)*18,3320+hash(i+44)*23,i);
+  // Three purposeful meadow landmarks, with clear routes between them.
+  [["picnic",2630,2120],["birch",2530,2060],["bush",2700,2110],
+    ["stone-wall",2700,2200],["hay",2900,1810],["fence",2830,1840],
+    ["standing-stone",2310,1370],["stone",2355,1390],["stone",2260,1395]]
+    .forEach(([type,x,y],i)=>{if(clear(x,y,50))add(type,x,y,11000+i);});
+  // A light layer of animated grass follows open land, not water, paths or doors.
+  for(let gy=1;gy<45;gy++)for(let gx=1;gx<49;gx++){
+    const seed=gx*53+gy*331,x=gx*98+(hash(seed)-.5)*52,y=gy*98+(hash(seed+1)-.5)*52;
+    if(clear(x,y,32)&&hash(seed+2)>.22)add("wind-grass",x,y,seed);
   }
   const props=[
     ["bench",2300,3090],["bench",2570,3160],["well",2480,2735],
@@ -101,12 +115,14 @@
     return fishImages.get(id);
   }
   const fishSpots=[];
-  // Anchors across every water body, including near the fishable shore.
-  App.WORLD.waterBodies.forEach((b,bi)=>{
-    for(let i=0;i<36;i++){
-      const x=b.type==="rect"?b.x+hash(i+bi*97+40)*b.w:b.x+Math.cos(i*2.4)*b.rx*(.55+hash(i)*.41);
-      const y=b.type==="rect"?b.y+hash(i+bi*191+400)*b.h:b.y+Math.sin(i*2.4)*b.ry*(.55+hash(i)*.41);
-      fishSpots.push({x,y,seed:i+bi*65});
+  // Anchors are sampled inside the new water outlines, including shallow banks.
+  App.WORLD.waterBodies.forEach((body,bi)=>{
+    let placed=0;
+    for(let i=0;i<900&&placed<36;i++){
+      let x=body.x+hash(i+bi*97+40)*body.w,y=body.y+hash(i+bi*191+400)*body.h;
+      if(body.centerline){const p=body.centerline[i%body.centerline.length];x=p[0]+(hash(i+40)-.5)*110;y=p[1]+(hash(i+71)-.5)*90;}
+      if(!App.bodyContains(body,x,y))continue;
+      fishSpots.push({x,y,seed:placed+bi*65});placed++;
     }
   });
   const fishCache=new Map();
@@ -140,6 +156,18 @@
   const environmentImages=new Map();
   const environmentSizes={spruce:[86,112],birch:[82,114],oak:[108,108],bush:[42,38],fern:[34,30],flowers:[30,36],reed:[29,38],stump:[34,32],log:[58,36],boulder:[49,43],fence:[65,50],bench:[56,48]};
   function drawSprite(ctx,d,t){
+    if(d.type==="wind-grass"){
+      const frame=App.getWorldAnimation?.("grass",t,d.seed%4+Math.floor(d.x/230));
+      if(!frame)return true;
+      ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=.85;
+      const size=30+d.seed%15;ctx.drawImage(frame.img,d.x-size/2,d.y-size*.82,size,size);ctx.restore();return true;
+    }
+    if(d.type==="stone"||d.type==="boulder"){
+      const variants=["rock-moss","rock-slate","rock-pebbles","rock-split"];
+      const width=(d.type==="stone"?30:44)+(d.seed%4)*5;
+      if(App.drawWorldProp?.(ctx,variants[d.seed%4],d.x,d.y,width,.9))return true;
+    }
+    if(["picnic","hay","standing-stone","stone-wall"].includes(d.type))return App.drawWorldProp?.(ctx,d.type,d.x,d.y,d.type==="picnic"?85:d.type==="standing-stone"?50:75,.92);
     const type=d.type==="stone"?"boulder":d.type==="heather"?"flowers":d.type;
     if(!App.ENV_ART?.[type])return false;
     if(!environmentImages.has(type)){const img=new Image();img.src=App.ENV_ART[type];environmentImages.set(type,img);}
