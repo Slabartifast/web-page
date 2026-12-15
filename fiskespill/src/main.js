@@ -136,7 +136,7 @@
 
     const joystickArea = game.canvas;
     joystickArea.addEventListener("pointerdown", (event) => {
-      if (event.pointerType === "mouse" || game.state.phase !== "day" || game.state.ui.activePanel) {
+      if (event.pointerType === "mouse" || game.state.phase !== "day" || game.state.ui.activePanel || game.confirmEndDay) {
         return;
       }
       event.preventDefault();
@@ -357,7 +357,7 @@
   function drawPlayer(ctx, state, map) {
     const player = state.player;
     ctx.save();
-    if (map.requiresBoat) {
+    if (state.onBoat) {
       const boatLevel = state.equipment.boatLevel || 1;
       const length = boatLevel >= 3 ? 56 : boatLevel >= 2 ? 43 : 28;
       const width = boatLevel >= 3 ? 23 : boatLevel >= 2 ? 18 : 14;
@@ -386,7 +386,10 @@
     }
     if (fishermanSprite.complete && fishermanSprite.naturalWidth) {
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(fishermanSprite, player.x - 23, player.y - 46, 46, 56);
+      const moving=state._walking && !state.onBoat && state.fishing.mode==="idle" && !state.ui.activePanel;
+      const bob=moving?Math.sin(performance.now()/85)*2:0;
+      ctx.drawImage(fishermanSprite, player.x - 23, player.y - 46+bob, 46, 56);
+      if(moving){ctx.fillStyle="#463c26";ctx.fillRect(player.x-9,player.y+4,6,4+Math.sin(performance.now()/85)*3);ctx.fillRect(player.x+3,player.y+4,6,4-Math.sin(performance.now()/85)*3);}
     } else {
     ctx.fillStyle = "#24414f";
     ctx.beginPath();
@@ -517,6 +520,7 @@
 
     drawWater(ctx, map, timeSeconds);
     map.decor.forEach((decor) => drawDecor(ctx, decor));
+    App.drawWorld(ctx,state,timeSeconds);
     drawPlayer(ctx, state, map);
     drawFishingLine(ctx, state);
     ctx.restore();
@@ -533,13 +537,16 @@
     if (state.phase === "evening" && App.updateEvening(state, deltaSeconds)) {
       App.saveGame(state, true);
     }
-    if (map && state.phase === "day") {
+    if (map && state.phase === "day" && !state.ui.activePanel && !game.confirmEndDay) {
       state.dayTimeRemaining = Math.max(0, state.dayTimeRemaining - deltaSeconds);
       if (state.dayTimeRemaining <= 0 && !state.pendingCatch) {
         App.endDay(state);
         App.saveGame(state, true);
       }
       if (state.phase === "day" && !state.pendingCatch) {
+        if (game.input.interactPressed && state.fishing.mode === "idle" && App.getWorldInteraction(state)) {
+          game.actions.worldInteract(); game.input.interactPressed = false;
+        }
         App.updatePlayer(state, game.input, deltaSeconds);
         App.handleFishingInput(state, map, game.input);
         App.updateFishing(state, game.input, deltaSeconds, map);
@@ -562,7 +569,8 @@
   function createGame() {
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
-    const loaded = App.loadGame();
+    const loadedRaw = App.loadGame();
+    const loaded = loadedRaw ? App.migrateWorld(loadedRaw) : null;
     const state = loaded || App.createInitialState();
     const resumePhase = loaded?.phase === "title" ? "mapSelect" : loaded?.phase;
     state.phase = "title";
@@ -594,9 +602,21 @@
 
   function attachActions(game) {
     game.actions = {
+      worldInteract() {
+        const s=game.state, target=App.getWorldInteraction(s);
+        if(!target || s.phase!=="day") return;
+        if(target.action==="restaurant") { game.actions.endDay(); return; }
+        if(target.action==="boat") {
+          if(!s.equipment.boatLevel) { App.addMessage(s,"Kjøp båt hos båtbyggeren."); return; }
+          s.onBoat=!s.onBoat;s.player.x=App.DOCK.x;s.player.y=s.onBoat?3380:3280;
+          App.saveGame(s,true);return;
+        }
+        s.ui.shopCategory=target.category;s.ui.activePanel="shop";App.renderUI(game);
+      },
       continueCareer() {
         if (!game.hasSavedCareer) return;
-        game.state.phase = game.resumePhase || "mapSelect";
+        game.state.phase = game.resumePhase || "day";
+        App.migrateWorld(game.state);
         App.renderUI(game);
       },
       newCareer() {
@@ -624,6 +644,7 @@
       },
       endDay() {
         if (game.state.phase !== "day") return;
+        if (!App.nearHome(game.state)) { App.addMessage(game.state,"Gå hjem til restauranten for å åpne."); return; }
         game.confirmEndDay = true;
         App.renderUI(game);
       },
@@ -652,7 +673,7 @@
       },
       afterShop() {
         if (game.state.phase !== "summary") return;
-        game.state.phase = "afterShop";
+        game.state.phase = "afterSkills";
         game.shopNotice = "";
         App.saveGame(game.state, true);
         App.renderUI(game);
@@ -675,7 +696,7 @@
           return;
         }
         game.state = nextState;
-        App.ensureUnlockedMaps(game.state);
+        App.migrateWorld(game.state);
         App.ensurePlayerOnValidGround(game.state);
         if (!game.state.dailyDemand) {
           App.rollDailyDemand(game.state);
@@ -785,16 +806,6 @@
 
   window.addEventListener("DOMContentLoaded", () => {
     const game = createGame();
-    window.addEventListener("message", (event) => {
-      if (event.origin !== window.location.origin || event.source !== window.parent ||
-          event.data?.type !== "community-request-fish-score") return;
-      window.parent.postMessage({
-        type: "community-fish-score",
-        name: String(event.data.name || "").slice(0, 20),
-        score: Math.round(Number(game.state.stats?.bestDayRevenue) || 0),
-        devMode: Boolean(game.state.devFreeUpgrades)
-      }, window.location.origin);
-    });
     attachActions(game);
     App.initializeUI(game);
     installInput(game);
