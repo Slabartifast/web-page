@@ -9,6 +9,7 @@
     const boatData = App.getBoatData(state.equipment.boatLevel) || App.getBoatData(0);
     const castingSkill = App.getSkillLevel(state, "casting");
 
+    const influence = !point && App.getSchoolInfluence ? App.getSchoolInfluence(state,state.fishing.castPoint) : {};
     return (App.getFishingHabitat ? App.getFishingHabitat(state, point).fishPool : map.fishPool)
       .map((entry) => {
         const fish = App.getFishById(entry.fishId);
@@ -30,11 +31,13 @@
         weight *= 1 + lineData.heavyBonus * Math.max(0, fish.baseDifficulty - 1);
         weight *= 1 + boatData.rareBonus * Math.max(0, fish.qualityTier - 2);
         weight *= 1 + castingSkill * 0.03;
+        weight *= 1 + (influence[fish.id] || 0);
         return { fish, weight };
       })
       .filter(Boolean);
   }
   App.getFishChoicesAt = (state, point) => getEligibleFish(state, App.getMapById(state.currentMapId), point);
+  App.getCastFishChoices = (state,map) => getEligibleFish(state,map);
 
   function buildCatch(state, map, reactionScore, reelScore, castStrength, hookedFishId) {
     const choices = getEligibleFish(state, map);
@@ -118,13 +121,14 @@
     fishing.reactionScore = clamp(centered + instincts * 0.05, 0.3, 1);
 
     const eligible = getEligibleFish(state, map);
-    const preview = weightedPick(eligible, (entry) => entry.weight);
+    const preview = eligible.find(entry=>entry.fish.id===fishing.bitingFishId) || weightedPick(eligible, (entry) => entry.weight);
     const difficulty = preview ? preview.fish.baseDifficulty : map.difficulty + 1;
     const reelingSkill = App.getSkillLevel(state, "reeling");
     const reelData = App.getReelData(state.equipment.reelLevel) || App.getReelData(1);
     const rodData = App.getRodData(state.equipment.rodLevel) || App.getRodData(1);
 
     fishing.hookedFishId = preview ? preview.fish.id : null;
+    if(preview && App.consumeSchoolFish) App.consumeSchoolFish(state,preview.fish.id);
     fishing.mode = "hooking";
     fishing.hookMarker = Math.random() * 0.2;
     fishing.hookDirection = 1;
@@ -294,8 +298,9 @@
       fishing.jigTimer = Math.max(0, fishing.jigTimer - deltaSeconds);
       fishing.timer += deltaSeconds;
       if (fishing.timer >= fishing.waitTime) {
-        const chance = ACTIVE_BAITS.has(state.activeBaitId)
-          ? (fishing.jigTimer > 0 ? 0.72 : 0.04) : 0.86;
+        const bonus=App.getSchoolBiteBonus ? App.getSchoolBiteBonus(state) : 0;
+        const chance = Math.min(.96, ACTIVE_BAITS.has(state.activeBaitId)
+          ? (fishing.jigTimer > 0 ? 0.72+bonus : 0.04+bonus*.2) : 0.86+bonus);
         if (Math.random() > chance) {
           fishing.timer = 0;
           fishing.waitTime = 1.2 + Math.random() * 1.4;
@@ -303,6 +308,7 @@
         }
         const instincts = App.getSkillLevel(state, "instincts");
         fishing.mode = "bite";
+        fishing.bitingFishId = weightedPick(getEligibleFish(state,map), entry=>entry.weight)?.fish.id || null;
         fishing.biteWindow = clamp(1.9 + instincts * 0.2 - map.difficulty * 0.1, 1.2, 2.7);
         fishing.timer = fishing.biteWindow;
         fishing.exclamationTimer = fishing.biteWindow;
