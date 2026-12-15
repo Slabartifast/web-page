@@ -148,7 +148,7 @@
   };
   App.exportBalanceLog=state=>JSON.stringify({format:"Fjord & Fritert balanselogg",version:App.BALANCE_VERSION,
     day:state.day,level:state.level,xp:state.xp,money:state.money,reputation:state.reputation,
-    developerMode:!!state.devFreeUpgrades,equipment:state.equipment,skills:state.skills,activeBait:state.activeBaitId,
+    developerMode:!!state.devFreeUpgrades,equipment:state.equipment,skills:state.skills,activeBait:state.activeBaitId,ownedBaits:state.ownedBaits,
     stats:state.stats,lastDaySummary:state.lastDaySummary,discardedEvents:state.balanceDiscarded||0,events:state.balanceLog||[]},null,2);
   App.syncAchievements = function (state) {
     state.achievements=state.achievements||[];

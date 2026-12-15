@@ -10,6 +10,7 @@ function service(q=45,recipe='kaker',chairs=0,id='abbor'){
  s.customerMix=Array.from({length:12},()=> 'lokale');s.restaurantPlan={meal:recipe};A.runRestaurantService(s);return s;
 }
 const poorFried=service(20,'stekt'),poorCakes=service(20,'kaker'),pike=service(20,'kaker',0,'gjedde'),goodFried=service(85,'stekt');
+assert.equal(poorCakes.lastDaySummary.xpGained,poorCakes.dayStats.xpGained,'Daily XP includes milestones earned during service');
 assert.ok(poorCakes.lastDaySummary.tableRevenue>poorFried.lastDaySummary.tableRevenue*2.5,'Poor fish is far more productive as cakes');
 assert.ok(goodFried.lastDaySummary.tableRevenue>poorCakes.lastDaySummary.tableRevenue,'Good fried fish earns a premium');
 assert.ok(pike.lastDaySummary.avgFood>poorCakes.lastDaySummary.avgFood+8,'Grandmother’s pike cakes are especially suitable');

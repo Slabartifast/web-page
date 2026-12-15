@@ -49,6 +49,7 @@
       state.inventory=[];
     }
     state.missedRestaurant=!!missed;
+    if(!missed)App.recordBalanceEvent(state,"restaurant_open",{remainingSeconds:state.dayTimeRemaining,bagKg:App.getBagWeight(state)});
     state.restaurantOpenedAt=state.dayTimeRemaining;
     state.dayTimeRemaining = 0;
     state.phase = missed ? "evening" : "restaurant";
@@ -221,6 +222,7 @@
     state.evening = { elapsed: 0, events };
     state.phase = "evening";
     App.syncQuests(state);
+    state.lastDaySummary.xpGained=state.dayStats.xpGained;
     return true;
   };
   App.updateEvening = function (state, delta) {
