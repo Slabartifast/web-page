@@ -847,6 +847,16 @@ canvas {
   .touch-controls, .joystick-touch-area { display: none !important; }
 }
 .joystick-touch-area { display: none !important; }
+.panel-header { position: relative; padding-right: 88px; }
+.panel-close { position: absolute; right: 0; top: 0; min-height: 38px; z-index: 2; }
+.panel-drawer.map-open { width: min(85%, 850px); max-height: calc(100% - 180px); top: 100px; bottom: auto; }
+.world-map { display: block; width: 100%; height: min(45vh, 470px); background: #ddc797; border: 2px solid #8a7351; border-radius: 12px; }
+.map-caption, .map-legend { font-size: .8rem; line-height: 1.35; }
+.shop-location { font-size: .8rem; padding: 8px; border-radius: 10px; background: #e5eee3; }
+@media (max-width: 600px) {
+  .panel-drawer.map-open { width: calc(100% - 24px); top: 100px; max-height: calc(100% - 240px); }
+  .world-map { height: 40vh; }
+}
 .phase-card, .map-card, .shop-card, .skill-card, .menu-card, .journal-card, .quest-card { border: 2px solid rgba(24,49,58,.25); }
 .secondary-button, .map-button, .bait-button, .shop-button, .skill-button { border: 2px solid rgba(24,49,58,.32); }
 .primary-button, .danger-button { border: 2px solid rgba(75,48,35,.48); }
