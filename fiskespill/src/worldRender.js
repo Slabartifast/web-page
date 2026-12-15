@@ -1,36 +1,10 @@
 (function(){
  const App=window.FjordFritert, atlas=new Image(), houses=new Image();
  atlas.src=App.VILLAGE_ATLAS;houses.src=App.HOUSE_ATLAS;
- const fishImages={};
- ["abbor","mort","laue","orret","torsk"].forEach(id=>{const img=new Image();img.src=App.getFishSprite(id);fishImages[id]=img;});
- function waterLife(ctx,time,s){
-   ctx.save();ctx.beginPath();
-   App.WORLD.waterBodies.forEach(b=>b.type==="rect"?ctx.rect(b.x,b.y,b.w,b.h):ctx.ellipse(b.x,b.y,b.rx,b.ry,0,0,Math.PI*2));ctx.clip();
-   for(let i=0;i<200;i++){
-     const x=90+(i*397)%4700,y=90+(i*683)%4250;
-     if(Math.abs(x-s.player.x)>800||Math.abs(y-s.player.y)>650)continue;
-     if(!App.getWaterBody(x,y))continue;
-     const sway=Math.sin(time*1.2+i)*5;
-     ctx.strokeStyle="rgba(27,91,77,.38)";ctx.lineWidth=3;
-     ctx.beginPath();ctx.moveTo(x,y+16);ctx.quadraticCurveTo(x+sway-10,y,x+sway,y-18);ctx.stroke();
-     ctx.strokeStyle="rgba(198,232,219,.22)";ctx.lineWidth=1;
-     ctx.beginPath();ctx.ellipse(x,y,12+Math.sin(time+i)*4,3,0,0,Math.PI*2);ctx.stroke();
-   }
-   for(let i=0;i<85;i++){
-     const x=130+(i*541)%4500+Math.sin(time*.19+i)*42,y=180+(i*887)%4000+Math.cos(time*.22+i)*19;
-     if(Math.abs(x-s.player.x)>800||Math.abs(y-s.player.y)>650)continue;
-     const body=App.getWaterBody(x,y);if(!body)continue;
-     const id=body.zone==="skogstjern"?["abbor","mort","laue"][i%3]:body.zone==="fjellvann"?"orret":body.zone==="elvebredden"?"laue":"torsk";
-     const img=fishImages[id];if(!img.complete||!img.naturalWidth)continue;
-     ctx.save();ctx.globalAlpha=.16;ctx.translate(x,y);ctx.scale(Math.cos(time*.19+i)>=0?1:-1,1);
-     ctx.rotate(Math.sin(time*2+i)*.08);ctx.drawImage(img,-19,-8,38,16);ctx.restore();
-   }
-   ctx.restore();
- }
  App.drawWorld=function(ctx,s,time){
    // Paths follow the village street, bridges and the climb to the mountain lake.
    ctx.strokeStyle="#c6b18a";ctx.lineWidth=44;ctx.lineCap="round";
-   waterLife(ctx,time,s);
+
    const paths=App.WORLD_PATHS;
    paths.forEach(points=>{ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();});
    ctx.fillStyle="#927052";
@@ -57,11 +31,7 @@
      }ctx.restore();
      if(i%4===0){ctx.fillStyle="#63834b";ctx.fillRect(x+28,y+17,16,9);ctx.fillStyle="#c7b47e";ctx.fillRect(x+33,y+15,3,3);}
    }
-   for(let i=0;i<55;i++){
-     const a=i*2.4,x=800+Math.cos(a)*350,y=2450+Math.sin(a)*225;
-     ctx.fillStyle="#538659";ctx.beginPath();ctx.ellipse(x,y,9,5,Math.sin(time*.5+i)*.12,0,7);ctx.fill();
-     if(i%6===0){ctx.fillStyle="#e2c2ce";ctx.fillRect(x-2,y-3,5,4);}
-   }
+   App.drawWorldLife(ctx,s,time);
    App.BUILDINGS.slice().sort((a,b)=>a.y-b.y).forEach(b=>{
      if(b.decorative && houses.complete&&houses.naturalWidth){
        const half=houses.naturalWidth/2;
