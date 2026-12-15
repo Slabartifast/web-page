@@ -50,7 +50,8 @@
 
     window.addEventListener("keydown", (event) => {
       if(event.code==="Escape"){ game.actions.closePanel();return; }
-      if(event.target.matches?.("button,input,select,textarea") && event.code!=="Escape") return;
+      if(event.target.matches?.("input,select,textarea")) return;
+      if(event.target.matches?.("button") && ["Space","Enter"].includes(event.code)) return;
       const action = keyMap[event.code];
       if (!action) {
         return;
