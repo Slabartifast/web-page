@@ -252,6 +252,7 @@
   const drawnSprites = new Set(["mort", "laue", "abbor", "gjedde"]);
   App.getFishSprite = function getFishSprite(fishId) {
     if (drawnSprites.has(fishId)) return App.SPRITES[fishId];
+    if (App.FISH_ART?.[fishId]) return App.FISH_ART[fishId];
     const fish = App.getFishById(fishId);
     const name = fish ? fish.name : "Fisk";
     const color = fish?.waterType === "saltvann" ? "#5599b8" : "#83a76c";
