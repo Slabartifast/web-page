@@ -117,9 +117,9 @@ async function main(){
   const icons=await page.evaluate(()=>{const s=window.__mountedVillageDefense.getState(),v=window.__mountedVillageDefenseV101.waveScreen;s.phase='briefing';s.nextWave=s.briefingWave=2;window.__trace=[];window.__capture=true;v.draw();window.__capture=false;return {cards:v.layout().cards,images:window.__trace.filter(e=>e.kind==='image')};});
   assert.equal(icons.images.length,icons.cards.length);for(let i=0;i<icons.cards.length;i++){const c=icons.cards[i],r=icons.images[i];assert.ok(Math.abs(Math.max(r.w,r.h)-36)<.1);assert.ok(r.x>=c.x+8-.1&&r.y>=c.y+8-.1&&r.x+r.w<=c.x+44.1&&r.y+r.h<=c.y+44.1);}
   await page.evaluate(()=>{const t=window.__RELIABILITY;t.setup();const s=window.__mountedVillageDefense.getState();s.houses=[{id:'hp-one',kind:'house',x:s.base.x+180,y:s.base.y,gridCol:34,gridRow:21,footprintCols:2,footprintRows:2,hp:130,maxHp:260}];t.rebuild();window.__trace=[];window.__capture=true;t.draw();window.__capture=false;});
-  assert.equal(await page.evaluate(()=>window.__trace.filter(r=>r.kind==='rect'&&r.color==='#9fe0a2'&&r.h===5).length),1,'building has duplicate or missing foreground bars');
+  assert.equal(await page.evaluate(()=>window.__trace.filter(r=>r.kind==='rect'&&r.color==='#ebcd63'&&r.h===5).length),1,'building has duplicate or missing foreground bars');
   await page.evaluate(()=>{const s=window.__mountedVillageDefense.getState();s.phase='defeat';window.__trace=[];window.__capture=true;window.__RELIABILITY.draw();window.__capture=false;});
-  assert.equal(await page.evaluate(()=>window.__trace.filter(r=>r.kind==='rect'&&r.color==='#9fe0a2'&&r.h===5).length),0,'green bars paint over defeat');
+  assert.equal(await page.evaluate(()=>window.__trace.filter(r=>r.kind==='rect'&&r.color==='#ebcd63'&&r.h===5).length),0,'green bars paint over defeat');
   const lossBox=await page.getByRole('button',{name:'Open run log',exact:true}).boundingBox(),lossCanvas=await page.locator('canvas').boundingBox(),resultLayout=await page.evaluate(()=>window.__mountedVillageDefenseV41.getResultLayout());
   assert.ok(lossBox.x>=lossCanvas.x+resultLayout.x/1120*lossCanvas.width&&lossBox.x+lossBox.width<=lossCanvas.x+(resultLayout.x+resultLayout.w)/1120*lossCanvas.width);
   assert.ok(lossBox.y+lossBox.height<lossCanvas.y+resultLayout.restart.y/480*lossCanvas.height,'log overlaps restart');

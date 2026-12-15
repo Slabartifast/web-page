@@ -17,7 +17,7 @@ async function main(){
           return {draw(){if(d.getState().v33ResearchOpen)return;base.drawTownScreenOverlayHousingV66();locks.drawTownScreenOverlayV75();info.drawTownInfoOverlayV64();}};};})();`;
     // Apply only the requested capped-research label/color to the comparison adapter.
     // The retained v95 sources and all gameplay fixtures remain unchanged.
-    if(url.searchParams.has('baseline')&&file.endsWith('tower-defense-research-screen.js'))body=require('./presentation-v100-test-adapter.cjs')(reference.researchSource).replace(/ctx\.fillStyle = unlocked \? '#9edcab' : '#9fd1ff';(?=\s*const costLine = def.kind)/,"ctx.fillStyle = maxed ? '#ef6b63' : unlocked ? '#9edcab' : '#9fd1ff';").replace("maxed ? 'Max level'","maxed ? 'MAX'")+`
+    if(url.searchParams.has('baseline')&&file.endsWith('tower-defense-research-screen.js'))body=require('./presentation-v100-test-adapter.cjs')(reference.researchSource).replace(/ctx\.fillStyle = unlocked \? '#9edcab' : '#9fd1ff';(?=\s*const costLine =)/,"ctx.fillStyle = maxed ? '#ef6b63' : unlocked ? '#9edcab' : '#9fd1ff';").replace("maxed ? 'Max level'","maxed ? 'MAX'")+`
       (function(){const old=window.TowerDefenseResearchScreen;old.createRenderer=d=>{const tree=old.createTree(d);window.__referenceResearchLayout=()=>tree.researchLayoutV65();return {draw:tree.drawResearchOverlayV65};};})();`;
     if(file.endsWith('tower-defense-town-screen.js')||file.endsWith('tower-defense-research-screen.js')){
       const screen=file.endsWith('tower-defense-town-screen.js')?'town':'research',api=screen==='town'?'TowerDefenseTownScreen':'TowerDefenseResearchScreen';
@@ -108,7 +108,7 @@ async function main(){
     for(const key of keys){
       const choice=await page.evaluate(key=>{const s=window.__mountedVillageDefense.getState();window.__renderClock+=2000;s.research[key]=false;s.v65.researchLevels[key]=0;s.researchResource=100;s.v65.info.research=null;
         const layouts=window.__mountedVillageDefenseV96.layouts;s.v65.researchScroll=layouts.research().cards.findIndex(c=>c.def.key===key)/2|0;s.v65.researchScroll*=78;
-        const model=layouts.research(),c=model.cards.find(c=>c.def.key===key);window.__TD_RENDER.draw();return {rect:c.rect,cost:c.def.kind==='gather'?3:c.def.cost};},key);
+        const model=layouts.research(),c=model.cards.find(c=>c.def.key===key);window.__TD_RENDER.draw();return {rect:c.rect,cost:c.def.kind==='gather'?3:c.def.kind==='healing'?5:c.def.cost};},key);
       await click(choice.rect);assert.equal(await page.evaluate(()=>window.__mountedVillageDefense.getState().researchResource),100-choice.cost,`card purchase routed to wrong key: ${key}`);
     }
     const clipped=await page.evaluate(()=>{window.__renderClock+=2000;const s=window.__mountedVillageDefense.getState(),l=window.__mountedVillageDefenseV96.layouts;s.v65.researchScroll=l.research().maxScroll;const m=l.research(),c=m.cards.find(c=>c.rect.y<m.viewport.y&&c.rect.y+c.rect.h>m.viewport.y);return c?{x:c.rect.x+4,y:c.rect.y+1,w:2,h:2}:null;});

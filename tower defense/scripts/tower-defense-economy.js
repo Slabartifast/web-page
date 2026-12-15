@@ -405,8 +405,9 @@
     }
     return {distributeRepairEvenlyV85};
   }
-  function dawnIncome(blueprint,marketLevel,tuning) {
-    return Math.round(((blueprint ? blueprint.endBonus : 0) * tuning.waveGoldScale) + marketLevel * tuning.marketWaveGold);
+  function dawnIncome(blueprint,marketLevel,tuning,wave=0) {
+    const gold=Math.round(((blueprint ? blueprint.endBonus : 0) * tuning.waveGoldScale) + marketLevel * tuning.marketWaveGold);
+    return global.TowerDefenseBalance?global.TowerDefenseBalance.goldReward(gold,wave):gold;
   }
   global.TowerDefenseEconomy={createPopulation,createWaveProduction,dawnIncome,createRepairs,createHousingForecast,createHousingLimits,createTownJobs,createHousing,createDawnProduction,createDawnSettlement};
 })(typeof window!=='undefined'?window:globalThis);

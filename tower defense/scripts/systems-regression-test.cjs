@@ -131,6 +131,18 @@ async function main(){
       const value=expected[`maintenance-action-archer-${action}`];
       value.wood-=26;value.stone-=16;
     }
+    // Approved v103 maintenance: house repairs consume four stone; the University
+    // now opens repair/salvage instead of research. All other snapshot fields remain frozen.
+    for(const action of ['repair','reinforce','demolish']){
+      const menu=expected[`maintenance-menu-house-${action}`];menu.options[0].cost='12w + 4s';menu.options[0].disabledReason='Need 12w + 4s.';
+      const value=expected[`maintenance-action-university-${action}`];value.researchOpen=false;
+      expected[`maintenance-menu-university-${action}`]={kind:'university',title:'University',subtitle:'HP 320 / 420',options:[
+        {key:'repair',label:'Repair',cost:'18w 12s',costs:{wood:18,stone:12},detail:'Restore 120 HP.',disabled:false,disabledReason:'Need 18 wood and 12 stone.'},
+        {key:'demolish',label:'Salvage',cost:'+43w 28s',detail:'Remove the University. Research can still be opened from Town, but purchases need a University.',disabled:false}]};
+      if(action==='repair'){value.wood-=18;value.stone-=12;value.buildings[0].hp=420;value.logs.unshift('University repaired.');}
+      if(action==='demolish'){value.wood+=43;value.stone+=28;value.buildings=[];value.logs.unshift('University salvaged. Researchers return to idle work.');}
+    }
+    expected['maintenance-action-house-repair'].stone-=4;
     // v101: historical records load; gameplay research stays in its current run.
     for(const key of ['progress-restore','progress-clear']){
       expected[key].research={};expected[key].levels={};

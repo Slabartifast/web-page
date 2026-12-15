@@ -231,7 +231,9 @@
       { key: "bombardUnlock", label: "Bombard workshop", cost: 7, short: "Unlocks the Bombard tower.", detail: "Lets you build Bombards that lob black bomb shells with strong area damage.", icon: "research" },
       { key: "deconstruction", label: "Deconstruction", cost: 8, short: "Removing buildables refunds 90%.", detail: "Removing towers, walls, and gates returns 90% of their wood and stone build cost.", icon: "wood" }
     ].map((def) => ({ ...def, kind: "existing" }));
-    return gather.concat(extra, existing);
+    const healing={key:'townHealing',kind:'healing',label:'Town infirmary',repeatable:true,icon:'research',
+      short:'Town recovery: 2.5 / 5 / 7.5 HP per second.',detail:'Unlocks passive recovery near town after 3.2 seconds without damage. Three levels cost 5 / 10 / 15 research. Level 2 matches the former rate. Dawn and respawn recovery are unchanged.'};
+    return gather.concat(extra, existing,healing);
   }
 
   const DIFFICULTIES = Object.freeze({

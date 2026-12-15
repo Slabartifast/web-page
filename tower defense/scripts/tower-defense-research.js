@@ -131,16 +131,16 @@
 
     function researchCostV65(def) {
       const state=getState();
-      if (def.kind === 'gather') {
+      if (def.kind === 'gather' || def.kind === 'healing') {
         const level = researchLevelV65(def.key);
-        return level >= 3 ? null : V65.gatherCostByLevel[level];
+        return level >= 3 ? null : (def.kind==='healing'?global.TowerDefenseBalance.HEAL_COSTS:V65.gatherCostByLevel)[level];
       }
       return def.key==='logistics'?logisticsCost(state):def.cost;
     }
 
     function researchUnlockedV65(def) {
       const state=getState();
-      if (def.kind === 'gather') return researchLevelV65(def.key) >= 3;
+      if (def.kind === 'gather' || def.kind === 'healing') return researchLevelV65(def.key) >= 3;
       if (def.key === 'logistics') return logisticsCost(state)===null;
       return !!(state.research && state.research[def.key]);
     }
@@ -150,7 +150,7 @@
       let completed = 0;
       let total = 0;
       researchDefsV65().forEach((def) => {
-        if (def.kind === 'gather') {
+        if (def.kind === 'gather' || def.kind === 'healing') {
           total += 3;
           completed += researchLevelV65(def.key);
           return;
@@ -172,18 +172,18 @@
       }
       const def = researchDefsV65().find((entry) => entry.key === key);
       if (!def) return false;
-      if (def.kind === 'gather') {
+      if (def.kind === 'gather' || def.kind === 'healing') {
         const level = researchLevelV65(key);
         if (level >= 3) {
           logMessage(def.label + ' is already level 3.', 'bad');
           return false;
         }
-        const cost = V65.gatherCostByLevel[level];
+        const cost = (def.kind==='healing'?global.TowerDefenseBalance.HEAL_COSTS:V65.gatherCostByLevel)[level];
         if ((state.researchResource || 0) < cost) {
           logMessage('Need ' + cost + ' research for ' + def.label + '.', 'bad');
           return false;
         }
-        RESOURCE_RUNTIME.change({researchResource: -(cost)});
+        if(!RESOURCE_RUNTIME.spend({research:cost}))return false;
         state.v65.researchLevels[key] = level + 1;
         applyGatherRatesV65();
         createBanner(def.label + ' level ' + (level + 1), 'rgba(121, 201, 140, 0.55)');

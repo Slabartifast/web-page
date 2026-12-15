@@ -1,3 +1,44 @@
+# v103 — fotavtrykk, vedlikehold og første økonomijustering, 15. desember 2026
+
+Stall og skytebane bruker **3×2 ruter**. Kollisjonen blokkerte disse allerede, men det siste eldre kartlaget mistet det komplette fotavtrykket ved beregning av bakken. Nå bruker rutenettet hele fotavtrykket, uten sirkulær utvidelse inn i nabofeltene, og fundamentet mørklegger de samme seks rutene. Bygging, hindringer og sletting beholder den felles kollisjonsmodellen.
+
+Bossfeilen kunne gjenskapes ved universitetet: En stor fiende kolliderte med bygningen før sentrum kom innenfor den gamle angrepsgrensen. Nå bruker akkurat denne angrepsgrenen avstanden til ytterkanten og den felles ruteplanleggeren. Seks fiendetyper angriper fra alle fire sider i hovedløkken. Målvalg, skade og skuddtakt beholdes. Alle fire tårntyper er prøvd med faktiske skudd for Closest, Strongest, Boss og Lowest HP. Strongest betyr høyest maksimal HP; Boss prioriterer boss hvis en er synlig og innen rekkevidde, ellers nærmeste. Leirprioriteringen er beholdt.
+
+Universitetet har reparasjon og salg som andre bygninger; forskning åpnes via Town. Manuell universitetsreparasjon gir120HP for18tre+12stein. Salg gir43tre+28stein, eller90% med Deconstruction; forskningen refunderes ikke. Ansatte forskere blir ledige. Husreparasjon koster12tre+4stein; de øvrige manuelle bygningsreparasjonene hadde allerede steinpris. Én helsestolpe over hver enhet/bygning går fra grønn via gul til rød. Radialmenyer skjuler stolpene, og resultatbildet er fortsatt uten stolper.
+
+**Town infirmary** har tre nivåer:5/10/15 forskning og2,5/5/7,5HP per sekund. Det krever universitet for å kjøpe, virker nær byen under kamp etter3,2sekunder uten skade, og starter låst i nye spill. Midtnivået er den tidligere farten. Oppgjørets25HP og gjenoppstandelse er beholdt.
+
+## Analyse av din v102-run
+
+| Bølge | Varighet | Samlet fiende-HP | Faktisk DPS | Gull etter oppgjør | Befolkning |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 5 |53,0s|3625|68|2062|14|
+| 10 |66,5s|14653|220|4206|33|
+| 15 |84,6s|29031|343|5057|61|
+| 20 |56,3s|34896|620|8252|101|
+
+Totalt257832 effektiv skade: bueskyttertårn41,0%, snipere28,7%, ridder18,9%, soldater7,6%, bombard3,9%, byen0,1%. Det var fire ridderdødsfall. Dette er én strategi/run, ikke en sammenligning av like investerte strategier. Samlet DPS inkluderer bevegelse og venting mellom spawning; det er ikke teoretisk tårn-DPS.
+
+Bossene levde40,5/47,6/47,3/10,2sekunder ved5/10/15/20. Boss20 hadde2247HP mot3193 ved10. En viktig årsak til ujevne bossutfordringer ligger i et aktivt V20-lag: **HP og flere andre egenskaper trekkes mellom50 og150%**. Derfor kan en senere boss bli svakere selv med positiv bølgeskalering. Denne tilfeldigheten er ikke endret i prispatchen.
+
+## Innført prispatch
+
+De to første kjøpene i hver gulloppgraderingsgren er uendret. Tredje pris øker10%, fjerde20%, femte35%, før eksisterende vanskelighetsfaktor/avrunding. Ridderen stopper fortsatt ved3 og tårn/by ved5. Eksempel tårnskade:80/136/211/298/410gull. Gull fra drap, avstandsbonus og bølgeoppgjør reduseres5% fra bølge6. Leirbelønninger og de første fem bølgene er beholdt. Fiendenes HP/skade/antall er uendret.
+
+Samme registrerte tårnkjøp ville alene kostet4054gull ekstra; ridderkjøpene154ekstra, før byoppgraderinger og lavere inntekt. Det gir en meningsfull reduksjon i overskuddet uten en stor prisvegg i åpningen. Dette er en etterberegning av kjøpene, ikke en spådom om en ny run: dyrere oppgraderinger endrer også når de kan kjøpes og dermed kampforløpet.
+
+## Veien videre
+
+Jeg anbefaler20 som avslutning på en kampanje, med valgfri endeløs modus etterpå. Det gir et tydelig mål uten å fjerne eksisterende sene bølger. Ingen ny bølgegrense er innført her. Før en kampanjeavslutning bør boss20 få en forutsigbar utfordring og en ordentlig seiersskjerm.
+
+Neste balanseforsøk bør snevre inn **bossenes** HP-variasjon til90–110% før generell HP økes. Mål deretter bosslevetid, gullreserve og skadekilder på ferske ridder-, tårn- og økonomistrategier. Befolkningens vekst14→101 er fortsatt sterk; gullhandel eller bedre piler bør vente til effekten av prispatchen er målt. DPS×tilgjengelig kamptid mot spawn-HP er en nyttig kontroll, men fanger ikke rekkevidde, bomskudd, blokkering, overkill og prioritering. Regning hjelper med å velge forsøk; vanlig spilling må bekrefte dem.
+
+Ytelse er fortsatt en reell utfordring: bølge20 hadde24,2ms gjennomsnittlig oppdateringskostnad og236,7ms største stopp; ruteloggen hadde212,7ms maksimum og opptil709bilderammers venting for en enhet. Målingene inkluderer mulig nettleser-/systempause og er ikke et rent algoritmeprofil. Neste ytelsesrunde bør profilere de dyreste ruteporsjonene, fysisk kollisjon og tegning hver for seg; denne patchen hevder ikke at hakkingen er løst.
+
+Full sluttkontroll er bestått:21 testprogrammer, inkludert130 frosne kampreferanser,194 økonomiscenarier,127 systemscenarier og105 virkelige navigasjonsscenarier. Nye tester dekker285 kjøp,16 prioritetsskudd og24 universitetsangrep. En siste loggretting sikrer at Salvage føres som salg; berørte syntaks-, telemetri-, v103- og innsiktstester ble kjørt på nytt og bestod. Publisering kontrolleres separat. Frosne referanser er beholdt; godkjente regelunntak er eksplisitte i testadapterne.
+
+--- Tidligere status ---
+
 # v102 — fordelte rutesøk og pålitelighet, 11. desember 2026
 
 ## Endringene

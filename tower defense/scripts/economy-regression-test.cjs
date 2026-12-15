@@ -29,7 +29,7 @@ async function main(){
       s.base.hp-=180;s.barriers=[structure('wall',20,200),structure('gate',0,200)];s.towers=[{...structure('archer',10,200),type:'archer'}];s.torches=[structure('torch',5,70)];
       out[`forecast-${food}-${population}-${houses}`]=t.forecast();d.produce();out[`dawn-${food}-${population}-${houses}`]=snap(s);
     }
-    reset();const defs=r.defs();
+    reset();const defs=r.defs().filter(d=>d.key!=='townHealing'); // v103 healing is tested in its shipping-runtime suite.
     for(const def of defs)for(const access of ['none','poor','funded','repeat']){
       const s=reset();if(access!=='none')s.university={...structure('university',420,420),footprintRows:3};if(access==='poor')s.researchResource=0;
       const beforeCost=r.cost(def),returns=[];returns.push(window.__mountedVillageDefenseV65.applyResearch(def.key));
@@ -72,6 +72,8 @@ async function main(){
     expected['research-logistics-funded'].afterCost=10;
     expected['research-logistics-repeat'].afterCost=null;
     expected['research-logistics-repeat'].state.researchResource-=50;
+    // v103 adds three independently tested healing levels to the visible progress total.
+    for(const value of Object.values(expected)){const p=value.state?.progress||value.progress;if(p){p.total+=3;p.pct=Math.round(p.completed/p.total*100);}}
     assert.deepEqual(Object.keys(actual),Object.keys(expected));for(const [k,v]of Object.entries(expected))assert.deepEqual(actual[k],v,'v93 behavior changed: '+k);console.log('PASS economy/research:',Object.keys(actual).length,'unchanged v93 scenarios');}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();await new Promise(r=>server?server.close(r):r());});

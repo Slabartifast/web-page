@@ -4,6 +4,16 @@ Open `tower_defense_demo_codex.html` locally, or serve this folder with any stat
 
 Published game: https://slabartifast.github.io/web-page/tower%20defense/tower_defense_demo_codex.html
 
+## v103 footprints, maintenance and economy tuning
+
+Support buildings occupy exactly3x2 cells. Runtime flow/shading now receives the full shared building footprint grid, with natural terrain kept separate from live structures. Support foundations darken those same six cells. University attackers use edge distance and the shared router, avoiding the large-boss centre-distance dead zone. Priorities remain closest, strongest(maximum HP), boss first, and lowest current HP among visible enemies in range; nearby camp targeting still follows its existing rule.
+
+The University opens a repair/salvage menu; research remains in Town. Repair restores120HP for18wood+12stone; salvage returns50%(90% with Deconstruction) of its original wood/stone, with no research refund. House repairs now cost12wood+4stone. Other manual repairs already charge stone. Town infirmary has three research levels costing5/10/15, unlocking2.5/5/7.5HP/s near town during waves after the existing3.2s damage delay. Dawn25HP and respawn healing are unchanged. New runs reset the research.
+
+Gold upgrade prices retain the first two purchases, then add10%/20%/35% to the old third/fourth/fifth prices, before existing difficulty scaling. Knight paths still cap at3; tower/village paths at5. Kill/far rewards and dawn gold decrease5% starting at wave6, rounded as before; camp rewards and early waves remain unchanged. `tower-defense-balance.js` owns these values and the green/yellow/red health gradient. One entity bar sits above each unit/building; radial menus suppress world health bars, and results retain no bars.
+
+Run `./scripts/check.ps1 -Suite balance` for v99 plus v103. The new shipping-runtime suite covers285 exact/insufficient-funds purchases across all difficulties and four active tower types,16 actual priority shots,24 university attack approaches through the main loop, exact footprints/shading, health/menu layering, repair/salvage, wave5/6 gold and three real research-card clicks/healing rates. Frozen fixtures remain unchanged: the combat harness explicitly replays only historical university centre geometry and Warlord settings; the new shipping geometry is independently exercised. Economy/system/view adapters allow only the approved new maintenance, healing-progress and presentation outcomes.
+
 ## v102 budgeted routing, population and repair fixes
 
 Route searches, exact planning geometry, breach analysis and town distance fields now resume across frames. Main updates share a3 ms / 8,192-work-step budget; live collision remains synchronous and fresh. Valid paths continue while new ones are prepared, moving-target requests coalesce, and map/state changes cancel stale jobs. Incomplete town fields are unknown rather than unreachable. Town destination trees are shared across enemies and distance queries. Build-phase work prepares upcoming/previous collision radii; no-op map rebuilds and wave launch keep those caches, while changed geometry or collider identity invalidates them. Out-of-frame diagnostic calls remain synchronous. Reports include aggregate routing time/queue/completion statistics under `performance.routing`.

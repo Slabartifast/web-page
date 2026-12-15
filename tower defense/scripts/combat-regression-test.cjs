@@ -26,6 +26,18 @@ async function main() {
           };
           registerButtons();`);
       }
+      // Explicit v103 geometry exception: replay the historical centre-distance university
+      // branch only in this frozen v91 harness. The six shipping edge-distance attackers
+      // are exercised through the real main loop in v103-regression-test.cjs.
+      if(!process.env.TD_BASELINE_HTML&&file.endsWith('tower-defense-enemy-combat.js'))body=body.toString().replace(
+        /const u = university.ref, reach = \(enemy.radius \|\| 12\) \+ 2;[\s\S]*?(?=        } else if \(enemy.attackCooldown <= 0\))/,
+        `const u = university.ref, attackRadius = (enemy.radius || 12) + 54;
+        enemy.attackCooldown = Math.max(0, (enemy.attackCooldown || 0) - dt);
+        if (university.dist > attackRadius + 2) {
+          const dir = normalize(u.x - enemy.x, u.y - enemy.y);
+          enemy.facing = Math.atan2(dir.y, dir.x);
+          moveByDirection(enemy, dir, dt, enemy.type === 'brute' ? 0.95 : 1);
+`);
       res.setHeader('Content-Type', file.endsWith('.html') ? 'text/html; charset=utf-8' : file.endsWith('.js') ? 'text/javascript' : 'text/css');
       res.end(body);
     } catch { res.writeHead(404).end(); }

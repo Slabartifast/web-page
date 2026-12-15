@@ -283,12 +283,11 @@
       ensureUniversityState();
       const university = targets.university(enemy);
       if (university) {
-        const u = university.ref, attackRadius = (enemy.radius || 12) + 54;
+        const u = university.ref, reach = (enemy.radius || 12) + 2;
         enemy.attackCooldown = Math.max(0, (enemy.attackCooldown || 0) - dt);
-        if (university.dist > attackRadius + 2) {
-          const dir = normalize(u.x - enemy.x, u.y - enemy.y);
-          enemy.facing = Math.atan2(dir.y, dir.x);
-          moveByDirection(enemy, dir, dt, enemy.type === 'brute' ? 0.95 : 1);
+        const edgeDistance=global.TowerDefenseNavigationGeometry.targetDistance(enemy.x,enemy.y,{x:u.x,y:u.y,ref:u},GRID_SIZE);
+        if (edgeDistance > reach) {
+          moveToward(enemy,u.x,u.y,dt,1,{targetRef:u,stopDistance:reach,routeMode:'university'});
         } else if (enemy.attackCooldown <= 0) {
           enemy.attackCooldown = enemy.attackRate || type.attackRate || 1;
           enemy.telegraph = 1;

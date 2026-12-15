@@ -28,8 +28,9 @@
     function applyKill(enemy, source) {
       const state = getState();
       const ECONOMY_TUNING = getEconomyTuning();
-      const scaledReward = Math.max(1, Math.round(enemy.reward * ECONOMY_TUNING.enemyGoldScale));
-      const farBonus = Math.max(0, Math.round(calculateFarKillBonus(enemy) * ECONOMY_TUNING.farGoldScale));
+      const scale=global.TowerDefenseBalance?.goldReward||((n)=>n),wave=enemy.waveNumber||state.activeWave?.waveNumber||state.nextWave+1;
+      const scaledReward = scale(Math.max(1, Math.round(enemy.reward * ECONOMY_TUNING.enemyGoldScale)),wave);
+      const farBonus = scale(Math.max(0, Math.round(calculateFarKillBonus(enemy) * ECONOMY_TUNING.farGoldScale)),wave);
       const totalReward = scaledReward + farBonus;
       resources.gain({gold:totalReward});
       state.score.killGold += scaledReward;

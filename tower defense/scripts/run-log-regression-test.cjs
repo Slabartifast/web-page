@@ -14,6 +14,7 @@ let report=log.snapshot();assert.equal(report.damage,120);assert.equal(report.ac
 s.v88={menuOpen:true};log.beginFrame(5);log.endFrame();assert.equal(log.snapshot().combatSeconds,3,'paused time counted in DPS');s.v88.menuOpen=false;
 s.towers=[];log.endFrame();assert.equal(log.snapshot().lostBuildings.length,1);
 s.towers=[{id:2,type:'sniper',hp:100}];log.endFrame();log.action('Remove',()=>{s.towers=[];});assert.equal(log.snapshot().soldBuildings.length,1);assert.equal(log.snapshot().lostBuildings.length,1);
+s.university={id:'uni',kind:'university',hp:420};log.endFrame();log.action('Salvage',()=>{s.university=null;});assert.equal(log.snapshot().soldBuildings.length,2);assert.equal(log.snapshot().lostBuildings.length,1,'salvage recorded as destruction');
 s.phase='summary';s.enemies=[];log.endFrame();assert.equal(log.snapshot().waves[0].outcome,'cleared');
 for(let i=0;i<2100;i++)log.action('Research',()=>log.resources({researchResource:-5}));
 report=log.snapshot();assert.equal(report.purchases.length,2101,'purchases were truncated');assert.equal(report.events.length,2000);assert.ok(report.omittedEvents>0);assert.ok(log.report().includes('Overkill excluded'));assert.equal(report.restoredResearch.levels.food,2);log.frameCost(18,16);log.frameCost(40,60);const timing=log.snapshot().performance;assert.equal(timing.meanMs,29);assert.equal(timing.stutters,1);assert.equal(timing.maxIntervalMs,60);

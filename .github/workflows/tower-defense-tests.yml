@@ -36,6 +36,10 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/td-browser" --no-save playwright@1.62.1
           "$RUNNER_TEMP/td-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify v103 footprints, balance, healing, university attacks and maintenance
+        env:
+          TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright
+        run: node "tower defense/scripts/v103-regression-test.cjs"
       - name: Verify run insights, research clicks, logistics, movement and clipboard
         env:
           TD_PLAYWRIGHT_MODULE: ${{ runner.temp }}/td-browser/node_modules/playwright

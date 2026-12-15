@@ -274,6 +274,16 @@
     function openMenuForContext(x, y) {
       const state = getState();
       if (state.phase !== 'build') return;
+      const universityApi = getUniversityBuildApiCurrent();
+      if (universityApi && typeof universityApi.getUniversityAtPoint === 'function') {
+        const university = universityApi.getUniversityAtPoint(x, y);
+        if (university) {
+          universityApi.openMaintenance(university);
+          markDirty();
+          return;
+        }
+      }
+
       const barrier = getBarrierAtPoint(x, y);
       if (barrier) {
         state.menu = makeBarrierMenu(barrier);
@@ -294,17 +304,6 @@
       if (isPointOnVillage(x, y)) {
         openTownScreenForCurrentWave();
         return;
-      }
-      const universityApi = getUniversityBuildApiCurrent();
-      if (universityApi && typeof universityApi.getUniversityAtPoint === 'function') {
-        const university = universityApi.getUniversityAtPoint(x, y);
-        if (university) {
-          state.v33ResearchOpen = true;
-          state.townOpen = false;
-          closeMenu();
-          markDirty();
-          return;
-        }
       }
       const snapped = snapWorldToGrid(x, y);
       state.menu = makeBuildMenu(snapped.x, snapped.y);
@@ -543,5 +542,29 @@
     return {buildOption, makeMenu};
   }
 
-  global.TowerDefenseBuildMenu = {createMenus, createTorchMenus, createUniversityMenus, createHouseMenus, createSupportMenus};
+  function createUniversityMaintenance({getState,resources,rebuild,markDirty,logMessage}){
+    const repair={wood:18,stone:12},cost={wood:85,stone:55};
+    function makeMenu(u){
+      const s=getState(),rate=s.research?.deconstruction ? 0.9 : 0.5;
+      return {kind:'university',targetId:u.id,title:'University',anchorX:u.x,anchorY:u.y,subtitle:`HP ${Math.round(u.hp)} / ${Math.round(u.maxHp)}`,
+        options:[{key:'repair',label:'Repair',cost:'18w 12s',costs:{...repair},detail:'Restore 120 HP.',disabled:u.hp>=u.maxHp||!resources.canAfford(repair),disabledReason:u.hp>=u.maxHp?'Already fully repaired.':'Need 18 wood and 12 stone.'},
+        {key:'demolish',label:'Salvage',cost:`+${Math.ceil(cost.wood*rate)}w ${Math.ceil(cost.stone*rate)}s`,detail:'Remove the University. Research can still be opened from Town, but purchases need a University.',disabled:false}]};
+    }
+    function open(u){const s=getState();s.townOpen=false;s.v33ResearchOpen=false;s.menu=makeMenu(u);markDirty();}
+    function handle(option){
+      const s=getState(),u=s.university;if(!u||u.hp<=0||s.menu?.targetId!==u.id)return;
+      if(option.key==='repair'){
+        if(u.hp>=u.maxHp)return;
+        if(!resources.spend(repair)){logMessage('Need 18 wood and 12 stone.','bad');return;}
+        u.hp=Math.min(u.maxHp,u.hp+120);s.menu=makeMenu(u);logMessage('University repaired.','good');
+      }else if(option.key==='demolish'){
+        const rate=s.research?.deconstruction ? 0.9 : 0.5;
+        resources.gain({wood:Math.ceil(cost.wood*rate),stone:Math.ceil(cost.stone*rate)});
+        s.university=null;if(s.jobs)s.jobs.researchers=0;s.menu=null;rebuild();logMessage('University salvaged. Researchers return to idle work.','good');
+      }
+      markDirty();
+    }
+    return {open,handle,makeMenu};
+  }
+  global.TowerDefenseBuildMenu = {createMenus, createTorchMenus, createUniversityMenus, createHouseMenus, createSupportMenus,createUniversityMaintenance};
 })(typeof window !== 'undefined' ? window : globalThis);
