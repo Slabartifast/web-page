@@ -18,14 +18,51 @@
     if(!buckets.has(key)) buckets.set(key,[]);
     buckets.get(key).push({type,x,y,seed});
   }
-  for(let i=0;i<1900;i++){
-    const x=80+hash(i+1)*3360,y=100+hash(i+8000)*3180;
-    if(App.getWaterBody(x,y)||pathDistance(x,y)<62||App.BUILDINGS.some(b=>Math.hypot(x-b.x,y-b.y)<155)||
-      [[2000,2250],[2000,1300],[2650,3080]].some(([sx,sy])=>Math.abs(x-sx)<135&&Math.abs(y-sy)<55))continue;
-    const kinds=y<1050?["boulder","heather","grass","stone","grass","heather","pine"]:
-      ["grass","grass","fern","grass","flowers","bush","grass","mushrooms","stump","grass","fern","grass","log"];
-    add(kinds[i%kinds.length],x,y,i);
+
+  const clearings=[{x:1190,y:2330,r:125},{x:1060,y:2690,r:110},{x:540,y:2180,r:95}];
+  function clear(x,y,margin=75){
+    return !App.getWaterBody(x,y)&&pathDistance(x,y)>margin&&
+      !App.BUILDINGS.some(b=>Math.hypot(x-b.x,y-b.y)<160)&&
+      !clearings.some(c=>Math.hypot(x-c.x,y-c.y)<c.r)&&
+      ![[2000,2250],[2000,1300],[2650,3080]].some(([sx,sy])=>Math.abs(x-sx)<140&&Math.abs(y-sy)<75);
   }
+  const trees=[];
+  const groves=[
+    {x:420,y:2070,rx:240,ry:220,n:20},
+    {x:830,y:1990,rx:390,ry:155,n:23},
+    {x:270,y:2450,rx:160,ry:310,n:18},
+    {x:730,y:2860,rx:380,ry:150,n:23},
+    {x:1860,y:1430,rx:140,ry:260,n:12},
+  ];
+  groves.forEach((g,gi)=>{
+    for(let i=0;i<g.n*5&&trees.filter(t=>t.g===gi).length<g.n;i++){
+      const a=hash(i+gi*100)*Math.PI*2,r=Math.sqrt(hash(i+gi*100+50));
+      const x=g.x+Math.cos(a)*r*g.rx,y=g.y+Math.sin(a)*r*g.ry;
+      if(!clear(x,y)||trees.some(t=>Math.hypot(x-t.x,y-t.y)<65))continue;
+      const seed=i+gi*500;
+      trees.push({x,y,g:gi});
+      add(gi===4||seed%3===0?"spruce":seed%3===1?"birch":"oak",x,y,seed);
+      if(seed%2===0&&clear(x+24,y+18,58))add("fern",x+24,y+18,seed);
+      if(seed%7===0)add("mushrooms",x-22,y+20,seed);
+    }
+  });
+  // A small logging clearing, rather than stumps scattered through every meadow.
+  [["stump",400,2860],["stump",490,2900],["stump",570,2840],
+    ["log",430,2930],["log",530,2950],["fern",360,2820]].forEach(([type,x,y],i)=>add(type,x,y,5000+i));
+  // Heather and rocks belong to the mountain shore; flowers to meadow edges.
+  for(let i=0;i<65;i++){
+    const x=400+hash(i+991)*1350,y=950+hash(i+229)*200;
+    if(clear(x,y,90))add(i%3?"heather":"boulder",x,y,i+6100);
+  }
+  for(const [cx,cy] of [[2100,2160],[2620,2350],[2980,2540]]){
+    for(let i=0;i<25;i++){
+      const x=cx+(hash(i+cx)-.5)*220,y=cy+(hash(i+cy)-.5)*160;
+      if(clear(x,y))add(i%3?"grass":"flowers",x,y,i+cx);
+    }
+  }
+  // Village gardens and shade trees are deliberately placed beside houses.
+  [["oak",1850,2940],["birch",2920,2620],["bush",1910,2830],["flowers",2000,2840],
+    ["bush",2810,2840],["flowers",2900,2840],["bush",2650,2640]].forEach(([type,x,y],i)=>add(type,x,y,7000+i));
   for(const b of App.WORLD.waterBodies.filter(b=>b.type==="ellipse")){
     for(let i=0;i<75;i++){
       const a=(i+hash(i+32)*.8)*Math.PI*2/75;
@@ -100,7 +137,20 @@
     return out;
   };
   App.getAmbientFish=(s,time)=>App.getNaturalFish(s,time);
+  const environmentImages=new Map();
+  const environmentSizes={spruce:[86,112],birch:[82,114],oak:[108,108],bush:[42,38],fern:[34,30],flowers:[30,36],reed:[29,38],stump:[34,32],log:[58,36],boulder:[49,43],fence:[65,50],bench:[56,48]};
+  function drawSprite(ctx,d,t){
+    const type=d.type==="stone"?"boulder":d.type==="heather"?"flowers":d.type;
+    if(!App.ENV_ART?.[type])return false;
+    if(!environmentImages.has(type)){const img=new Image();img.src=App.ENV_ART[type];environmentImages.set(type,img);}
+    const img=environmentImages.get(type);if(!img.complete||!img.naturalWidth)return false;
+    const [w,h]=environmentSizes[type];
+    ctx.save();ctx.translate(Math.round(d.x),Math.round(d.y));ctx.imageSmoothingEnabled=false;
+    if(["spruce","birch","oak","flowers","reed","fern","bush"].includes(type))ctx.rotate(Math.sin(t*.8+d.seed)*.012);
+    ctx.drawImage(img,-w/2,-h+7,w,h);ctx.restore();return true;
+  }
   function detail(ctx,d,t){
+    if(drawSprite(ctx,d,t))return;
     const {x,y,type,seed}=d,w=Math.sin(t*1.1+seed)*2;
     ctx.save();ctx.translate(Math.round(x),Math.round(y));
     if(type==="flowers"||type==="heather"||type==="grass"||type==="fern"||type==="reed"||type==="kelp"){
