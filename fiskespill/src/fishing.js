@@ -202,6 +202,8 @@
         return;
       }
       fishing.mode = "casting";
+      state.fishingCastSerial=(state.fishingCastSerial||0)+1;
+      fishing.castId=state.fishingCastSerial;
       fishing.timer = 0;
       fishing.castStrength = fishing.castPower;
       fishing.castPoint = castContext.castPoint;
@@ -300,7 +302,7 @@
       if (fishing.timer >= fishing.waitTime) {
         const bonus=App.getSchoolBiteBonus ? App.getSchoolBiteBonus(state) : 0;
         const chance = Math.min(.96, ACTIVE_BAITS.has(state.activeBaitId)
-          ? (fishing.jigTimer > 0 ? 0.72+bonus : 0.04+bonus*.2) : 0.86+bonus);
+          ? (fishing.jigTimer > 0 ? 0.65+bonus : 0.035+bonus*.2) : 0.72+bonus);
         if (Math.random() > chance) {
           fishing.timer = 0;
           fishing.waitTime = 1.2 + Math.random() * 1.4;
@@ -367,7 +369,7 @@
       if (inTarget) {
         fishing.tension = Math.max(0, fishing.tension - 0.28 * deltaSeconds);
         fishing.progress +=
-          (0.16 + rodData.easeBonus * 0.10 + reelData.controlBonus * 0.10 + reelingSkill * 0.012) *
+          (0.12 + rodData.easeBonus * 0.08 + reelData.controlBonus * 0.08 + reelingSkill * 0.009) *
           deltaSeconds;
       } else {
         fishing.tension = Math.min(1, fishing.tension + (input.interactHeld ? 0.21 : 0.09) * deltaSeconds);
