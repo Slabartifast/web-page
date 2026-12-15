@@ -49,6 +49,8 @@
     };
 
     window.addEventListener("keydown", (event) => {
+      if(event.code==="Escape"){ game.actions.closePanel();return; }
+      if(event.target.matches?.("button,input,select,textarea") && event.code!=="Escape") return;
       const action = keyMap[event.code];
       if (!action) {
         return;
@@ -233,14 +235,11 @@
       const right = body.type === "rect" ? body.x + body.w : body.x + body.rx;
       const gradient = body.type === "ellipse"
         ? ctx.createRadialGradient(body.x, body.y, 0, body.x, body.y, Math.min(body.rx, body.ry))
-        : ctx.createLinearGradient(map.id === "elvebredden" ? 0 : left,
-          map.id === "elvebredden" ? body.y : 0,
-          map.id === "elvebredden" ? 0 : right,
-          map.id === "elvebredden" ? body.y + body.h : 0);
+        : ctx.createLinearGradient(body.y===3350 ? 0 : left, body.y===3350 ? body.y : 0, body.y===3350 ? 0 : right, body.y===3350 ? body.y+body.h : 0);
       if (body.type === "ellipse") {
         gradient.addColorStop(0, map.palette.waterDeep);
         gradient.addColorStop(1, map.palette.water);
-      } else if (map.id === "elvebredden") {
+      } else if (body.zone === "elvebredden") {
         gradient.addColorStop(0, map.palette.water);
         gradient.addColorStop(0.5, map.palette.waterDeep);
         gradient.addColorStop(1, map.palette.water);
@@ -281,8 +280,8 @@
     ctx.globalAlpha = 0.14;
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2;
-    for (let i = 0; i < 20; i += 1) {
-      const y = 70 + i * 56 + Math.sin(timeSeconds * 1.6 + i * 0.7) * 7;
+    for (let i = 0; i < Math.ceil(map.size.height / 80); i += 1) {
+      const y = 40 + i * 80 + Math.sin(timeSeconds * 1.1 + i * 0.7) * 4;
       ctx.beginPath();
       ctx.moveTo(40, y);
       ctx.bezierCurveTo(map.size.width * 0.22, y - 8, map.size.width * 0.54, y + 8, map.size.width - 40, y - 6);
@@ -533,6 +532,7 @@
 
     App.ensureUnlockedMaps(state);
     App.ensurePlayerOnValidGround(state);
+    if(state.phase==='day') App.revealWorld(state);
 
     if (state.phase === "evening" && App.updateEvening(state, deltaSeconds)) {
       App.saveGame(state, true);
@@ -602,6 +602,15 @@
 
   function attachActions(game) {
     game.actions = {
+      closePanel() {
+        game.state.ui.activePanel=null;game.state.ui.shopBuildingId=null;
+        App.saveGame(game.state,true);App.renderUI(game);
+      },
+      closeRestaurant() {
+        if(game.state.phase!=="restaurant" || !game.state.restaurantOpenedAt) return;
+        game.state.phase="day";game.state.dayTimeRemaining=game.state.restaurantOpenedAt;
+        App.saveGame(game.state,true);App.renderUI(game);
+      },
       worldInteract() {
         const s=game.state, target=App.getWorldInteraction(s);
         if(!target || s.phase!=="day") return;
@@ -611,7 +620,7 @@
           s.onBoat=!s.onBoat;s.player.x=App.DOCK.x;s.player.y=s.onBoat?3380:3280;
           App.saveGame(s,true);return;
         }
-        s.ui.shopCategory=target.category;s.ui.activePanel="shop";App.renderUI(game);
+        s.ui.shopCategory=target.category;s.ui.shopBuildingId=target.id;s.ui.activePanel="shop";App.renderUI(game);
       },
       continueCareer() {
         if (!game.hasSavedCareer) return;
@@ -732,6 +741,7 @@
       },
       chooseShopCategory(category) {
         if (!["fishing", "bait", "restaurant"].includes(category)) return;
+        if(game.state.phase==="day" && category!==App.BUILDINGS.find(b=>b.id===game.state.ui.shopBuildingId)?.category) return;
         game.state.ui.shopCategory = category;
         game.shopNotice = "";
         App.renderUI(game);
