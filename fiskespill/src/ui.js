@@ -126,6 +126,10 @@
     game.refs = refs;
     refs.panelBackdrop.addEventListener("click",()=>game.actions.closePanel());
     refs.equipmentPanel.addEventListener("click",event=>{
+      if(event.target.closest("[data-retrieve-line]")){
+        if(App.retrieveFishingLine(game.state)){App.saveGame(game.state,true);App.renderUI(game);}
+        return;
+      }
       const button=event.target.closest("[data-bait-id]");
       if(button)game.actions.chooseBait(button.dataset.baitId);
     });
@@ -549,7 +553,7 @@
   }
   function renderEquipment(game) {
     const s=game.state;
-    return `<article class="menu-card"><strong>${App.getRodData(s.equipment.rodLevel).name}</strong><p>${App.getReelData(s.equipment.reelLevel).name} · ${App.getLineData(s.equipment.lineLevel).name}</p><small>Ta opp snøret før du bytter agn.</small></article>`+Object.values(App.BAITS).filter(b=>s.ownedBaits[b.id]).map(b=>`<article class="shop-card"><div class="card-head"><strong>${b.name}</strong><span class="tag">${s.activeBaitId===b.id?"I bruk":"Eies"}</span></div><p>${b.description}</p><button type="button" class="secondary-button" data-bait-id="${b.id}" ${s.fishing.mode!=="idle"||s.activeBaitId===b.id?"disabled":""}>${s.activeBaitId===b.id?"Valgt":"Bruk "+b.name}</button></article>`).join("");
+    return `<article class="menu-card"><strong>${App.getRodData(s.equipment.rodLevel).name}</strong><p>${App.getReelData(s.equipment.reelLevel).name} · ${App.getLineData(s.equipment.lineLevel).name}</p>${App.canRetrieveFishingLine(s)?'<button class="primary-button" type="button" data-retrieve-line>Ta opp snøret</button>':'<small>Ta opp snøret før du bytter agn.</small>'}</article>`+Object.values(App.BAITS).filter(b=>s.ownedBaits[b.id]).map(b=>`<article class="shop-card"><div class="card-head"><strong>${b.name}</strong><span class="tag">${s.activeBaitId===b.id?"I bruk":"Eies"}</span></div><p>${b.description}</p><button type="button" class="secondary-button" data-bait-id="${b.id}" ${s.fishing.mode!=="idle"||s.activeBaitId===b.id?"disabled":""}>${s.activeBaitId===b.id?"Valgt":"Bruk "+b.name}</button></article>`).join("");
   }
   function renderBalance(game) {
     const escape=text=>text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");

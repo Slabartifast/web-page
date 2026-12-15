@@ -114,6 +114,15 @@
   }
   App.buildFishingCatch=buildCatch;
 
+  App.canRetrieveFishingLine=state=>state.phase==="day"&&!state.pendingCatch&&["charging","aiming","casting","waiting"].includes(state.fishing.mode);
+  App.retrieveFishingLine=function(state){
+    if(!App.canRetrieveFishingLine(state))return false;
+    App.recordBalanceEvent(state,"retrieve",{bait:state.activeBaitId,mode:state.fishing.mode,point:state.fishing.castPoint});
+    state.fishing=App.createEmptyFishingState();
+    App.addMessage(state,"Snøret er tatt opp.");
+    return true;
+  };
+
   App.beginFishingCharge = function beginFishingCharge(state, map) {
     if (state.phase !== "day" || state.dayTimeRemaining <= 0) {
       return false;
