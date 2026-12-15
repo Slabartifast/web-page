@@ -162,13 +162,7 @@
       0.26,
       0.54
     );
-    const pattern = fish ? [...fish.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 4 : 0;
-    fishing.targetVelocity = (0.065 + difficulty * 0.036) * (pattern % 2 ? -1 : 1);
-    fishing.fishPosition = 0.35;
-    fishing.fishDestination = 0.35;
-    fishing.fishMoveTimer = 0.25;
-    fishing.fishSpeed = 0.38 + difficulty * 0.07 + pattern * 0.025;
-    fishing.fishJumpiness = 0.8 + difficulty * 0.16 + pattern * 0.08;
+    App.startFishFight(fishing, fishing.hookedFishId);
     fishing.tension = 0.18;
     fishing.burstTimer = 0;
     fishing.message = `${fish ? fish.name : "Fisk"} på kroken!`;
@@ -349,13 +343,7 @@
       const reelingSkill = App.getSkillLevel(state, "reeling");
       fishing.elapsed += deltaSeconds;
 
-      fishing.fishMoveTimer -= deltaSeconds;
-      if (fishing.fishMoveTimer <= 0) {
-        fishing.fishDestination = 0.06 + Math.random() * 0.88;
-        fishing.fishMoveTimer = (0.25 + Math.random() * 0.7) / fishing.fishJumpiness;
-      }
-      const swim = fishing.fishDestination - fishing.fishPosition;
-      fishing.fishPosition += Math.sign(swim) * Math.min(Math.abs(swim), fishing.fishSpeed * deltaSeconds);
+      App.updateFishFight(fishing,deltaSeconds);
 
       fishing.markerVelocity += (input.interactHeld ? -4.8 : 3.6) * deltaSeconds;
       fishing.markerVelocity = clamp(fishing.markerVelocity, -2.2, 2.2);
@@ -448,4 +436,3 @@
     return true;
   };
 })();
-

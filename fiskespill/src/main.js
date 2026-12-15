@@ -224,70 +224,14 @@
     ctx.closePath();
   }
 
-  function drawWater(ctx, map, timeSeconds) {
+  function drawWater(ctx, map, timeSeconds, view) {
+    if (App.drawTerrain(ctx, map, timeSeconds, view)) return;
+    // A quiet base while the embedded tiles finish decoding on first launch.
     ctx.save();
-    map.waterBodies.forEach((body) => {
-      if (body.type === "rect") {
-        drawRect(ctx, body);
-      } else {
-        drawEllipse(ctx, body);
-      }
-      const left = body.type === "rect" ? body.x : body.x - body.rx;
-      const right = body.type === "rect" ? body.x + body.w : body.x + body.rx;
-      const gradient = body.type === "ellipse"
-        ? ctx.createRadialGradient(body.x, body.y, 0, body.x, body.y, Math.min(body.rx, body.ry))
-        : ctx.createLinearGradient(body.y===3350 ? 0 : left, body.y===3350 ? body.y : 0, body.y===3350 ? 0 : right, body.y===3350 ? body.y+body.h : 0);
-      if (body.type === "ellipse") {
-        gradient.addColorStop(0, map.palette.waterDeep);
-        gradient.addColorStop(1, map.palette.water);
-      } else if (body.zone === "elvebredden") {
-        gradient.addColorStop(0, map.palette.water);
-        gradient.addColorStop(0.5, map.palette.waterDeep);
-        gradient.addColorStop(1, map.palette.water);
-      } else {
-        gradient.addColorStop(0, map.palette.water);
-        gradient.addColorStop(1, map.id === "apenthav" ? map.palette.water : map.palette.waterDeep);
-      }
-      ctx.fillStyle = gradient;
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-      ctx.lineWidth = 3;
-      ctx.stroke();
+    map.waterBodies.forEach(body => {
+      if(body.type === "rect") drawRect(ctx,body); else drawEllipse(ctx,body);
+      ctx.fillStyle=map.palette.water;ctx.fill();
     });
-
-    if (map.id === "apenthav") {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, map.size.width, map.size.height);
-      ctx.clip();
-      for (let i = 0; i < 18; i += 1) {
-        const x = (i * 683 + 310) % map.size.width;
-        const y = (i * 479 + 190) % map.size.height;
-        const patch = ctx.createRadialGradient(x, y, 12, x, y, 180 + i % 4 * 35);
-        patch.addColorStop(0, "rgba(20,58,82,0.35)");
-        patch.addColorStop(1, "rgba(20,58,82,0)");
-        ctx.fillStyle = patch;
-        ctx.fillRect(x - 320, y - 320, 640, 640);
-      }
-      ctx.restore();
-    }
-
-    ctx.beginPath();
-    map.waterBodies.forEach((body) => {
-      if (body.type === "rect") ctx.rect(body.x, body.y, body.w, body.h);
-      else ctx.ellipse(body.x, body.y, body.rx, body.ry, 0, 0, Math.PI * 2);
-    });
-    ctx.clip();
-    ctx.globalAlpha = 0.14;
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    for (let i = 0; i < Math.ceil(map.size.height / 80); i += 1) {
-      const y = 40 + i * 80 + Math.sin(timeSeconds * 1.1 + i * 0.7) * 4;
-      ctx.beginPath();
-      ctx.moveTo(40, y);
-      ctx.bezierCurveTo(map.size.width * 0.22, y - 8, map.size.width * 0.54, y + 8, map.size.width - 40, y - 6);
-      ctx.stroke();
-    }
     ctx.restore();
   }
 
@@ -518,7 +462,7 @@
     }
     ctx.globalAlpha = 1;
 
-    drawWater(ctx, map, timeSeconds);
+    drawWater(ctx, map, timeSeconds, {...game.camera,width:viewport.width,height:viewport.height});
     map.decor.forEach((decor) => drawDecor(ctx, decor));
     App.drawWorld(ctx,state,timeSeconds);
     drawPlayer(ctx, state, map);
@@ -827,4 +771,3 @@
     window.requestAnimationFrame((timeMs) => frame(timeMs, game));
   });
 })();
-

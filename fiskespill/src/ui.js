@@ -787,6 +787,7 @@
     refs.targetZone.style.top = `${(fishing.marker - fishing.targetWidth / 2) * 100}%`;
     refs.targetZone.style.height = `${fishing.targetWidth * 100}%`;
     refs.reelFish.style.top = `${fishing.fishPosition * 100}%`;
+    refs.reelFish.style.animationDuration = `${Math.max(.3,1.5-(App.FISH_FIGHTS?.[fishing.hookedFishId]?.speed || .3))}s`;
     if (fishing.hookedFishId) {
       const sprite = App.getFishSprite(fishing.hookedFishId);
       if (refs.reelFish.dataset.fishId !== fishing.hookedFishId) {
@@ -821,4 +822,3 @@
     }
   };
 })();
-

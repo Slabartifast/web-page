@@ -27,7 +27,7 @@
       ![[2000,2250],[2000,1300],[2650,3080]].some(([sx,sy])=>Math.abs(x-sx)<140&&Math.abs(y-sy)<75);
   }
   const trees=[];
-  const groves=[
+  const groves=App.FOREST_GROVES=[
     {x:420,y:2070,rx:240,ry:220,n:20},
     {x:830,y:1990,rx:390,ry:155,n:23},
     {x:270,y:2450,rx:160,ry:310,n:18},
@@ -247,4 +247,3 @@
     }
   };
 })();
-

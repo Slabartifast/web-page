@@ -46,12 +46,18 @@
     const b=App.getWaterBody(x,y); if(!b) return 0;
     if(b.type==="ellipse") return Math.max(0,1-Math.hypot((x-b.x)/b.rx,(y-b.y)/b.ry))*250;
     if(b.zone==="elvebredden") return Math.min(x-b.x,b.x+b.w-x)*1.3;
-    return Math.max(10,Math.min(280, Math.max(y-3350,x-3500)*0.45));
+    // Distance around the headland is rounded, rather than two crossing bands.
+    const dx=Math.max(0,x-3500),dy=Math.max(0,y-3350);
+    return Math.max(10,Math.min(280,Math.hypot(dx,dy)*0.45));
   };
   App.getFishingHabitat = (s,point) => {
     const p=point || s.fishing.castPoint || s.player, body=App.getWaterBody(p.x,p.y);
     let zone=body?.zone || "skogstjern";
-    if(zone==="fjordkanten"&&App.getWaterDepth(App.WORLD,p.x,p.y)>180) zone="dypfjorden";
+    if(zone==="fjordkanten"){
+      const depth=App.getWaterDepth(App.WORLD,p.x,p.y);
+      if(depth>245)zone="apenthav";
+      else if(depth>180)zone="dypfjorden";
+    }
     return {id:zone, fishPool:pools[zone], difficulty:oldMaps.find(m=>m.id===zone)?.difficulty||1};
   };
   App.nearHome = s => App.getWorldInteraction(s)?.id === "restaurant";
@@ -86,4 +92,3 @@
     return s;
   };
 })();
-
