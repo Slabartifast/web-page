@@ -1,0 +1,73 @@
+(function () {
+  const App = window.FjordFritert;
+  const oldMaps = App.MAPS;
+  const pools = Object.fromEntries(oldMaps.map(m => [m.id, m.fishPool]));
+  App.HOME = { x: 2400, y: 3000 };
+  App.BUILDINGS = [
+    { id: "restaurant", name: "Fjord & Fritert", x: 2400, y: 2900, sprite: 0, action: "restaurant" },
+    { id: "tackle", name: "Fiskeutstyr", x: 2150, y: 2900, sprite: 1, category: "fishing" },
+    { id: "bait", name: "Agn og sluk", x: 2640, y: 2900, sprite: 2, category: "bait" },
+    { id: "builder", name: "Båtbygger", x: 3150, y: 3200, sprite: 3, category: "fishing" },
+    { id: "workshop", name: "Restaurantverksted", x: 2160, y: 3150, sprite: 1, category: "restaurant" },
+    ...[[1950,2770],[2850,2780],[3100,2920],[1950,3230],[2700,2570]].map(([x,y],i)=>({id:"house"+i,name:"",x,y,sprite:i%4,decorative:true})),
+  ];
+  App.WORLD = {
+    id: "verden", name: "Fjordbygda", size: {width:4800,height:4400},
+    spawn: App.HOME, difficulty: 1, requiresBoat: false,
+    fishPool: Object.values(pools).flat().filter((entry,i,all)=>all.findIndex(e=>e.fishId===entry.fishId)===i),
+    palette:{land:"#7fa564",landAlt:"#6f8e59",water:"#6eb6c4",waterDeep:"#244f72"},
+    waterBodies:[
+      {type:"ellipse",x:950,y:550,rx:650,ry:340,zone:"fjellvann"},
+      {type:"rect",x:1450,y:550,w:200,h:2800,zone:"elvebredden"},
+      {type:"ellipse",x:800,y:2450,rx:430,ry:300,zone:"skogstjern"},
+      {type:"rect",x:0,y:3350,w:4800,h:1050,zone:"fjordkanten"},
+      {type:"rect",x:3500,y:0,w:1300,h:4400,zone:"fjordkanten"},
+    ], decor: [],
+  };
+  App.BRIDGES = [{x:1390,y:2280,w:320,h:110},{x:1390,y:1100,w:320,h:110}];
+  App.DOCK = {x:2890,y:3315};
+  App.MAPS = [App.WORLD];
+  App.getMapById = () => App.WORLD;
+  App.ensureUnlockedMaps = () => {};
+  App.getWaterBody = (x,y) => App.WORLD.waterBodies.find(b => b.type === "rect"
+    ? x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h
+    : ((x-b.x)/b.rx)**2+((y-b.y)/b.ry)**2<=1);
+  App.isPointInWater = (map,x,y) => !!App.getWaterBody(x,y);
+  const onBridge = (x,y) => App.BRIDGES.some(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+  App.canOccupyPoint = (map,s,x,y) => {
+    if(x<16||y<16||x>4784||y>4384) return false;
+    if(s.onBoat) return App.isPointInWater(map,x,y);
+    if(App.isPointInWater(map,x,y)&&!onBridge(x,y)) return false;
+    return !App.BUILDINGS.some(b=>x>b.x-68&&x<b.x+68&&y>b.y-105&&y<b.y+22);
+  };
+  App.getWaterDepth = (map,x,y) => {
+    const b=App.getWaterBody(x,y); if(!b) return 0;
+    if(b.type==="ellipse") return Math.max(0,1-Math.hypot((x-b.x)/b.rx,(y-b.y)/b.ry))*250;
+    if(b.zone==="elvebredden") return Math.min(x-b.x,b.x+b.w-x)*1.3;
+    return Math.max(10,Math.min(280, Math.max(y-3350,x-3500)*0.45));
+  };
+  App.getFishingHabitat = (s) => {
+    const p=s.fishing.castPoint || s.player, body=App.getWaterBody(p.x,p.y);
+    let zone=body?.zone || "skogstjern";
+    if(zone==="fjordkanten"&&App.getWaterDepth(App.WORLD,p.x,p.y)>180) zone="dypfjorden";
+    return {id:zone, fishPool:pools[zone], difficulty:oldMaps.find(m=>m.id===zone)?.difficulty||1};
+  };
+  App.nearHome = s => !s.onBoat && Math.hypot(s.player.x-App.HOME.x,s.player.y-App.HOME.y)<145;
+  App.getWorldInteraction = s => {
+    if(Math.hypot(s.player.x-App.DOCK.x,s.player.y-App.DOCK.y)<145) return {action:"boat",name:s.onBoat?"Gå i land":"Bruk båten"};
+    if(s.onBoat) return null;
+    return App.BUILDINGS.find(b=>!b.decorative&&Math.hypot(s.player.x-b.x,s.player.y-(b.y+85))<105);
+  };
+  App.startWorldDay = s => {
+    s.currentMapId="verden"; s.onBoat=false; s.player.x=App.HOME.x;s.player.y=App.HOME.y;
+    s.phase="day"; s.ui.activePanel=null;s.fishing=App.createEmptyFishingState();
+  };
+  App.migrateWorld = s => {
+    if(s.currentMapId!=="verden") {
+      s.currentMapId="verden";s.player.x=App.HOME.x;s.player.y=App.HOME.y;s.onBoat=false;s.fishing=App.createEmptyFishingState();
+    }
+    if(s.phase==="mapSelect") App.startWorldDay(s);
+    return s;
+  };
+})();
+
