@@ -41,7 +41,7 @@
             <section class="phase-overlay hidden" id="phaseOverlay">
               <article class="phase-card phase-list hidden" id="titleScreen">
                 <div class="phase-copy wide">
-                  <p class="phase-kicker">Fiske om dagen · restaurant om kvelden</p>
+                  <p class="phase-kicker">Fiske om dagen · hjem før klokka 18</p>
                   <h1>Fjord &amp; Fritert</h1>
                   <p class="phase-lead">Fang fisk, velg hvordan du serverer den, og bygg et rykte som fyller restauranten.</p>
                   <div class="title-progress" id="titleProgress"></div>
@@ -65,7 +65,7 @@
                   <div class="welcome-points">
                     <p><strong>Fisk:</strong> Gå med piltaster/WASD. Trykk space for kastelengde, igjen for retning.</p>
                     <p><strong>Napp:</strong> Trykk space raskt, treff grønt felt, og hold fisken i sonen.</p>
-                    <p><strong>Kveld:</strong> Velg rett, få kundeomtaler og bruk inntekten på utstyr og restaurant.</p>
+                    <p><strong>Kveld:</strong> Kom hjem før kl. 18 og åpne restauranten. Besøk bygningene for å kjøpe utstyr.</p>
                   </div>
                   <div class="phase-button" style="display: flex; gap: 12px; flex-wrap: wrap;">
                     <button class="primary-button" id="startGameButton" type="button">
@@ -159,7 +159,7 @@
                   <div class="summary-achievements" id="summaryAchievements"></div>
                   </div>
                   <button class="primary-button phase-button" id="nextDayButton" type="button">
-                    Se på utstyr
+                    Utvikle fiskeren
                   </button>
                 </div>
                 <div class="phase-art summary-art">
@@ -218,7 +218,7 @@
                   <h2>Utvikle fiskeren</h2>
                   <p class="phase-lead">Bruk ferdighetspoeng. Hver forbedring virker gradvis.</p>
                   <div class="phase-scroll" id="afterSkillsPanel"></div>
-                  <button class="primary-button phase-button" id="afterSkillsButton" type="button">Velg fiskeplass</button>
+                  <button class="primary-button phase-button" id="afterSkillsButton" type="button">Start neste morgen</button>
                 </div>
               </article>
             </section>
@@ -322,7 +322,7 @@
             <nav class="bottom-nav">
               <button class="nav-button" data-panel="focus" type="button">Dagens fokus</button>
               <button class="nav-button" data-panel="quests" type="button">Oppdrag</button>
-              <button class="nav-button" data-panel="shop" type="button">Butikker</button>
+              <button class="nav-button" id="worldActionButton" type="button">Samhandle</button>
               <button class="nav-button" data-panel="menu" type="button">Meny</button>
               <button class="nav-button nav-end-day" id="endDayButton" type="button">Avslutt dagen</button>
             </nav>
@@ -335,6 +335,9 @@
     <script src="./src/spriteData.js"></script>
     <script src="./src/fishData.js"></script>
     <script src="./src/maps.js"></script>
+    <script src="./src/world.js"></script>
+    <script src="./src/villageSprites.js"></script>
+    <script src="./src/worldRender.js"></script>
     <script src="./src/shop.js"></script>
     <script src="./src/player.js"></script>
     <script src="./src/fishing.js"></script>
