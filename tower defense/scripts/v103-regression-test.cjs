@@ -19,7 +19,7 @@ async function main(){
   await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({headless:true,...(process.env.TD_CHROME?{executablePath:process.env.TD_CHROME}:{})});
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],out=process.env.TD_SCREENSHOT_DIR;
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
-  await page.addInitScript(()=>{localStorage.clear();window.requestAnimationFrame=()=>1;window.__clock=100000;Object.defineProperty(performance,'now',{value:()=>window.__clock});
+  await page.addInitScript(()=>{localStorage.clear();window.requestAnimationFrame=()=>1;Element.prototype.requestFullscreen=()=>Promise.resolve();window.__clock=100000;Object.defineProperty(performance,'now',{value:()=>window.__clock});
     window.__paints=[];const p=CanvasRenderingContext2D.prototype,fill=p.fillRect;p.fillRect=function(x,y,w,h){if(window.__capture)window.__paints.push({x,y,w,h,color:this.fillStyle});return fill.call(this,x,y,w,h);};
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/tower_defense_demo_codex.html`);await page.waitForFunction(()=>window.__V103,null,{polling:50});
