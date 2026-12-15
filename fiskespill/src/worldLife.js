@@ -66,7 +66,7 @@
   [["oak",1850,2940],["birch",2920,2620],["bush",1910,2830],["flowers",2000,2840],
     ["bush",2810,2840],["flowers",2900,2840],["bush",2650,2640]].forEach(([type,x,y],i)=>add(type,x,y,7000+i));
   // Banks use the same curved geometry as collision and fishing.
-  for(const body of App.WORLD.waterBodies.filter(b=>b.type==="polygon")){
+  for(const body of App.WORLD.waterBodies.filter(b=>b.type==="polygon"&&!b.coastline)){
     let serial=0;
     for(let j=0;j<body.points.length;j++){
       const p=body.points[j],q=body.points[(j+1)%body.points.length],dx=q[0]-p[0],dy=q[1]-p[1],length=Math.hypot(dx,dy)||1;
@@ -80,12 +80,15 @@
       }
     }
   }
-  for(let i=0;i<80;i++){
-    const x=30+i*43+hash(i+333)*48;
-    if(x>2750&&x<3030)continue;
-    if(i%4===0)add("kelp",x+12,3395+hash(i)*85,i);
-    if(i%7<3)add("stone",x,3322+hash(i+44)*23,i+9200);
-  }
+  const coast=App.WORLD.waterBodies.find(b=>b.coastline).coastline;
+  coast.forEach((p,i)=>{
+    if(!i)return;
+    const before=coast[i-1],dx=p[0]-before[0],dy=p[1]-before[1],len=Math.hypot(dx,dy)||1,nx=dy/len,ny=-dx/len;
+    if(p[0]>2750&&p[0]<3030&&p[1]>3200)return;
+    const x=p[0]+nx*24,y=p[1]+ny*24;
+    if(i%3!==0&&clear(x,y,24))add("stone",x,y,i+9200);
+    if(i%2===0&&App.getWaterBody(p[0]-nx*55,p[1]-ny*55))add("kelp",p[0]-nx*55,p[1]-ny*55,i);
+  });
   // Three purposeful meadow landmarks, with clear routes between them.
   [["picnic",2630,2120],["birch",2530,2060],["bush",2700,2110],
     ["stone-wall",2700,2200],["hay",2900,1810],["fence",2830,1840],
@@ -125,6 +128,10 @@
       fishSpots.push({x,y,seed:placed+bi*65});placed++;
     }
   });
+  for(const [index,cover] of (App.FISHING_FEATURES||[]).entries())for(let i=0;i<5;i++){
+    const x=cover.x+Math.cos(i*2.4)*cover.radius*.45,y=cover.y+Math.sin(i*2.4)*cover.radius*.4;
+    if(App.getWaterBody(x,y))fishSpots.push({x,y,seed:1000+index*10+i});
+  }
   const fishCache=new Map();
   App.getNaturalFish=(s,time)=>{
     const out=[];
@@ -226,6 +233,7 @@
   }
   App.drawWorldLife=(ctx,s,time)=>{
     for(const d of App.getVisibleScenery(s)) detail(ctx,d,time);
+    App.drawFishingFeatures?.(ctx,s,time);
     for(const a of App.getAmbientFish(s,time)){
       if(a.opacity<.025)continue;
       const img=imageFor(a.id);if(!img.complete||!img.naturalWidth)continue;

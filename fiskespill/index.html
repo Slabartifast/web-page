@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fjord &amp; Fritert</title>
-    <link rel="stylesheet" href="./styles.css?v=living-river-20261215" />
+    <link rel="stylesheet" href="./styles.css?v=career-depth-20261215" />
   </head>
   <body>
     <div class="app-shell">
@@ -63,7 +63,7 @@
                     kystinstitusjon.
                   </p>
                   <div class="welcome-points">
-                    <p><strong>Fisk:</strong> Gå med piltaster/WASD. Trykk space for kastelengde, igjen for retning.</p>
+                    <p><strong>Fisk:</strong> Piltaster/WASD: gå. Shift: løp. Trykk space for kastelengde, igjen for retning.</p>
                     <p><strong>Napp:</strong> Trykk space raskt, treff grønt felt, og hold fisken i sonen.</p>
                     <p><strong>Kveld:</strong> Kom hjem før kl. 18 og åpne restauranten. Besøk bygningene for å kjøpe utstyr.</p>
                   </div>
@@ -128,58 +128,38 @@
                 </div>
               </article>
 
-              <article class="phase-card phase-list hidden" id="summaryScreen">
-                <div class="phase-copy">
-                  <p class="phase-kicker">Kvelden er over</p>
-                  <h2>Oppsummering av salg</h2>
-                  <div class="summary-hero-row"><div class="reputation-hero"><span>RYKTE</span><strong id="summaryReputation">0</strong><small id="summaryReputationChange">+0 i kveld</small></div>
-                  <div class="income-hero"><span>INNTEKT</span><strong id="summaryIncomeHero">0 kr</strong></div></div>
-                  <div id="reputationFactors" class="reputation-factors"></div>
-                  <div id="incomeBreakdown" class="income-breakdown"></div>
-                  <div id="summaryDetails" class="summary-details">
-                  <div class="summary-grid">
-                    <div class="summary-chip">
-                      <span class="label">Inntekt</span>
-                      <strong id="summaryRevenue">0 kr</strong>
-                    </div>
-                    <div class="summary-chip">
-                      <span class="label">Fisk fanget</span>
-                      <strong id="summaryCaught">0</strong>
-                    </div>
-                    <div class="summary-chip">
-                      <span class="label">XP i dag</span>
-                      <strong id="summaryXp">0</strong>
-                    </div>
-                    <div class="summary-chip">
-                      <span class="label">Ønskefisk truffet</span>
-                      <strong id="summaryWish">0</strong>
+              <article class="phase-card phase-list summary-screen hidden" id="summaryScreen">
+                <div class="phase-copy wide">
+                  <p class="phase-kicker">Kvelden er over · 1 av 2</p>
+                  <h2>Rykte og inntekt</h2>
+                  <div class="summary-hero-row">
+                    <div class="reputation-hero"><span>RYKTE</span><strong id="summaryReputation">0</strong><small id="summaryReputationChange"></small></div>
+                    <div class="income-hero"><span>INNTEKT</span><strong id="summaryIncomeHero">0 kr</strong></div>
+                  </div>
+                  <div class="summary-scroll" tabindex="0" aria-label="Rykte og inntektsberegning">
+                    <div class="summary-calculations">
+                      <section class="report-block"><h3>Dette påvirket ryktet</h3><div id="reputationFactors" class="reputation-factors"></div></section>
+                      <section id="incomeBreakdown" class="report-block income-breakdown"></section>
                     </div>
                   </div>
-                  <div class="summary-lines" id="summaryLines"></div>
-                  <div class="summary-achievements" id="summaryAchievements"></div>
-                  </div>
-                  <button class="primary-button phase-button" id="nextDayButton" type="button">
-                    Utvikle fiskeren
-                  </button>
+                  <div class="report-footer"><button class="primary-button" id="nextDayButton" type="button">Fangst og fremgang →</button></div>
                 </div>
-                <div class="phase-art summary-art">
-                  <svg viewBox="0 0 360 280" class="scene-art" aria-hidden="true">
-                    <rect width="360" height="280" rx="28" fill="#f4e8cf" />
-                    <rect x="24" y="124" width="148" height="92" rx="14" fill="#bf7f48" />
-                    <path d="M10 138 L98 78 L186 138 Z" fill="#78462d" />
-                    <rect x="54" y="154" width="30" height="62" rx="6" fill="#f5e7cc" />
-                    <rect x="102" y="152" width="26" height="34" rx="6" fill="#f5e7cc" />
-                    <path d="M0 224 C72 208 128 210 204 198 C262 188 316 190 360 202 L360 280 L0 280 Z" fill="#7e9d64" />
-                    <path d="M216 154 C250 132 314 132 360 146 L360 280 L206 280 C205 228 207 182 216 154 Z" fill="#4a86a4" />
-                    <g transform="translate(168 128)">
-                      <circle cx="0" cy="0" r="17" fill="#f3c48f" />
-                      <rect x="-22" y="15" width="44" height="66" rx="14" fill="#345768" />
-                      <path d="M-18 40 Q0 24 18 40" fill="none" stroke="#f5f0ea" stroke-width="8" stroke-linecap="round" />
-                      <circle cx="-6" cy="-3" r="2.5" fill="#17313a" />
-                      <circle cx="6" cy="-3" r="2.5" fill="#17313a" />
-                      <path d="M-7 9 Q0 15 7 9" fill="none" stroke="#17313a" stroke-width="2.5" stroke-linecap="round" />
-                    </g>
-                  </svg>
+              </article>
+              <article class="phase-card phase-list summary-screen hidden" id="dayReportScreen">
+                <div class="phase-copy wide">
+                  <p class="phase-kicker">Dagen i dagbok · 2 av 2</p>
+                  <h2>Fangst og fremgang</h2>
+                  <div class="summary-grid">
+                    <div class="summary-chip"><span class="label">Fisk fanget</span><strong id="summaryCaught">0</strong></div>
+                    <div class="summary-chip"><span class="label">XP i dag</span><strong id="summaryXp">0 XP</strong></div>
+                    <div class="summary-chip"><span class="label">Ønskefisk servert</span><strong id="summaryWish">0</strong></div>
+                  </div>
+                  <div class="summary-scroll" tabindex="0" aria-label="Fangster og achievements">
+                    <section class="report-block"><h3>Dagens fangster</h3><div id="summaryFishList" class="report-fish-list"></div></section>
+                    <section class="report-block"><h3>Achievements</h3><div id="summaryAchievements" class="summary-achievements"></div></section>
+                    <section class="report-block"><h3>Fra dagen</h3><div class="summary-lines" id="summaryLines"></div></section>
+                  </div>
+                  <div class="report-footer"><button class="secondary-button" id="reportBackButton" type="button">← Rykte og inntekt</button><button class="primary-button" id="reportNextButton" type="button">Utvikle fiskeren</button></div>
                 </div>
               </article>
               <article class="phase-card phase-list hidden" id="restaurantScreen">
@@ -333,31 +313,34 @@
       </section>
     </div>
 
-    <script src="./src/gameState.js?v=living-river-20261215"></script>
-    <script src="./src/spriteData.js?v=living-river-20261215"></script>
-    <script src="./src/fishData.js?v=living-river-20261215"></script>
-    <script src="./src/fishArt.js?v=living-river-20261215"></script>
-    <script src="./src/maps.js?v=living-river-20261215"></script>
-    <script src="./src/worldGeometry.js?v=living-river-20261215"></script>
-    <script src="./src/world.js?v=living-river-20261215"></script>
-    <script src="./src/worldMap.js?v=living-river-20261215"></script>
-    <script src="./src/villageSprites.js?v=living-river-20261215"></script>
-    <script src="./src/houseSprites.js?v=living-river-20261215"></script>
-    <script src="./src/environmentArt.js?v=living-river-20261215"></script>
-    <script src="./src/worldArtData.js?v=living-river-20261215"></script>
-    <script src="./src/worldArt.js?v=living-river-20261215"></script>
-    <script src="./src/worldLife.js?v=living-river-20261215"></script>
-    <script src="./src/fishSchools.js?v=living-river-20261215"></script>
-    <script src="./src/terrainArt.js?v=living-river-20261215"></script>
-    <script src="./src/terrain.js?v=living-river-20261215"></script>
-    <script src="./src/worldRender.js?v=living-river-20261215"></script>
-    <script src="./src/shop.js?v=living-river-20261215"></script>
-    <script src="./src/player.js?v=living-river-20261215"></script>
-    <script src="./src/fishBehavior.js?v=living-river-20261215"></script>
-    <script src="./src/fishing.js?v=living-river-20261215"></script>
-    <script src="./src/restaurant.js?v=living-river-20261215"></script>
-    <script src="./src/ui.js?v=living-river-20261215"></script>
-    <script src="./src/saveSystem.js?v=living-river-20261215"></script>
-    <script src="./src/main.js?v=living-river-20261215"></script>
+    <script src="./src/gameState.js?v=career-depth-20261215"></script>
+    <script src="./src/spriteData.js?v=career-depth-20261215"></script>
+    <script src="./src/fishData.js?v=career-depth-20261215"></script>
+    <script src="./src/fishArt.js?v=career-depth-20261215"></script>
+    <script src="./src/maps.js?v=career-depth-20261215"></script>
+    <script src="./src/worldGeometry.js?v=career-depth-20261215"></script>
+    <script src="./src/world.js?v=career-depth-20261215"></script>
+    <script src="./src/worldMap.js?v=career-depth-20261215"></script>
+    <script src="./src/villageSprites.js?v=career-depth-20261215"></script>
+    <script src="./src/houseSprites.js?v=career-depth-20261215"></script>
+    <script src="./src/environmentArt.js?v=career-depth-20261215"></script>
+    <script src="./src/worldArtData.js?v=career-depth-20261215"></script>
+    <script src="./src/worldArt.js?v=career-depth-20261215"></script>
+    <script src="./src/fishingFeatures.js?v=career-depth-20261215"></script>
+    <script src="./src/worldLife.js?v=career-depth-20261215"></script>
+    <script src="./src/fishSchools.js?v=career-depth-20261215"></script>
+    <script src="./src/terrainArt.js?v=career-depth-20261215"></script>
+    <script src="./src/terrain.js?v=career-depth-20261215"></script>
+    <script src="./src/worldRender.js?v=career-depth-20261215"></script>
+    <script src="./src/shop.js?v=career-depth-20261215"></script>
+    <script src="./src/player.js?v=career-depth-20261215"></script>
+    <script src="./src/fishBehavior.js?v=career-depth-20261215"></script>
+    <script src="./src/fisherArtData.js?v=career-depth-20261215"></script>
+    <script src="./src/fisherAnimator.js?v=career-depth-20261215"></script>
+    <script src="./src/fishing.js?v=career-depth-20261215"></script>
+    <script src="./src/restaurant.js?v=career-depth-20261215"></script>
+    <script src="./src/ui.js?v=career-depth-20261215"></script>
+    <script src="./src/saveSystem.js?v=career-depth-20261215"></script>
+    <script src="./src/main.js?v=career-depth-20261215"></script>
   </body>
 </html>

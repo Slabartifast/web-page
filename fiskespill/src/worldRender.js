@@ -17,7 +17,7 @@
    App.drawWorldLife(ctx,s,time);
    App.BUILDINGS.slice().sort((a,b)=>a.y-b.y).forEach(b=>{
      if(b.id==="workshop"&&workshop.complete&&workshop.naturalWidth){
-       const width=240,height=width*workshop.naturalHeight/workshop.naturalWidth;
+       const width=272,height=width*workshop.naturalHeight/workshop.naturalWidth;
        ctx.imageSmoothingEnabled=false;ctx.drawImage(workshop,b.x-width/2,b.y+50-height,width,height);
      } else if(b.decorative && houses.complete&&houses.naturalWidth){
        const half=houses.naturalWidth/2;

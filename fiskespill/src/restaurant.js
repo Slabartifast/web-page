@@ -62,7 +62,7 @@
       state.lastDaySummary={dayNumber:state.day,revenue:0,tableRevenue:0,wholesaleRevenue:0,wholesaleRate:0.1,incomeItems:[],
         soldCount:0,served:0,arrivals:0,seated:0,bonusCount:0,avgReview:0,serviceScore:0,reputation:state.reputation,
         reputationChange:0,reputationFactors:[{label:"Restauranten forble stengt",value:0}],caughtCount:state.dayStats.caughtCount,
-        xpGained:state.dayStats.xpGained,mapName:"Fjordbygda",demandFishName:"",lines:["For sent hjem. Ingen salg i kveld."],storedCount:state.fishTank.length};
+        xpGained:state.dayStats.xpGained,catches:state.dayStats.catches.slice(),mapName:"Fjordbygda",demandFishName:"",lines:["For sent hjem. Ingen salg i kveld."],storedCount:state.fishTank.length};
       state.evening={elapsed:0,events:["Du kom for sent hjem. Restauranten åpnet ikke."]};
     }
     return true;
@@ -104,6 +104,7 @@
       App.getSkillLevel(state, "social") * 4, 0, 100);
     const reviews = [], foods = [], events = [], lines = [], incomeItems = [];
     let revenue = 0, tableRevenue = 0, wholesaleRevenue = 0, bonusCount = 0;
+    let preparationRevenue=0,ingredientRevenue=0;
     const portions = dishes.map((entry) => ({ ...entry, remaining: entry.fish.weightKg }));
     let cursor = 0, served = 0;
     for (let i = 0; i < seated; i += 1) {
@@ -136,6 +137,10 @@
       if (!mealWeight) break;
       served++;
       const food = clamp(mealQuality / mealWeight - needed * 40, 5, 100);
+      const ingredients=Math.round(price*2.6);
+      const preparation=Math.round((70+food*.35)*Math.min(1,mealWeight/appetite)*restaurant.saleMultiplier*(1+App.getSkillLevel(state,"commerce")*.08));
+      price=ingredients+preparation;
+      preparationRevenue+=preparation;ingredientRevenue+=ingredients;
       foods.push(food);
       const review = clamp(Math.round(0.72 * food + 0.28 * serviceScore +
         (mainRecipe.likes.includes(customer.id) ? 5 : 0) -
@@ -143,7 +148,7 @@
       reviews.push(review);
       revenue += Math.round(price);
       tableRevenue += Math.round(price);
-      incomeItems.push({ label: `${customer.name}: ${mealParts.join(" + ")}${wish ? " · ønskefiskbonus" : ""}`, amount: Math.round(price) });
+      incomeItems.push({ label: `${customer.name}: ${mealParts.join(" + ")}${wish ? " · ønskefiskbonus" : ""}`, detail:`Fisk og meny ${ingredients} kr + tilberedning ${preparation} kr`, amount: Math.round(price) });
       if (wish) bonusCount++;
       lines.push(`${mainRecipe.name} av ${mainFish.name}: ${Math.round(mealWeight * 1000)} g · ${Math.round(price)} kr · ${customer.name} ${review}/100.`);
       events.push(`${customer.name}: ${mainRecipe.name} · ${Math.round(mealWeight * 1000)} g · ${review}/100`);
@@ -184,11 +189,11 @@
     if (dishes.length) App.gainXp(state, Math.round(12 + dishes.length * 4 + revenue / 25), `Kveldssalg ga ${revenue} kr`);
     state.lastDaySummary = {
       dayNumber: state.day, soldCount: dishes.length, served, arrivals, seated, turnedAway, withoutFood,
-      revenue, tableRevenue, wholesaleRevenue, wholesaleRate: App.WHOLESALE[state.equipment.wholesaleLevel].rate,
+      revenue, tableRevenue, wholesaleRevenue, preparationRevenue,ingredientRevenue,wholesaleRate: App.WHOLESALE[state.equipment.wholesaleLevel].rate,
       bonusCount, avgFood: Math.round(avgFood), avgReview, serviceScore,
       reputationBefore: before, reputation: state.reputation, reputationChange: appliedChange,
       reputationFactors: factors, incomeItems, storedCount: stored.length, lines: lines.slice(0, 12),
-      caughtCount: state.dayStats.caughtCount, xpGained: state.dayStats.xpGained,
+      caughtCount: state.dayStats.caughtCount, xpGained: state.dayStats.xpGained,catches:state.dayStats.catches.slice(),
       demandFishName: App.getFishById(state.dailyDemand?.fishId)?.name || "Ingen",
       mapName: App.getMapById(state.currentMapId)?.name || "Ukjent sted",
     };
@@ -209,4 +214,3 @@
     return true;
   };
 })();
-

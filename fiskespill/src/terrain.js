@@ -12,7 +12,6 @@
       const d=App.getBodySignedDistance(b,x,y);
       if(d>distance){distance=d;body=b;}
     }
-    if(x>3500&&y>3350)distance=Math.hypot(x-3500,y-3350);
     if(distance>=0&&distance<80)distance=App.getShoreDistance(x,y);
     return {water:distance>=0,distance,body,bank:body.zone==="skogstjern"?"pond-edge":
       body.zone==="elvebredden"?"river-edge":body.zone==="fjellvann"?"mountain-edge":"beach-edge"};
@@ -34,7 +33,10 @@
     // Sample the geometry once per 8 world pixels, then interpolate the field.
     // Curved rivers therefore cost no polygon traversal for every painted pixel.
     const field=[],count=CHUNK/8+1;
-    for(let y=0;y<count;y++)for(let x=0;x<count;x++)field.push(App.getTerrainRegion(cx*CHUNK+x*8,cy*CHUNK+y*8));
+    for(let y=0;y<count;y++)for(let x=0;x<count;x++){
+      const wx=cx*CHUNK+x*8,wy=cy*CHUNK+y*8,r=App.getTerrainRegion(wx,wy);
+      r.depth=App.getDepthForBody(r.body,wx,wy,r.distance);field.push(r);
+    }
     for(let py=0;py<canvas.height;py++)for(let px=0;px<canvas.width;px++){
       const x=cx*CHUNK+px*STEP+1,y=cy*CHUNK+py*STEP+1,gx=(px*STEP+1)/8,gy=(py*STEP+1)/8;
       const ix=Math.floor(gx),iy=Math.floor(gy),fx=gx-ix,fy=gy-iy;
@@ -44,7 +46,7 @@
       const tx=x/STEP,ty=y/STEP;
       let first="grass",second="grass",blend=0,forest=0;
       if(r.water){
-        const depth=App.getDepthForBody(r.body,x,y,d);
+        const depth=mix(mix(a.depth,b.depth,fx),mix(c.depth,e.depth,fx),fy);
         if(r.body.zone==="skogstjern"){first="pond-shallow";second="pond-deep";blend=smooth(25,230,depth);}
         else if(r.body.zone==="elvebredden"){first="river";second="fjord";blend=smooth(30,155,depth)*.35;}
         else if(r.body.zone==="fjellvann"){first="river";second="fjord";blend=smooth(0,240,depth);}

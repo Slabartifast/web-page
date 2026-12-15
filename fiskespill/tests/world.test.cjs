@@ -34,6 +34,7 @@ for(const [x,y,id] of [[1400,550,"fjellvann"],[800,2450,"skogstjern"],[1510,1690
 s.onBoat=true;s.player.x=2890;s.player.y=3380;
 assert.equal(A.getCastContext(s,A.WORLD,0.8).ok,true);
 s.onBoat=false;assert.equal(A.canOccupyPoint(A.WORLD,s,1660,1965),true);
-assert.equal(A.canOccupyPoint(A.WORLD,s,2890,3480),true,"The drawn pier is walkable");
+assert.equal(A.canOccupyPoint(A.WORLD,s,2890,3460),true,"The drawn pier is walkable");
+assert.equal(A.canOccupyPoint(A.WORLD,s,2890,3490),false,"The end of the pier does not extend into the water");
 assert.equal(A.canOccupyPoint(A.WORLD,s,3050,3480),false,"Water alongside the pier remains water");
 console.log("World flow, doors, migration, habitats and deadline passed");

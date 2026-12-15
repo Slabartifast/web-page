@@ -334,6 +334,29 @@ canvas {
 .income-items strong, .income-total strong { white-space: nowrap; }
 .income-total { font-weight: 700; border-bottom: 0; border-top: 2px solid #b89463; }
 .summary-details { flex: 1 1 0; min-height: 130px; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; }
+.summary-screen .phase-copy { gap: 10px; overflow: hidden; }
+.summary-screen { height: auto; max-height: min(88%,650px); }
+.summary-screen .summary-scroll { min-height: 180px; flex: 1 1 auto; overflow-y: auto; padding: 3px 8px 3px 0; scrollbar-width: auto; scrollbar-color: #7b8e82 #e4e6dc; overscroll-behavior: contain; }
+.summary-calculations { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr); gap: 12px; align-items: start; }
+.report-block { padding: 14px; border: 2px solid #a6b0a3; border-radius: 14px; background: #fffdf7; }
+.report-block + .report-block { margin-top: 12px; }
+.summary-calculations .report-block { margin: 0; }
+.report-block h3 { margin: 0 0 12px; font-size: 1.02rem; }
+.summary-screen .income-breakdown { display: block; min-height: 0; max-height: none; overflow: visible; font-size: .86rem; border-color: #bb9362; }
+.summary-screen .income-items { overflow: visible; }
+.summary-screen .income-items > div { padding: 9px 0; align-items: baseline; }
+.income-items small { display: block; margin-top: 3px; color: var(--muted); font-size: .75rem; }
+.report-footer { display: flex; justify-content: space-between; gap: 10px; flex: 0 0 auto; padding-top: 4px; }
+.report-footer button { min-height: 44px; border-width: 2px; }
+.summary-screen .reputation-factors > div { padding: 9px 0; font-size: .87rem; }
+#dayReportScreen .summary-grid { grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0; }
+.report-fish-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.report-fish { display: flex; align-items: center; gap: 10px; padding: 7px; border: 1px solid #bdc5b9; border-radius: 10px; background: #f5f7ec; }
+.report-fish img { width: 72px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.report-fish span { display: block; font-size: .8rem; color: var(--muted); }
+.summary-screen .summary-achievements { padding: 0; border: 0; background: none; }
+.summary-screen .summary-lines { overflow: visible; max-height: none; margin: 0; }
+@media(max-width:700px) { .summary-calculations, .report-fish-list { grid-template-columns: 1fr; } .report-footer button { font-size: .8rem; } }
 #summaryScreen .summary-lines { max-height: none; overflow: visible; margin: 10px 0; }
 #summaryScreen .phase-copy { overflow: hidden; }
 
@@ -871,4 +894,3 @@ canvas {
   .touch-action-button { min-width: 112px; min-height: 82px; }
   .summary-hero-row { grid-template-columns: 1fr; }
 }
-

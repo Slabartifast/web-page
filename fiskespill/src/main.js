@@ -45,6 +45,8 @@
       KeyW: "up",
       KeyS: "down",
       KeyE: "interact",
+      ShiftLeft: "sprint",
+      ShiftRight: "sprint",
       Space: "interact",
     };
 
@@ -194,6 +196,7 @@
     const digitalY = (held.has("down") ? 1 : 0) - (held.has("up") ? 1 : 0);
     const joystickX = Math.abs(game.input.virtualJoystick.x) > 0.14 ? game.input.virtualJoystick.x : 0;
     const joystickY = Math.abs(game.input.virtualJoystick.y) > 0.14 ? game.input.virtualJoystick.y : 0;
+    game.input.sprintHeld=held.has("sprint")||Math.hypot(joystickX,joystickY)>.97;
     game.input.moveX = joystickX || digitalX;
     game.input.moveY = joystickY || digitalY;
     game.input.left = game.input.moveX < -0.1;
@@ -328,59 +331,19 @@
         ctx.fillRect(player.x + 13, player.y - 24, 17, 9);
       }
     }
-    if (fishermanSprite.complete && fishermanSprite.naturalWidth) {
-      ctx.imageSmoothingEnabled = false;
-      const moving=state._walking && !state.onBoat && state.fishing.mode==="idle" && !state.ui.activePanel;
-      const bob=moving?Math.sin(performance.now()/85)*2:0;
-      ctx.drawImage(fishermanSprite, player.x - 23, player.y - 46+bob, 46, 56);
-      if(moving){ctx.fillStyle="#463c26";ctx.fillRect(player.x-9,player.y+4,6,4+Math.sin(performance.now()/85)*3);ctx.fillRect(player.x+3,player.y+4,6,4-Math.sin(performance.now()/85)*3);}
-    } else {
-    ctx.fillStyle = "#24414f";
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#d6a86c";
-    ctx.beginPath();
-    ctx.arc(player.x, player.y - 16, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#8a5232";
-    ctx.fillRect(player.x - 11, player.y - 22, 22, 5);
-    ctx.strokeStyle = "#e9dfc9";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(player.x + 7, player.y - 8);
-    ctx.lineTo(player.x + 18 + player.facingX * 8, player.y - 24 + player.facingY * 10);
-    ctx.stroke();
-    }
-
-    if (state.fishing.mode === "charging" || state.fishing.mode === "aiming") {
-      const forwardX = player.facingX || 1;
-      const forwardY = player.facingY || 0;
-      const aim = state.fishing.mode === "aiming" ? state.fishing.aim : 0.5;
-      const angle = (aim - 0.5) * (110 * Math.PI / 180);
-      const tipX = player.x + (forwardX * Math.cos(angle) - forwardY * Math.sin(angle)) * 42;
-      const tipY = player.y - 12 + (forwardY * Math.cos(angle) + forwardX * Math.sin(angle)) * 42;
-      ctx.strokeStyle = "#704321";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(player.x, player.y - 12);
-      ctx.lineTo(tipX, tipY);
-      ctx.stroke();
-      ctx.fillStyle = "#f7e8ba";
-      ctx.beginPath();
-      ctx.arc(tipX, tipY, 3, 0, Math.PI * 2);
-      ctx.fill();
+    if(!App.drawFisherman(ctx,state)&&fishermanSprite.complete&&fishermanSprite.naturalWidth){
+      ctx.imageSmoothingEnabled=false;ctx.drawImage(fishermanSprite,player.x-23,player.y-46,46,56);
     }
 
     if (state.fishing.mode === "bite" || state.fishing.exclamationTimer > 0) {
       ctx.fillStyle = "#fff4de";
       ctx.beginPath();
-      ctx.roundRect(player.x - 10, player.y - 58, 20, 28, 10);
+      ctx.roundRect(player.x - 10, player.y - 83, 20, 28, 10);
       ctx.fill();
       ctx.fillStyle = "#de8540";
       ctx.font = "bold 20px Trebuchet MS";
       ctx.textAlign = "center";
-      ctx.fillText("!", player.x, player.y - 37);
+      ctx.fillText("!", player.x, player.y - 62);
     }
     ctx.restore();
   }
@@ -393,12 +356,15 @@
     ctx.strokeStyle = "rgba(255, 248, 236, 0.8)";
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(state.player.x + 10, state.player.y - 12);
-    ctx.lineTo(state.fishing.castPoint.x, state.fishing.castPoint.y);
+    const rod=App.getRodPose(state),tip={x:rod.x+Math.cos(rod.angle)*rod.length,y:rod.y+Math.sin(rod.angle)*rod.length};
+    const point=state.fishing.castPoint;
+    const p=state.fishing.mode==="casting"?clamp(state.fishing.timer/.5,0,1):1;
+    const t=1-(1-p)*(1-p),bait={x:tip.x+(point.x-tip.x)*t,y:tip.y+(point.y-tip.y)*t-Math.sin(p*Math.PI)*45};
+    ctx.moveTo(tip.x,tip.y);ctx.lineTo(bait.x,bait.y);
     ctx.stroke();
     ctx.fillStyle = "#f7f5ef";
     ctx.beginPath();
-    ctx.arc(state.fishing.castPoint.x, state.fishing.castPoint.y, 4, 0, Math.PI * 2);
+    ctx.arc(bait.x, bait.y, 4, 0, Math.PI * 2);
     ctx.fill();
     if (state.fishing.mode === "bite") {
       ctx.fillStyle = "#ffe08b";
@@ -415,7 +381,7 @@
       return;
     }
     const viewport = App.getPlayableViewport();
-    const lookUp=App.getWorldInteraction(game.state)?.id==="workshop"?80:0;
+    const lookUp=App.getWorldInteraction(game.state)?.id==="workshop"?120:0;
     game.camera.lookUp=(game.camera.lookUp||0)+(lookUp-(game.camera.lookUp||0))*.12;
     game.camera.x = clamp(
       game.state.player.x - viewport.width / 2,
@@ -629,8 +595,16 @@
         if (App.setRestaurantChoice(game.state, fishId, choice)) App.saveGame(game.state, true);
         App.renderUI(game);
       },
+      showDayReport() {
+        if(game.state.phase!=="summary")return;
+        game.state.phase="dayReport";App.saveGame(game.state,true);App.renderUI(game);
+      },
+      showSalesSummary() {
+        if(game.state.phase!=="dayReport")return;
+        game.state.phase="summary";App.saveGame(game.state,true);App.renderUI(game);
+      },
       afterShop() {
-        if (game.state.phase !== "summary") return;
+        if (game.state.phase !== "dayReport") return;
         game.state.phase = "afterSkills";
         game.shopNotice = "";
         App.saveGame(game.state, true);

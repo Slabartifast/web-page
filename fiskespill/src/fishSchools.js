@@ -26,6 +26,7 @@
      const patience=7+(n.seed%5);
      const canChase=notices&&f.noticedFor>delay&&(f.noticedFor<patience||movingLure);
      let tx=n.x,ty=n.y;
+     if(!baitOut){const shelter=(App.FISHING_FEATURES||[]).filter(p=>p.fish.includes(f.id)&&Math.hypot(n.x-p.x,n.y-p.y)<p.radius*1.8).sort((a,b)=>Math.hypot(n.x-a.x,n.y-a.y)-Math.hypot(n.x-b.x,n.y-b.y))[0];if(shelter){tx=n.x+(shelter.x-n.x)*.45;ty=n.y+(shelter.y-n.y)*.45;}}
      if(canChase){
        tx=bait.x+Math.sin(n.seed)*9;ty=bait.y+Math.cos(n.seed)*7;
      }
@@ -62,4 +63,3 @@
    if(!candidate.count){candidate.opacity=0;candidate.hiddenUntil=(s.worldTime||0)+40;}
  };
 })();
-

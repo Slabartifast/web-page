@@ -44,7 +44,7 @@ App.updateFishing(castState, {}, 0.23, map);
 castState.fishing.aim = 0.5;
 App.handleFishingInput(castState, map, { interactPressed: true });
 assert.equal(castState.fishing.mode, "casting");
-App.updateFishing(castState, {}, 0.36, map);
+App.updateFishing(castState, {}, 0.51, map);
 assert.equal(castState.fishing.mode, "waiting");
 for (let attempt = 0; attempt < 100 && castState.fishing.mode === "waiting"; attempt += 1) {
   App.updateFishing(castState, {}, castState.fishing.waitTime + 0.01, map);

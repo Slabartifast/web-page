@@ -12,6 +12,8 @@ for(const path of A.WORLD_PATHS)for(let i=1;i<path.length;i++){
 }
 const river=A.WORLD.waterBodies.find(b=>b.zone==="elvebredden");
 for(const [x,y] of river.centerline)assert.ok(A.getWaterBody(x,y),`River stays connected at ${x},${y}`);
+const sea=A.WORLD.waterBodies.find(b=>b.coastline);
+assert.ok(river.centerline.some(([x,y])=>A.bodyContains(sea,x,y)),"River flows continuously into the fjord");
 assert.ok(Math.max(...river.centerline.map(p=>p[0]))-Math.min(...river.centerline.map(p=>p[0]))>900,"River has substantial bends");
 assert.ok(A.WORLD.waterBodies.find(b=>b.zone==="fjellvann").w>2500,"Mountain lake follows the larger sketch");
 assert.ok(A.canOccupyPoint(A.WORLD,{...s,onBoat:true},A.BOAT_LAUNCH.x,A.BOAT_LAUNCH.y));

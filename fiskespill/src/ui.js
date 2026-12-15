@@ -72,7 +72,10 @@
       startGameButton: byId("startGameButton"),
       nextDayButton: byId("nextDayButton"),
       mapSelectPanel: byId("mapSelectPanel"),
-      summaryRevenue: byId("summaryRevenue"),
+      dayReportScreen: byId("dayReportScreen"),
+      reportBackButton: byId("reportBackButton"),
+      reportNextButton: byId("reportNextButton"),
+      summaryFishList: byId("summaryFishList"),
       summaryCaught: byId("summaryCaught"),
       summaryXp: byId("summaryXp"),
       summaryWish: byId("summaryWish"),
@@ -130,7 +133,9 @@
     refs.titleFullscreenButton.addEventListener("click", () => game.actions.toggleFullscreen());
     refs.confirmEndDayButton.addEventListener("click", () => game.actions.confirmEndDay());
     refs.cancelEndDayButton.addEventListener("click", () => game.actions.cancelEndDay());
-    refs.nextDayButton.addEventListener("click", () => game.actions.afterShop());
+    refs.nextDayButton.addEventListener("click", () => game.actions.showDayReport());
+    refs.reportBackButton.addEventListener("click", () => game.actions.showSalesSummary());
+    refs.reportNextButton.addEventListener("click", () => game.actions.afterShop());
     refs.serveButton.addEventListener("click", () => game.actions.serve());
     refs.afterShopButton.addEventListener("click", () => game.actions.afterSkills());
     refs.afterSkillsButton.addEventListener("click", () => game.actions.nextDay());
@@ -565,6 +570,7 @@
           <button class="danger-button" type="button" data-action="reset">Nullstill</button>
         </div>
         <div class="help-list">
+          <p><strong>Bevegelse:</strong> piler/WASD · Shift: løp.</p>
           <p><strong>Kast:</strong> trykk space for lengde, igjen for å låse, igjen for retning.</p>
           <p><strong>Napp:</strong> trykk space, så treff grønt felt.</p>
           <p><strong>Fiskekamp:</strong> hold space for opp, slipp for ned.</p>
@@ -612,7 +618,7 @@
       refs.catchSprite.alt = fish.name;
       refs.catchDetails.textContent = `${fish.weightKg.toFixed(1)} kg · ${fish.qualityLabel} · kvalitet ${Math.round(fish.quality || 50)}/100 · smak ${Math.round(fish.taste || 45)}/100 · ca. ${fish.baseSaleValue} kr`;
       const best = state.journal[fish.fishId]?.bestWeight || 0;
-      refs.catchAdvice.textContent = `${demandFish && demandFish.id === fish.fishId ? "Dagens ønskefisk! " : ""}${fish.weightKg >= best ? "Ny vekt­rekord. " : ""}Velg hva som skal i bagen.`;
+      refs.catchAdvice.textContent = `${demandFish && demandFish.id === fish.fishId ? "Dagens ønskefisk! " : ""}${fish.weightKg >= best ? "Ny vekt­rekord. " : ""}${fish.coverName ? fish.coverName+". " : ""}Velg hva som skal i bagen.`;
       refs.catchBagStatus.textContent = `Fiskebag: ${bagWeight.toFixed(1)}/${capacity} kg${full ? " — for lite plass" : ""}`;
       const actionKey = `${fish.id}|${capacity}|${state.inventory.map((entry) => entry.id).join("|")}`;
       if (refs.catchActions.dataset.renderKey !== actionKey) {
@@ -685,6 +691,7 @@
     refs.welcomeScreen.classList.toggle("hidden", phase !== "welcome");
     refs.mapSelectScreen.classList.toggle("hidden", phase !== "mapSelect");
     refs.summaryScreen.classList.toggle("hidden", phase !== "summary");
+    refs.dayReportScreen.classList.toggle("hidden", phase !== "dayReport");
     refs.restaurantScreen.classList.toggle("hidden", phase !== "restaurant");
     refs.eveningScreen.classList.toggle("hidden", phase !== "evening");
     refs.afterShopScreen.classList.toggle("hidden", phase !== "afterShop");
@@ -705,32 +712,22 @@
     refs.eveningTitle.textContent = elapsed >= 4.2 ? "Restauranten er stengt" : "Serverer gjestene";
     refs.eveningCount.textContent = `${Math.min(state.lastDaySummary?.arrivals || 0, Math.round(elapsed / 3.8 * (state.lastDaySummary?.arrivals || 0)))} av ${state.lastDaySummary?.arrivals || 0} kunder`;
     setHtml(refs.eveningEvents, events.slice(0, visibleCount).map((line) => `<p>${line}</p>`).join(""));
-    refs.summaryRevenue.textContent = summary ? App.utils.formatKr(summary.revenue) : "0 kr";
     refs.summaryIncomeHero.textContent = summary ? App.utils.formatKr(summary.revenue) : "0 kr";
     setHtml(refs.incomeBreakdown, summary && Number.isFinite(summary.tableRevenue)
-      ? `<strong>Inntektsregnskap</strong><div class="income-items">${(summary.incomeItems || []).map((item) => `<div><span>${item.label}</span><strong>+${App.utils.formatKr(item.amount)}</strong></div>`).join("")}</div><div class="income-total"><span>Servering ${App.utils.formatKr(summary.tableRevenue)} + grossist ${App.utils.formatKr(summary.wholesaleRevenue)}</span><strong>= ${App.utils.formatKr(summary.revenue)}</strong></div>`
+      ? `<h3>Inntektsregnskap</h3><div class="income-items">${(summary.incomeItems || []).map((item) => `<div><span>${item.label}${item.detail ? `<small>${item.detail}</small>` : ""}</span><strong>+${App.utils.formatKr(item.amount)}</strong></div>`).join("")}</div><div class="income-total"><span>Servering ${App.utils.formatKr(summary.tableRevenue)} + grossist ${App.utils.formatKr(summary.wholesaleRevenue)}</span><strong>= ${App.utils.formatKr(summary.revenue)}</strong></div>`
       : "");
     refs.summaryCaught.textContent = summary ? String(summary.caughtCount) : "0";
     refs.summaryXp.textContent = summary ? `${summary.xpGained} XP` : "0 XP";
     refs.summaryWish.textContent = summary ? String(summary.bonusCount) : "0";
-    refs.summaryLines.innerHTML = summary
-      ? [
-          `<p><strong>Sted:</strong> ${summary.mapName}</p>`,
-          `<p><strong>Ønskefisk:</strong> ${summary.demandFishName}</p>`,
-          `<p><strong>Solgt:</strong> ${summary.soldCount} fisk</p>`,
-          ...(Number.isFinite(summary.avgReview) ? [
-            `<p><strong>Kunder:</strong> ${summary.seated || 0}/${summary.arrivals || 0} fikk plass · ${summary.served || 0} fikk fisk</p>`,
-            `<p><strong>Mat:</strong> ${summary.avgFood || 0}/100 · <strong>Service:</strong> ${summary.serviceScore || 0}/100 · <strong>Snittomtale:</strong> ${summary.avgReview}/100</p>`,
-            `<p><strong>I tanken:</strong> ${summary.storedCount || 0} fisk</p>`,
-          ] : []),
-        ]
-          .concat(summary.lines.map((line) => `<p>${line}</p>`))
-          .join("")
-      : "";
-    const today = earned.filter((item) => item.day === summary?.dayNumber);
-    refs.summaryAchievements.textContent = today.length
-      ? `Achievements i dag: ${today.map((item) => App.ACHIEVEMENTS.find((entry) => entry.id === item.id)?.name).filter(Boolean).join(", ")}`
-      : `Achievements: ${earned.length}/${App.ACHIEVEMENTS.length}`;
+    setHtml(refs.summaryLines, summary ? [
+      '<p><strong>Sted:</strong> '+summary.mapName+'</p>',
+      '<p><strong>Kunder:</strong> '+(summary.served||0)+' fikk mat · '+(summary.arrivals||0)+' kom innom</p>',
+      '<p><strong>Omtaler:</strong> '+(summary.avgReview||0)+'/100 · '+(summary.storedCount||0)+' fisk i tanken</p>'
+    ].join("") : "");
+    const catches=summary?.catches || state.dayStats?.catches || [];
+    setHtml(refs.summaryFishList,catches.length ? catches.map(fish=>'<article class="report-fish"><img src="'+App.getFishSprite(fish.fishId)+'" alt="'+fish.name+'"><div><strong>'+fish.name+'</strong><span>'+fish.weightKg.toFixed(1)+' kg · '+fish.qualityLabel+'</span></div></article>').join("") : '<p>Ingen fangster denne dagen.</p>');
+    const today=earned.filter(item=>item.day===summary?.dayNumber);
+    setHtml(refs.summaryAchievements,today.length ? today.map(item=>{const a=App.ACHIEVEMENTS.find(a=>a.id===item.id);return '<article class="achievement-card earned"><strong>'+a.name+'</strong><span>'+(a.description||'Oppnådd i dag')+'</span></article>';}).join("") : '<p>Ingen nye i dag · '+earned.length+'/'+App.ACHIEVEMENTS.length+' oppnådd totalt.</p>');
 
     refs.panelDrawer.classList.toggle("active", phase === "day" && !!activePanel);
     refs.panelDrawer.classList.toggle("map-open", activePanel === "maps");

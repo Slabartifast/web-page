@@ -9,6 +9,9 @@
     const boatData = App.getBoatData(state.equipment.boatLevel) || App.getBoatData(0);
     const castingSkill = App.getSkillLevel(state, "casting");
 
+    const castPoint=point||state.fishing.castPoint||state.player;
+    const cover=App.getFishCoverAt?.(castPoint);
+    const salt=App.getWaterBody?.(castPoint.x,castPoint.y)?.zone==="fjordkanten";
     const influence = !point && App.getSchoolInfluence ? App.getSchoolInfluence(state,state.fishing.castPoint) : {};
     return (App.getFishingHabitat ? App.getFishingHabitat(state, point).fishPool : map.fishPool)
       .map((entry) => {
@@ -17,7 +20,7 @@
           return null;
         }
         let weight = entry.weight;
-        weight *= Math.pow(0.55, Math.max(0, fish.minRodLevel - state.equipment.rodLevel));
+        weight *= Math.pow(0.24, Math.max(0, fish.minRodLevel - state.equipment.rodLevel));
         weight *= Math.pow(0.55, Math.max(0, (fish.minBoatLevel || 0) - state.equipment.boatLevel));
         weight *= App.getBaitModifier(fish, state.activeBaitId);
         if (!ACTIVE_BAITS.has(state.activeBaitId) && fish.qualityTier > 1) {
@@ -25,12 +28,19 @@
         }
         const depth = point ? App.getWaterDepth(map, point.x, point.y) : state.fishing.waterDepth || 0;
         const requiredDepth = Math.max(0, (fish.basePrice - 30) * 0.65);
-        if (depth < requiredDepth) weight *= 0.45 + 0.55 * Math.pow(depth / Math.max(1, requiredDepth), 2);
+        if (depth < requiredDepth) weight *= Math.max(.008,Math.pow(depth/Math.max(1,requiredDepth),3));
+        if(salt&&fish.qualityTier>=3&&fish.id!=="torsk"){
+          weight*=Math.max(.012,Math.min(1,Math.pow(depth/(requiredDepth+75),2)));
+          if(!state.onBoat)weight*=.035;
+        }
+        if(salt&&fish.id==="torsk"&&depth<70)weight*=2.8;
         weight *= 0.8 + Math.min(1, depth / 180) * Math.max(0, fish.qualityTier - 1) * 0.45;
         weight *= 1 + rodData.rareBonus * Math.max(0, fish.qualityTier - 1);
         weight *= 1 + lineData.heavyBonus * Math.max(0, fish.baseDifficulty - 1);
         weight *= 1 + boatData.rareBonus * Math.max(0, fish.qualityTier - 2);
         weight *= 1 + castingSkill * 0.03;
+        if(salt&&!state.onBoat&&fish.qualityTier>=3&&fish.id!=="torsk")weight=Math.max(weight,entry.weight*.002);
+        if(cover?.fish.includes(fish.id))weight*=1+cover.strength*1.3;
         weight *= 1 + (influence[fish.id] || 0);
         return { fish, weight };
       })
@@ -56,17 +66,21 @@
 
     const minWeight = fish.weightRangeKg[0];
     const maxWeight = fish.weightRangeKg[1];
-    const weightBias = clamp(Math.pow(Math.random(), 1.25) +
+    const sea=App.getWaterBody?.(state.fishing.castPoint?.x,state.fishing.castPoint?.y)?.zone==="fjordkanten";
+    const exceptional=Math.random()<.006;
+    const depth=state.fishing.waterDepth||0;
+    const sizeCeiling=sea&&!exceptional?clamp(.07+depth/700+(state.equipment.rodLevel-1)*.08+(state.equipment.lineLevel-1)*.03+castingSkill*.01+(state.onBoat ? .25 : 0),.07,1):1;
+    const weightBias = clamp((Math.pow(Math.random(), 1.25) +
       rodData.sizeBonus * 0.45 + lineData.heavyBonus * 0.2 +
       castingSkill * 0.012 + (castStrength || 0) * 0.06 +
-      Math.min(0.05, (state.fishing.waterDepth || 0) / 5000), 0, 1);
+      Math.min(0.05, (state.fishing.waterDepth || 0) / 5000))*sizeCeiling, 0, 1);
     const weightKg = lerp(minWeight, maxWeight, weightBias);
     const sizeBonus = weightKg >= lerp(minWeight, maxWeight, 0.7) ? 0.7 : 0.25;
     const taste = clamp(20 + fish.qualityTier * 9 + Math.random() * 45, 5, 99);
     const fight = clamp(12 + fish.baseDifficulty * 17 + Math.random() * 24, 5, 99);
     const quality = clamp(18 + fish.qualityTier * 7 + Math.random() * 48 +
       reactionScore * 5 + reelScore * 5 + Math.min(7, (state.fishing.waterDepth || 0) / 25) +
-      (ACTIVE_BAITS.has(state.activeBaitId) ? 3 : -3), 5, 99);
+      (ACTIVE_BAITS.has(state.activeBaitId) ? 3 : -3) - (sea&&!state.onBoat&&!exceptional?12+Math.max(0,fish.qualityTier-2)*3:0), 5, 99);
     const qualityScore = quality / 25 + fish.qualityTier * 0.18 + sizeBonus * 0.5 +
       rodData.easeBonus + reelData.controlBonus + reelingSkill * 0.05;
     const qualityInfo = App.getQualityInfo(qualityScore);
@@ -90,9 +104,11 @@
       qualityRank,
       rarity: fish.rarity,
       caughtOnDay: state.day,
+      coverName:App.getFishCoverAt?.(state.fishing.castPoint)?.name||"",
       mapId: map.id,
     };
   }
+  App.buildFishingCatch=buildCatch;
 
   App.beginFishingCharge = function beginFishingCharge(state, map) {
     if (state.phase !== "day" || state.dayTimeRemaining <= 0) {
@@ -203,7 +219,9 @@
       fishing.castPoint = castContext.castPoint;
       fishing.waterDepth = castContext.waterDepth;
       fishing.message = "Kast!";
-      fishing.hint = "Vent på napp.";
+      const cover=App.getFishCoverAt?.(fishing.castPoint);
+      fishing.hint=cover?.name||"";
+      if(cover)App.addMessage(state,"Kastet traff "+cover.name.toLowerCase()+".");
       return;
     }
     if (fishing.mode === "bite" && input.interactPressed) {
@@ -276,7 +294,7 @@
 
     if (fishing.mode === "casting") {
       fishing.timer += deltaSeconds;
-      if (fishing.timer >= 0.35) {
+      if (fishing.timer >= 0.5) {
         const instincts = App.getSkillLevel(state, "instincts");
         fishing.mode = "waiting";
         fishing.timer = 0;
@@ -293,7 +311,7 @@
       fishing.jigCooldown = Math.max(0, fishing.jigCooldown - deltaSeconds);
       fishing.jigTimer = Math.max(0, fishing.jigTimer - deltaSeconds);
       fishing.timer += deltaSeconds;
-      if (fishing.timer >= fishing.waitTime) {
+      if (fishing.timer >= fishing.waitTime*(1-(App.getFishCoverAt?.(fishing.castPoint)?.strength||0)*.14)) {
         const bonus=App.getSchoolBiteBonus ? App.getSchoolBiteBonus(state) : 0;
         const chance = Math.min(.96, ACTIVE_BAITS.has(state.activeBaitId)
           ? (fishing.jigTimer > 0 ? 0.65+bonus : 0.035+bonus*.2) : 0.72+bonus);
@@ -393,7 +411,7 @@
         state.pendingCatch = catchData;
         state.dayStats.caughtCount += 1;
         state.dayStats.catches.unshift(catchData);
-        state.dayStats.catches = state.dayStats.catches.slice(0, 8);
+        state.dayStats.catches = state.dayStats.catches.slice(0, 30);
         state.stats.totalCaught += 1;
         state.stats.totalWeight += catchData.weightKg;
         state.stats.catchesByFishId[catchData.fishId] =

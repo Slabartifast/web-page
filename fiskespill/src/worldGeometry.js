@@ -14,6 +14,14 @@
    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
    return {type:"polygon",zone,points,x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
  };
+ A.distanceToPolyline=function(points,x,y){
+   let best=Infinity;
+   for(let i=1;i<points.length;i++){
+     const a=points[i-1],b=points[i],dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);
+     best=Math.min(best,(x-a[0]-dx*t)**2+(y-a[1]-dy*t)**2);
+   }
+   return Math.sqrt(best);
+ };
  A.makeWorldRiver=function(points,widths){
    const center=A.smoothWorldPoints(points,false,5),left=[],right=[];
    center.forEach((p,i)=>{
