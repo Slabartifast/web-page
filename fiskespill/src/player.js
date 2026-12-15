@@ -11,6 +11,7 @@
 
     let moveX = input.moveX || 0;
     let moveY = input.moveY || 0;
+    state._walking = moveX !== 0 || moveY !== 0;
     if (moveX === 0 && moveY === 0) {
       return;
     }
@@ -20,7 +21,7 @@
     moveY /= length;
 
     const boatBonus = App.getBoatData(state.equipment.boatLevel).speedBonus || 0;
-    const speed = (map.requiresBoat ? 9 : 165) + boatBonus;
+    const speed = state.onBoat ? 9 + boatBonus : 165;
     const desiredX = state.player.x + moveX * speed * deltaSeconds;
     const desiredY = state.player.y + moveY * speed * deltaSeconds;
 
