@@ -9,7 +9,7 @@
     const boatData = App.getBoatData(state.equipment.boatLevel) || App.getBoatData(0);
     const castingSkill = App.getSkillLevel(state, "casting");
 
-    return map.fishPool
+    return (App.getFishingHabitat ? App.getFishingHabitat(state).fishPool : map.fishPool)
       .map((entry) => {
         const fish = App.getFishById(entry.fishId);
         if (!fish) {
@@ -91,7 +91,7 @@
   }
 
   App.beginFishingCharge = function beginFishingCharge(state, map) {
-    if (state.phase !== "day") {
+    if (state.phase !== "day" || state.dayTimeRemaining <= 0) {
       return false;
     }
     const castContext = App.getCastContext(state, map, 1);
