@@ -487,7 +487,7 @@
     const ctx = game.ctx;
     const state = game.state;
     const map = App.getMapById(state.currentMapId);
-    const timeSeconds = timeMs / 1000;
+    const timeSeconds = state.worldTime || 0;
     const viewport = App.getPlayableViewport();
 
     ctx.clearRect(0, 0, App.WORLD_WIDTH, App.WORLD_HEIGHT);
@@ -539,6 +539,8 @@
       App.saveGame(state, true);
     }
     if (map && state.phase === "day" && !state.ui.activePanel && !game.confirmEndDay) {
+      state.worldTime=(state.worldTime||0)+deltaSeconds;
+      App.updateFishSchools(state,deltaSeconds);
       state.dayTimeRemaining = Math.max(0, state.dayTimeRemaining - deltaSeconds);
       if (state.dayTimeRemaining <= 0 && !state.pendingCatch) {
         App.endDay(state);
