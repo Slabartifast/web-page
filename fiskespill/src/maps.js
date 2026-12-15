@@ -299,7 +299,7 @@
     const startX = state.player.x;
     const startY = state.player.y;
 
-    if (map.requiresBoat) {
+    if (state.onBoat || map.requiresBoat) {
       if (!App.isPointInWater(map, startX, startY)) {
         return { ok: false, reason: "Båten står ikke i vannet." };
       }
