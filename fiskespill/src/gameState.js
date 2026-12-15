@@ -269,6 +269,8 @@
     return {
       day: 1,
       dayTimeRemaining: 180,
+      worldTime: 0,
+      fishSchools: null,
       phase: "welcome",
       money: 180,
       xp: 0,
