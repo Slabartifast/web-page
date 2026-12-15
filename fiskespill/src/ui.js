@@ -15,6 +15,8 @@
   App.initializeUI = function initializeUI(game) {
     const refs = {
       worldActionButton: byId("worldActionButton"),
+      closePanelButton: byId("closePanelButton"),
+      closeRestaurantButton: byId("closeRestaurantButton"),
       moneyValue: byId("moneyValue"),
       caughtValue: byId("caughtValue"),
       catchOverlay: byId("catchOverlay"),
@@ -118,7 +120,9 @@
     };
 
     game.refs = refs;
-    refs.worldActionButton.addEventListener("click", () => game.actions.worldInteract());
+    refs.closePanelButton.addEventListener("click", () => game.actions.closePanel());
+    refs.closeRestaurantButton.addEventListener("click", () => game.actions.closeRestaurant());
+    refs.worldActionButton.addEventListener("click", () => game.actions.togglePanel("maps"));
 
     refs.startGameButton.addEventListener("click", () => game.actions.beginCareer());
     refs.continueButton.addEventListener("click", () => game.actions.continueCareer());
@@ -216,7 +220,7 @@
 
   function getPanelConfig(panelId) {
     const configs = {
-      maps: { title: "Kart", meta: "Bytt område hvis du vil prøve lykken et annet sted." },
+      maps: { title: "Fjordbygda", meta: "Kartet fylles ut mens du utforsker. Den røde markøren er deg." },
       shop: { title: "Butikker", meta: "Fiskeutstyr, agn og restaurant." },
       skills: { title: "Ferdigheter", meta: "Bruk erfaringspoeng på fordeler som faktisk merkes." },
       journal: { title: "Dagbok", meta: "Her bor rekordene og alle fiskene du skrøt av." },
@@ -391,7 +395,7 @@
     const tankCurrent = App.getTankData(state.equipment.tankLevel);
     const tankNext = App.TANKS.find((item) => item.level === state.equipment.tankLevel + 1);
     const category = state.ui.shopCategory || "fishing";
-    const categories = `<div class="shop-categories">${[["fishing", "Fiskeutstyr"], ["bait", "Agn og sluk"], ["restaurant", "Restaurant"]].map(([id, label]) => `<button type="button" data-action="shop-category" data-category="${id}" class="secondary-button ${category === id ? "active" : ""}">${label}</button>`).join("")}</div>`;
+    const categories = state.phase === "day" ? `<p class="shop-location">${App.BUILDINGS.find(b=>b.id===state.ui.shopBuildingId)?.name || "Butikk"} · andre varer finnes i de andre bygningene.</p>` : `<div class="shop-categories">${[["fishing", "Fiskeutstyr"], ["bait", "Agn og sluk"], ["restaurant", "Restaurant"]].map(([id, label]) => `<button type="button" data-action="shop-category" data-category="${id}" class="secondary-button ${category === id ? "active" : ""}">${label}</button>`).join("")}</div>`;
 
     return `
       ${state.devFreeUpgrades ? '<p class="shop-price">Utviklermodus: alle kjøp er gratis.</p>' : ''}
@@ -633,7 +637,7 @@
     refs.headerXpFill.style.width = `${headerProgress.ratio * 100}%`;
     refs.headerXpText.textContent = `${Math.floor(headerProgress.current)} / ${headerProgress.needed} XP`;
 
-    setHtml(refs.mapPanel, "");
+    if(activePanel==="maps") setHtml(refs.mapPanel, App.renderWorldMap(state));
     setHtml(refs.focusPanel, `<article class="menu-card"><h3>${demandFish ? demandFish.name : "Fangst"}</h3><p>${state.dailyDemand ? state.dailyDemand.text : "Velg fiskeplass."}</p></article>`);
     setHtml(refs.questsPanel, renderQuests(game));
     setHtml(refs.shopPanel, renderShop(game));
@@ -649,6 +653,7 @@
     const seats = 2 + (App.CHAIRS[state.equipment.chairsLevel]?.seats || 0);
     refs.restaurantMeta.textContent = `Rykte ${state.reputation.toFixed(1)} · ${state.customerMix.length} kunder ventet · ${seats} sitteplasser · tank ${plannedTankWeight.toFixed(1)}/${App.getTankCapacity(state)} kg${plannedTankWeight > App.getTankCapacity(state) ? " — for mye i tanken" : ""}`;
     refs.serveButton.disabled = plannedTankWeight > App.getTankCapacity(state) + 0.001;
+    refs.closeRestaurantButton.classList.toggle("hidden", !state.restaurantOpenedAt);
     refs.shopBalance.textContent = `Penger: ${App.utils.formatKr(state.money)}${state.devFreeUpgrades ? " · Gratis testmodus" : ""}`;
     refs.shopNotice.textContent = game.shopNotice || "";
     setHtml(refs.journalPanel, renderJournal(game));
@@ -728,6 +733,7 @@
       : `Achievements: ${earned.length}/${App.ACHIEVEMENTS.length}`;
 
     refs.panelDrawer.classList.toggle("active", phase === "day" && !!activePanel);
+    refs.panelDrawer.classList.toggle("map-open", activePanel === "maps");
     refs.backMenuButton.classList.toggle("hidden", !["skills", "journal", "achievements"].includes(activePanel));
     const panelConfig = getPanelConfig(activePanel);
     refs.panelTitle.textContent = panelConfig.title;
@@ -739,9 +745,9 @@
       panel.classList.toggle("active", panel.id === `panel-${activePanel}`);
     });
 
-    refs.worldActionButton.textContent = App.getWorldInteraction(state)?.name || "Finn en bygning";
+    refs.worldActionButton.textContent = "Kart";
     refs.endDayButton.textContent = "Åpne restaurant";
-    refs.endDayButton.disabled = phase !== "day" || !!state.pendingCatch || !App.nearHome(state);
+    refs.endDayButton.disabled = phase !== "day" || !!state.pendingCatch || !!activePanel || !App.nearHome(state);
     refs.touchControls.classList.toggle("hidden", phase !== "day" || !!activePanel);
     refs.joystickTouchArea.classList.toggle("hidden", phase !== "day" || !!activePanel);
     refs.logDock.classList.toggle("hidden", phase !== "day");
@@ -792,11 +798,11 @@
     refs.hookZone.style.width = `${fishing.hookWidth * 100}%`;
     refs.hookIndicator.style.left = `${fishing.hookMarker * 100}%`;
 
-    refs.touchInteractButton.textContent =
+    refs.touchInteractButton.textContent = App.getWorldInteraction(state)?.name || (
       fishing.mode === "bite" ? "Napp!" : fishing.mode === "hooking" ? "Tilslag" :
       fishing.mode === "charging" ? "Lås" : fishing.mode === "aiming" ? "Kast" :
       fishing.mode === "waiting" && ["sluk", "spinner", "pilk"].includes(state.activeBaitId) ? "Sveiv" :
-      fishing.mode === "reeling" ? "Løft" : "Kast";
+      fishing.mode === "reeling" ? "Løft" : "Kast");
   };
 
   App.renderFishingMotion = function renderFishingMotion(game) {
