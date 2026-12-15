@@ -26,6 +26,8 @@
   };
   App.BRIDGES = [{x:1390,y:2280,w:320,h:110},{x:1390,y:1100,w:320,h:110}];
   App.DOCK = {x:2890,y:3315};
+  App.WORLD_PATHS=[[[1900,3000],[3100,3000],[2900,3300]],[[2400,3000],[2400,2330],[1180,2330]],
+    [[2400,2330],[2000,1800],[2000,1150],[1350,1150],[1150,930]]];
   App.MAPS = [App.WORLD];
   App.getMapById = () => App.WORLD;
   App.ensureUnlockedMaps = () => {};
@@ -52,21 +54,35 @@
     if(zone==="fjordkanten"&&App.getWaterDepth(App.WORLD,p.x,p.y)>180) zone="dypfjorden";
     return {id:zone, fishPool:pools[zone], difficulty:oldMaps.find(m=>m.id===zone)?.difficulty||1};
   };
-  App.nearHome = s => !s.onBoat && Math.hypot(s.player.x-App.HOME.x,s.player.y-App.HOME.y)<145;
+  App.nearHome = s => App.getWorldInteraction(s)?.id === "restaurant";
   App.getWorldInteraction = s => {
     if(Math.hypot(s.player.x-App.DOCK.x,s.player.y-App.DOCK.y)<145) return {action:"boat",name:s.onBoat?"Gå i land":"Bruk båten"};
     if(s.onBoat) return null;
-    return App.BUILDINGS.find(b=>!b.decorative&&Math.hypot(s.player.x-b.x,s.player.y-(b.y+85))<105);
+    return App.BUILDINGS.filter(b=>!b.decorative&&Math.abs(s.player.x-b.x)<72&&
+      s.player.y>b.y+25&&s.player.y<b.y+145)
+      .sort((a,b)=>Math.hypot(s.player.x-a.x,s.player.y-a.y-85)-Math.hypot(s.player.x-b.x,s.player.y-b.y-85))[0] || null;
   };
+  App.revealWorld = s => {
+    if(!s.exploredCells || typeof s.exploredCells!=="object") s.exploredCells={};
+    const size=160, cx=Math.floor(s.player.x/size),cy=Math.floor(s.player.y/size);
+    if(s._lastExploreCell===cx+","+cy) return;
+    s._lastExploreCell=cx+","+cy;
+    for(let y=Math.max(0,cy-4);y<=Math.min(27,cy+4);y++)
+      for(let x=Math.max(0,cx-4);x<=Math.min(29,cx+4);x++)
+        if(Math.hypot((x+.5)*size-s.player.x,(y+.5)*size-s.player.y)<620) s.exploredCells[x+","+y]=true;
+  };
+  App.isExplored = (s,x,y) => !!s.exploredCells?.[Math.floor(x/160)+","+Math.floor(y/160)];
   App.startWorldDay = s => {
     s.currentMapId="verden"; s.onBoat=false; s.player.x=App.HOME.x;s.player.y=App.HOME.y;
     s.phase="day"; s.ui.activePanel=null;s.fishing=App.createEmptyFishingState();
+    App.revealWorld(s);
   };
   App.migrateWorld = s => {
     if(s.currentMapId!=="verden") {
       s.currentMapId="verden";s.player.x=App.HOME.x;s.player.y=App.HOME.y;s.onBoat=false;s.fishing=App.createEmptyFishingState();
     }
     if(s.phase==="mapSelect") App.startWorldDay(s);
+    App.revealWorld(s);
     return s;
   };
 })();
