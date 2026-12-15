@@ -18,7 +18,13 @@
      const liked=App.getFishById(f.id).preferredBaits.includes(s.activeBaitId);
      const interested=(n.seed%5)/5<(liked?.95:.6);
      const naturalDistance=bait?Math.hypot(n.x-bait.x,n.y-bait.y):Infinity;
-     const canChase=baitOut&&interested&&naturalDistance<radius;
+     const castId=fishing.castId||1;
+     if(f.castId!==castId||!baitOut){f.castId=castId;f.noticedFor=0;}
+     const notices=baitOut&&interested&&naturalDistance<radius;
+     f.noticedFor=notices?(f.noticedFor||0)+dt:0;
+     const delay=.45+(n.seed%7)*.16;
+     const patience=7+(n.seed%5);
+     const canChase=notices&&f.noticedFor>delay&&(f.noticedFor<patience||movingLure);
      let tx=n.x,ty=n.y;
      if(canChase){
        tx=bait.x+Math.sin(n.seed)*9;ty=bait.y+Math.cos(n.seed)*7;
@@ -41,12 +47,12 @@
      if(f.opacity<.04||f.count<=0)continue;
      const d=Math.hypot(f.x-point.x,f.y-point.y);
      if(d>=125)continue;
-     const strength=Math.pow(1-d/125,2)*(3+Math.min(3,f.count||1));
-     bySpecies[f.id]=Math.min(8,(bySpecies[f.id]||0)+strength);
+     const strength=Math.pow(1-d/125,2)*(1.8+Math.min(3,f.count||1)*.65);
+     bySpecies[f.id]=Math.min(4,(bySpecies[f.id]||0)+strength);
    }
    return bySpecies;
  };
- App.getSchoolBiteBonus=s=>Math.min(.16,Object.values(App.getSchoolInfluence(s,s.fishing.castPoint)).reduce((sum,n)=>sum+n,0)*.025);
+ App.getSchoolBiteBonus=s=>Math.min(.12,Object.values(App.getSchoolInfluence(s,s.fishing.castPoint)).reduce((sum,n)=>sum+n,0)*.025);
  App.consumeSchoolFish=function(s,id){
    const p=s.fishing.castPoint;if(!p)return;
    const candidate=(s.fishSchools||[]).filter(f=>f.id===id&&f.opacity>=.04&&Math.hypot(f.x-p.x,f.y-p.y)<125)
