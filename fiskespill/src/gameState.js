@@ -657,10 +657,10 @@
       App.rollDailyDemand(state);
     }
     App.resetDayStats(state);
-    state.phase = "mapSelect";
+    App.startWorldDay(state);
     state.ui.activePanel = null;
     state.fishing = App.createEmptyFishingState();
-    App.addMessage(state, "Morgenen er i gang. Velg hvor du vil fiske i dag.");
+    App.addMessage(state, "Klokka er 06. Tilbake ved restauranten innen 18!");
   };
 
   App.advanceToNextDay = function advanceToNextDay(state) {
@@ -668,10 +668,10 @@
     state.dayTimeRemaining = 180;
     App.resetDayStats(state);
     App.rollDailyDemand(state);
-    state.phase = "mapSelect";
+    App.startWorldDay(state);
     state.ui.activePanel = null;
     state.fishing = App.createEmptyFishingState();
-    App.addMessage(state, `Dag ${state.day} starter. Velg dagens fiskeplass.`);
+    App.addMessage(state, `Dag ${state.day} starter. Kom hjem med dagens fangst.`);
     App.syncAchievements(state);
   };
 })();
