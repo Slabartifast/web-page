@@ -42,8 +42,14 @@
   App.endDay = function (state) {
     if (state.phase !== "day" || state.pendingCatch) return false;
     if (!state.dailyDemand) App.rollDailyDemand(state);
+    const missed = App.WORLD && !App.nearHome(state);
+    if (missed) {
+      App.addMessage(state,"Du rakk ikke restauranten. Ingen fisk ble solgt.");
+      state.inventory=[];
+    }
+    state.missedRestaurant=!!missed;
     state.dayTimeRemaining = 0;
-    state.phase = "restaurant";
+    state.phase = missed ? "evening" : "restaurant";
     state.ui.activePanel = null;
     state.fishing = App.createEmptyFishingState();
     state.restaurantPlan = {};
@@ -51,6 +57,13 @@
     state.customerMix = Array.from({ length: arrivals }, () =>
       App.CUSTOMERS[Math.floor(Math.random() * App.CUSTOMERS.length)].id);
     App.addMessage(state, "Klokka er 18. Planlegg kveldens servering.");
+    if (missed) {
+      state.lastDaySummary={dayNumber:state.day,revenue:0,tableRevenue:0,wholesaleRevenue:0,wholesaleRate:0.1,incomeItems:[],
+        soldCount:0,served:0,arrivals:0,seated:0,bonusCount:0,avgReview:0,serviceScore:0,reputation:state.reputation,
+        reputationChange:0,reputationFactors:[{label:"Restauranten forble stengt",value:0}],caughtCount:state.dayStats.caughtCount,
+        xpGained:state.dayStats.xpGained,mapName:"Fjordbygda",demandFishName:"",lines:["For sent hjem. Ingen salg i kveld."],storedCount:state.fishTank.length};
+      state.evening={elapsed:0,events:["Du kom for sent hjem. Restauranten åpnet ikke."]};
+    }
     return true;
   };
   function foodScore(fish, recipe, kitchenSkill) {
