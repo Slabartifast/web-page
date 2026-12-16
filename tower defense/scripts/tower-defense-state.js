@@ -17,6 +17,7 @@
       phaseHistory: [],
       selectedMapKey: deps.selectedMapKey,
       nextWave: 0,
+      campaign: {completed:false,endless:false},
       gold: 240,
       wood: 130,
       stone: 100,

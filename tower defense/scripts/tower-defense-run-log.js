@@ -81,7 +81,8 @@
       ].join('\n');
     }
 
-    return {event,spawn,damage,taken,resources,purchase,action,beginFrame,endFrame,routingFrame,frameCost,snapshot,report,restored};
+    function resume(){if(ensure()){delete data.outcome;event('endless-start',{wave:21});}}
+    return {resume,event,spawn,damage,taken,resources,purchase,action,beginFrame,endFrame,routingFrame,frameCost,snapshot,report,restored};
   }
   function createPanel({host,log,listen}){
     const panel=document.createElement('dialog');panel.id='td-run-log';panel.style.cssText='z-index:100;width:min(850px,90vw);max-height:85vh;box-sizing:border-box;background:#10180e;color:#edf2dd;border:1px solid #9caa75;border-radius:12px;padding:18px;';

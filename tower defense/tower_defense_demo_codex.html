@@ -382,30 +382,32 @@
     </div>
   <div id="v44Joystick"><div id="v44JoystickKnob"></div></div><div id="v44MobileHint" style="opacity: 0;">Touch-drag anywhere on the field to move. Tap to click/select. Use in-game buttons for waves, town placement, upgrades, and menus.</div></div>
 
-  <script src="scripts/tower-defense-balance.js?v=103"></script>
-  <script src="scripts/tower-defense-run-log.js?v=103"></script>
-  <script src="scripts/tower-defense-content.js?v=103"></script>
-  <script src="scripts/tower-defense-phases.js?v=103"></script>
-  <script src="scripts/navigation-geometry.js?v=103"></script>
-  <script src="scripts/tower-defense-targeting.js?v=103"></script>
-  <script src="scripts/tower-defense-placement.js?v=103"></script>
-  <script src="scripts/tower-defense-view.js?v=103"></script>
-  <script src="scripts/tower-defense-support.js?v=103"></script>
-  <script src="scripts/tower-defense-motion.js?v=103"></script>
-  <script src="scripts/tower-defense-wave-screen.js?v=103"></script>
-  <script src="scripts/tower-defense-combat.js?v=103"></script>
-  <script src="scripts/tower-defense-enemy-combat.js?v=103"></script>
-  <script src="scripts/tower-defense-pathing.js?v=103"></script>
-  <script src="scripts/tower-defense-build-menu.js?v=103"></script>
-  <script src="scripts/tower-defense-resources.js?v=103"></script>
-  <script src="scripts/tower-defense-economy.js?v=103"></script>
-  <script src="scripts/tower-defense-research.js?v=103"></script>
-  <script src="scripts/tower-defense-screen-layouts.js?v=103"></script>
-  <script src="scripts/tower-defense-town-screen.js?v=103"></script>
-  <script src="scripts/tower-defense-research-screen.js?v=103"></script>
-  <script src="scripts/tower-defense-storage.js?v=103"></script>
-  <script src="scripts/tower-defense-input.js?v=103"></script>
-  <script src="scripts/tower-defense-state.js?v=103"></script>
+  <script src="scripts/tower-defense-campaign.js?v=104"></script>
+  <script src="scripts/tower-defense-collision.js?v=104"></script>
+  <script src="scripts/tower-defense-balance.js?v=104"></script>
+  <script src="scripts/tower-defense-run-log.js?v=104"></script>
+  <script src="scripts/tower-defense-content.js?v=104"></script>
+  <script src="scripts/tower-defense-phases.js?v=104"></script>
+  <script src="scripts/navigation-geometry.js?v=104"></script>
+  <script src="scripts/tower-defense-targeting.js?v=104"></script>
+  <script src="scripts/tower-defense-placement.js?v=104"></script>
+  <script src="scripts/tower-defense-view.js?v=104"></script>
+  <script src="scripts/tower-defense-support.js?v=104"></script>
+  <script src="scripts/tower-defense-motion.js?v=104"></script>
+  <script src="scripts/tower-defense-wave-screen.js?v=104"></script>
+  <script src="scripts/tower-defense-combat.js?v=104"></script>
+  <script src="scripts/tower-defense-enemy-combat.js?v=104"></script>
+  <script src="scripts/tower-defense-pathing.js?v=104"></script>
+  <script src="scripts/tower-defense-build-menu.js?v=104"></script>
+  <script src="scripts/tower-defense-resources.js?v=104"></script>
+  <script src="scripts/tower-defense-economy.js?v=104"></script>
+  <script src="scripts/tower-defense-research.js?v=104"></script>
+  <script src="scripts/tower-defense-screen-layouts.js?v=104"></script>
+  <script src="scripts/tower-defense-town-screen.js?v=104"></script>
+  <script src="scripts/tower-defense-research-screen.js?v=104"></script>
+  <script src="scripts/tower-defense-storage.js?v=104"></script>
+  <script src="scripts/tower-defense-input.js?v=104"></script>
+  <script src="scripts/tower-defense-state.js?v=104"></script>
   <script>
     (() => {
       const canvas = document.getElementById("gameCanvas");
@@ -728,9 +730,9 @@
       let viewControls = null;
       let WAVE_VIEW = null;
       const SUPPORT_AI_DEPS = {};
-      var RUN_LOG = null;
+      var RUN_LOG = null, CAMPAIGN_RUNTIME = null, COLLISION_RUNTIME = null;
       let state = createInitialState();
-      RUN_LOG=window.TowerDefenseRunLog.createLog({getState:()=>state,version:'103'});
+      RUN_LOG=window.TowerDefenseRunLog.createLog({getState:()=>state,version:'104'});
       const SCREEN_DEFS={jobKeys:()=>[],research:()=>[]};
       const SCREEN_LAYOUTS=window.TowerDefenseScreenLayouts.createLayouts({getState:()=>state,width:WIDTH,height:HEIGHT,
         getTownJobKeys:()=>SCREEN_DEFS.jobKeys(),getVillageUpgrades:()=>VILLAGE_UPGRADES,getResearchDefinitions:()=>SCREEN_DEFS.research()});
@@ -7039,16 +7041,9 @@ drawEnemy = function drawEnemyV7(enemy) {
           applyTownProduction();
           growCamps();
           rebuildRuntimeMap(true);
-          if (state.nextWave >= waves.length) {
-            state.phase = 'victory';
-            createBanner('All waves defeated', 'rgba(121, 201, 140, 0.55)');
-            logMessage('Victory! The village survives all 10 waves. Dawn income and camp pressure have been resolved.', 'good');
-            finalizeRunScore('victory');
-          } else {
-            state.phase = 'build';
-            logMessage(`Night cleared in ${elapsed.toFixed(1)}s. Town phase begins. Dawn grants ${income} gold.`, 'good');
-            createBanner(`Wave ${state.nextWave} cleared`, 'rgba(121, 201, 140, 0.45)');
-          }
+          state.phase = 'build';
+          logMessage(`Night cleared in ${elapsed.toFixed(1)}s. Town phase begins. Dawn grants ${income} gold.`, 'good');
+          createBanner(`Wave ${state.nextWave} cleared`, 'rgba(121, 201, 140, 0.45)');
           uiDirty = true;
         };
 
@@ -8750,8 +8745,9 @@ drawEnemy = function drawEnemyV7(enemy) {
           const speedVar = randomRange(V16.enemyVariance.speed[0], V16.enemyVariance.speed[1]);
           const damageVar = randomRange(V16.enemyVariance.damage[0], V16.enemyVariance.damage[1]);
           const rewardVar = randomRange(V16.enemyVariance.reward[0], V16.enemyVariance.reward[1]);
-          enemy.maxHp *= hpVar;
-          enemy.hp *= hpVar;
+          const hpMultiplier=window.TowerDefenseBalance.hpVariation(enemy.boss,hpVar);
+          enemy.maxHp *= hpMultiplier;
+          enemy.hp *= hpMultiplier;
           enemy.speed *= speedVar;
           enemy.damage *= damageVar;
           enemy.reward = Math.max(1, Math.round(enemy.reward * rewardVar));
@@ -8767,6 +8763,7 @@ drawEnemy = function drawEnemyV7(enemy) {
         }
 
         launchWave = function launchWaveV13(index = state.nextWave) {
+          if(CAMPAIGN_RUNTIME&&!CAMPAIGN_RUNTIME.canLaunch(index))return;
           if (state.phase !== 'briefing' && state.phase !== 'build') return;
           if (index >= waves.length) return;
           ensureV13State();
@@ -11582,7 +11579,7 @@ drawEnemy = function drawEnemyV7(enemy) {
           ctx.fillText('Oles Superfun Tower Defense', WIDTH / 2, layout.panelY + 52);
           ctx.font = '15px Inter, sans-serif';
           ctx.fillStyle = '#b8c3a3';
-          ctx.fillText('Survive as many waves as possible. Your score is the furthest wave reached.', WIDTH / 2, layout.panelY + 80);
+          ctx.fillText('Complete 20 waves, then choose optional endless waves. Your score is the furthest wave reached.', WIDTH / 2, layout.panelY + 80);
 
           ctx.fillStyle = 'rgba(12, 16, 10, 0.82)';
           ctx.fillRect(layout.artX, layout.artY, layout.artW, layout.artH);
@@ -11656,7 +11653,8 @@ drawEnemy = function drawEnemyV7(enemy) {
             x, y, w, h,
             input: { x: x + (w - 434) / 2, y: y + 172, w: 300, h: 46 },
             save: { x: x + (w - 434) / 2 + 314, y: y + 172, w: 120, h: 46 },
-            restart: { x: x + w / 2 - 82, y: y + h - 68, w: 164, h: 44 }
+            restart: { x: x + w / 2 - (state.phase==='victory'&&state.campaign?.completed?204:82), y: y + h - 68, w: 164, h: 44 },
+            endless: state.phase==='victory'&&state.campaign?.completed&&!state.campaign.endless ? {x:x+w/2-24,y:y+h-68,w:228,h:44}:null
           };
         }
 
@@ -11679,10 +11677,10 @@ drawEnemy = function drawEnemyV7(enemy) {
           ctx.textBaseline = 'alphabetic';
           ctx.fillStyle = state.phase === 'defeat' ? '#f0c5bb' : '#cfe8d5';
           ctx.font = '900 36px Inter, sans-serif';
-          ctx.fillText(state.phase === 'defeat' ? 'Your town was overrun!' : 'Your town survived!', WIDTH / 2, layout.y + 64);
+          ctx.fillText(state.phase === 'defeat' ? 'Your town was overrun!' : 'Campaign complete!', WIDTH / 2, layout.y + 64);
           ctx.fillStyle = '#edf2dd';
           ctx.font = '900 30px Inter, sans-serif';
-          ctx.fillText(`You reached wave ${reached}`, WIDTH / 2, layout.y + 108);
+          ctx.fillText(state.phase==='victory'?'All 20 waves cleared':`You reached wave ${reached}`, WIDTH / 2, layout.y + 108);
 
           ctx.textAlign = 'left';
           ctx.fillStyle = '#edf2dd';
@@ -11730,6 +11728,7 @@ drawEnemy = function drawEnemyV7(enemy) {
           ctx.textAlign = 'center';
           ctx.font = '900 16px Inter, sans-serif';
           ctx.fillText('Restart', layout.restart.x + layout.restart.w / 2, layout.restart.y + 28);
+          if(layout.endless){const b=layout.endless;roundRectV41(b.x,b.y,b.w,b.h,12);ctx.fillStyle='#d5b568';ctx.fill();ctx.fillStyle='#10200c';ctx.fillText('Continue · Endless',b.x+b.w/2,b.y+28);}
           ctx.restore();
         };
 
@@ -11783,6 +11782,9 @@ drawEnemy = function drawEnemyV7(enemy) {
             event.preventDefault();
             event.stopImmediatePropagation();
             return;
+          }
+          if(layout.endless&&pointInRectV41(pointer.screenX,pointer.screenY,layout.endless)){
+            CAMPAIGN_RUNTIME.continueEndless();event.preventDefault();event.stopImmediatePropagation();return;
           }
           if (pointInRectV41(pointer.screenX, pointer.screenY, layout.restart)) {
             if (state.v41Result && !state.v41Result.saved && sanitizeNameV41(state.v41Result.name)) submitHighScoreV41();
@@ -16103,7 +16105,7 @@ drawEnemy = function drawEnemyV7(enemy) {
               sections: [
                 {
                   label: 'The rhythm of each run',
-                  text: 'Each day is a breath between alarms. In the build phase you steady the village, then you ring the bell and face the next raid.'
+                  text: 'Clear 20 waves to complete the campaign. You can then choose optional endless waves. Between raids, build and prepare the village before ringing the bell.'
                 },
                 {
                   label: 'What wins wars here',
@@ -18064,7 +18066,7 @@ drawEnemy = function drawEnemyV7(enemy) {
       (function applyAchievementsAndStartScreenV70() {
         const V70 = {
           storageKey: STORAGE_KEYS.achievements,
-          featuredIds: ['first_blood', 'raider_bronze', 'easy_wave_bronze', 'stonebreakers_bane', 'long_watch'],
+          featuredIds: ['first_blood', 'raider_bronze', 'easy_wave_bronze', 'normal_campaign', 'long_watch'],
           enemyTiers: [
             { tier: 'bronze', label: 'Bronze', target: 50 },
             { tier: 'silver', label: 'Silver', target: 250 },
@@ -18148,6 +18150,7 @@ drawEnemy = function drawEnemyV7(enemy) {
           return {
             enemyKills: {},
             bestWaveByDifficulty: { easy: 0, normal: 0, hard: 0 },
+            campaignClears: {easy:0,normal:0,hard:0},
             totals: {
               totalKills: 0,
               wavesStarted: 0,
@@ -18179,6 +18182,7 @@ drawEnemy = function drawEnemyV7(enemy) {
           Object.keys(stats.bestWaveByDifficulty).forEach((key) => {
             stats.bestWaveByDifficulty[key] = Math.max(0, Math.round(Number((rawStats.bestWaveByDifficulty || {})[key]) || 0));
           });
+          Object.keys(stats.campaignClears).forEach(key=>{stats.campaignClears[key]=Math.max(0,Math.floor(Number(rawStats.campaignClears?.[key])||0));});
           Object.keys(rawStats.enemyKills || {}).forEach((key) => {
             stats.enemyKills[key] = Math.max(0, Math.round(Number(rawStats.enemyKills[key]) || 0));
           });
@@ -18320,8 +18324,8 @@ drawEnemy = function drawEnemyV7(enemy) {
           const label = difficultyLabelV70(diffKey);
           return {
             id: `${diffKey}_wave_${tierDef.tier}`,
-            title: `${label} ${tierDef.label} Watch`,
-            description: `Reach wave ${tierDef.wave} on ${label.toLowerCase()} difficulty.`,
+            title: `${label} ${tierDef.wave>20?'Endless ':''}${tierDef.label} Watch`,
+            description: `Reach wave ${tierDef.wave}${tierDef.wave>20?' in optional endless mode':''} on ${label.toLowerCase()} difficulty.`,
             group: 'wave',
             tier: tierDef.tier,
             badge: tierDef.label,
@@ -18340,6 +18344,8 @@ drawEnemy = function drawEnemyV7(enemy) {
           Object.keys(DIFFICULTIES).forEach((diffKey) => {
             V70.waveTiers.forEach((tierDef) => defs.push(makeWaveAchievementV70(diffKey, tierDef)));
           });
+          Object.keys(DIFFICULTIES).forEach(diff=>defs.push({id:diff+'_campaign',title:difficultyLabelV70(diff)+' Campaign Champion',description:'Clear all 20 campaign waves on '+difficultyLabelV70(diff).toLowerCase()+' difficulty.',group:'campaign',tier:'champion',badge:'Campaign',target:1,progress:stats=>stats.campaignClears?.[diff]||0}));
+          defs.push({id:'campaign_triple_crown',title:'The Triple Crown',description:'Complete the campaign on Easy, Normal and Hard.',group:'campaign',tier:'champion',badge:'Mastery',target:3,progress:stats=>Object.values(stats.campaignClears||{}).filter(n=>n>0).length});
           [
             {
               id: 'first_blood',
@@ -18593,7 +18599,7 @@ drawEnemy = function drawEnemyV7(enemy) {
             achievementDefinitionsV70().find((def) => def.id === 'first_blood'),
             getVisibleAchievementDefsV70().find((def) => def.group === 'enemy' && def.id.startsWith('raider_')),
             getVisibleAchievementDefsV70().find((def) => def.group === 'wave' && def.id.startsWith('easy_wave_')),
-            achievementDefinitionsV70().find((def) => def.id === 'stonebreakers_bane'),
+            achievementDefinitionsV70().find((def) => def.id === (state.difficultyKey||'normal')+'_campaign'),
             achievementDefinitionsV70().find((def) => def.id === 'long_watch')
           ].filter(Boolean);
         }
@@ -19082,6 +19088,7 @@ drawEnemy = function drawEnemyV7(enemy) {
         achievementStoreV70 = loadAchievementStoreV70();
         evaluateAchievementsV70({ silent: true });
         window.__mountedVillageDefenseV70 = {
+          recordCampaignWin:diff=>{const store=getAchievementStoreV70();store.stats.campaignClears[diff]=(store.stats.campaignClears[diff]||0)+1;saveAchievementStoreV70();evaluateAchievementsV70();},
           loadAchievements: loadAchievementStoreV70,
           getAchievements: () => getAchievementStoreV70(),
           getAchievementDefinitions: achievementDefinitionsV70
@@ -20767,9 +20774,11 @@ drawEnemy = function drawEnemyV7(enemy) {
           const router=window.__mountedVillageDefenseV89?.router;
           router?.beginFrame();POPULATION_RUNTIME.normalize();
           runHotPathPreV77('update', this, arguments);
+          COLLISION_RUNTIME?.beginFrame();
           const result = updateCoreV77.apply(this, arguments);
           runHotPathPostV77('update', this, arguments);
           if(router)RUN_LOG.routingFrame(router.endFrame());
+          COLLISION_RUNTIME?.endFrame();
           RUN_LOG.endFrame();
           return result;
         };
@@ -20794,6 +20803,7 @@ drawEnemy = function drawEnemyV7(enemy) {
         };
 
         launchWave = function launchWaveConsolidatedV77(index = state.nextWave) {
+          if(CAMPAIGN_RUNTIME&&!CAMPAIGN_RUNTIME.canLaunch(index))return;
           runHotPathPreV77('launchWave', this, arguments);
           const result = launchWaveCoreV77.apply(this, arguments);
           runHotPathPostV77('launchWave', this, arguments);
@@ -23037,11 +23047,15 @@ drawEnemy = function drawEnemyV7(enemy) {
         if (!CORE_RUNTIME_V6 || !CORE_RUNTIME_V6.rebuildRuntimeMap || !CORE_RUNTIME_V6.isOpenPosition || !CORE_RUNTIME_V6.moveEntityWithTileSlide || !routingBridgeV89) return;
 
         const blockedCellBaseV101 = CORE_RUNTIME_V6.isCellBlockedForUnits;
+        const terrainOnlyV104=Object.freeze({mode:'unit',ignoreBuildables:true});
+        COLLISION_RUNTIME=window.TowerDefenseCollision.createOccupancy({getState:()=>state,gridSize:GRID_SIZE,
+          terrainBlocked:(col,row)=>blockedCellBaseV101(col,row,terrainOnlyV104)});
+        const freshCellV104=(col,row,opts)=>{const indexed=COLLISION_RUNTIME.cellBlocked(col,row,opts);return indexed===undefined?blockedCellBaseV101(col,row,opts):indexed;};
         CORE_RUNTIME_V6.isCellBlockedForUnits = function routeCellLookupV101(col, row, opts = {}) {
           const cache = opts.routeCellCache;
-          if (!cache) return blockedCellBaseV101(col, row, opts);
+          if (!cache) return freshCellV104(col, row, opts);
           const key = `${col}:${row}`;
-          if (!cache.has(key)) cache.set(key, blockedCellBaseV101(col, row, opts));
+          if (!cache.has(key)) cache.set(key, freshCellV104(col, row, opts));
           return cache.get(key);
         };
         const router = window.TowerDefensePathing.createRouter({
@@ -23079,6 +23093,7 @@ drawEnemy = function drawEnemyV7(enemy) {
         let topologyState=state,topologyKey=collisionTopologyV102();
         CORE_RUNTIME_V6.rebuildRuntimeMap = function rebuildRuntimeMapV89(force = false) {
           const version=state.pathing?.mapVersion;
+          COLLISION_RUNTIME?.invalidate();
           const result = rebuildRuntimeMapBaseV89.apply(this, arguments);
           const next=collisionTopologyV102(),same=state===topologyState&&next===topologyKey;
           if(same&&Number.isFinite(version))state.pathing.mapVersion=version;
@@ -23440,6 +23455,11 @@ drawEnemy = function drawEnemyV7(enemy) {
       HOT_PATH_HOOKS_V77.update.find(h=>h.name==='v75-swordsman-patrol-ai').handlers={};
       registerHotPathHookV77('draw','v101-wave-screen',{post:()=>WAVE_VIEW.draw()});
       window.__mountedVillageDefenseV101={version:'101.0-runtime-reliability',waveScreen:WAVE_VIEW,support:supportControllerV101};
+      CAMPAIGN_RUNTIME=window.TowerDefenseCampaign.createCampaign({getState:()=>state,setPhase:setGamePhase,finalize:phase=>finalizeRunScore(phase),markDirty:()=>{uiDirty=true;},
+        onWin:diff=>{window.__mountedVillageDefenseV70.recordCampaignWin(diff);RUN_LOG.event('campaign-complete',{wave:20,difficulty:diff});},
+        onContinue:()=>{RUN_LOG.resume();logMessage('The campaign is complete. Endless waves begin at 21.','good');}});
+      registerHotPathHookV77('finishWave','v104-campaign-completion',{post:()=>CAMPAIGN_RUNTIME.complete()});
+      window.__mountedVillageDefenseV104={version:'104.0-campaign-performance',campaign:CAMPAIGN_RUNTIME,collision:COLLISION_RUNTIME};
       const universityMaintenanceV103=window.TowerDefenseBuildMenu.createUniversityMaintenance({getState:()=>state,resources:RESOURCE_RUNTIME,rebuild:()=>CORE_RUNTIME_V6.rebuildRuntimeMap(true),markDirty:()=>{uiDirty=true;},logMessage});
       window.__mountedVillageDefenseV65.openMaintenance=universityMaintenanceV103.open;
       window.__mountedVillageDefenseV65.makeMaintenanceMenu=universityMaintenanceV103.makeMenu;

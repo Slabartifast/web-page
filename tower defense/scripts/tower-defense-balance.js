@@ -10,5 +10,6 @@
     const r=Math.max(0,Math.min(1,ratio)),a=r>.5?[235,205,99]:[229,106,97],b=r>.5?[135,207,124]:[235,205,99],t=r>.5?(r-.5)*2:r*2;
     return '#'+a.map((n,i)=>Math.round(n+(b[i]-n)*t).toString(16).padStart(2,'0')).join('');
   }
-  global.TowerDefenseBalance={upgradePrice,goldReward,healingLevel,healingRate,healthColor,HEAL_COSTS,HEAL_RATES};
+  function hpVariation(boss,draw){return boss?1:draw;}
+  global.TowerDefenseBalance={hpVariation,upgradePrice,goldReward,healingLevel,healingRate,healthColor,HEAL_COSTS,HEAL_RATES};
 })(typeof window!=='undefined'?window:globalThis);

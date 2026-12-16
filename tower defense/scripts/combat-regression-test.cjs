@@ -60,6 +60,7 @@ async function main() {
   // User-approved v99 Warlord tuning has its own shipping-rules tests.
   // Retain v91 Warlord settings here to detect changes to all other combat rules.
   if(!process.env.TD_BASELINE_HTML)await page.evaluate(()=>{
+    window.TowerDefenseBalance.hpVariation=(_boss,draw)=>draw; // v104 fixed boss HP has independent shipping tests.
     const type=window.__TD_COMBAT_TEST.types.warlord;
     Object.assign(type,{hp:940,summonCooldown:6.5});delete type.initialSummonCooldown;
   });

@@ -4,6 +4,18 @@ Open `tower_defense_demo_codex.html` locally, or serve this folder with any stat
 
 Published game: https://slabartifast.github.io/web-page/tower%20defense/tower_defense_demo_codex.html
 
+## v104 campaign completion, fixed boss HP and cheaper collision queries
+
+Clear wave20 to finish the campaign. The existing result screen offers score submission, Restart and **Continue · Endless**. Continuing preserves the city, resources, research and accumulated run log, starts preparations for21, and does not repeat dawn rewards. Scores remain furthest-wave results owned by the parent website. Every new run starts in campaign mode. Existing30-wave achievements are explicitly endless goals; four new medals cover campaign completion on each difficulty and the Triple Crown. Old IDs/unlocks remain compatible. Campaign medals require clearing20, not just starting it.
+
+Boss HP has no random multiplier. Wave and difficulty scaling still apply; all other variance and RNG consumption remain unchanged. On Normal the fixed HP values are876.8(Warlord5),2796.8(Siege King10),3072.8(15) and3348.8(20).
+
+`scripts/tower-defense-campaign.js` owns completion and continuation. `scripts/tower-defense-collision.js` builds a temporary main-frame cell index to avoid repeated scans through every building. Exact movement/segment geometry remains unchanged. Lookups re-read HP and gate type, construction/destruction invalidates the index, and standalone diagnostic calls retain the original fresh implementation. The index is discarded each frame; planner budgets remain3ms/8192steps.
+
+`v104-regression-test.cjs` covers180 actual boss spawns, unrelated-stat/RNG parity,2838 fresh/indexed cell and physical-position probes, live deaths/gates/build/remove, campaign19/20/21 on all difficulties, actual mouse/touch Endless clicks, retained resources/telemetry, visible medals, records/reload, and one parent score message. Included in full/balance checks and CI. The frozen combat browser explicitly restores the historical bossHP factor, alongside its already documented university/Warlord exceptions; shipping rules have their own tests.
+
+For an opt-in performance comparison, set `TD_PERF_REFERENCE_ROOT` to an **unchanged v103 game folder** and run `node scripts/performance-benchmark.cjs` with the documented Playwright/Chrome environment. It runs old/new/new/old with equal simulated time, RNG and planner work, checks exact final enemy position/HP trace parity, and saves JSON in the temporary directory. It is deliberately excluded from routine checks. Timing results are CPU workload samples, not FPS promises; production uses its normal cooperative time budget.
+
 ## v103 footprints, maintenance and economy tuning
 
 Support buildings occupy exactly3x2 cells. Runtime flow/shading now receives the full shared building footprint grid, with natural terrain kept separate from live structures. Support foundations darken those same six cells. University attackers use edge distance and the shared router, avoiding the large-boss centre-distance dead zone. Priorities remain closest, strongest(maximum HP), boss first, and lowest current HP among visible enemies in range; nearby camp targeting still follows its existing rule.

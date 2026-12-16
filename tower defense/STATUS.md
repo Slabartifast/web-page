@@ -1,3 +1,40 @@
+# v104 — kampanje, faste bosser og ytelse, 16. desember 2026
+
+Kampanjen er nå ferdig når bølge20 er ryddet. Resultatbildet har **Restart**, vanlig serverinnsending og **Continue · Endless**. Endeløs modus begynner med forberedelsene til21 og beholder byen, innbyggerne, forskningen, ressursene og kamploggen. Belønninger gis én gang. Et nytt spill starter alltid en fersk kampanje.
+
+Achievements har tre nye **Campaign Champion**-medaljer for Easy/Normal/Hard og **The Triple Crown** for alle tre. De krever faktisk fullført kampanje. De gamle rekordene og medalje-ID-ene beholdes, mens30-bølgemålene er merket som endeløs modus. Startpanelet viser kampanjemålet for valgt vanskelighetsgrad.
+
+Bossenes HP er fast for hver bølge og vanskelighetsgrad. På Normal: Warlord5 har876,8HP; Siege King10/15/20 har2796,8/3072,8/3348,8HP. Den gamle tilfeldige HP-faktoren50–150% er fjernet for bossene. Andre fiender og bossenes øvrige egenskaper beholder eksisterende regler. Den opprinnelige tilfeldige trekningen konsumeres fortsatt, slik at andre egenskaper og senere spawning ikke får forskjøvet tilfeldighetssekvens.
+
+## Ytelsesarbeidet
+
+Profileringen pekte på mange gjentatte søk gjennom bygningslistene for hvert kollisjonsspørsmål. Nå bygges ett midlertidig oppslag fra ruter til levende bygninger per oppdatering. Fysikken bruker fortsatt samme nøyaktige sirkel-/segmenttester og fersk HP/portstatus. Oppslaget forkastes ved kartendringer og etter hver oppdatering; de direkte diagnosefunksjonene beholder original oppførsel. Ruteplanleggerens eksisterende tidsbudsjett er beholdt.
+
+Kontrollert sammenligning med150 fiender,29 tårn,19 hus og720 kampbilderammer, kjørt gammel/ny/ny/gammel. Begge versjoner brukte samme simulerte tid, tilfeldigheter og rutearbeid. Alle fire kjøringer endte med **helt identiske fiendeposisjoner og HP**, samme220853 posisjonsoppslag og samme rutekø.
+
+| Siste måleserie, gjennomsnitt av to kjøringer | v103 | v104 |
+| --- | ---: | ---: |
+| Spilloppdatering |6,77ms|5,87ms|
+| Oppdatering og tegning samlet |9,54ms|9,21ms|
+| 95-persentil, snitt |17,95ms|15,05ms|
+
+Oppdateringsdelen ble omtrent13% billigere, men totalen bedret seg bare rundt3% i denne serien. En tidligere serie viste større gevinst; betydelig variasjon mellom kjøringer gjør at vi ikke bør love et bestemt FPS-løft. Tegning og enkelte lange pauser er fortsatt begrensninger. Dette er syntetisk CPU-måling på én maskin, ikke en full vanlig spilltest. Den gjenbrukbare målingen ligger i `scripts/performance-benchmark.cjs` og krever en uendret referansemappe.
+
+## Kontroll og siste anbefalinger
+
+Målrettede tester er bestått:180 boss-spawns med fast HP, bevart RNG,2838 kollisjons-/posisjonskontroller, reelle angrep/ankomster og kampanjeforløp19→20→valgfri21. Muse- og berøringsklikk, synlige medaljer, omlasting, ny run og servermeldingen for seier er kontrollert. Full sluttkontroll er bestått:22 testprogrammer, inkludert130 frosne kampreferanser,194 økonomiscenarier,127 systemscenarier og105 reelle navigasjonsscenarier. Frosne referansefiler er beholdt; gamle tilfeldige boss-HP er et eksplisitt unntak bare i testnettleseren, mens de nye reglene kontrolleres separat. Publisering kontrolleres separat.
+
+Før vi regner spillet som ganske ferdig, ville jeg prioritert:
+
+1. Spill et par ferske normal-/hard-kampanjer med de nye prisene og bossene. Se særlig på gull ved10/15/20, ridderdødsfall og bossenes levetid. Flere runs trengs før en ny generell HP-økning er begrunnet.
+2. En liten visuell runde: tydeligere egne silhuetter for stall/skytebane, bossenes angrepssignaler og en mer særpreget avslutning. Høyere lesbarhet gir mer verdi nå enn mange nye systemer.
+3. En enkel innstilling for færre lyseffekter/flytetekster på svakere maskiner, etter profilering av tegningen. Bevar kamplogg og spillregler.
+4. Deretter en kort feilrunde med vanlige spillere. Utvidelser som handel, styrte piler og flere forskningsgrener bør vente til den avgrensede20-bølgerskampanjen er prøvd.
+
+Koden har nå en tydelig eier for kampanjeavslutning og et avgrenset kollisjonsoppslag. Den store HTML-filen og historiske lag er fortsatt teknisk gjeld, men en større omskriving er ikke nødvendig for å levere en stabil, avsluttet kampanje.
+
+--- Tidligere status ---
+
 # v103 — fotavtrykk, vedlikehold og første økonomijustering, 15. desember 2026
 
 Stall og skytebane bruker **3×2 ruter**. Kollisjonen blokkerte disse allerede, men det siste eldre kartlaget mistet det komplette fotavtrykket ved beregning av bakken. Nå bruker rutenettet hele fotavtrykket, uten sirkulær utvidelse inn i nabofeltene, og fundamentet mørklegger de samme seks rutene. Bygging, hindringer og sletting beholder den felles kollisjonsmodellen.
