@@ -454,6 +454,7 @@
       state.worldTime=(state.worldTime||0)+deltaSeconds;
       App.updateFishSchools(state,deltaSeconds);
       state.dayTimeRemaining = Math.max(0, state.dayTimeRemaining - deltaSeconds);
+      App.updateResidents?.(state,deltaSeconds);
       if (state.dayTimeRemaining <= 0 && !state.pendingCatch) {
         App.endDay(state);
         App.saveGame(state, true);

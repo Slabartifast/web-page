@@ -97,6 +97,7 @@
   App.startWorldDay = s => {
     s.currentMapId="verden"; s.onBoat=false; s.player.x=App.HOME.x;s.player.y=App.HOME.y;
     s.phase="day"; s.ui.activePanel=null;s.fishing=App.createEmptyFishingState();
+    App.startResidentDay?.(s);
     App.revealWorld(s);
   };
   App.migrateWorld = s => {

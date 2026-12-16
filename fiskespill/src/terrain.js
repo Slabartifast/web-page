@@ -6,14 +6,16 @@
   let ready = false;
 
   // The union matters at river mouths: overlapping water must never draw an inland bank.
-  App.getTerrainRegion = function(x,y) {
+  App.getTerrainRegion = function(x,y,blendWater=false) {
     let distance=-Infinity,body=null;
+    const waterSamples=blendWater?[]:undefined;
     for(const b of App.WORLD.waterBodies){
       const d=App.getBodySignedDistance(b,x,y);
+      if(waterSamples)waterSamples.push({body:b,distance:d});
       if(d>distance){distance=d;body=b;}
     }
     if(distance>=0&&distance<80)distance=App.getShoreDistance(x,y);
-    return {water:distance>=0,distance,body,bank:body.zone==="skogstjern"?"pond-edge":
+    return {water:distance>=0,distance,body,waterSamples,bank:body.zone==="skogstjern"?"pond-edge":
       body.zone==="elvebredden"?"river-edge":body.zone==="fjellvann"?"mountain-edge":"beach-edge"};
   };
 
@@ -22,6 +24,24 @@
     return data[(((Math.floor(y)%64+64)%64)*64+(Math.floor(x)%64+64)%64)*4+c];
   }
   function mix(a,b,t){return a+(b-a)*t;}
+  function waterPalette(zone,depth){
+    if(zone==="skogstjern")return ["pond-shallow","pond-deep",smooth(25,230,depth)];
+    if(zone==="elvebredden")return ["river","fjord",smooth(30,155,depth)*.35];
+    if(zone==="fjellvann")return ["river","fjord",smooth(0,240,depth)];
+    return depth<130?["sea-shallow","fjord",smooth(0,130,depth)]:["fjord","sea-deep",smooth(130,280,depth)];
+  }
+  function waterColorAt(r,x,y){
+    const top=Math.max(...r.waterSamples.map(sample=>sample.distance)),color=[0,0,0];let total=0;
+    for(const sample of r.waterSamples){
+      if(sample.distance<top-220)continue;
+      const weight=Math.exp((sample.distance-top)/45);
+      const depth=App.getDepthForBody(sample.body,x,y,Math.max(0,sample.distance));
+      const [first,second,amount]=waterPalette(sample.body.zone,depth);
+      for(let c=0;c<3;c++)color[c]+=weight*mix(tiles[first].mean[c],tiles[second].mean[c],amount);
+      total+=weight;
+    }
+    return color.map(value=>value/total);
+  }
   function forestAt(x,y){
     let amount=0;
     for(const g of App.FOREST_GROVES||[]) amount=Math.max(amount,1-smooth(.65,1.2,Math.hypot((x-g.x)/g.rx,(y-g.y)/g.ry)));
@@ -34,8 +54,8 @@
     // Curved rivers therefore cost no polygon traversal for every painted pixel.
     const field=[],count=CHUNK/8+1;
     for(let y=0;y<count;y++)for(let x=0;x<count;x++){
-      const wx=cx*CHUNK+x*8,wy=cy*CHUNK+y*8,r=App.getTerrainRegion(wx,wy);
-      r.depth=App.getDepthForBody(r.body,wx,wy,r.distance);field.push(r);
+      const wx=cx*CHUNK+x*8,wy=cy*CHUNK+y*8,r=App.getTerrainRegion(wx,wy,true);
+      r.depth=App.getDepthForBody(r.body,wx,wy,r.distance);r.waterColor=waterColorAt(r,wx,wy);delete r.waterSamples;field.push(r);
     }
     for(let py=0;py<canvas.height;py++)for(let px=0;px<canvas.width;px++){
       const x=cx*CHUNK+px*STEP+1,y=cy*CHUNK+py*STEP+1,gx=(px*STEP+1)/8,gy=(py*STEP+1)/8;
@@ -47,11 +67,7 @@
       let first="grass",second="grass",blend=0,forest=0;
       if(r.water){
         const depth=mix(mix(a.depth,b.depth,fx),mix(c.depth,e.depth,fx),fy);
-        if(r.body.zone==="skogstjern"){first="pond-shallow";second="pond-deep";blend=smooth(25,230,depth);}
-        else if(r.body.zone==="elvebredden"){first="river";second="fjord";blend=smooth(30,155,depth)*.35;}
-        else if(r.body.zone==="fjellvann"){first="river";second="fjord";blend=smooth(0,240,depth);}
-        else if(depth<130){first="sea-shallow";second="fjord";blend=smooth(0,130,depth);}
-        else {first="fjord";second="sea-deep";blend=smooth(130,280,depth);}
+        [first,second,blend]=waterPalette(r.body.zone,depth);
       }else{
         forest=forestAt(x,y);
         first="grass";second="forest-floor";blend=forest*.8;
@@ -64,13 +80,19 @@
       // Land is the upper half of each bank tile, water the lower half.
       const bankV=clamp(30+d*.88,0,63);
       const i=(py*canvas.width+px)*4;
-      for(let c=0;c<3;c++){
-        let color=mix(pixel(first,tx,ty,c),pixel(second,tx,ty,c),blend);
+      for(let channel=0;channel<3;channel++){
+        let color=mix(pixel(first,tx,ty,channel),pixel(second,tx,ty,channel),blend);
+        if(r.water){
+          // Blend colour across river/lake/sea joins while retaining the quiet tile detail.
+          const base=mix(mix(a.waterColor[channel],b.waterColor[channel],fx),mix(c.waterColor[channel],e.waterColor[channel],fx),fy);
+          const mean=mix(tiles[first].mean[channel],tiles[second].mean[channel],blend);
+          color=base+(color-mean)*.7;
+        }
         if(!r.water&&d<-36){
           // Quiet grass keeps fish, buildings and the small sprites readable.
-          color=mix(color,[111,143,80][c],.32*(1-forest));
+          color=mix(color,[111,143,80][channel],.32*(1-forest));
         }
-        data[i+c]=mix(color,pixel(r.bank,bankU,bankV,c),bankMix);
+        data[i+channel]=mix(color,pixel(r.bank,bankU,bankV,channel),bankMix);
       }
       data[i+3]=255;
     }
@@ -100,17 +122,22 @@
         ctx.drawImage(chunk(x,y),x*CHUNK,y*CHUNK,CHUNK,CHUNK);
     for(const b of map.waterBodies){
       if(!intersects(b,view))continue;
-      const river=b.zone==="elvebredden",pond=b.zone==="skogstjern";
+      const river=b.zone==="elvebredden",pond=b.zone==="skogstjern"||b.zone==="fjellvann";
       ctx.save();outline(ctx,b);ctx.clip();
-      ctx.globalAlpha=pond?.5:river?.55:.6;
-      // Stagger painted frames in space and time to avoid synchronised rows.
-      const cell=river?144:176,row=pond?140:110,kind=river?"river":pond?"pond":"sea";
+      // Stable colour tiles underneath; only sparse painted highlights move.
+      const kind=river?"river":pond?"pond":"sea",motion=App.WATER_MOTION?.[kind];
+      if(!motion){ctx.restore();continue;}
+      const {cell,row}=motion;
       for(let gy=Math.floor(view.y/row)-1;gy<=(view.y+view.height)/row;gy++)
         for(let gx=Math.floor(view.x/cell)-1;gx<=(view.x+view.width)/cell;gx++){
-          const seed=Math.abs(gx*37+gy*101),frame=App.getWorldAnimation?.(kind,time,seed%4);
-          if(!frame)continue;
-          const x=gx*cell+(gy%2)*cell*.45+(seed%53),y=gy*row+(seed%31);
-          ctx.drawImage(frame.img,x,y,pond?100:130,pond?65:75);
+          const seed=Math.abs(gx*37+gy*101),layers=App.getWaterMotionLayers?.(kind,time,(seed%113)/113*4)||[];
+          const driftX=Math.sin(time*.22+seed)*1.5,driftY=river?Math.sin(time*.16+seed)*2.5:Math.cos(time*.17+seed)*.7;
+          const x=gx*cell+(gy%2)*cell*.45+(seed%53)+driftX,y=gy*row+(seed%31)+driftY;
+          for(const layer of layers){
+            if(!layer.frame||layer.alpha<.001)continue;
+            ctx.globalAlpha=motion.opacity*layer.alpha;
+            ctx.drawImage(layer.frame.img,x,y,motion.width,motion.height);
+          }
         }
       ctx.restore();
     }
@@ -130,16 +157,13 @@
   };
   if(typeof document === "undefined"||typeof Image === "undefined")return;
   let loaded=0;
-  const entries=Object.entries(App.TERRAIN_ART||{});
+  const entries=Object.entries({...App.TERRAIN_ART,...App.CALM_WATER_ART});
   entries.forEach(([name,src])=>{
     const img=new Image();
     img.onload=()=>{
       const canvas=document.createElement("canvas");canvas.width=canvas.height=64;
       const c=canvas.getContext("2d");c.imageSmoothingEnabled=false;
-      // The shallow sea tile contains sand along its lower edge. The bank tiles
-      // already supply that sand, so only repeat its clear-water portion offshore.
-      if(name==="sea-shallow")c.drawImage(img,0,0,64,40,0,0,64,64);
-      else c.drawImage(img,0,0,64,64);
+      c.drawImage(img,0,0,64,64);
       const pixels=c.getImageData(0,0,64,64).data;
       if(name==="grass"){
         // Discard the contaminated outer edge and mirror clean interior pixels.
@@ -172,7 +196,8 @@
         }
       }
       const ground=c.createImageData(64,64);ground.data.set(pixels);c.putImageData(ground,0,0);
-      tiles[name]={pixels,canvas};
+      const mean=[0,0,0];for(let i=0;i<4096;i++)for(let channel=0;channel<3;channel++)mean[channel]+=pixels[i*4+channel]/4096;
+      tiles[name]={pixels,canvas,mean};
       loaded++;ready=loaded===entries.length;
     };
     img.src=src;

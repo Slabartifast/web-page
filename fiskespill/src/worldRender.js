@@ -15,7 +15,11 @@
      ctx.fillStyle="#dec799";ctx.fillRect(x-105,y-20,210,30);ctx.fillStyle="#294638";ctx.fillText(label,x,y);
    });
    App.drawWorldLife(ctx,s,time);
-   App.BUILDINGS.slice().sort((a,b)=>a.y-b.y).forEach(b=>{
+   const actors=App.BUILDINGS.map(b=>({building:b,y:b.y+50})).concat(
+     (s.residents||[]).filter(r=>!r.hidden&&Math.abs(r.x-s.player.x)<850&&Math.abs(r.y-s.player.y)<600).map(r=>({resident:r,y:r.y})));
+   actors.sort((a,b)=>a.y-b.y).forEach(actor=>{
+     if(actor.resident){App.drawResident?.(ctx,actor.resident);return;}
+     const b=actor.building;
      if(b.id==="workshop"&&workshop.complete&&workshop.naturalWidth){
        const width=272,height=width*workshop.naturalHeight/workshop.naturalWidth;
        ctx.imageSmoothingEnabled=false;ctx.drawImage(workshop,b.x-width/2,b.y+50-height,width,height);
