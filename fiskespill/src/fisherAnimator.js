@@ -13,27 +13,29 @@
    return {action,direction,frame};
  };
  A.getRodPose=function(s){
-   const facing=Math.atan2(s.player.facingY||0,s.player.facingX||0),mode=s.fishing.mode;
-   const aim=(s.fishing.aim-.5)*110*Math.PI/180;
-   const p=clamp((s.fishing.timer||0)/.5,0,1);
-   let angle=facing+(mode==="charging"?0:aim||0);
-   if(mode==="casting")angle-=Math.sin(p*Math.PI)*1.35;
+   const mode=s.fishing.mode;
+   const angle=Number.isFinite(s.fishing.castAngle)&&!["idle","charging","aiming"].includes(mode)
+     ?s.fishing.castAngle:A.getCastAngle(s,mode==="charging"?.5:s.fishing.aim);
    const pose=A.getFisherFrame(s),scale=s.onBoat ? .75 : .84;
    const hand=grips[pose.direction][pose.frame];
-   return {x:s.player.x+(hand[0]-48)*scale,y:s.player.y+(s.onBoat?15:4)+(hand[1]-104)*scale,angle,length:49};
+   const seat=A.getBoatSeatOffset?.(s)||{x:0,y:15};
+   return {x:s.player.x+(s.onBoat?seat.x:0)+(hand[0]-48)*scale,y:s.player.y+(s.onBoat?seat.y:4)+(hand[1]-104)*scale,angle,length:49};
  };
- A.drawFisherman=function(ctx,s){
+ A.drawFisherRod=function(ctx,s){
+   if(s.fishing.mode==="idle")return;
+   const p=A.getRodPose(s);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
+   if(rod.complete&&rod.naturalWidth)ctx.drawImage(rod,-4,-3,p.length+4,6);ctx.restore();
+ };
+ A.drawFisherman=function(ctx,s,hideRod=false){
    const pose=A.getFisherFrame(s),key=[pose.action,pose.direction,pose.frame].join("/");
    const source=A.FISHER_ART?.[pose.action]?.[pose.direction]?.[pose.frame];if(!source)return false;
    if(!cache.has(key)){const img=new Image();img.src=source;cache.set(key,img);}
    const img=cache.get(key);if(!img.complete||!img.naturalWidth)return false;
    const scale=s.onBoat ? .75 : .84;
    ctx.save();ctx.imageSmoothingEnabled=false;
-   ctx.drawImage(img,s.player.x-48*scale,s.player.y+(s.onBoat?15:4)-104*scale,96*scale,112*scale);
-   if(s.fishing.mode!=="idle"){
-     const p=A.getRodPose(s);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
-     if(rod.complete&&rod.naturalWidth)ctx.drawImage(rod,-4,-3,p.length+4,6);ctx.restore();
-   }
+   const seat=A.getBoatSeatOffset?.(s)||{x:0,y:15};
+   ctx.drawImage(img,s.player.x+(s.onBoat?seat.x:0)-48*scale,s.player.y+(s.onBoat?seat.y:4)-104*scale,96*scale,112*scale);
+   if(!hideRod)A.drawFisherRod(ctx,s);
    if(!s.onBoat&&(s._running||(s.runEnergy??1)<.98)){
      ctx.fillStyle="#344637";ctx.fillRect(s.player.x-17,s.player.y+10,34,4);
      ctx.fillStyle="#d3ba70";ctx.fillRect(s.player.x-16,s.player.y+11,32*(s.runEnergy??1),2);

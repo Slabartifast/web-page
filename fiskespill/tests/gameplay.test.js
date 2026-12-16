@@ -29,6 +29,7 @@ lureState.fishing.castPoint = { x: 390, y: map.spawn.y };
 lureState.fishing.waterDepth = 75;
 const startDistance = Math.abs(lureState.fishing.castPoint.x - lureState.player.x);
 App.handleFishingInput(lureState, map, { interactPressed: true });
+App.handleFishingInput(lureState, map, { interactReleased: true });
 assert.ok(Math.abs(lureState.fishing.castPoint.x - lureState.player.x) < startDistance,
   "Sveiving med sluk må trekke agnet inn");
 

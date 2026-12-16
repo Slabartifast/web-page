@@ -3,6 +3,18 @@ window.FjordFritert.installPlaytest=function(game){
  bar.style.cssText="position:fixed;top:0;left:0;z-index:10000;background:#203e37;color:white;font:12px sans-serif;padding:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%";
  bar.innerHTML='<button id="test-tjern">Tjern ved stim</button><button id="test-press">Space</button><label><input type="checkbox" id="test-auto"> Testhånd</label><span id="test-status"></span>';
  document.body.append(bar);
+ for(const id of ['astrid','ivar','mina']){
+  const meet=document.createElement('button');meet.textContent='Møt '+id;bar.append(meet);
+  meet.onclick=()=>{const s=game.state;s.phase='day';s.ui.activePanel=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();s.onBoat=false;A.startResidentDay(s);
+   for(let i=0;i<=900;i++){s.dayTimeRemaining=180-i*.1;A.updateResidents(s,.1);}
+   const person=s.residents.find(r=>r.id===id);s.player.x=person.x+30;s.player.y=person.y;A.renderUI(game);
+  };
+ }
+ const boat=document.createElement('select'),heading=document.createElement('select'),sail=document.createElement('button');
+ boat.setAttribute('aria-label','Testbåt');boat.innerHTML='<option value="1">Robåt</option><option value="2">Motorbåt</option><option value="3">Havkutter</option>';
+ heading.setAttribute('aria-label','Båtretning');heading.innerHTML='<option value="down">Sør</option><option value="right">Øst</option><option value="up">Nord</option><option value="left">Vest</option>';
+ sail.textContent='Vis båt';bar.append(boat,heading,sail);
+ sail.onclick=()=>{const s=game.state;s.phase='day';s.ui.activePanel=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();s.onBoat=true;s.equipment.boatLevel=Number(boat.value);s.player.x=4050;s.player.y=3850;s.dayTimeRemaining=180;const d={down:[0,1],right:[1,0],up:[0,-1],left:[-1,0]}[heading.value];s.player.facingX=d[0];s.player.facingY=d[1];A.renderUI(game);};
  const hide=document.createElement("button");hide.textContent="Skjul testknapper";hide.onclick=()=>{bar.hidden=true;bar.style.display="none";};bar.append(hide);
  const evening=document.createElement("button");evening.textContent="Test kveld";bar.append(evening);
  evening.onclick=()=>{
@@ -49,7 +61,7 @@ window.FjordFritert.installPlaytest=function(game){
    }
    s.player.facingX=-1;s.player.facingY=0;A.renderUI(game);
  };
- bar.querySelector("#test-press").onclick=()=>game.input.touchPressed.add("interact");
+ bar.querySelector("#test-press").onclick=()=>{game.input.touchPressed.add("interact");game.input.touchReleased.add("interact");};
  let last=0,previous=0,frameTotal=0,frameCount=0,lastReport=0;
  const diagnostics=document.createElement("span");diagnostics.id="test-diagnostics";bar.append(diagnostics);
  function tick(now){

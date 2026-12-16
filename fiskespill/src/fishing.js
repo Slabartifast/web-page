@@ -127,7 +127,7 @@
     if (state.phase !== "day" || state.dayTimeRemaining <= 0) {
       return false;
     }
-    const castContext = App.getCastContext(state, map, 1);
+    const castContext = [.5,.25,.75,0,1].map(aim=>App.getCastContext(state,map,1,aim)).find(context=>context.ok)||App.getCastContext(state,map,1);
     if (!castContext.ok) {
       App.addMessage(state, castContext.reason);
       return false;
@@ -227,6 +227,7 @@
         return;
       }
       fishing.mode = "casting";
+      fishing.castAngle=castContext.angle;
       state.fishingCastSerial=(state.fishingCastSerial||0)+1;
       fishing.castId=state.fishingCastSerial;
       fishing.timer = 0;
@@ -253,8 +254,18 @@
         App.addMessage(state, "Tilslaget bommet. Fisken slapp unna.");
       }
       return;
-    } else if (fishing.mode === "waiting" && input.interactPressed &&
-      ACTIVE_BAITS.has(state.activeBaitId) && fishing.jigCooldown <= 0) {
+    }
+    if(fishing.mode==="waiting"){
+      if(input.interactPressed){fishing.retrieveArmed=true;fishing.retrieveHold=0;}
+      if(input.interactReleased&&fishing.retrieveArmed){
+        fishing.retrieveArmed=false;fishing.retrieveHold=0;
+        App.jigFishingLine(state,map);
+      }
+    }
+  };
+  App.jigFishingLine=function(state,map){
+    const fishing=state.fishing;
+    if(fishing.mode!=="waiting"||!ACTIVE_BAITS.has(state.activeBaitId)||fishing.jigCooldown>0)return false;
       fishing.timer += 0.7;
       fishing.jigCooldown = 0.35;
       fishing.jigTimer = 1.1;
@@ -275,7 +286,7 @@
         return;
       }
       fishing.message = "Sveiver inn";
-    }
+    return true;
   };
 
   App.updateFishing = function updateFishing(state, input, deltaSeconds, map) {
@@ -301,7 +312,8 @@
     }
 
     if (fishing.mode === "aiming") {
-      fishing.aim += deltaSeconds * 1.25 * fishing.aimDirection;
+      if(fishing.inputLock>0)return;
+      fishing.aim += deltaSeconds * .7 * fishing.aimDirection;
       if (fishing.aim >= 1 || fishing.aim <= 0) {
         fishing.aim = clamp(fishing.aim, 0, 1);
         fishing.aimDirection *= -1;
@@ -319,12 +331,22 @@
           ? 1.6 + Math.random() * 1.4
           : clamp(2.4 + Math.random() * (3.6 + map.difficulty * 0.35) - instincts * 0.12, 1.5, 7.8);
         fishing.message = "Snøret ligger ute.";
-        fishing.hint = ACTIVE_BAITS.has(state.activeBaitId) ? "Trykk space for å sveive inn." : "";
+        fishing.hint = ACTIVE_BAITS.has(state.activeBaitId) ? "Trykk: sveiv · Hold 3 s: ta inn" : "Hold 3 s: ta inn";
       }
       return;
     }
 
     if (fishing.mode === "waiting") {
+      if(fishing.retrieveArmed){
+        if(input.interactHeld){
+          fishing.retrieveHold+=deltaSeconds;
+          fishing.message="Tar inn snøret";
+          if(fishing.retrieveHold>=3-1e-6)App.retrieveFishingLine(state);
+          return;
+        }
+        // Focus loss cancels a hold; only an actual release makes a short jig.
+        fishing.retrieveArmed=false;fishing.retrieveHold=0;fishing.message="Snøret ligger ute.";
+      }
       fishing.jigCooldown = Math.max(0, fishing.jigCooldown - deltaSeconds);
       fishing.jigTimer = Math.max(0, fishing.jigTimer - deltaSeconds);
       fishing.timer += deltaSeconds;

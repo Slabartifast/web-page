@@ -10,10 +10,6 @@
    if(!App.drawTerrainPaths?.(ctx,paths))paths.forEach(points=>{ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();});
    App.BRIDGES.forEach((b,i)=>App.drawWorldProp?.(ctx,i?"bridge-arch":"bridge",b.x+b.w/2,b.y+b.h/2,b.w));
    App.drawWorldProp?.(ctx,"pier-end",2892,3270,145,0);
-   ctx.font="bold 16px sans-serif";ctx.textAlign="center";ctx.fillStyle="#294638";
-   [[2200,2240,"← Skogstjern · bro"],[980,1220,"↑ Fjellvann"],[2650,3080,"↓ Havn og båter"]].forEach(([x,y,label])=>{
-     ctx.fillStyle="#dec799";ctx.fillRect(x-105,y-20,210,30);ctx.fillStyle="#294638";ctx.fillText(label,x,y);
-   });
    App.drawWorldLife(ctx,s,time);
    const actors=App.BUILDINGS.map(b=>({building:b,y:b.y+50})).concat(
      (s.residents||[]).filter(r=>!r.hidden&&Math.abs(r.x-s.player.x)<850&&Math.abs(r.y-s.player.y)<600).map(r=>({resident:r,y:r.y})));

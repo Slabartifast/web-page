@@ -1,7 +1,7 @@
 (function(){
   const A=window.FjordFritert;
-  const clamp=A.utils.clamp, CELL=24, LEFT=1800, TOP=2680, COLS=65, ROWS=29;
-  const grid=new Map(),routes=new Map(),pictures=new Map();
+  const clamp=A.utils.clamp, CELL=24, LEFT=400, TOP=1900, COLS=125, ROWS=61;
+  const grid=new Map(),routes=new Map(),edges=new Map(),pictures=new Map();
   const probe={onBoat:false};
   const building=id=>A.BUILDINGS.find(b=>b.id===id);
   const doorway=id=>{const b=building(id);return {x:b.x,y:b.y+36,buildingId:id};};
@@ -10,15 +10,18 @@
       seaView:{x:2300,y:3300},nearHome:{x:2040,y:3305}},
     {id:"ivar",name:"Ivar",homeId:"house2",firstShop:"bait",secondShop:"builder",speed:46,offset:2,
       seaView:{x:3050,y:3310},nearHome:{x:3100,y:3038}},
+    {id:"mina",name:"Mina",homeId:"house0",firstShop:"tackle",secondShop:"bait",speed:58,offset:0,routineId:"forest",
+      eastTrail:{x:1900,y:2330},northTrail:{x:2100,y:2060},forestLookout:{x:1100,y:2070},nearHome:{x:2000,y:2850}},
   ];
   // Times are game-clock minutes. Everyone heads home at 17:00.
   A.VILLAGE_ROUTINES=[
     {id:"market",name:"Butikkrunde",stops:[[375,"firstShop"],[525,"secondShop"],[660,"seaView"],[810,"well"],[900,"nearHome"],[1020,"home"]]},
     {id:"harbour",name:"Morgen ved havet",stops:[[370,"seaView"],[530,"firstShop"],[680,"secondShop"],[800,"well"],[900,"nearHome"],[1020,"home"]]},
     {id:"village",name:"Landsbytur",stops:[[390,"well"],[540,"firstShop"],[690,"seaView"],[840,"secondShop"],[945,"nearHome"],[1020,"home"]]},
+    {id:"forest",name:"Skogsrunden",stops:[[380,"eastTrail"],[510,"northTrail"],[600,"forestLookout"],[750,"eastTrail"],[870,"firstShop"],[950,"nearHome"],[1020,"home"]]},
   ];
   A.getVillageClockMinutes=s=>clamp(360+(180-s.dayTimeRemaining)*4,360,1080);
-  A.getResidentRoutine=(s,definition)=>A.VILLAGE_ROUTINES[((s.day-1+definition.offset)%3+3)%3];
+  A.getResidentRoutine=(s,definition)=>definition.routineId?A.VILLAGE_ROUTINES.find(r=>r.id===definition.routineId):A.VILLAGE_ROUTINES[((s.day-1+definition.offset)%3+3)%3];
   function pointFor(definition,key){
     if(key==="home")return doorway(definition.homeId);
     if(key==="firstShop"||key==="secondShop")return doorway(definition[key]);
@@ -71,6 +74,9 @@
         const nx=x+dx,ny=y+dy,next=ny*COLS+nx;
         if(nx<0||ny<0||nx>=COLS||ny>=ROWS||closed.has(next)||!validNode(next))continue;
         if(dx&&dy&&(!validNode(y*COLS+nx)||!validNode(ny*COLS+x)))continue;
+        const edge=Math.min(current,next)+":"+Math.max(current,next);
+        if(!edges.has(edge))edges.set(edge,clearSegment(nodePoint(current),nodePoint(next)));
+        if(!edges.get(edge))continue;
         const score=scores.get(current)+CELL*(dx&&dy?Math.SQRT2:1);
         if(score>=(scores.get(next)??Infinity))continue;
         scores.set(next,score);parents.set(next,current);if(!open.includes(next))open.push(next);
@@ -86,7 +92,11 @@
   };
   A.updateResidents=function(s,dt){
     if(s.phase!=="day")return;
-    if(!Array.isArray(s.residents)||s.residents.length!==A.VILLAGE_RESIDENTS.length||s.residents.some(r=>r.day!==s.day))A.startResidentDay(s);
+    if(!Array.isArray(s.residents)||s.residents.some(r=>!r||r.day!==s.day))A.startResidentDay(s);
+    else if(s.residents.length!==A.VILLAGE_RESIDENTS.length||A.VILLAGE_RESIDENTS.some(d=>!s.residents.some(r=>r.id===d.id))){
+      const existing=new Map(s.residents.map(r=>[r.id,r]));A.startResidentDay(s);
+      s.residents=s.residents.map(r=>existing.get(r.id)||r);
+    }
     const minute=A.getVillageClockMinutes(s);
     for(const def of A.VILLAGE_RESIDENTS){
       const r=s.residents.find(r=>r.id===def.id);if(!r)continue;
@@ -101,12 +111,13 @@
       r.walking=false;
       if(!r.arrived){
         r.hidden=false;r.opacity=Math.min(1,r.opacity+dt*3);
+        if(!r.path.length){r.retryIn=Math.max(0,(r.retryIn||0)-dt);if(!r.retryIn){r.path=A.findResidentRoute(r,goal);r.pathIndex=0;r.retryIn=1;}}
         let budget=def.speed*Math.min(dt,.15);
         while(budget>0&&r.pathIndex<r.path.length){
           const target=r.path[r.pathIndex],dx=target.x-r.x,dy=target.y-r.y,d=Math.hypot(dx,dy);
           if(d<.1){r.pathIndex++;continue;}
           const distance=Math.min(budget,d),x=r.x+dx/d*distance,y=r.y+dy/d*distance;
-          if(!walkable(x,y)){r.path=[];r.pathIndex=0;break;}
+          if(!walkable(x,y)){r.path=[];r.pathIndex=0;r.retryIn=.3;break;}
           r.x=x;r.y=y;r.facingX=dx/d;r.facingY=dy/d;r.walkDistance+=distance;r.walking=true;budget-=distance;
           if(distance>=d-.01)r.pathIndex++;
         }

@@ -79,7 +79,7 @@
     if(s.onBoat) return null;
     return App.BUILDINGS.filter(b=>!b.decorative&&Math.abs(s.player.x-b.x)<72&&
       s.player.y>b.y+25&&s.player.y<b.y+145)
-      .sort((a,b)=>Math.hypot(s.player.x-a.x,s.player.y-a.y-85)-Math.hypot(s.player.x-b.x,s.player.y-b.y-85))[0] || null;
+      .sort((a,b)=>Math.hypot(s.player.x-a.x,s.player.y-a.y-85)-Math.hypot(s.player.x-b.x,s.player.y-b.y-85))[0] || App.getResidentInteraction?.(s) || null;
   };
   App.revealWorld = s => {
     if(s.onBoat && (s.player.x>4550 || s.player.y>4150)) {

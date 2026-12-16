@@ -15,6 +15,8 @@
   App.initializeUI = function initializeUI(game) {
     const refs = {
       worldActionButton: byId("worldActionButton"),
+      talkResidentButton: byId("talkResidentButton"),
+      dialoguePanel: byId("dialoguePanel"),
       closePanelButton: byId("closePanelButton"),
       closeRestaurantButton: byId("closeRestaurantButton"),
       moneyValue: byId("moneyValue"),
@@ -124,6 +126,8 @@
     };
 
     game.refs = refs;
+    refs.talkResidentButton.addEventListener("click",()=>game.actions.talkNearResident());
+    refs.dialoguePanel.addEventListener("click",event=>{if(event.target.closest("[data-next-dialogue]"))game.actions.nextDialogue();if(event.target.closest("[data-close-dialogue]"))game.actions.closePanel();});
     refs.panelBackdrop.addEventListener("click",()=>game.actions.closePanel());
     refs.equipmentPanel.addEventListener("click",event=>{
       if(event.target.closest("[data-retrieve-line]")){
@@ -242,6 +246,7 @@
   function getPanelConfig(panelId) {
     const configs = {
       maps: { title: "Fjordbygda", meta: "Kartet fylles ut mens du utforsker. Den røde markøren er deg." },
+      dialogue: { title: "En liten prat", meta: "" },
       equipment: { title: "Utstyr", meta: "Bytt mellom agn og sluk du eier. Nye kjøp finnes i butikkene." },
       balance: { title: "Balanselogg", meta: "Kopier loggen etter noen dager og del den i samtalen." },
       shop: { title: "Butikker", meta: "Sammenlign, kjøp og gjør deg klar til neste tur." },
@@ -584,6 +589,8 @@
           <p><strong>Kast:</strong> trykk space for lengde, igjen for å låse, igjen for retning.</p>
           <p><strong>Napp:</strong> trykk space, så treff grønt felt.</p>
           <p><strong>Fiskekamp:</strong> hold space for opp, slipp for ned.</p>
+          <p><strong>Snøret ute:</strong> kort trykk sveiver sluk. Hold space/action i 3 sekunder for å ta inn alt.</p>
+          <p><strong>Prat:</strong> E eller «Snakk med» nær en landsbyboer.</p>
           <p><strong>Mål:</strong> fang god fisk, server klokt og bygg opp ryktet.</p>
         </div>
       </article>
@@ -650,6 +657,10 @@
     setHtml(refs.questsPanel, renderQuests(game));
     setHtml(refs.shopPanel, renderShop(game));
     setHtml(refs.equipmentPanel,renderEquipment(game));
+    if(activePanel==="dialogue"&&state.dialogue){
+      const person=App.VILLAGE_RESIDENTS.find(r=>r.id===state.dialogue.residentId);
+      setHtml(refs.dialoguePanel,`<article class="resident-conversation"><img src="${App.RESIDENT_ART[person.id].down[0]}" alt="${person.name}"><div><h3>${person.name}</h3><p>${state.dialogue.line}</p></div></article><div class="dialogue-actions"><button class="secondary-button" type="button" data-next-dialogue>En replikk til</button><button class="primary-button" type="button" data-close-dialogue>Ha det!</button></div>`);
+    }
     if(activePanel==="balance")setHtml(refs.balancePanel,renderBalance(game));
     setHtml(refs.skillsPanel, renderSkills(game));
     const shopScroll = refs.afterShopPanel.scrollTop;
@@ -734,7 +745,7 @@
 
     refs.panelDrawer.classList.toggle("active", phase === "day" && !!activePanel);
     refs.panelDrawer.classList.toggle("map-open", activePanel === "maps");
-    const centered=["shop","equipment","quests","skills","balance"].includes(activePanel);
+    const centered=["shop","equipment","quests","skills","balance","dialogue"].includes(activePanel);
     refs.panelDrawer.classList.toggle("centered",centered);
     refs.panelBackdrop.classList.toggle("hidden",phase!=="day"||!centered);
     refs.panelDrawer.setAttribute("aria-modal",centered?"true":"false");
@@ -751,6 +762,9 @@
 
     refs.worldActionButton.textContent = "Kart";
     refs.endDayButton.textContent = "Åpne restaurant";
+    const talkTo=App.getNearbyResident?.(state);
+    refs.talkResidentButton.classList.toggle("hidden",phase!=="day"||!!activePanel||!!state.pendingCatch||fishing.mode!=="idle"||!talkTo);
+    if(talkTo)refs.talkResidentButton.textContent="Snakk med "+App.VILLAGE_RESIDENTS.find(r=>r.id===talkTo.id).name;
     refs.endDayButton.classList.toggle("hidden",phase!=="day"||!!state.pendingCatch||!!activePanel||fishing.mode!=="idle"||!App.nearHome(state));
     refs.endDayButton.disabled = phase !== "day" || !!state.pendingCatch || !!activePanel || !App.nearHome(state);
     refs.touchControls.classList.toggle("hidden", phase !== "day" || !!activePanel);
@@ -765,7 +779,7 @@
     refs.tensionWrap.classList.toggle("hidden", fishing.mode !== "reeling");
     refs.tensionFill.style.width = `${Math.round(fishing.tension * 100)}%`;
 
-    const showMeter = ["charging", "aiming", "casting", "reeling"].includes(fishing.mode);
+    const showMeter = ["charging", "aiming", "casting", "reeling"].includes(fishing.mode)||fishing.retrieveHold>.1;
     refs.actionMeterWrap.classList.toggle("hidden", !showMeter);
     refs.fishingStatus.textContent = fishing.message || "";
     refs.fishingHint.textContent = fishing.hint || "";
@@ -781,6 +795,8 @@
     } else if (fishing.mode === "casting") {
       meterLabel = "Kast";
       meterValue = 1;
+    } else if(fishing.mode==="waiting"&&fishing.retrieveHold>0){
+      meterLabel="Tar inn snøret";meterValue=Math.min(1,fishing.retrieveHold/3);
     } else if (fishing.mode === "reeling") {
       meterLabel = "Fangst";
       meterValue = fishing.progress;
@@ -804,10 +820,10 @@
     refs.hookZone.style.width = `${fishing.hookWidth * 100}%`;
     refs.hookIndicator.style.left = `${fishing.hookMarker * 100}%`;
 
-    refs.touchInteractButton.textContent = App.getWorldInteraction(state)?.name || (
+    refs.touchInteractButton.textContent = (fishing.mode==="idle"?App.getWorldInteraction(state)?.name:null) || (
       fishing.mode === "bite" ? "Napp!" : fishing.mode === "hooking" ? "Tilslag" :
       fishing.mode === "charging" ? "Lås" : fishing.mode === "aiming" ? "Kast" :
-      fishing.mode === "waiting" && ["sluk", "spinner", "pilk"].includes(state.activeBaitId) ? "Sveiv" :
+      fishing.mode === "waiting" ? fishing.retrieveHold>.1?"Ta inn": ["sluk", "spinner", "pilk"].includes(state.activeBaitId)?"Sveiv":"Ta inn" :
       fishing.mode === "reeling" ? "Løft" : "Kast");
   };
 
@@ -816,7 +832,7 @@
     const refs = game.refs;
     if (!refs || fishing.mode === "idle") return;
     const value = fishing.mode === "charging" ? fishing.castPower :
-      fishing.mode === "aiming" ? fishing.aim : fishing.mode === "reeling" ? fishing.progress : 1;
+      fishing.mode === "aiming" ? fishing.aim : fishing.mode === "reeling" ? fishing.progress : fishing.mode==="waiting"?Math.min(1,fishing.retrieveHold/3):1;
     refs.actionMeterFill.style.width = `${value * 100}%`;
     refs.actionMeterValue.textContent = `${Math.round(value * 100)}%`;
     if (fishing.mode === "hooking") refs.hookIndicator.style.left = `${fishing.hookMarker * 100}%`;

@@ -1,0 +1,1 @@
+const fs=require('fs'),art={};for(let level=1;level<=3;level++)art[level]=Object.fromEntries(['down','right','up','left'].map(d=>[d,'data:image/png;base64,'+fs.readFileSync(`assets/boats/${level}-${d}.png`).toString('base64')]));fs.writeFileSync('src/boatArtData.js','window.FjordFritert.BOAT_ART='+JSON.stringify(art)+';\n');

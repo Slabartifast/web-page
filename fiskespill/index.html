@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fjord &amp; Fritert</title>
-    <link rel="stylesheet" href="./styles.css?v=village-water-20261216" />
+    <link rel="stylesheet" href="./styles.css?v=social-boats-20261216" />
   </head>
   <body>
     <div class="app-shell">
@@ -206,6 +206,7 @@
 
             <div id="panelBackdrop" class="panel-backdrop hidden"></div>
             <button class="primary-button context-restaurant hidden" id="endDayButton" type="button">Åpne restaurant</button>
+            <button class="secondary-button context-talk hidden" id="talkResidentButton" type="button">Snakk</button>
             <section class="panel-drawer" id="panelDrawer" role="dialog" aria-labelledby="panelTitle">
               <div class="panel-header">
                 <button class="secondary-button panel-close" id="closePanelButton" type="button">Lukk ×</button>
@@ -220,6 +221,7 @@
                 <div id="mapPanel"></div>
               </div>
 
+              <div class="panel-body" id="panel-dialogue"><div id="dialoguePanel"></div></div>
               <div class="panel-body" id="panel-equipment"><div id="equipmentPanel"></div></div>
               <div class="panel-body" id="panel-balance"><div id="balancePanel"></div></div>
               <div class="panel-body" id="panel-shop">
@@ -315,37 +317,40 @@
       </section>
     </div>
 
-    <script src="./src/gameState.js?v=village-water-20261216"></script>
-    <script src="./src/spriteData.js?v=village-water-20261216"></script>
-    <script src="./src/fishData.js?v=village-water-20261216"></script>
-    <script src="./src/fishArt.js?v=village-water-20261216"></script>
-    <script src="./src/maps.js?v=village-water-20261216"></script>
-    <script src="./src/worldGeometry.js?v=village-water-20261216"></script>
-    <script src="./src/world.js?v=village-water-20261216"></script>
-    <script src="./src/worldMap.js?v=village-water-20261216"></script>
-    <script src="./src/villageSprites.js?v=village-water-20261216"></script>
-    <script src="./src/houseSprites.js?v=village-water-20261216"></script>
-    <script src="./src/environmentArt.js?v=village-water-20261216"></script>
-    <script src="./src/worldArtData.js?v=village-water-20261216"></script>
-    <script src="./src/worldArt.js?v=village-water-20261216"></script>
-    <script src="./src/fishingFeatures.js?v=village-water-20261216"></script>
-    <script src="./src/worldLife.js?v=village-water-20261216"></script>
-    <script src="./src/fishSchools.js?v=village-water-20261216"></script>
-    <script src="./src/terrainArt.js?v=village-water-20261216"></script>
-    <script src="./src/calmWaterArt.js?v=village-water-20261216"></script>
-    <script src="./src/terrain.js?v=village-water-20261216"></script>
-    <script src="./src/worldRender.js?v=village-water-20261216"></script>
-    <script src="./src/shop.js?v=village-water-20261216"></script>
-    <script src="./src/player.js?v=village-water-20261216"></script>
-    <script src="./src/fishBehavior.js?v=village-water-20261216"></script>
-    <script src="./src/fisherArtData.js?v=village-water-20261216"></script>
-    <script src="./src/fisherAnimator.js?v=village-water-20261216"></script>
-    <script src="./src/residentArtData.js?v=village-water-20261216"></script>
-    <script src="./src/residents.js?v=village-water-20261216"></script>
-    <script src="./src/fishing.js?v=village-water-20261216"></script>
-    <script src="./src/restaurant.js?v=village-water-20261216"></script>
-    <script src="./src/ui.js?v=village-water-20261216"></script>
-    <script src="./src/saveSystem.js?v=village-water-20261216"></script>
-    <script src="./src/main.js?v=village-water-20261216"></script>
+    <script src="./src/gameState.js?v=social-boats-20261216"></script>
+    <script src="./src/spriteData.js?v=social-boats-20261216"></script>
+    <script src="./src/fishData.js?v=social-boats-20261216"></script>
+    <script src="./src/fishArt.js?v=social-boats-20261216"></script>
+    <script src="./src/maps.js?v=social-boats-20261216"></script>
+    <script src="./src/worldGeometry.js?v=social-boats-20261216"></script>
+    <script src="./src/world.js?v=social-boats-20261216"></script>
+    <script src="./src/worldMap.js?v=social-boats-20261216"></script>
+    <script src="./src/villageSprites.js?v=social-boats-20261216"></script>
+    <script src="./src/houseSprites.js?v=social-boats-20261216"></script>
+    <script src="./src/environmentArt.js?v=social-boats-20261216"></script>
+    <script src="./src/worldArtData.js?v=social-boats-20261216"></script>
+    <script src="./src/worldArt.js?v=social-boats-20261216"></script>
+    <script src="./src/fishingFeatures.js?v=social-boats-20261216"></script>
+    <script src="./src/worldLife.js?v=social-boats-20261216"></script>
+    <script src="./src/fishSchools.js?v=social-boats-20261216"></script>
+    <script src="./src/terrainArt.js?v=social-boats-20261216"></script>
+    <script src="./src/calmWaterArt.js?v=social-boats-20261216"></script>
+    <script src="./src/terrain.js?v=social-boats-20261216"></script>
+    <script src="./src/worldRender.js?v=social-boats-20261216"></script>
+    <script src="./src/shop.js?v=social-boats-20261216"></script>
+    <script src="./src/player.js?v=social-boats-20261216"></script>
+    <script src="./src/fishBehavior.js?v=social-boats-20261216"></script>
+    <script src="./src/fisherArtData.js?v=social-boats-20261216"></script>
+    <script src="./src/fisherAnimator.js?v=social-boats-20261216"></script>
+    <script src="./src/residentArtData.js?v=social-boats-20261216"></script>
+    <script src="./src/residents.js?v=social-boats-20261216"></script>
+    <script src="./src/residentDialogue.js?v=social-boats-20261216"></script>
+    <script src="./src/boatArtData.js?v=social-boats-20261216"></script>
+    <script src="./src/boats.js?v=social-boats-20261216"></script>
+    <script src="./src/fishing.js?v=social-boats-20261216"></script>
+    <script src="./src/restaurant.js?v=social-boats-20261216"></script>
+    <script src="./src/ui.js?v=social-boats-20261216"></script>
+    <script src="./src/saveSystem.js?v=social-boats-20261216"></script>
+    <script src="./src/main.js?v=social-boats-20261216"></script>
   </body>
 </html>

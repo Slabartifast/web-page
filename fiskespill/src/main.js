@@ -53,6 +53,7 @@
     window.addEventListener("keydown", (event) => {
       if(event.code==="Escape"){ game.actions.closePanel();return; }
       if(event.target.matches?.("input,select,textarea")) return;
+      if(event.code==="KeyE"&&!game.state.ui.activePanel&&game.state.fishing.mode==="idle"&&App.getNearbyResident?.(game.state)){event.preventDefault();game.actions.talkNearResident();return;}
       if(event.target.matches?.("button") && ["Space","Enter"].includes(event.code)) return;
       const action = keyMap[event.code];
       if (!action) {
@@ -304,37 +305,12 @@
   function drawPlayer(ctx, state, map) {
     const player = state.player;
     ctx.save();
-    if (state.onBoat) {
-      const boatLevel = state.equipment.boatLevel || 1;
-      const length = boatLevel >= 3 ? 56 : boatLevel >= 2 ? 43 : 28;
-      const width = boatLevel >= 3 ? 23 : boatLevel >= 2 ? 18 : 14;
-      ctx.fillStyle = boatLevel >= 3 ? "#314b55" : boatLevel >= 2 ? "#576d71" : "#8b593c";
-      ctx.beginPath();
-      ctx.ellipse(player.x, player.y, length, width, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#d8c9a9";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      if (boatLevel >= 2) {
-        ctx.fillStyle = "#2e444b";
-        ctx.fillRect(player.x - length - 12, player.y - 9, 18, 18);
-        ctx.fillStyle = "#d3e5e4";
-        ctx.fillRect(player.x - 2, player.y - width - 8, 25, 12);
-      } else {
-        ctx.strokeStyle = "#d4b584";
-        ctx.beginPath(); ctx.moveTo(player.x - 8, player.y + 4); ctx.lineTo(player.x + 30, player.y + 28); ctx.stroke();
-      }
-      if (boatLevel >= 3) {
-        ctx.fillStyle = "#e7e2ce";
-        ctx.fillRect(player.x + 8, player.y - 29, 27, 22);
-        ctx.fillStyle = "#5e9aaf";
-        ctx.fillRect(player.x + 13, player.y - 24, 17, 9);
-      }
-    }
-    if(!App.drawFisherman(ctx,state)&&fishermanSprite.complete&&fishermanSprite.naturalWidth){
+    if(state.onBoat)App.drawBoat?.(ctx,state);
+    if(!App.drawFisherman(ctx,state,state.onBoat)&&fishermanSprite.complete&&fishermanSprite.naturalWidth){
       ctx.imageSmoothingEnabled=false;ctx.drawImage(fishermanSprite,player.x-23,player.y-46,46,56);
     }
 
+    if(state.onBoat){App.drawBoat?.(ctx,state,true);App.drawFisherRod?.(ctx,state);}
     if (state.fishing.mode === "bite" || state.fishing.exclamationTimer > 0) {
       ctx.fillStyle = "#fff4de";
       ctx.beginPath();
@@ -518,8 +494,16 @@
 
   function attachActions(game) {
     game.actions = {
+      talkNearResident(){
+        const resident=App.getNearbyResident(game.state);
+        if(resident&&App.startResidentConversation(game.state,resident.id))App.renderUI(game);
+      },
+      nextDialogue(){
+        if(game.state.ui.activePanel!=="dialogue")return;
+        App.startResidentConversation(game.state,game.state.dialogue.residentId);App.renderUI(game);
+      },
       closePanel() {
-        game.state.ui.activePanel=null;game.state.ui.shopBuildingId=null;
+        game.state.ui.activePanel=null;game.state.ui.shopBuildingId=null;game.state.dialogue=null;
         App.saveGame(game.state,true);App.renderUI(game);
       },
       closeRestaurant() {
@@ -530,6 +514,7 @@
       worldInteract() {
         const s=game.state, target=App.getWorldInteraction(s);
         if(!target || s.phase!=="day") return;
+        if(target.action==="talk"){game.actions.talkNearResident();return;}
         if(target.action==="restaurant") { game.actions.endDay(); return; }
         if(target.action==="boat") {
           if(!s.equipment.boatLevel) { App.addMessage(s,"Kjøp båt hos båtbyggeren."); return; }

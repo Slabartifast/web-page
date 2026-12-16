@@ -1,8 +1,9 @@
+param([string[]]$People=@('astrid','ivar','mina'),[switch]$SkipWater)
 Add-Type -AssemblyName System.Drawing
 $root=(Get-Location).Path
 New-Item -ItemType Directory -Force -Path assets/residents,assets/terrain-calm | Out-Null
 $directions=@('down','right','up','left')
-foreach($person in @('astrid','ivar')){
+foreach($person in $People){
  $source=[System.Drawing.Bitmap]::FromFile((Join-Path $root ('assets/resident-'+$person+'-atlas.png')))
  $cells=@();$tallest=1
  for($row=0;$row -lt 4;$row++){for($col=0;$col -lt 4;$col++){
@@ -28,6 +29,7 @@ foreach($person in @('astrid','ivar')){
  }
  $source.Dispose()
 }
+if($SkipWater){exit}
 $source=[System.Drawing.Bitmap]::FromFile((Join-Path $root 'assets/calm-water-atlas.png'))
 $names=@('pond-shallow','pond-deep','river','sea-shallow','fjord','sea-deep')
 for($i=0;$i -lt 6;$i++){

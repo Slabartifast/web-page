@@ -270,11 +270,15 @@
   };
 
   function getFacingVector(state) {
-    const x = state.player.facingX || 1;
+    const x = state.player.facingX || 0;
     const y = state.player.facingY || 0;
     const length = Math.hypot(x, y) || 1;
-    return { x: x / length, y: y / length };
+    return x||y ? { x: x / length, y: y / length } : {x:1,y:0};
   }
+  App.getCastAngle=function(state,aim=state.fishing.aim){
+    const forward=getFacingVector(state);
+    return Math.atan2(forward.y,forward.x)+(clamp(aim??.5,0,1)-.5)*Math.PI;
+  };
 
   function samplePoint(startX, startY, dirX, dirY, distance) {
     return {
@@ -284,11 +288,10 @@
   }
 
   App.getCastContext = function getCastContext(state, map, castPower, aim = 0.5) {
-    const forward = getFacingVector(state);
-    const angle = (aim - 0.5) * (110 * Math.PI / 180);
+    const angle = App.getCastAngle(state,aim);
     const direction = {
-      x: forward.x * Math.cos(angle) - forward.y * Math.sin(angle),
-      y: forward.y * Math.cos(angle) + forward.x * Math.sin(angle),
+      x: Math.cos(angle),
+      y: Math.sin(angle),
     };
     const rodData = App.getRodData(state.equipment.rodLevel) || App.getRodData(1);
     const castingSkill = App.getSkillLevel(state, "casting");
@@ -314,7 +317,7 @@
       if (!bestPoint) {
         return { ok: false, reason: "Kastet fant ikke åpent vann." };
       }
-      return { ok: true, castPoint: bestPoint, castDistance: maxDistance, waterDepth: App.getWaterDepth(map, bestPoint.x, bestPoint.y) };
+      return { ok: true, angle,castPoint: bestPoint, castDistance: maxDistance, waterDepth: App.getWaterDepth(map, bestPoint.x, bestPoint.y) };
     }
 
     let firstWaterPoint = null;
@@ -344,6 +347,7 @@
     }
     return {
       ok: true,
+      angle,
       castPoint: lastWaterPoint || firstWaterPoint,
       castDistance: firstWaterDistance,
       waterDepth: App.getWaterDepth(map, lastWaterPoint.x, lastWaterPoint.y),
@@ -379,4 +383,3 @@
     return true;
   };
 })();
-

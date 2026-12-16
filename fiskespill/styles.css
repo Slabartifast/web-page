@@ -907,3 +907,7 @@ canvas {
 .balance-export { display:block; width:100%; min-height:260px; height:40vh; margin-top:12px; padding:10px; font:12px monospace; color:#213c40; background:#fff; border:2px solid #9aa9a2; border-radius:10px; user-select:text; }
 .quest-card.earned { background:#edf3e5; }
 @media(max-width:700px) { .panel-drawer.centered { padding:12px; width:calc(100% - 16px); height:calc(100% - 150px); } .shop-categories { flex-wrap:wrap; } .context-restaurant { bottom:calc(var(--bottom-bar-height) + 12px); } }
+
+.context-talk {position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom-bar-height) + 76px);z-index:8;pointer-events:auto;min-height:44px;background:#fff9ed;}
+.panel-drawer.centered:has(#panel-dialogue.active){height:auto;max-height:calc(100% - 160px);max-width:620px;}
+.resident-conversation{display:flex;align-items:center;gap:16px;padding:8px 0 20px;}.resident-conversation img{width:96px;height:112px;image-rendering:pixelated;flex-shrink:0;}.resident-conversation h3{margin:0 0 8px;}.resident-conversation p{font-size:1.1rem;line-height:1.5;margin:0;}.dialogue-actions{display:flex;gap:10px;flex-wrap:wrap;}
