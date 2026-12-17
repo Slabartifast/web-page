@@ -911,3 +911,59 @@ canvas {
 .context-talk {position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom-bar-height) + 76px);z-index:8;pointer-events:auto;min-height:44px;background:#fff9ed;}
 .panel-drawer.centered:has(#panel-dialogue.active){height:auto;max-height:calc(100% - 160px);max-width:620px;}
 .resident-conversation{display:flex;align-items:center;gap:16px;padding:8px 0 20px;}.resident-conversation img{width:96px;height:112px;image-rendering:pixelated;flex-shrink:0;}.resident-conversation h3{margin:0 0 8px;}.resident-conversation p{font-size:1.1rem;line-height:1.5;margin:0;}.dialogue-actions{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* Fixed screens use the game surface; only their main content scrolls. */
+.phase-overlay { padding:0; z-index:40; }
+.phase-overlay .phase-card { width:100%; height:100%; min-height:0; max-height:none; border-radius:0; padding:clamp(12px,2vw,26px); gap:12px; }
+.phase-overlay #mapSelectScreen { height:100%; }
+.phase-copy { gap:12px; min-width:0; }
+.phase-copy > h1, .phase-copy > h2, .phase-copy > p { margin-top:0; margin-bottom:0; }
+.phase-copy > :not(.phase-scroll):not(.summary-scroll) { flex-shrink:0; }
+.phase-scroll, .summary-scroll { scrollbar-width:auto; scrollbar-gutter:stable; }
+.report-footer, .title-actions { display:flex; align-items:center; gap:12px; width:100%; margin-top:auto; padding-top:8px; flex-shrink:0; }
+.report-footer > .primary-button, .title-actions > .primary-button { margin-left:auto; order:2; }
+.report-footer button, .dialogue-actions button { min-height:46px; }
+.panel-drawer.centered { inset:0; transform:none; width:100%; height:100%; max-height:none; border-radius:0; padding:clamp(12px,2vw,26px); }
+.panel-drawer.centered .panel-header { padding-right:0; margin-bottom:10px; }
+.panel-drawer.centered .panel-body.active { flex:1 1 0; scrollbar-gutter:stable; }
+.panel-footer { justify-content:flex-start; }
+.panel-drawer.centered:has(#panel-dialogue.active) { inset:auto 0 0; max-width:none; max-height:100%; height:auto; border-radius:18px 18px 0 0; }
+.panel-drawer.centered:has(#panel-dialogue.active) .panel-body.active { flex:0 1 auto; }
+.dialogue-actions { justify-content:flex-end; }
+.restaurant-header { display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.restaurant-header h2 { margin:4px 0 0; font-size:clamp(1.35rem,2.6vw,2rem); }
+.restaurant-header .phase-kicker { margin:0; }
+.restaurant-meta { display:flex; gap:8px; flex-shrink:0; }
+.restaurant-meta > div { display:flex; flex-direction:column; justify-content:center; gap:3px; padding:9px 12px; border:1px solid #bcc5b6; border-radius:12px; background:#edf2e5; }
+.restaurant-meta strong { font-size:1.08rem; }
+.restaurant-meta span { font-size:.8rem; color:var(--muted); }
+.restaurant-meta .over-capacity { background:#ffe5d7; border-color:#b76346; }
+#restaurantPanel { display:flex; flex-direction:column; gap:10px; }
+.restaurant-fish { grid-template-columns:100px minmax(140px,1fr) minmax(260px,42%); gap:16px; padding:14px; border:2px solid #b5beb0; flex-shrink:0; }
+.restaurant-fish img { width:96px; height:70px; }
+.restaurant-fish strong { font-size:1.15rem; }
+.restaurant-fish small { line-height:1.5; }
+.restaurant-fish select { min-height:46px; padding:8px; border:2px solid #a7b4ae; }
+.world-map { height:min(65vh,650px); }
+.catch-actions { justify-content:space-between; }
+.catch-actions > .primary-button { margin-left:auto; order:2; }
+@media(max-width:700px) {
+  .restaurant-header { align-items:flex-start; gap:8px; flex-wrap:wrap; }
+  .restaurant-meta { margin-left:auto; gap:5px; }
+  .restaurant-meta > div { padding:6px 8px; }
+  .restaurant-meta strong { font-size:.92rem; }
+  .restaurant-meta span { font-size:.7rem; }
+  .restaurant-fish { grid-template-columns:68px minmax(0,1fr); gap:8px; padding:10px; }
+  .restaurant-fish img { width:64px; height:54px; }
+  .restaurant-fish select { grid-column:1 / -1; font-size:16px; }
+  .report-footer { gap:8px; }
+  .report-footer button { padding:8px 10px; font-size:.82rem; }
+  .phase-overlay .phase-card { padding:12px; gap:8px; }
+}
+@media(max-height:500px) {
+  .restaurant-header h2 { font-size:1.3rem; }
+  .restaurant-header .phase-kicker { display:none; }
+  .restaurant-fish { grid-template-columns:64px minmax(120px,1fr) minmax(220px,42%); padding:8px; }
+  .restaurant-fish img { width:60px; height:46px; }
+  .restaurant-fish select { grid-column:auto; }
+}

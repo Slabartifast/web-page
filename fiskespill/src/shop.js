@@ -70,6 +70,8 @@
     { level: 3, name: "Havkutter", cost: 16000, rareBonus: 0.38, speedBonus: 100, cargoBonus: 300, note: "Stor båt med 300 kg lasteplass." },
   ];
 
+  App.getBoatSpeed = level => 42 + (App.getBoatData(level).speedBonus || 0);
+
   App.BAGS = [
     { level: 1, name: "Liten fiskebag", cost: 0, capacity: 3, note: "Plass til 3 kg fisk." },
     { level: 2, name: "Romslig fiskebag", cost: 300, capacity: 10, note: "Plass til 10 kg fisk." },

@@ -40,4 +40,23 @@ for(let level=1;level<=3;level++)for(const [x,y,d] of [[0,1,'down'],[1,0,'right'
  assert.ok(A.drawBoat(ctx,s));assert.ok(A.drawFisherman(ctx,s,true));assert.ok(A.drawBoat(ctx,s,true));
 }
 assert.ok(layers.length>=36);assert.ok(!fs.readFileSync('src/worldRender.js','utf8').includes('Havn og båter'));
+const moored=A.createInitialState();A.beginCareer(moored);moored.player.x=3150;moored.player.y=3285;moored.ui.shopBuildingId='builder';
+assert.equal(A.drawMooredBoat(ctx,moored),false,'No ghost boat before purchase');
+moored.devFreeUpgrades=true;moored.level=20;
+for(let level=1;level<=3;level++){
+ assert.ok(A.purchaseItem(moored,'boat').ok);assert.equal(moored.onBoat,false);
+ const position=JSON.stringify(moored.player),count=layers.length;
+ assert.equal(A.drawMooredBoat(ctx,moored),true,'Purchased boat appears before boarding');
+ assert.equal(layers.length,count+1);assert.equal(JSON.stringify(moored.player),position,'Drawing the moored boat does not move the player');
+ const sail=A.createInitialState();A.beginCareer(sail);sail.equipment.boatLevel=level;sail.onBoat=true;Object.assign(sail.player,{x:4100,y:3800});
+ for(let i=0;i<60;i++)A.updatePlayer(sail,{moveX:1,moveY:0},1/60);
+ const distance=sail.player.x-4100;
+ assert.ok(Math.abs(distance-A.getBoatSpeed(level))<.001,'Actual movement matches boat speed');
+ assert.ok(distance>=[0,40,90,140][level],'All boat tiers have useful travel speed');
+ if(level>1)assert.ok(A.getBoatSpeed(level)>A.getBoatSpeed(level-1)*1.4,'Boat upgrades remain meaningfully faster');
+ Object.assign(sail.player,A.BOAT_LAUNCH);assert.ok(A.canOccupyPoint(A.WORLD,sail,sail.player.x,sail.player.y));
+ assert.equal(A.getWorldInteraction(sail).action,'boat','The visible mooring is close enough to disembark');
+ assert.equal(A.drawMooredBoat(ctx,sail),false,'No duplicate boat while sailing');
+}
+console.log('Purchased moored boats, all three travel speeds, safe launch and boarding radius passed');
 console.log('Dialogue by time/place, forest walker, 180-degree cardinal aim, locked release angle, three-second retrieval, short jigs and twelve layered boats passed');

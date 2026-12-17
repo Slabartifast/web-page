@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fjord &amp; Fritert</title>
-    <link rel="stylesheet" href="./styles.css?v=social-boats-20261216" />
+    <link rel="stylesheet" href="./styles.css?v=roomy-menus-20261217" />
   </head>
   <body>
     <div class="app-shell">
@@ -67,7 +67,7 @@
                     <p><strong>Napp:</strong> Trykk space raskt, treff grønt felt, og hold fisken i sonen.</p>
                     <p><strong>Kveld:</strong> Kom hjem før kl. 18 og åpne restauranten. Besøk bygningene for å kjøpe utstyr.</p>
                   </div>
-                  <div class="phase-button" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                  <div class="report-footer">
                     <button class="primary-button" id="startGameButton" type="button">
                       Start eventyret
                     </button>
@@ -164,13 +164,12 @@
               </article>
               <article class="phase-card phase-list hidden" id="restaurantScreen">
                 <div class="phase-copy wide">
-                  <p class="phase-kicker">Klokka er 18 · Kveld på tavernaen</p>
-                  <h2>Hva skal du servere?</h2>
-                  <button class="secondary-button" id="closeRestaurantButton" type="button">Lukk · tilbake til dagen</button>
-                  <p class="phase-lead">Velg rett for hver fisk. Kaker løfter enkel fisk, stekt krever bedre råvare. De beste rettene får bord først; resten går til grossist. Fisk i tanken kan vente.</p>
-                  <p id="restaurantMeta"></p>
+                  <div class="restaurant-header">
+                    <div><p class="phase-kicker">Kveld på restauranten</p><h2>Hva skal du servere?</h2></div>
+                    <div id="restaurantMeta" class="restaurant-meta" aria-label="Kveldens kapasitet"></div>
+                  </div>
                   <div class="phase-scroll" id="restaurantPanel"></div>
-                  <button class="primary-button phase-button" id="serveButton" type="button">Server gjestene</button>
+                  <div class="report-footer"><button class="secondary-button" id="closeRestaurantButton" type="button">← Lukk</button><button class="primary-button" id="serveButton" type="button">Server gjestene →</button></div>
                 </div>
               </article>
               <article class="phase-card phase-list hidden" id="eveningScreen">
@@ -190,7 +189,7 @@
                   <p class="shop-balance" id="shopBalance">Penger: 0 kr</p>
                   <p class="shop-notice" id="shopNotice" role="status" aria-live="polite"></p>
                   <div class="phase-scroll" id="afterShopPanel"></div>
-                  <button class="primary-button phase-button" id="afterShopButton" type="button">Videre</button>
+                  <div class="report-footer"><button class="primary-button" id="afterShopButton" type="button">Videre →</button></div>
                 </div>
               </article>
               <article class="phase-card phase-list hidden" id="afterSkillsScreen">
@@ -199,18 +198,14 @@
                   <h2>Utvikle fiskeren</h2>
                   <p class="phase-lead">Bruk ferdighetspoeng. Hver forbedring virker gradvis.</p>
                   <div class="phase-scroll" id="afterSkillsPanel"></div>
-                  <button class="primary-button phase-button" id="afterSkillsButton" type="button">Start neste morgen</button>
+                  <div class="report-footer"><button class="secondary-button" id="skillsBackButton" type="button">← Fangst og fremgang</button><button class="primary-button" id="afterSkillsButton" type="button">Start neste morgen →</button></div>
                 </div>
               </article>
             </section>
 
             <div id="panelBackdrop" class="panel-backdrop hidden"></div>
-            <button class="primary-button context-restaurant hidden" id="endDayButton" type="button">Åpne restaurant</button>
-            <button class="secondary-button context-talk hidden" id="talkResidentButton" type="button">Snakk</button>
             <section class="panel-drawer" id="panelDrawer" role="dialog" aria-labelledby="panelTitle">
               <div class="panel-header">
-                <button class="secondary-button panel-close" id="closePanelButton" type="button">Lukk ×</button>
-                <button class="secondary-button hidden" id="backMenuButton" type="button">← Meny</button>
                 <div>
                   <h2 id="panelTitle">Panel</h2>
                   <p class="panel-meta" id="panelMeta"></p>
@@ -240,6 +235,7 @@
                 <div id="menuPanel"></div>
               </div>
               <div class="panel-body" id="panel-quests"><div id="questsPanel"></div></div>
+              <div class="report-footer panel-footer"><button class="secondary-button" id="closePanelButton" type="button">← Lukk</button><button class="secondary-button hidden" id="backMenuButton" type="button">← Meny</button><button class="primary-button hidden" id="nextDialogueButton" type="button">En replikk til →</button></div>
             </section>
 
             <section class="fishing-hud hidden" id="fishingHud">
@@ -281,7 +277,7 @@
             <section class="catch-overlay hidden" id="endDayConfirm" role="dialog" aria-modal="true" aria-labelledby="endDayConfirmTitle">
               <article class="catch-card"><h2 id="endDayConfirmTitle">Avslutte dagen?</h2><p>Du drar til restauranten nå.</p>
                 <div class="catch-actions"><button class="secondary-button" id="cancelEndDayButton" type="button">Fortsett å fiske</button>
-                <button class="danger-button" id="confirmEndDayButton" type="button">Avslutt dagen</button></div>
+                <button class="primary-button" id="confirmEndDayButton" type="button">Avslutt dagen →</button></div>
               </article>
             </section>
 
@@ -317,40 +313,40 @@
       </section>
     </div>
 
-    <script src="./src/gameState.js?v=social-boats-20261216"></script>
-    <script src="./src/spriteData.js?v=social-boats-20261216"></script>
-    <script src="./src/fishData.js?v=social-boats-20261216"></script>
-    <script src="./src/fishArt.js?v=social-boats-20261216"></script>
-    <script src="./src/maps.js?v=social-boats-20261216"></script>
-    <script src="./src/worldGeometry.js?v=social-boats-20261216"></script>
-    <script src="./src/world.js?v=social-boats-20261216"></script>
-    <script src="./src/worldMap.js?v=social-boats-20261216"></script>
-    <script src="./src/villageSprites.js?v=social-boats-20261216"></script>
-    <script src="./src/houseSprites.js?v=social-boats-20261216"></script>
-    <script src="./src/environmentArt.js?v=social-boats-20261216"></script>
-    <script src="./src/worldArtData.js?v=social-boats-20261216"></script>
-    <script src="./src/worldArt.js?v=social-boats-20261216"></script>
-    <script src="./src/fishingFeatures.js?v=social-boats-20261216"></script>
-    <script src="./src/worldLife.js?v=social-boats-20261216"></script>
-    <script src="./src/fishSchools.js?v=social-boats-20261216"></script>
-    <script src="./src/terrainArt.js?v=social-boats-20261216"></script>
-    <script src="./src/calmWaterArt.js?v=social-boats-20261216"></script>
-    <script src="./src/terrain.js?v=social-boats-20261216"></script>
-    <script src="./src/worldRender.js?v=social-boats-20261216"></script>
-    <script src="./src/shop.js?v=social-boats-20261216"></script>
-    <script src="./src/player.js?v=social-boats-20261216"></script>
-    <script src="./src/fishBehavior.js?v=social-boats-20261216"></script>
-    <script src="./src/fisherArtData.js?v=social-boats-20261216"></script>
-    <script src="./src/fisherAnimator.js?v=social-boats-20261216"></script>
-    <script src="./src/residentArtData.js?v=social-boats-20261216"></script>
-    <script src="./src/residents.js?v=social-boats-20261216"></script>
-    <script src="./src/residentDialogue.js?v=social-boats-20261216"></script>
-    <script src="./src/boatArtData.js?v=social-boats-20261216"></script>
-    <script src="./src/boats.js?v=social-boats-20261216"></script>
-    <script src="./src/fishing.js?v=social-boats-20261216"></script>
-    <script src="./src/restaurant.js?v=social-boats-20261216"></script>
-    <script src="./src/ui.js?v=social-boats-20261216"></script>
-    <script src="./src/saveSystem.js?v=social-boats-20261216"></script>
-    <script src="./src/main.js?v=social-boats-20261216"></script>
+    <script src="./src/gameState.js?v=roomy-menus-20261217"></script>
+    <script src="./src/spriteData.js?v=roomy-menus-20261217"></script>
+    <script src="./src/fishData.js?v=roomy-menus-20261217"></script>
+    <script src="./src/fishArt.js?v=roomy-menus-20261217"></script>
+    <script src="./src/maps.js?v=roomy-menus-20261217"></script>
+    <script src="./src/worldGeometry.js?v=roomy-menus-20261217"></script>
+    <script src="./src/world.js?v=roomy-menus-20261217"></script>
+    <script src="./src/worldMap.js?v=roomy-menus-20261217"></script>
+    <script src="./src/villageSprites.js?v=roomy-menus-20261217"></script>
+    <script src="./src/houseSprites.js?v=roomy-menus-20261217"></script>
+    <script src="./src/environmentArt.js?v=roomy-menus-20261217"></script>
+    <script src="./src/worldArtData.js?v=roomy-menus-20261217"></script>
+    <script src="./src/worldArt.js?v=roomy-menus-20261217"></script>
+    <script src="./src/fishingFeatures.js?v=roomy-menus-20261217"></script>
+    <script src="./src/worldLife.js?v=roomy-menus-20261217"></script>
+    <script src="./src/fishSchools.js?v=roomy-menus-20261217"></script>
+    <script src="./src/terrainArt.js?v=roomy-menus-20261217"></script>
+    <script src="./src/calmWaterArt.js?v=roomy-menus-20261217"></script>
+    <script src="./src/terrain.js?v=roomy-menus-20261217"></script>
+    <script src="./src/worldRender.js?v=roomy-menus-20261217"></script>
+    <script src="./src/shop.js?v=roomy-menus-20261217"></script>
+    <script src="./src/player.js?v=roomy-menus-20261217"></script>
+    <script src="./src/fishBehavior.js?v=roomy-menus-20261217"></script>
+    <script src="./src/fisherArtData.js?v=roomy-menus-20261217"></script>
+    <script src="./src/fisherAnimator.js?v=roomy-menus-20261217"></script>
+    <script src="./src/residentArtData.js?v=roomy-menus-20261217"></script>
+    <script src="./src/residents.js?v=roomy-menus-20261217"></script>
+    <script src="./src/residentDialogue.js?v=roomy-menus-20261217"></script>
+    <script src="./src/boatArtData.js?v=roomy-menus-20261217"></script>
+    <script src="./src/boats.js?v=roomy-menus-20261217"></script>
+    <script src="./src/fishing.js?v=roomy-menus-20261217"></script>
+    <script src="./src/restaurant.js?v=roomy-menus-20261217"></script>
+    <script src="./src/ui.js?v=roomy-menus-20261217"></script>
+    <script src="./src/saveSystem.js?v=roomy-menus-20261217"></script>
+    <script src="./src/main.js?v=roomy-menus-20261217"></script>
   </body>
 </html>

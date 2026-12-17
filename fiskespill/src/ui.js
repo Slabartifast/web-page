@@ -15,7 +15,6 @@
   App.initializeUI = function initializeUI(game) {
     const refs = {
       worldActionButton: byId("worldActionButton"),
-      talkResidentButton: byId("talkResidentButton"),
       dialoguePanel: byId("dialoguePanel"),
       closePanelButton: byId("closePanelButton"),
       closeRestaurantButton: byId("closeRestaurantButton"),
@@ -71,6 +70,8 @@
       afterSkillsScreen: byId("afterSkillsScreen"),
       afterSkillsPanel: byId("afterSkillsPanel"),
       afterSkillsButton: byId("afterSkillsButton"),
+      nextDialogueButton: byId("nextDialogueButton"),
+      skillsBackButton: byId("skillsBackButton"),
       startGameButton: byId("startGameButton"),
       nextDayButton: byId("nextDayButton"),
       mapSelectPanel: byId("mapSelectPanel"),
@@ -99,7 +100,6 @@
       catchLog: byId("catchLog"),
       logDock: byId("logDock"),
       toggleLogButton: byId("toggleLogButton"),
-      endDayButton: byId("endDayButton"),
       fishingHud: byId("fishingHud"),
       fishingStatus: byId("fishingStatus"),
       fishingHint: byId("fishingHint"),
@@ -126,8 +126,7 @@
     };
 
     game.refs = refs;
-    refs.talkResidentButton.addEventListener("click",()=>game.actions.talkNearResident());
-    refs.dialoguePanel.addEventListener("click",event=>{if(event.target.closest("[data-next-dialogue]"))game.actions.nextDialogue();if(event.target.closest("[data-close-dialogue]"))game.actions.closePanel();});
+    refs.nextDialogueButton.addEventListener("click",()=>game.actions.nextDialogue());
     refs.panelBackdrop.addEventListener("click",()=>game.actions.closePanel());
     refs.equipmentPanel.addEventListener("click",event=>{
       if(event.target.closest("[data-retrieve-line]")){
@@ -159,7 +158,7 @@
     refs.serveButton.addEventListener("click", () => game.actions.serve());
     refs.afterShopButton.addEventListener("click", () => game.actions.afterSkills());
     refs.afterSkillsButton.addEventListener("click", () => game.actions.nextDay());
-    refs.endDayButton.addEventListener("click", () => game.actions.endDay());
+    refs.skillsBackButton.addEventListener("click", () => game.actions.backToDayReport());
     refs.toggleLogButton.addEventListener("click", () => game.actions.toggleLog());
     refs.backMenuButton.addEventListener("click", () => game.actions.togglePanel("menu"));
     refs.catchActions.addEventListener("click", (event) => {
@@ -317,7 +316,7 @@
     if (type === "boat") {
       return [
         `Sjansen for sjeldne arter øker med ${formatPercent(item.rareBonus)}.`,
-        `Fartsbonus: ${item.speedBonus}.`,
+        item.level ? `Fart: ${(App.getBoatSpeed(item.level)/App.getBoatSpeed(1)).toFixed(1).replace(".",",")} × robåtfart.` : "Kjøp en båt for å komme ut på vannet.",
         item.cargoBonus ? `${item.cargoBonus} kg ekstra bagplass.` : "Ingen ekstra bagplass.",
         item.note,
       ];
@@ -455,7 +454,7 @@
     if (!candidates.length) return `<p class="phase-lead">Ingen fisk i dag. Det blir en rolig kveld.</p>`;
     return candidates.map(({ fish, source }) => {
       const choice = App.getRestaurantChoice(state, fish, source);
-      const options = recipes.map((recipe) => `<option value="${recipe.id}" ${choice === recipe.id ? "selected" : ""}>${App.getRecipeName(fish,recipe)} — ${recipe.description}</option>`).join("");
+      const options = recipes.map((recipe) => `<option value="${recipe.id}" ${choice === recipe.id ? "selected" : ""}>${App.getRecipeName(fish,recipe)}</option>`).join("");
       const chosenRecipe=recipes.find(r=>r.id===choice);
       const advice=chosenRecipe?App.getDishFoodScore(state,fish,chosenRecipe):null;
       return `<article class="restaurant-fish"><img src="${App.getFishSprite(fish.fishId)}" alt="" />
@@ -567,6 +566,7 @@
 
   function renderMenu(game) {
     return `
+      <article class="menu-card"><button class="secondary-button" type="button" data-action="fullscreen">${document.fullscreenElement ? "Avslutt fullskjerm" : "Fullskjerm"}</button></article>
       <article class="menu-card"><button class="secondary-button" type="button" data-action="panel" data-panel="skills">Ferdigheter</button>
       <button class="secondary-button" type="button" data-action="panel" data-panel="journal">Dagbok</button>
       <button class="secondary-button" type="button" data-action="panel" data-panel="quests">Oppdrag</button></article>
@@ -579,7 +579,6 @@
           <span class="small-note">lokalt i nettleseren</span>
         </div>
         <div class="save-row">
-          <button class="secondary-button" type="button" data-action="fullscreen">${document.fullscreenElement ? "Avslutt fullskjerm" : "Full skjerm"}</button>
           <button class="secondary-button" type="button" data-action="save">Lagre</button>
           <button class="secondary-button" type="button" data-action="load">Last inn</button>
           <button class="danger-button" type="button" data-action="reset">Nullstill</button>
@@ -590,7 +589,7 @@
           <p><strong>Napp:</strong> trykk space, så treff grønt felt.</p>
           <p><strong>Fiskekamp:</strong> hold space for opp, slipp for ned.</p>
           <p><strong>Snøret ute:</strong> kort trykk sveiver sluk. Hold space/action i 3 sekunder for å ta inn alt.</p>
-          <p><strong>Prat:</strong> E eller «Snakk med» nær en landsbyboer.</p>
+          <p><strong>Samhandle:</strong> space når et navn vises over deg. E snakker med folk i nærheten.</p>
           <p><strong>Mål:</strong> fang god fisk, server klokt og bygg opp ryktet.</p>
         </div>
       </article>
@@ -659,7 +658,7 @@
     setHtml(refs.equipmentPanel,renderEquipment(game));
     if(activePanel==="dialogue"&&state.dialogue){
       const person=App.VILLAGE_RESIDENTS.find(r=>r.id===state.dialogue.residentId);
-      setHtml(refs.dialoguePanel,`<article class="resident-conversation"><img src="${App.RESIDENT_ART[person.id].down[0]}" alt="${person.name}"><div><h3>${person.name}</h3><p>${state.dialogue.line}</p></div></article><div class="dialogue-actions"><button class="secondary-button" type="button" data-next-dialogue>En replikk til</button><button class="primary-button" type="button" data-close-dialogue>Ha det!</button></div>`);
+      setHtml(refs.dialoguePanel,`<article class="resident-conversation"><img src="${App.RESIDENT_ART[person.id].down[0]}" alt="${person.name}"><div><h3>${person.name}</h3><p>${state.dialogue.line}</p></div></article>`);
     }
     if(activePanel==="balance")setHtml(refs.balancePanel,renderBalance(game));
     setHtml(refs.skillsPanel, renderSkills(game));
@@ -672,7 +671,7 @@
       .filter(({ fish, source }) => App.getRestaurantChoice(state, fish, source) === "tank")
       .reduce((sum, { fish }) => sum + fish.weightKg, 0);
     const seats = 2 + (App.CHAIRS[state.equipment.chairsLevel]?.seats || 0);
-    refs.restaurantMeta.textContent = `Rykte ${state.reputation.toFixed(1)} · ${state.customerMix.length} kunder ventet · ${seats} sitteplasser · tank ${plannedTankWeight.toFixed(1)}/${App.getTankCapacity(state)} kg${plannedTankWeight > App.getTankCapacity(state) ? " — for mye i tanken" : ""}`;
+    setHtml(refs.restaurantMeta, `<div><strong>${state.customerMix.length}</strong><span>kunder venter</span></div><div><strong>${seats}</strong><span>sitteplasser</span></div><div class="${plannedTankWeight > App.getTankCapacity(state) ? "over-capacity" : ""}"><strong>${plannedTankWeight.toFixed(1)} / ${App.getTankCapacity(state)} kg</strong><span>tankplass${plannedTankWeight > App.getTankCapacity(state) ? " · for fullt" : ""}</span></div>`);
     refs.serveButton.disabled = plannedTankWeight > App.getTankCapacity(state) + 0.001;
     refs.closeRestaurantButton.classList.toggle("hidden", !state.restaurantOpenedAt);
     refs.shopBalance.textContent = `Penger: ${App.utils.formatKr(state.money)}${state.devFreeUpgrades ? " · Gratis testmodus" : ""}`;
@@ -745,11 +744,13 @@
 
     refs.panelDrawer.classList.toggle("active", phase === "day" && !!activePanel);
     refs.panelDrawer.classList.toggle("map-open", activePanel === "maps");
-    const centered=["shop","equipment","quests","skills","balance","dialogue"].includes(activePanel);
+    const centered=!!activePanel;
     refs.panelDrawer.classList.toggle("centered",centered);
     refs.panelBackdrop.classList.toggle("hidden",phase!=="day"||!centered);
     refs.panelDrawer.setAttribute("aria-modal",centered?"true":"false");
     refs.backMenuButton.classList.toggle("hidden", !["skills", "journal", "achievements"].includes(activePanel));
+    refs.nextDialogueButton.classList.toggle("hidden",activePanel!=="dialogue");
+    refs.closePanelButton.textContent=activePanel==="dialogue"?"← Ha det!":"← Lukk";
     const panelConfig = getPanelConfig(activePanel);
     refs.panelTitle.textContent = activePanel==="shop" ? App.BUILDINGS.find(b=>b.id===state.ui.shopBuildingId)?.name||panelConfig.title : panelConfig.title;
     refs.panelMeta.textContent = panelConfig.meta;
@@ -761,12 +762,6 @@
     });
 
     refs.worldActionButton.textContent = "Kart";
-    refs.endDayButton.textContent = "Åpne restaurant";
-    const talkTo=App.getNearbyResident?.(state);
-    refs.talkResidentButton.classList.toggle("hidden",phase!=="day"||!!activePanel||!!state.pendingCatch||fishing.mode!=="idle"||!talkTo);
-    if(talkTo)refs.talkResidentButton.textContent="Snakk med "+App.VILLAGE_RESIDENTS.find(r=>r.id===talkTo.id).name;
-    refs.endDayButton.classList.toggle("hidden",phase!=="day"||!!state.pendingCatch||!!activePanel||fishing.mode!=="idle"||!App.nearHome(state));
-    refs.endDayButton.disabled = phase !== "day" || !!state.pendingCatch || !!activePanel || !App.nearHome(state);
     refs.touchControls.classList.toggle("hidden", phase !== "day" || !!activePanel);
     refs.joystickTouchArea.classList.toggle("hidden", phase !== "day" || !!activePanel);
     refs.logDock.classList.toggle("hidden", phase !== "day");
@@ -820,7 +815,8 @@
     refs.hookZone.style.width = `${fishing.hookWidth * 100}%`;
     refs.hookIndicator.style.left = `${fishing.hookMarker * 100}%`;
 
-    refs.touchInteractButton.textContent = (fishing.mode==="idle"?App.getWorldInteraction(state)?.name:null) || (
+    const touchTarget=fishing.mode==="idle"?App.getWorldInteraction(state):null;
+    refs.touchInteractButton.textContent = (touchTarget?.action==="restaurant"?"Åpne restaurant":touchTarget?.name) || (
       fishing.mode === "bite" ? "Napp!" : fishing.mode === "hooking" ? "Tilslag" :
       fishing.mode === "charging" ? "Lås" : fishing.mode === "aiming" ? "Kast" :
       fishing.mode === "waiting" ? fishing.retrieveHold>.1?"Ta inn": ["sluk", "spinner", "pilk"].includes(state.activeBaitId)?"Sveiv":"Ta inn" :

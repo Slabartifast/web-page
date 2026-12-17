@@ -18,4 +18,8 @@
   if(foreground){ctx.beginPath();ctx.rect(box.x,box.rimY,box.width,Math.max(0,box.y+box.height-box.rimY));ctx.clip();}
   ctx.drawImage(img,Math.round(box.x),Math.round(box.y),box.width,box.height);ctx.restore();return true;
  };
+ A.drawMooredBoat=function(ctx,s){
+  if(s.onBoat||!s.equipment.boatLevel)return false;
+  return A.drawBoat(ctx,{onBoat:true,equipment:s.equipment,player:{...A.BOAT_LAUNCH,facingX:0,facingY:1}});
+ };
 })();

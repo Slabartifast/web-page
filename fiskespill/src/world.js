@@ -31,7 +31,7 @@
   App.BRIDGES = [{x:1500,y:1910,w:320,h:110},{x:520,y:1210,w:380,h:110}];
   App.DOCK = {x:2890,y:3315};
   App.PIER = {x:2852,y:3270,w:80,h:190};
-  App.BOAT_LAUNCH = {x:3000,y:3390};
+  App.BOAT_LAUNCH = {x:3040,y:3450};
   App.WORLD_PATHS=[[[1900,3000],[3100,3000],[2900,3300]],
     [[2400,3000],[2510,3000],[2510,2330],[1900,2330]],
     [[2400,2330],[2100,2100],[2100,1965],[1440,1965],[1180,1760],[1000,1620],[820,1570],[470,1480],[450,1180],[600,1070]],
@@ -75,7 +75,8 @@
   App.nearHome = s => App.getWorldInteraction(s)?.id === "restaurant";
   App.getWorldInteraction = s => {
     const p=s.player,d=App.PIER;
-    if((s.onBoat&&Math.hypot(p.x-App.DOCK.x,p.y-App.DOCK.y)<180)||(!s.onBoat&&p.x>d.x-20&&p.x<d.x+d.w+20&&p.y>d.y&&p.y<d.y+d.h+15)) return {action:"boat",name:s.onBoat?"Gå i land":"Bruk båten"};
+    const pierDistance=Math.hypot(p.x-Math.max(d.x,Math.min(d.x+d.w,p.x)),p.y-Math.max(d.y,Math.min(d.y+d.h,p.y)));
+    if((s.onBoat&&pierDistance<180)||(!s.onBoat&&p.x>d.x-20&&p.x<d.x+d.w+20&&p.y>d.y&&p.y<d.y+d.h+15)) return {action:"boat",name:s.onBoat?"Gå i land":"Bruk båten"};
     if(s.onBoat) return null;
     return App.BUILDINGS.filter(b=>!b.decorative&&Math.abs(s.player.x-b.x)<72&&
       s.player.y>b.y+25&&s.player.y<b.y+145)

@@ -11,6 +11,7 @@
    App.BRIDGES.forEach((b,i)=>App.drawWorldProp?.(ctx,i?"bridge-arch":"bridge",b.x+b.w/2,b.y+b.h/2,b.w));
    App.drawWorldProp?.(ctx,"pier-end",2892,3270,145,0);
    App.drawWorldLife(ctx,s,time);
+   App.drawMooredBoat?.(ctx,s);
    const actors=App.BUILDINGS.map(b=>({building:b,y:b.y+50})).concat(
      (s.residents||[]).filter(r=>!r.hidden&&Math.abs(r.x-s.player.x)<850&&Math.abs(r.y-s.player.y)<600).map(r=>({resident:r,y:r.y})));
    actors.sort((a,b)=>a.y-b.y).forEach(actor=>{
@@ -30,6 +31,6 @@
      } else {ctx.fillStyle=b.decorative?"#b09c7c":"#b85c43";ctx.fillRect(b.x-65,b.y-90,130,110);}
    });
    const near=App.getWorldInteraction(s);
-   if(near){ctx.font="bold 14px sans-serif";ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="#2c423a";ctx.strokeText(near.name,s.player.x,s.player.y-65);ctx.fillStyle="#fff3cd";ctx.fillText(near.name,s.player.x,s.player.y-65);}
+   if(near&&s.fishing.mode==="idle"&&!s.ui.activePanel){const label=near.action==="restaurant"?"Åpne restaurant":near.name;ctx.font="bold 14px sans-serif";ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="#2c423a";ctx.strokeText(label,s.player.x,s.player.y-65);ctx.fillStyle="#fff3cd";ctx.fillText(label,s.player.x,s.player.y-65);}
  };
 })();

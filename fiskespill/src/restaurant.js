@@ -59,7 +59,7 @@
     const arrivals = clamp(Math.round(2 + state.reputation * 0.98 + (Math.random() - 0.5) * (2 + state.reputation * 0.2)), 1, 120);
     state.customerMix = Array.from({ length: arrivals }, () =>
       App.CUSTOMERS[Math.floor(Math.random() * App.CUSTOMERS.length)].id);
-    App.addMessage(state, "Klokka er 18. Planlegg kveldens servering.");
+    if(!missed)App.addMessage(state, state.restaurantOpenedAt > 0 ? "Restauranten åpner. Planlegg kveldens servering." : "Klokka er 18. Planlegg kveldens servering.");
     if (missed) {
       const reputationBefore=state.reputation;
       state.reputation=Math.max(0,state.reputation-.75);

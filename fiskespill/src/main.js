@@ -597,6 +597,12 @@
         App.saveGame(game.state, true);
         App.renderUI(game);
       },
+      backToDayReport() {
+        if (game.state.phase !== "afterSkills") return;
+        game.state.phase = "dayReport";
+        App.saveGame(game.state, true);
+        App.renderUI(game);
+      },
       afterSkills() {
         if (game.state.phase !== "afterShop") return;
         game.state.phase = "afterSkills";

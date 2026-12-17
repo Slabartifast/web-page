@@ -6,8 +6,8 @@
   const building=id=>A.BUILDINGS.find(b=>b.id===id);
   const doorway=id=>{const b=building(id);return {x:b.x,y:b.y+36,buildingId:id};};
   A.VILLAGE_RESIDENTS=[
-    {id:"astrid",name:"Astrid",homeId:"house3",firstShop:"tackle",secondShop:"workshop",speed:43,offset:0,
-      seaView:{x:2300,y:3300},nearHome:{x:2040,y:3305}},
+    {id:"astrid",name:"Astrid",homeId:"house3",firstShop:"tackle",secondShop:"workshop",speed:48,offset:0,routineId:"stroll",
+      pondLookout:{x:1900,y:2330},benchEast:{x:2570,y:3172},benchVillage:{x:2300,y:3102},nearHome:{x:2040,y:3305}},
     {id:"ivar",name:"Ivar",homeId:"house2",firstShop:"bait",secondShop:"builder",speed:46,offset:2,
       seaView:{x:3050,y:3310},nearHome:{x:3100,y:3038}},
     {id:"mina",name:"Mina",homeId:"house0",firstShop:"tackle",secondShop:"bait",speed:58,offset:0,routineId:"forest",
@@ -19,6 +19,7 @@
     {id:"harbour",name:"Morgen ved havet",stops:[[370,"seaView"],[530,"firstShop"],[680,"secondShop"],[800,"well"],[900,"nearHome"],[1020,"home"]]},
     {id:"village",name:"Landsbytur",stops:[[390,"well"],[540,"firstShop"],[690,"seaView"],[840,"secondShop"],[945,"nearHome"],[1020,"home"]]},
     {id:"forest",name:"Skogsrunden",stops:[[380,"eastTrail"],[510,"northTrail"],[600,"forestLookout"],[750,"eastTrail"],[870,"firstShop"],[950,"nearHome"],[1020,"home"]]},
+    {id:"stroll",name:"Tjern og benkepauser",stops:[[375,"firstShop"],[480,"well"],[570,"pondLookout"],[720,"benchEast"],[860,"secondShop"],[930,"benchVillage"],[990,"nearHome"],[1020,"home"]]},
   ];
   A.getVillageClockMinutes=s=>clamp(360+(180-s.dayTimeRemaining)*4,360,1080);
   A.getResidentRoutine=(s,definition)=>definition.routineId?A.VILLAGE_ROUTINES.find(r=>r.id===definition.routineId):A.VILLAGE_ROUTINES[((s.day-1+definition.offset)%3+3)%3];

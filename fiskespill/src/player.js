@@ -22,13 +22,12 @@
     moveX /= length;
     moveY /= length;
 
-    const boatBonus = App.getBoatData(state.equipment.boatLevel).speedBonus || 0;
     const wantsRun=input.sprintHeld&&!state.onBoat;
     if(state.runEnergy<=.06)state._runExhausted=true;
     if(state.runEnergy>.35||!wantsRun)state._runExhausted=false;
     state._running=!!wantsRun&&!state._runExhausted&&state.runEnergy>.06;
     if(state._running)state.runEnergy=Math.max(0,state.runEnergy-deltaSeconds*.34);
-    const speed = state.onBoat ? 9 + boatBonus : state._running?240:165;
+    const speed = state.onBoat ? App.getBoatSpeed(state.equipment.boatLevel) : state._running?240:165;
     const desiredX = state.player.x + moveX * speed * deltaSeconds;
     const desiredY = state.player.y + moveY * speed * deltaSeconds;
 

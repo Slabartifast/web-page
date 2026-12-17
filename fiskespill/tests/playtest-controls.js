@@ -17,6 +17,14 @@ window.FjordFritert.installPlaytest=function(game){
  sail.onclick=()=>{const s=game.state;s.phase='day';s.ui.activePanel=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();s.onBoat=true;s.equipment.boatLevel=Number(boat.value);s.player.x=4050;s.player.y=3850;s.dayTimeRemaining=180;const d={down:[0,1],right:[1,0],up:[0,-1],left:[-1,0]}[heading.value];s.player.facingX=d[0];s.player.facingY=d[1];A.renderUI(game);};
  const hide=document.createElement("button");hide.textContent="Skjul testknapper";hide.onclick=()=>{bar.hidden=true;bar.style.display="none";};bar.append(hide);
  const evening=document.createElement("button");evening.textContent="Test kveld";bar.append(evening);
+ const cooking=document.createElement("button");cooking.textContent="Test tilberedning";bar.append(cooking);
+ cooking.onclick=()=>{
+   const s=game.state;s.phase="restaurant";s.ui.activePanel=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();s.restaurantOpenedAt=90;
+   s.inventory=Array.from({length:12},(_,i)=>({id:"test-cooking-"+i,fishId:i%2?"roye":"abbor",name:i%2?"Røye":"Abbor",weightKg:.3+i*.1,quality:30+i*4,taste:50,qualityLabel:i<4?"Vanlig":"Fin",baseSaleValue:30+i*5}));
+   s.customerMix=Array(8).fill("lokale");s.fishTank=[];s.restaurantPlan={};s.equipment.tankLevel=1;A.renderUI(game);
+ };
+ const buyBoat=document.createElement("button");buyBoat.textContent="Test båtkjøp";bar.append(buyBoat);
+ buyBoat.onclick=()=>{const s=game.state;s.phase="day";s.ui.activePanel=null;s.ui.shopBuildingId=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();s.onBoat=false;s.equipment.boatLevel=0;s.devFreeUpgrades=true;s.player.x=3150;s.player.y=3285;s.dayTimeRemaining=180;A.renderUI(game);};
  evening.onclick=()=>{
    const s=game.state;s.phase="restaurant";s.ui.activePanel=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();
    const fish={id:"test-abbor",fishId:"abbor",name:"Abbor",weightKg:2,baseSaleValue:50,quality:55,taste:50,qualityLabel:"Fin"};
