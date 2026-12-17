@@ -1,26 +1,37 @@
-// Local review utility: pass an exported balance log. No career data is bundled.
-const fs=require('fs'),vm=require('vm');
-if(!process.argv[2])throw Error('Pass the path to a balance log');
-const log=JSON.parse(fs.readFileSync(process.argv[2],'utf8').replace(/^\uFEFF/,''));
-const c=vm.createContext({window:{},Math,Date,console,Image:class{}});
-for(const f of ['gameState','spriteData','fishData','maps','worldGeometry','world','shop','player','fishBehavior','fishing','restaurant'])vm.runInContext(fs.readFileSync('src/'+f+'.js','utf8'),c);
-const A=c.window.FjordFritert,rows=[];let runningReputation=0,lastDay=0;
-for(const old of log.events.filter(e=>e.type==='evening')){
- const s=A.createInitialState();s.phase='restaurant';
- const start=log.events.filter(e=>e.day===old.day&&e.type==='day_start').at(-1);
- if(start?.equipment)Object.assign(s.equipment,start.equipment);if(start?.skills)Object.assign(s.skills,start.skills);
- const categories={rod:'rodLevel',reel:'reelLevel',line:'lineLevel',boat:'boatLevel',bag:'bagLevel',tank:'tankLevel',chairs:'chairsLevel',restaurant:'restaurantLevel',service:'serviceLevel',comfort:'comfortLevel',kitchen:'kitchenLevel',wholesale:'wholesaleLevel'};
- for(const event of log.events.filter(e=>e.day===old.day&&e.level))if(categories[event.type])s.equipment[categories[event.type]]=event.level;
- runningReputation=Math.max(0,runningReputation-log.events.filter(e=>e.type==='missed_home'&&e.day>lastDay&&e.day<=old.day).length*.75);
- s.reputation=runningReputation;
- const last=log.lastDaySummary?.dayNumber===old.day?log.lastDaySummary:null;
- s.equipment.chairsLevel=A.CHAIRS.findLast(c=>2+c.seats<=old.seated)?.level||0;
- s.inventory=last?last.catches.map(f=>({...f})):log.events.filter(e=>e.day===old.day&&e.type==='catch').map((f,i)=>({id:'meal-'+i,fishId:f.fish,name:A.FISH[f.fish].name,weightKg:f.kg,quality:f.quality,taste:50,baseSaleValue:f.value}));
- s.restaurantPlan=Object.fromEntries(s.inventory.map(f=>[f.id,'kaker']));
- const customers=A.CUSTOMERS;
- s.customerMix=Array.from({length:old.arrivals},(_,i)=>customers.find(c=>old.incomeItems[i]?.label.startsWith(c.name+':')||c.id==='matnerder'&&old.incomeItems[i]?.label.startsWith('Matnerder:'))?.id||'lokale');
- A.runRestaurantService(s);const next=s.lastDaySummary;
- runningReputation=next.reputation;lastDay=old.day;
- rows.push({day:old.day,rawFishRetained:true,previousFood:old.avgFood,food:next.avgFood,previousRevenue:old.revenue,revenue:next.revenue,previousReputationGain:+(old.reputation-old.reputationBefore).toFixed(2),reputationGain:+next.reputationChange.toFixed(2),reputation:+next.reputation.toFixed(2),upgradeIncome:next.incomeFactors.filter(f=>!['base','wholesale','demand'].includes(f.id))});
+// Re-evaluate recorded reputation inputs with the game's current calculation.
+// Actual guests/food are retained; this is a counterfactual, not a new career.
+const fs=require('fs');
+const {loadGame}=require('./simulate-career.cjs');
+function replay(log){
+  if(log.format!=='Fjord & Fritert balanselogg'||!Array.isArray(log.events))throw Error('Expected an exported balance log');
+  const {A}=loadGame(),rows=[];let reputation=null,previousDay=0;
+  for(const old of log.events.filter(e=>e.type==='evening')){
+    const before=old.reputationBefore||0;
+    if(reputation===null)reputation=before;
+    const missed=log.events.filter(e=>e.type==='missed_home'&&e.day>previousDay&&e.day<=old.day);
+    for(const e of missed)reputation=Math.max(0,reputation+(e.change??-.75));
+    let inputs=old.reputationInputs;
+    if(!inputs){
+      if(!(old.version||log.version).includes('coastal-dining-v4'))throw Error('Precise replay requires a v4 or newer balance log');
+      const factors=old.reputationFactors||[],value=label=>factors.find(f=>f.label.startsWith(label))?.value||0;
+      const exposure=Math.min(1,Math.sqrt(old.served/8));
+      inputs={baseFood:old.served?32+before*.48+value('Mat og tilberedning')/(.065*exposure):0,
+        preference:exposure?value('Kundenes favoritter')/(.065*exposure):0,
+        ambience:0,host:exposure?value('Vertskap og service')/(.035*exposure):0,
+        social:exposure?value('Sosial sommerfugl')/(.18*exposure):0,
+        socialLevel:+(factors.find(f=>f.label.startsWith('Sosial sommerfugl'))?.label.match(/nivå (\d+)/)?.[1]||0)};
+    }
+    const result=A.calculateRestaurantReputation({...inputs,before:reputation,served:old.served,turnedAway:old.turnedAway,withoutFood:old.withoutFood});
+    reputation=result.reputation;previousDay=old.day;
+    rows.push({day:old.day,revenue:old.revenue,served:old.served,turnedAway:old.turnedAway,oldGain:+(old.reputation-before).toFixed(3),newGain:+result.appliedChange.toFixed(3),oldReputation:+old.reputation.toFixed(2),newReputation:+reputation.toFixed(2)});
+  }
+  const purchases=log.events.filter(e=>e.type==='purchase'&&!e.free);
+  const originalGaps=purchases.map((p,i)=>p.day-(purchases[i-1]?.day||0));
+  return {version:A.BALANCE_VERSION,note:'Recorded meals and guests retained. V4 inputs are recovered from the unrounded reputation factors; no taste or recipe guesses. Future guest numbers and purchase decisions are not replayed.',observations:{evenings:rows.length,catches:log.events.filter(e=>e.type==='catch').length,purchases:purchases.length,daysBetweenPurchases:originalGaps,recordedReputation:log.reputation,replayedReputation:reputation},days:rows};
 }
-console.log(JSON.stringify({note:'Recorded fish and guests, prepared as fishcakes. Early missing taste is estimated at 50. New catch distributions are tested separately.',days:rows},null,2));
+module.exports={replay};
+if(require.main===module){
+  if(!process.argv[2])throw Error('Pass the path to an exported balance log');
+  const log=JSON.parse(fs.readFileSync(process.argv[2],'utf8').replace(/^\uFEFF/,''));
+  console.log(JSON.stringify(replay(log),null,2));
+}

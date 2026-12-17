@@ -330,7 +330,7 @@
     }
     if (type === "bag" || type === "tank") return [`Kapasitet: ${item.capacity} kg.`, item.note];
     if (type === "kitchen") return [`Matbonus: +${item.bonus}.`, item.note];
-    if (type === "chairs") return [`Ekstra plasser: ${item.seats}.`, item.note];
+    if (type === "chairs") return [`${2 + item.seats} sitteplasser totalt.`, "Én bordsetning hver kveld."];
     if (type === "comfort" || type === "service") return [`Servicebonus: +${item.bonus}.`, item.note];
     if (type === "wholesale") return [`Grossist betaler ${Math.round(item.rate * 100)} % av råvareverdien.`, item.note];
     if (type === "restaurant") {
@@ -356,7 +356,7 @@
           <h3>${title}</h3>
           <span class="quality-pill">Nivå ${current.level}</span>
         </div>
-        <p class="shop-price">${next ? `Oppgradering: ${next.cost} kr` : "Maksnivå nådd"}</p>
+        <p class="shop-price">${next ? `Oppgradering: ${next.cost} kr${type === "chairs" ? ` · +${next.seats - current.seats} sitteplasser` : ""}` : "Maksnivå nådd"}</p>
         ${next && App.getUpgradeRequiredLevel(type, next.level) > 1 ? `<p class="shop-meta">Krever nivå ${App.getUpgradeRequiredLevel(type, next.level)}${state.level < App.getUpgradeRequiredLevel(type, next.level) && !state.devFreeUpgrades ? " · låst ennå" : ""}</p>` : ""}
         <div class="upgrade-compare" role="table" aria-label="Sammenligning av ${title.toLowerCase()}">
           <div class="upgrade-heading" role="columnheader">Nåværende: ${current.name}</div>

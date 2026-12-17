@@ -109,6 +109,24 @@
   }
   App.getRecipeName=(fish,recipe)=>fish.fishId==="gjedde"&&recipe.id==="kaker"?"Farmors gjeddekaker":recipe.name;
   App.getDishFoodScore=(state,fish,recipe)=>clamp(foodScore(fish,recipe,App.getSkillPower(state,"kitchen"))+(App.KITCHENS[state.equipment.kitchenLevel]?.bonus||0),5,100);
+  // Shared by service and the local log-replay tool, including the exact clamp
+  // and accounting adjustment. No minimum gain: poor food can still lose trust.
+  App.calculateRestaurantReputation=function({before,served,baseFood,preference,ambience,host,social,socialLevel,turnedAway,withoutFood}){
+    const expectations=32+before*.6;
+    const exposure=served?Math.min(1,.2+.8*Math.sqrt(served/8)):0;
+    const factors=[
+      {label:"Mat og tilberedning",value:served?(baseFood-expectations)*.075*exposure:0},
+      {label:"Kundenes favoritter",value:preference*.065*exposure},
+      {label:"Vertskap og service",value:served?(ambience+host)*.045*exposure:0},
+      {label:`Sosial sommerfugl (nivå ${socialLevel})`,value:served?social*.2*exposure:0},
+      {label:`${turnedAway} avvist ved døra`,value:-turnedAway*.12},
+      {label:`${withoutFood} uten mat`,value:-withoutFood*.8},
+    ];
+    const rawChange=factors.reduce((n,f)=>n+f.value,0);
+    const reputation=clamp(before+clamp(rawChange,-8,3.5),0,100),appliedChange=reputation-before;
+    if(Math.abs(appliedChange-rawChange)>.001)factors.push({label:"Grense for rykteendring",value:appliedChange-rawChange});
+    return {expectations,factors,reputation,appliedChange};
+  };
   App.runRestaurantService = function(state){
     if(state.phase!=="restaurant")return false;
     const restaurant=App.getRestaurantData(state.equipment.restaurantLevel),candidates=App.getRestaurantCandidates(state);
@@ -184,27 +202,18 @@
     for(let i=0;i<turnedAway;i++)events.push("En kunde snudde i døra: fullt hus.");
     if(!events.length)events.push("En rolig kveld.");
     const mean=xs=>xs.length?xs.reduce((n,x)=>n+x,0)/xs.length:0;
-    const avgFood=mean(foods),avgReview=Math.round(mean(reviews)),before=state.reputation,expectations=32+before*.48;
-    const exposure=Math.min(1,Math.sqrt(served/8));
-    const factors=[
-      {label:"Mat og tilberedning",value:served?(mean(baseFoods)-expectations)*.065*exposure:0},
-      {label:"Kundenes favoritter",value:mean(preferences)*.065*exposure},
-      {label:"Vertskap og service",value:((restaurant.ambienceBonus||0)+host)*.035*exposure},
-      {label:`Sosial sommerfugl (nivå ${App.getSkillLevel(state,"social")})`,value:social*.18*exposure},
-      {label:`${turnedAway} avvist ved døra`,value:-turnedAway*.12},
-      {label:`${withoutFood} uten mat`,value:-withoutFood*.8},
-    ];
-    const rawChange=factors.reduce((n,f)=>n+f.value,0);
-    state.reputation=clamp(before+clamp(rawChange,-8,3.5),0,100);
-    const appliedChange=state.reputation-before;
-    if(Math.abs(appliedChange-rawChange)>.001)factors.push({label:"Grense for rykteendring",value:appliedChange-rawChange});
+    const avgFood=mean(foods),avgReview=Math.round(mean(reviews)),before=state.reputation;
+    const {expectations,factors,reputation,appliedChange}=App.calculateRestaurantReputation({before,served,
+      baseFood:mean(baseFoods),preference:mean(preferences),ambience:restaurant.ambienceBonus||0,
+      host,social,socialLevel:App.getSkillLevel(state,"social"),turnedAway,withoutFood});
+    state.reputation=reputation;
     const labels={base:"Fisk og tilberedning",kitchen:"Kjøkkenoppgradering",chef:"Kjøkkenhånd",design:"Lokale og oppussing",commerce:"Markedssans",service:"Komfort og servering",social:"Sosial sommerfugl · driks",demand:"Dagens etterspørsel",wholesale:"Grossist"};
     const incomeFactors=Object.entries(ledger).map(([id,amount])=>({id,label:labels[id],amount}));
     if(served>=5&&avgReview>=70&&!turnedAway&&!withoutFood)state.stats.happyEvening=true;
     state.lastReview=avgReview;state.money+=revenue;state.stats.totalSold+=portions.length;state.stats.totalServed=(state.stats.totalServed||0)+served;state.stats.bestDayRevenue=Math.max(state.stats.bestDayRevenue,revenue);
     if(portions.length)App.gainXp(state,Math.round(12+portions.length*4+revenue/25),`Kveldssalg ga ${revenue} kr`);
     state.lastDaySummary={dayNumber:state.day,soldCount:portions.length,served,arrivals,seated,turnedAway,withoutFood,revenue,tableRevenue,wholesaleRevenue,preparationRevenue,ingredientRevenue,wholesaleRate:App.WHOLESALE[state.equipment.wholesaleLevel].rate,bonusCount,avgFood:Math.round(avgFood),avgReview,serviceScore,reputationBefore:before,reputation:state.reputation,reputationChange:appliedChange,foodExpectation:+expectations.toFixed(1),reputationFactors:factors,incomeFactors,incomeItems,storedCount:stored.length,lines:lines.slice(0,12),caughtCount:state.dayStats.caughtCount,xpGained:state.dayStats.xpGained,catches:state.dayStats.catches.slice(),demandFishName:App.getFishById(state.dailyDemand?.fishId)?.name||"Ingen",mapName:App.getMapById(state.currentMapId)?.name||"Ukjent sted"};
-    App.recordBalanceEvent(state,"evening",{moneyBefore:state.money-revenue,revenue,tableRevenue,wholesaleRevenue,ingredientRevenue,preparationRevenue,arrivals,seated,served,turnedAway,withoutFood,avgFood:Math.round(avgFood),avgReview,reputationBefore:before,reputation:state.reputation,reputationFactors:factors,incomeFactors,incomeItems,foodExpectation:+expectations.toFixed(1),free:!!state.devFreeUpgrades});
+    App.recordBalanceEvent(state,"evening",{moneyBefore:state.money-revenue,revenue,tableRevenue,wholesaleRevenue,ingredientRevenue,preparationRevenue,arrivals,seated,served,turnedAway,withoutFood,avgFood:Math.round(avgFood),avgReview,reputationBefore:before,reputation:state.reputation,reputationFactors:factors,incomeFactors,incomeItems,foodExpectation:+expectations.toFixed(1),reputationInputs:{baseFood:mean(baseFoods),preference:mean(preferences),ambience:restaurant.ambienceBonus||0,host,social,socialLevel:App.getSkillLevel(state,"social")},free:!!state.devFreeUpgrades});
     state.inventory=[];state.fishTank=stored;state.restaurantPlan={};state.evening={elapsed:0,events};state.phase="evening";App.syncQuests(state);state.lastDaySummary.xpGained=state.dayStats.xpGained;return true;
   };
 

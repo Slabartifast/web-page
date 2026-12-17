@@ -94,8 +94,8 @@
   App.CHAIRS = [
     { level: 0, name: "Ingen ekstra stoler", cost: 0, seats: 0, note: "Grunnkapasitet." },
     { level: 1, name: "Flere bord", cost: 320, seats: 2, note: "4 sitteplasser totalt." },
-    { level: 2, name: "Utvidet sal", cost: 1200, seats: 6, note: "8 sitteplasser totalt." },
-    { level: 3, name: "Stor sal", cost: 4100, seats: 18, note: "20 sitteplasser totalt." },
+    { level: 2, name: "Utvidet sal", cost: 750, seats: 6, note: "8 sitteplasser totalt." },
+    { level: 3, name: "Stor sal", cost: 3600, seats: 18, note: "20 sitteplasser totalt." },
     { level: 4, name: "Festsal", cost: 15000, seats: 48, note: "50 sitteplasser totalt." },
     { level: 5, name: "Festivalservering", cost: 42000, seats: 98, note: "100 sitteplasser totalt." },
   ];

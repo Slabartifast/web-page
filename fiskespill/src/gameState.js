@@ -140,7 +140,7 @@
     milestone("veteran","Fast fisker","Start dag ti.",s=>s.day,10),
   ];
   App.QUESTS=App.ACHIEVEMENTS;
-  App.BALANCE_VERSION="2026-12-17-coastal-dining-v4";
+  App.BALANCE_VERSION="2026-12-17-career-benchmark-v5";
   App.recordBalanceEvent=function(state,type,data={}) {
     if(!Array.isArray(state.balanceLog))state.balanceLog=[];
     const payload={...data};if(payload.type){payload.category=payload.type;delete payload.type;}

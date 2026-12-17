@@ -294,7 +294,7 @@
       y: Math.sin(angle),
     };
     const rodData = App.getRodData(state.equipment.rodLevel) || App.getRodData(1);
-    const castingSkill = App.getSkillLevel(state, "casting");
+    const castingSkill = App.getSkillPower(state, "casting");
     const power = clamp(castPower || 0, 0, 1);
     const minDistance = 18;
     const maxReach = 128 + (rodData.level - 1) * 38 + castingSkill * 18;

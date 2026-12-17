@@ -1,0 +1,40 @@
+const assert=require('assert/strict');
+const {loadGame,simulate,summarize,sites}=require('./simulate-career.cjs');
+const {replay}=require('./replay-balance.cjs');
+const {A}=loadGame();
+const one=simulate({seed:1001,days:6,includeLog:true}),again=simulate({seed:1001,days:6});
+assert.equal(JSON.stringify(one.rows),JSON.stringify(again.rows),'A fixed seed reproduces the same career');
+const replayed=replay(one.log);
+assert.equal(replayed.days.length,6);
+assert.ok(Math.abs(replayed.observations.replayedReputation-one.rows.at(-1).reputation)<.006,'V5 replay uses exact service inputs');
+assert.ok(one.log.events.some(e=>e.type==='cast')&&one.log.events.some(e=>e.type==='bite')&&one.log.events.some(e=>e.type==='catch'),'Simulation runs the actual fishing state machine');
+assert.ok(one.log.events.some(e=>e.type==='skill')&&one.log.events.some(e=>e.type==='purchase'),'Real XP, skills and purchases are exercised');
+for(const p of one.purchases)assert.ok(p.fisherLevel>=A.getUpgradeRequiredLevel(p.type,p.level||1));
+for(const site of Object.values(sites)){
+  const s=A.createInitialState();A.beginCareer(s);s.onBoat=!!site.boatDistance;
+  Object.assign(s.player,{x:site.p[0],y:site.p[1],facingX:site.face[0],facingY:site.face[1]});
+  assert.ok(A.canOccupyPoint(A.WORLD,s,s.player.x,s.player.y));
+  assert.ok(A.getCastContext(s,A.WORLD,.75,.5).ok,'Each benchmark site has a legal starter cast');
+}
+const runs=Array.from({length:6},(_,i)=>simulate({seed:1001+i,days:24})),stats=summarize(runs);
+assert.ok(stats.gapP90<=3,'At least 90% of completed purchase intervals are at most three days');
+assert.ok(stats.first10PurchasesMedian>=4&&stats.first10PurchasesMedian<=7,'Early careers buy roughly one upgrade every 1–3 days');
+assert.ok(stats.finalReputationMedian>5&&stats.finalReputationMedian<40,'Upgrades build reputation without racing to the ceiling');
+for(const r of runs){assert.ok(r.rows.every(d=>d.money>=0));assert.ok(r.rows.every(d=>d.repGain<=3.5));assert.ok(r.rows.every(d=>d.fishSeconds+d.travelSeconds<180));}
+const inputs={before:0,served:2,baseFood:38,preference:2,ambience:0,host:0,social:0,socialLevel:0,turnedAway:0,withoutFood:0};
+const modest=A.calculateRestaurantReputation(inputs),poor=A.calculateRestaurantReputation({...inputs,baseFood:28,preference:0});
+assert.ok(modest.appliedChange>.3&&modest.appliedChange<.5,'An acceptable small evening earns a noticeable but modest recommendation');
+assert.equal(poor.reputation,0,'There is no unconditional minimum reputation reward');
+assert.equal(A.calculateRestaurantReputation({...inputs,served:0,baseFood:0,preference:0,ambience:10,host:20,social:7}).reputation,0,'Empty service earns no reputation from upgrades');
+assert.ok(A.calculateRestaurantReputation({...inputs,before:50}).appliedChange<0,'The same simple food cannot support a high reputation');
+assert.equal(A.CHAIRS[2].cost,750);assert.equal(A.CHAIRS[2].seats-A.CHAIRS[1].seats,4);
+const caster=A.createInitialState();caster.onBoat=true;Object.assign(caster.player,{x:4050,y:3850,facingX:1,facingY:0});
+const reach=rank=>{caster.skills.casting=rank;return A.getCastContext(caster,A.WORLD,1,.5).castDistance;};
+assert.ok(reach(5)-reach(4)>(reach(1)-reach(0))*1.5,'Later casting ranks deliver the stronger reach shown in the skill menu');
+const cook=level=>{const s=A.createInitialState();s.phase='restaurant';s.skills.kitchen=level;s.skills.social=level;s.skills.commerce=level;s.inventory=[{id:'fish',fishId:'abbor',quality:35,taste:50,weightKg:1,baseSaleValue:25}];s.restaurantPlan={fish:'kaker'};s.customerMix=['lokale','lokale'];A.runRestaurantService(s);return s.lastDaySummary;};
+const plain=cook(0),skilled=cook(1),master=cook(5);
+assert.ok(skilled.revenue>plain.revenue&&skilled.avgFood>plain.avgFood);
+assert.ok(skilled.reputationFactors.find(f=>f.label.startsWith('Sosial')).value>0);
+assert.ok(master.revenue-skilled.revenue>3*(skilled.revenue-plain.revenue),'Later skill ranks give a larger cumulative reward');
+console.log(JSON.stringify({careerBenchmark:stats,modestReputation:modest.appliedChange,skillIncome:[plain.revenue,skilled.revenue,master.revenue]}));
+console.log('Deterministic real-fishing careers, legal purchases, replay, gradual progression and useful skills passed');
