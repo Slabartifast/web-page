@@ -3,6 +3,8 @@ window.FjordFritert.installPlaytest=function(game){
  bar.style.cssText="position:fixed;top:0;left:0;z-index:10000;background:#203e37;color:white;font:12px sans-serif;padding:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%";
  bar.innerHTML='<button id="test-tjern">Tjern ved stim</button><button id="test-press">Space</button><label><input type="checkbox" id="test-auto"> Testhånd</label><span id="test-status"></span>';
  document.body.append(bar);
+ const mobile=document.createElement('button');mobile.textContent='Mobilkontroller';bar.append(mobile);mobile.onclick=()=>document.body.classList.toggle('phone-controls');
+ const intro=document.createElement('button');intro.textContent='Test introduksjon';bar.append(intro);intro.onclick=()=>{game.state.phase='welcome';game.state.ui.activePanel=null;A.renderUI(game);};
  for(const id of ['astrid','ivar','mina']){
   const meet=document.createElement('button');meet.textContent='Møt '+id;bar.append(meet);
   meet.onclick=()=>{const s=game.state;s.phase='day';s.ui.activePanel=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();s.onBoat=false;A.startResidentDay(s);
@@ -23,6 +25,8 @@ window.FjordFritert.installPlaytest=function(game){
    s.inventory=Array.from({length:12},(_,i)=>({id:"test-cooking-"+i,fishId:i%2?"roye":"abbor",name:i%2?"Røye":"Abbor",weightKg:.3+i*.1,quality:30+i*4,taste:50,qualityLabel:i<4?"Vanlig":"Fin",baseSaleValue:30+i*5}));
    s.customerMix=Array(8).fill("lokale");s.fishTank=[];s.restaurantPlan={};s.equipment.tankLevel=1;A.renderUI(game);
  };
+ const advanced=document.createElement('button');advanced.textContent='Test avansert kjøkken';bar.append(advanced);
+ advanced.onclick=()=>{cooking.click();game.state.equipment.kitchenLevel=3;A.renderUI(game);};
  const buyBoat=document.createElement("button");buyBoat.textContent="Test båtkjøp";bar.append(buyBoat);
  buyBoat.onclick=()=>{const s=game.state;s.phase="day";s.ui.activePanel=null;s.ui.shopBuildingId=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();s.onBoat=false;s.equipment.boatLevel=0;s.devFreeUpgrades=true;s.player.x=3150;s.player.y=3285;s.dayTimeRemaining=180;A.renderUI(game);};
  evening.onclick=()=>{

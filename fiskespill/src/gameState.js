@@ -140,10 +140,10 @@
     milestone("veteran","Fast fisker","Start dag ti.",s=>s.day,10),
   ];
   App.QUESTS=App.ACHIEVEMENTS;
-  App.BALANCE_VERSION="2026-12-15-bait-economy-v2";
+  App.BALANCE_VERSION="2026-12-17-gradual-career-v3";
   App.recordBalanceEvent=function(state,type,data={}) {
     if(!Array.isArray(state.balanceLog))state.balanceLog=[];
-    state.balanceLog.push({day:state.day,clock:Math.round(360+(180-state.dayTimeRemaining)*4),type,...data});
+    state.balanceLog.push({version:App.BALANCE_VERSION,day:state.day,clock:Math.round(360+(180-state.dayTimeRemaining)*4),type,...data});
     if(state.balanceLog.length>800){state.balanceDiscarded=(state.balanceDiscarded||0)+state.balanceLog.length-800;state.balanceLog=state.balanceLog.slice(-800);}
   };
   App.exportBalanceLog=state=>JSON.stringify({format:"Fjord & Fritert balanselogg",version:App.BALANCE_VERSION,
@@ -271,9 +271,9 @@
         wholesaleLevel: 0,
       },
       ownedBaits: {
-        mark: true,
+        mais: true,
       },
-      activeBaitId: "mark",
+      activeBaitId: "mais",
       inventory: [],
       fishTank: [],
       restaurantPlan: {},
@@ -380,9 +380,10 @@
     merged.questState.completedQuestIds = Array.isArray(merged.questState.completedQuestIds)
       ? merged.questState.completedQuestIds
       : [];
-    merged.ownedBaits = merged.ownedBaits || { mark: true };
-    merged.ownedBaits.mark = true;
-    merged.activeBaitId = merged.ownedBaits[merged.activeBaitId] ? merged.activeBaitId : "mark";
+    // Existing careers retain their owned bait; new careers start with corn.
+    merged.ownedBaits = merged.ownedBaits || {};
+    merged.ownedBaits.mais = true;
+    merged.activeBaitId = merged.ownedBaits[merged.activeBaitId] ? merged.activeBaitId : "mais";
     merged.ui = App.utils.deepMerge(
       {
         activePanel: null,

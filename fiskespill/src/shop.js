@@ -129,16 +129,16 @@
   App.BAITS = {
     mark: {
       id: "mark",
-      name: "Mark",
-      cost: 0,
-      description: "God i ferskvann. Svært lite effektiv i sjøen.",
+      name: "Markebøtte",
+      cost: 90,
+      description: "Litt oftere napp og +3 råvarepoeng mot mais. God i ferskvann, svak i sjøen.",
       bonusSpecies: ["laue", "mort", "abbor", "orret", "harr", "roye"],
     },
     mais: {
       id: "mais",
       name: "Mais",
-      cost: 90,
-      description: "Rolige ferskvannsfisk elsker det. Nakne kroker blir bare flaue.",
+      cost: 0,
+      description: "Enkelt startagn. Mest småfisk, lav råvarekvalitet og litt lengre ventetid.",
       bonusSpecies: ["laue", "mort", "abbor"],
     },
     sluk: {
@@ -220,7 +220,7 @@
   };
 
   App.getActiveBait = function getActiveBait(state) {
-    return App.BAITS[state.activeBaitId] || App.BAITS.mark;
+    return App.BAITS[state.activeBaitId] || App.BAITS.mais;
   };
   App.getUpgradeRequiredLevel = function (type, nextLevel) {
     if (type === "rod") return Math.max(1, nextLevel * 2 - 2);
@@ -234,7 +234,7 @@
     const p=point || state.fishing.castPoint || state.player;
     const sea=App.getWaterBody?.(p.x,p.y)?.zone === "fjordkanten";
     const rates=sea ? {mark:.018,mais:.009,spinner:.1,sluk:1,reke:.95,sild:.85,pilk:.85}
-      : {mark:1,mais:.9,spinner:1,sluk:.48,reke:.13,sild:.16,pilk:.06};
+      : {mark:1,mais:.85,spinner:1,sluk:.48,reke:.13,sild:.16,pilk:.06};
     const rate=rates[state.activeBaitId] || .1;
     return state.activeBaitId==="pilk" && sea ? rate*(.15+.85*Math.min(1,(state.fishing.waterDepth||0)/170)) : rate;
   };

@@ -25,6 +25,10 @@
     if (!candidate) return false;
     if (choice !== "tank" && !App.getAvailableRecipes(state).some((r) => r.id === choice)) return false;
     if (choice === "tank" && candidate.fish.weightKg > App.getTankCapacity(state)) return false;
+    if(choice==="tank"){
+      const used=App.getRestaurantCandidates(state).filter(({fish,source})=>fish.id!==fishId&&App.getRestaurantChoice(state,fish,source)==="tank").reduce((sum,{fish})=>sum+fish.weightKg,0);
+      if(used+candidate.fish.weightKg>App.getTankCapacity(state)+.001)return false;
+    }
     state.restaurantPlan[fishId] = choice;
     return true;
   };
@@ -72,7 +76,8 @@
     }
     return true;
   };
-  function foodScore(fish, recipe, kitchenSkill) {
+  // Cooking can make a modest meal worth its price without making it fine dining.
+  function preparationScore(fish, recipe, kitchenSkill) {
     const q = Number.isFinite(fish.quality) ? fish.quality : 50;
     const t = Number.isFinite(fish.taste) ? fish.taste : 50;
     const scores = {
@@ -83,6 +88,16 @@
       suppe: 66 + (q - 50) * 0.38 + (t - 50) * 0.2,
     };
     return clamp(scores[recipe.id] + kitchenSkill * 2, 5, 100);
+  }
+  function foodScore(fish,recipe,kitchenSkill){
+    const q=Number.isFinite(fish.quality)?fish.quality:25,t=Number.isFinite(fish.taste)?fish.taste:45;
+    const species=App.getFishById(fish.fishId),tier=species?.qualityTier||1;
+    const character={mort:-8,laue:-10,gjedde:2}[fish.fishId]||0;
+    const ingredient=q*.64+(t-35)*.18+Math.min(18,(tier-1)*4)+character;
+    const scores={stekt:ingredient*1.2-5+Math.max(0,q-55)*.4,kokt:ingredient*.9+10,
+      kaker:ingredient*.65+22+(fish.fishId==="gjedde"?10:0),
+      filet:ingredient*1.3-10+Math.max(0,q-65)*.3,suppe:ingredient*.85+15};
+    return clamp(scores[recipe.id]+kitchenSkill*2,5,100);
   }
   App.getRecipeName=(fish,recipe)=>fish.fishId==="gjedde"&&recipe.id==="kaker"?"Farmors gjeddekaker":recipe.name;
   App.getDishFoodScore=(state,fish,recipe)=>clamp(foodScore(fish,recipe,App.getSkillLevel(state,"kitchen"))+(App.KITCHENS[state.equipment.kitchenLevel]?.bonus||0),5,100);
@@ -117,7 +132,7 @@
     for (let i = 0; i < seated; i += 1) {
       const customer = App.CUSTOMERS.find((c) => c.id === state.customerMix[i]) || App.CUSTOMERS[0];
       const appetite = { matnerder: 0.22, familier: 0.42, lokale: 0.3, turister: 0.28 }[customer.id] || 0.3;
-      let needed = appetite, mealQuality = 0, mealWeight = 0, price = 0, wish = false;
+      let needed = appetite, mealQuality = 0, mealValue = 0, mealWeight = 0, price = 0, wish = false;
       let mainFish = null, mainRecipe = null;
       const mealParts = [];
       while (needed > 0.001 && cursor < portions.length) {
@@ -130,6 +145,8 @@
         const score = foodScore(fish, recipe, App.getSkillLevel(state, "kitchen")) +
           (App.KITCHENS[state.equipment.kitchenLevel]?.bonus || 0);
         mealQuality += score * used;
+        mealValue += (preparationScore(fish,recipe,App.getSkillLevel(state,"kitchen"))+
+          (App.KITCHENS[state.equipment.kitchenLevel]?.bonus||0))*used;
         mealWeight += used;
         mealParts.push(`${App.getRecipeName(fish,recipe)} · ${fish.name} ${Math.round(used * 1000)} g`);
         price += fish.baseSaleValue * used / fish.weightKg * restaurant.saleMultiplier * recipe.price *
@@ -146,9 +163,10 @@
       const food = clamp(mealQuality / mealWeight - needed * 40, 5, 100);
       const completion=Math.min(1,mealWeight/appetite);
       // Raw material has diminishing price returns. The preparation must suit it.
-      const fit=clamp((food-15)/65,.12,1.2);
+      const value=clamp(mealValue/mealWeight-needed*40,5,100);
+      const fit=clamp((value-15)/65,.12,1.2);
       const ingredients=Math.round(Math.sqrt(Math.max(0,price))*5*fit*completion);
-      const preparation=Math.round((26+food*.7)*fit*completion*mainRecipe.price*restaurant.saleMultiplier*(1+App.getSkillLevel(state,"commerce")*.08));
+      const preparation=Math.round((26+value*.7)*fit*completion*mainRecipe.price*restaurant.saleMultiplier*(1+App.getSkillLevel(state,"commerce")*.08));
       state.stats.recipesServed ||= {};
       state.stats.recipesServed[mainRecipe.id]=(state.stats.recipesServed[mainRecipe.id]||0)+1;
       if(mainRecipe.id==="stekt"&&food>=70)state.stats.goodFried=(state.stats.goodFried||0)+1;
@@ -182,13 +200,15 @@
     if (!events.length) events.push("Rolig kveld. Ingen gjester kom innom.");
     const avgFood = foods.length ? foods.reduce((sum, n) => sum + n, 0) / foods.length : 45;
     const avgReview = reviews.length ? Math.round(reviews.reduce((sum, n) => sum + n, 0) / reviews.length) : 0;
+    const before = state.reputation;
+    const exposure=Math.min(1,Math.sqrt(served/8));
+    const expectations=32+before*.48;
     const factors = [
-      { label: "Mat og tilberedning", value: (avgFood - 55) * 0.12 },
-      { label: "Service", value: (serviceScore - 60) * 0.06 },
+      { label: "Mat og tilberedning", value: served?(avgFood-expectations)*.045*exposure:0 },
+      { label: "Service", value: (serviceScore - 58) * .015 * exposure },
       { label: `${turnedAway} avvist ved døra`, value: -turnedAway * 0.2 },
       { label: `${withoutFood} uten mat`, value: -withoutFood * 0.8 },
     ];
-    const before = state.reputation;
     const rawChange = factors.reduce((sum, f) => sum + f.value, 0);
     const change = clamp(rawChange, -8, 8);
     state.reputation = clamp(before + change, 0, 100);
@@ -207,7 +227,7 @@
       dayNumber: state.day, soldCount: dishes.length, served, arrivals, seated, turnedAway, withoutFood,
       revenue, tableRevenue, wholesaleRevenue, preparationRevenue,ingredientRevenue,wholesaleRate: App.WHOLESALE[state.equipment.wholesaleLevel].rate,
       bonusCount, avgFood: Math.round(avgFood), avgReview, serviceScore,
-      reputationBefore: before, reputation: state.reputation, reputationChange: appliedChange,
+      reputationBefore: before, reputation: state.reputation, reputationChange: appliedChange,foodExpectation:+expectations.toFixed(1),
       reputationFactors: factors, incomeItems, storedCount: stored.length, lines: lines.slice(0, 12),
       caughtCount: state.dayStats.caughtCount, xpGained: state.dayStats.xpGained,catches:state.dayStats.catches.slice(),
       demandFishName: App.getFishById(state.dailyDemand?.fishId)?.name || "Ingen",
@@ -215,7 +235,7 @@
     };
     App.recordBalanceEvent(state,"evening",{moneyBefore:state.money-revenue,revenue,tableRevenue,wholesaleRevenue,ingredientRevenue,preparationRevenue,
       arrivals,seated,served,turnedAway,withoutFood,avgFood:Math.round(avgFood),avgReview,reputationBefore:before,reputation:state.reputation,
-      reputationFactors:factors,incomeItems,free:!!state.devFreeUpgrades});
+      reputationFactors:factors,foodExpectation:+expectations.toFixed(1),incomeItems,free:!!state.devFreeUpgrades});
     state.inventory = [];
     state.fishTank = stored;
     state.restaurantPlan = {};

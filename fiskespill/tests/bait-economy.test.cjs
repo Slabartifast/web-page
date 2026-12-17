@@ -27,6 +27,7 @@ const shops=state();shops.money=100000;shops.xp=10000;shops.level=11;shops.playe
 assert.equal(A.purchaseItem(shops,'rod').ok,false);assert.equal(A.purchaseItem(shops,'boat').ok,true);
 shops.player.x=2150;shops.player.y=2985;shops.ui.shopBuildingId='tackle';assert.equal(A.purchaseItem(shops,'boat').ok,false);assert.equal(A.purchaseItem(shops,'rod').ok,true);
 shops.player.x=2640;shops.player.y=2985;shops.ui.shopBuildingId='bait';assert.equal(A.purchaseItem(shops,'bait','sluk').ok,true);
+assert.equal(A.purchaseItem(shops,'bait','mark').ok,true,'Worms must now be purchased');
 shops.ui.activePanel='equipment';assert.equal(A.setActiveBait(shops,'sluk'),true);assert.equal(A.setActiveBait(shops,'sild'),false);shops.fishing.mode='waiting';assert.equal(A.setActiveBait(shops,'mark'),false);
 assert.equal(A.retrieveFishingLine(shops),true);assert.equal(shops.fishing.mode,'idle');assert.equal(A.setActiveBait(shops,'mark'),true);
 shops.fishing.mode='reeling';assert.equal(A.retrieveFishingLine(shops),false,'Active fights cannot be bypassed through equipment');shops.fishing.mode='idle';

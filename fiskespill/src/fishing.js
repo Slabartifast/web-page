@@ -77,11 +77,13 @@
     const weightBias=exceptional ? .45+.55*Math.pow(Math.random(),1.5)
       : Math.pow(Math.random(),2.8)*commonCeiling*(.9+.1*(castStrength||0));
     const weightKg=lerp(minWeight,maxWeight,weightBias);
-    const taste=clamp(38+fish.qualityTier*2+Math.random()*27,5,99);
+    const taste=clamp(30+fish.qualityTier*3+Math.random()*24,5,99);
     const fight=clamp(12+fish.baseDifficulty*17+Math.random()*24,5,99);
     const exceptionalQuality=Math.random()<.008;
-    const quality=clamp(18+Math.pow(Math.random(),1.8)*43+gear*2.2+reelingSkill*.8+
-      reactionScore*2+reelScore*2+Math.min(7,depth/35)+(ACTIVE_BAITS.has(state.activeBaitId)?2:-2)+
+    const baitQuality={mais:-3,mark:0,spinner:3,sluk:3,reke:3,sild:5,pilk:6}[state.activeBaitId]||0;
+    const quality=clamp(10+Math.pow(Math.random(),2.2)*34+gear*4.5+line*1.4+
+      (state.equipment.reelLevel-1)*1.1+reelingSkill*1.4+Math.max(0,fish.qualityTier-1)*1.2+
+      reactionScore*2+reelScore*2+Math.min(6,depth/50)+baitQuality+
       (exceptionalQuality?24+Math.random()*8:0),5,99);
     const qualityScore=quality/20+.2;
     const qualityInfo = App.getQualityInfo(qualityScore);
@@ -113,6 +115,14 @@
     };
   }
   App.buildFishingCatch=buildCatch;
+
+  // Uneven intervals include quick nibbles and occasional quiet stretches.
+  App.rollBiteDelay=function(state){
+    const active=ACTIVE_BAITS.has(state.activeBaitId),instincts=App.getSkillLevel(state,"instincts");
+    const quiet=Math.random()<.13?3+Math.random()*6:0;
+    const delay=.65-Math.log(Math.max(.0001,1-Math.random()))*(active?2.2:3.1)+quiet;
+    return Math.min(22,delay)*Math.max(.8,1-instincts*.025);
+  };
 
   App.canRetrieveFishingLine=state=>state.phase==="day"&&!state.pendingCatch&&["charging","aiming","casting","waiting"].includes(state.fishing.mode);
   App.retrieveFishingLine=function(state){
@@ -324,12 +334,10 @@
     if (fishing.mode === "casting") {
       fishing.timer += deltaSeconds;
       if (fishing.timer >= 0.5) {
-        const instincts = App.getSkillLevel(state, "instincts");
         fishing.mode = "waiting";
         fishing.timer = 0;
-        fishing.waitTime = ACTIVE_BAITS.has(state.activeBaitId)
-          ? 1.6 + Math.random() * 1.4
-          : clamp(2.4 + Math.random() * (3.6 + map.difficulty * 0.35) - instincts * 0.12, 1.5, 7.8);
+        fishing.waitTime = App.rollBiteDelay(state);
+        fishing.waitElapsed = 0;
         fishing.message = "Snøret ligger ute.";
         fishing.hint = ACTIVE_BAITS.has(state.activeBaitId) ? "Trykk: sveiv · Hold 3 s: ta inn" : "Hold 3 s: ta inn";
       }
@@ -350,18 +358,19 @@
       fishing.jigCooldown = Math.max(0, fishing.jigCooldown - deltaSeconds);
       fishing.jigTimer = Math.max(0, fishing.jigTimer - deltaSeconds);
       fishing.timer += deltaSeconds;
+      fishing.waitElapsed = (fishing.waitElapsed||0)+deltaSeconds;
       if (fishing.timer >= fishing.waitTime*(1-(App.getFishCoverAt?.(fishing.castPoint)?.strength||0)*.14)) {
         const bonus=App.getSchoolBiteBonus ? App.getSchoolBiteBonus(state) : 0;
         const chance = App.getBaitHabitatRate(state)*Math.min(.96, ACTIVE_BAITS.has(state.activeBaitId)
           ? (fishing.jigTimer > 0 ? 0.65+bonus : 0.035+bonus*.2) : 0.72+bonus);
         if (Math.random() > chance) {
           fishing.timer = 0;
-          fishing.waitTime = (1.2 + Math.random() * 1.4) / Math.max(.35,App.getBaitHabitatRate(state));
+          fishing.waitTime = App.rollBiteDelay(state) / Math.max(.35,App.getBaitHabitatRate(state));
           return;
         }
         const instincts = App.getSkillLevel(state, "instincts");
         fishing.mode = "bite";
-        App.recordBalanceEvent(state,"bite",{bait:state.activeBaitId,depth:fishing.waterDepth,waitSeconds:fishing.waitTime});
+        App.recordBalanceEvent(state,"bite",{bait:state.activeBaitId,depth:fishing.waterDepth,waitSeconds:+fishing.waitElapsed.toFixed(2)});
         fishing.bitingFishId = weightedPick(getEligibleFish(state,map), entry=>entry.weight)?.fish.id || null;
         fishing.biteWindow = clamp(1.9 + instincts * 0.2 - map.difficulty * 0.1, 1.2, 2.7);
         fishing.timer = fishing.biteWindow;

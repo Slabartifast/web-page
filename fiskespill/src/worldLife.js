@@ -137,6 +137,8 @@
     const out=[];
     const gear=[s.equipment.rodLevel,s.equipment.lineLevel,s.equipment.boatLevel,s.activeBaitId,s.skills.casting].join("/");
     for(const a of fishSpots){
+      // Stable thinning keeps schools in place while reducing crowding by 36%.
+      if(hash(a.seed+810)<.36)continue;
       if(!near(a.x,a.y,s.player.x,s.player.y,750))continue;
       const x=a.x+Math.sin(time*.24+a.seed)*17,y=a.y+Math.cos(time*.18+a.seed)*9;
       const body=App.getWaterBody(x,y);if(!body)continue;

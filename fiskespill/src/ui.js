@@ -116,6 +116,7 @@
       tensionFill: byId("tensionFill"),
       targetZone: byId("targetZone"),
       touchControls: byId("touchControls"),
+      fisherActionButton: byId("fisherActionButton"),
       touchInteractButton: byId("touchInteractButton"),
       virtualJoystick: byId("virtualJoystick"),
       joystickTouchArea: byId("joystickTouchArea"),
@@ -204,10 +205,12 @@
       const button = event.target.closest("[data-action='skill']");
       if (button) game.actions.spendSkill(button.dataset.skillId);
     });
-    refs.restaurantPanel.addEventListener("change", (event) => {
-      if (event.target.matches("[data-restaurant-fish]")) {
-        game.actions.chooseRecipe(event.target.dataset.restaurantFish, event.target.value);
-      }
+    refs.restaurantPanel.addEventListener("click", (event) => {
+      const button=event.target.closest("[data-restaurant-fish][data-recipe]");
+      if(!button||button.disabled)return;
+      const {restaurantFish,recipe}=button.dataset;
+      game.actions.chooseRecipe(restaurantFish,recipe);
+      Array.from(refs.restaurantPanel.querySelectorAll("[data-restaurant-fish][data-recipe]")).find(b=>b.dataset.restaurantFish===restaurantFish&&b.dataset.recipe===recipe)?.focus({preventScroll:true});
     });
     refs.skillsPanel.addEventListener("click", (event) => {
       const button = event.target.closest("[data-action='skill']");
@@ -451,17 +454,15 @@
     const state = game.state;
     const recipes = App.getAvailableRecipes(state);
     const candidates = App.getRestaurantCandidates(state);
+    const tankUsed=candidates.filter(({fish,source})=>App.getRestaurantChoice(state,fish,source)==="tank").reduce((sum,{fish})=>sum+fish.weightKg,0);
     if (!candidates.length) return `<p class="phase-lead">Ingen fisk i dag. Det blir en rolig kveld.</p>`;
     return candidates.map(({ fish, source }) => {
       const choice = App.getRestaurantChoice(state, fish, source);
-      const options = recipes.map((recipe) => `<option value="${recipe.id}" ${choice === recipe.id ? "selected" : ""}>${App.getRecipeName(fish,recipe)}</option>`).join("");
-      const chosenRecipe=recipes.find(r=>r.id===choice);
-      const advice=chosenRecipe?App.getDishFoodScore(state,fish,chosenRecipe):null;
+      const options = recipes.map((recipe) => `<button type="button" class="recipe-button" aria-pressed="${choice===recipe.id}" data-restaurant-fish="${fish.id}" data-recipe="${recipe.id}"><strong>${App.getRecipeName(fish,recipe)}</strong><small>${Math.round(App.getDishFoodScore(state,fish,recipe))}/100</small></button>`).join("");
+      const tankSpace=App.getTankCapacity(state)-tankUsed+(choice==="tank"?fish.weightKg:0),tankFits=fish.weightKg<=tankSpace+.001;
       return `<article class="restaurant-fish"><img src="${App.getFishSprite(fish.fishId)}" alt="" />
-        <div><strong>${fish.name}</strong><small>${fish.weightKg.toFixed(1)} kg · ${fish.qualityLabel} · ${source === "tank" ? "i tanken" : "i bagen"}</small>${advice!==null?`<small>Forventet mat: ${Math.round(advice)}/100${choice==="stekt"&&advice<45?" · svak råvare til steking":""}</small>`:""}</div>
-        <select aria-label="Tilbered ${fish.name}" data-restaurant-fish="${fish.id}">
-          ${options}<option value="tank" ${choice === "tank" ? "selected" : ""} ${fish.weightKg > App.getTankCapacity(state) ? "disabled" : ""}>Spar i tanken</option>
-        </select></article>`;
+        <div><strong>${fish.name}</strong><small>${fish.weightKg.toFixed(1)} kg · ${fish.qualityLabel} · ${source === "tank" ? "i tanken" : "i bagen"}</small></div>
+        <div class="recipe-options" role="group" aria-label="Tilbered ${fish.name}">${options}<button type="button" class="recipe-button" aria-pressed="${choice==="tank"}" data-restaurant-fish="${fish.id}" data-recipe="tank" ${tankFits?"":"disabled"}><strong>Spar i tanken</strong><small>${App.getTankCapacity(state)?`${Math.max(0,tankSpace).toFixed(1)} kg ledig`:"Kjøp fisketank"}</small></button></div></article>`;
     }).join("");
   }
 
@@ -590,6 +591,7 @@
           <p><strong>Fiskekamp:</strong> hold space for opp, slipp for ned.</p>
           <p><strong>Snøret ute:</strong> kort trykk sveiver sluk. Hold space/action i 3 sekunder for å ta inn alt.</p>
           <p><strong>Samhandle:</strong> space når et navn vises over deg. E snakker med folk i nærheten.</p>
+          <p><strong>Mobil:</strong> dra på bakken for å gå. Trykk eller hold på fiskeren for å fiske.</p>
           <p><strong>Mål:</strong> fang god fisk, server klokt og bygg opp ryktet.</p>
         </div>
       </article>
@@ -763,12 +765,13 @@
 
     refs.worldActionButton.textContent = "Kart";
     refs.touchControls.classList.toggle("hidden", phase !== "day" || !!activePanel);
+    refs.fisherActionButton.classList.toggle("hidden",phase!=="day"||!!activePanel||!!state.pendingCatch||!!game.confirmEndDay);
     refs.joystickTouchArea.classList.toggle("hidden", phase !== "day" || !!activePanel);
     refs.logDock.classList.toggle("hidden", phase !== "day");
 
     refs.fishingHud.classList.toggle("hidden", phase !== "day" || fishing.mode === "idle");
     refs.fishingHud.classList.toggle("reeling", fishing.mode === "reeling");
-    refs.logDock.classList.toggle("hidden", phase !== "day" || fishing.mode === "reeling");
+    refs.logDock.classList.toggle("hidden", phase !== "day" || fishing.mode !== "idle");
     refs.minigameTrack.classList.toggle("hidden", fishing.mode !== "reeling");
     refs.hookTrack.classList.toggle("hidden", fishing.mode !== "hooking");
     refs.tensionWrap.classList.toggle("hidden", fishing.mode !== "reeling");
@@ -821,6 +824,7 @@
       fishing.mode === "charging" ? "Lås" : fishing.mode === "aiming" ? "Kast" :
       fishing.mode === "waiting" ? fishing.retrieveHold>.1?"Ta inn": ["sluk", "spinner", "pilk"].includes(state.activeBaitId)?"Sveiv":"Ta inn" :
       fishing.mode === "reeling" ? "Løft" : "Kast");
+    refs.fisherActionButton.setAttribute("aria-label","Fisker: "+refs.touchInteractButton.textContent);
   };
 
   App.renderFishingMotion = function renderFishingMotion(game) {

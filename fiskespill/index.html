@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fjord &amp; Fritert</title>
-    <link rel="stylesheet" href="./styles.css?v=roomy-menus-20261217" />
+    <link rel="stylesheet" href="./styles.css?v=mobile-career-20261217" />
   </head>
   <body>
     <div class="app-shell">
@@ -55,6 +55,7 @@
               </article>
               <article class="phase-card hidden" id="welcomeScreen">
                 <div class="phase-copy">
+                  <div class="welcome-intro phase-scroll">
                   <p class="phase-kicker">Velkommen til kveldsskiftet</p>
                   <h1>Fjord &amp; Fritert</h1>
                   <p class="phase-lead">
@@ -66,6 +67,8 @@
                     <p><strong>Fisk:</strong> Piltaster/WASD: gå. Shift: løp. Trykk space for kastelengde, igjen for retning.</p>
                     <p><strong>Napp:</strong> Trykk space raskt, treff grønt felt, og hold fisken i sonen.</p>
                     <p><strong>Kveld:</strong> Kom hjem før kl. 18 og åpne restauranten. Besøk bygningene for å kjøpe utstyr.</p>
+                    <p><strong>Mobil:</strong> Dra på bakken for å gå. Trykk eller hold på fiskeren for å fiske.</p>
+                  </div>
                   </div>
                   <div class="report-footer">
                     <button class="primary-button" id="startGameButton" type="button">
@@ -238,6 +241,7 @@
               <div class="report-footer panel-footer"><button class="secondary-button" id="closePanelButton" type="button">← Lukk</button><button class="secondary-button hidden" id="backMenuButton" type="button">← Meny</button><button class="primary-button hidden" id="nextDialogueButton" type="button">En replikk til →</button></div>
             </section>
 
+            <button class="fisher-action hidden" id="fisherActionButton" data-touch-action="interact" type="button" aria-label="Fisker: kast eller samhandle"></button>
             <section class="fishing-hud hidden" id="fishingHud">
               <div class="fishing-row">
                 <span id="fishingStatus">Snøret er klart.</span>
@@ -313,40 +317,40 @@
       </section>
     </div>
 
-    <script src="./src/gameState.js?v=roomy-menus-20261217"></script>
-    <script src="./src/spriteData.js?v=roomy-menus-20261217"></script>
-    <script src="./src/fishData.js?v=roomy-menus-20261217"></script>
-    <script src="./src/fishArt.js?v=roomy-menus-20261217"></script>
-    <script src="./src/maps.js?v=roomy-menus-20261217"></script>
-    <script src="./src/worldGeometry.js?v=roomy-menus-20261217"></script>
-    <script src="./src/world.js?v=roomy-menus-20261217"></script>
-    <script src="./src/worldMap.js?v=roomy-menus-20261217"></script>
-    <script src="./src/villageSprites.js?v=roomy-menus-20261217"></script>
-    <script src="./src/houseSprites.js?v=roomy-menus-20261217"></script>
-    <script src="./src/environmentArt.js?v=roomy-menus-20261217"></script>
-    <script src="./src/worldArtData.js?v=roomy-menus-20261217"></script>
-    <script src="./src/worldArt.js?v=roomy-menus-20261217"></script>
-    <script src="./src/fishingFeatures.js?v=roomy-menus-20261217"></script>
-    <script src="./src/worldLife.js?v=roomy-menus-20261217"></script>
-    <script src="./src/fishSchools.js?v=roomy-menus-20261217"></script>
-    <script src="./src/terrainArt.js?v=roomy-menus-20261217"></script>
-    <script src="./src/calmWaterArt.js?v=roomy-menus-20261217"></script>
-    <script src="./src/terrain.js?v=roomy-menus-20261217"></script>
-    <script src="./src/worldRender.js?v=roomy-menus-20261217"></script>
-    <script src="./src/shop.js?v=roomy-menus-20261217"></script>
-    <script src="./src/player.js?v=roomy-menus-20261217"></script>
-    <script src="./src/fishBehavior.js?v=roomy-menus-20261217"></script>
-    <script src="./src/fisherArtData.js?v=roomy-menus-20261217"></script>
-    <script src="./src/fisherAnimator.js?v=roomy-menus-20261217"></script>
-    <script src="./src/residentArtData.js?v=roomy-menus-20261217"></script>
-    <script src="./src/residents.js?v=roomy-menus-20261217"></script>
-    <script src="./src/residentDialogue.js?v=roomy-menus-20261217"></script>
-    <script src="./src/boatArtData.js?v=roomy-menus-20261217"></script>
-    <script src="./src/boats.js?v=roomy-menus-20261217"></script>
-    <script src="./src/fishing.js?v=roomy-menus-20261217"></script>
-    <script src="./src/restaurant.js?v=roomy-menus-20261217"></script>
-    <script src="./src/ui.js?v=roomy-menus-20261217"></script>
-    <script src="./src/saveSystem.js?v=roomy-menus-20261217"></script>
-    <script src="./src/main.js?v=roomy-menus-20261217"></script>
+    <script src="./src/gameState.js?v=mobile-career-20261217"></script>
+    <script src="./src/spriteData.js?v=mobile-career-20261217"></script>
+    <script src="./src/fishData.js?v=mobile-career-20261217"></script>
+    <script src="./src/fishArt.js?v=mobile-career-20261217"></script>
+    <script src="./src/maps.js?v=mobile-career-20261217"></script>
+    <script src="./src/worldGeometry.js?v=mobile-career-20261217"></script>
+    <script src="./src/world.js?v=mobile-career-20261217"></script>
+    <script src="./src/worldMap.js?v=mobile-career-20261217"></script>
+    <script src="./src/villageSprites.js?v=mobile-career-20261217"></script>
+    <script src="./src/houseSprites.js?v=mobile-career-20261217"></script>
+    <script src="./src/environmentArt.js?v=mobile-career-20261217"></script>
+    <script src="./src/worldArtData.js?v=mobile-career-20261217"></script>
+    <script src="./src/worldArt.js?v=mobile-career-20261217"></script>
+    <script src="./src/fishingFeatures.js?v=mobile-career-20261217"></script>
+    <script src="./src/worldLife.js?v=mobile-career-20261217"></script>
+    <script src="./src/fishSchools.js?v=mobile-career-20261217"></script>
+    <script src="./src/terrainArt.js?v=mobile-career-20261217"></script>
+    <script src="./src/calmWaterArt.js?v=mobile-career-20261217"></script>
+    <script src="./src/terrain.js?v=mobile-career-20261217"></script>
+    <script src="./src/worldRender.js?v=mobile-career-20261217"></script>
+    <script src="./src/shop.js?v=mobile-career-20261217"></script>
+    <script src="./src/player.js?v=mobile-career-20261217"></script>
+    <script src="./src/fishBehavior.js?v=mobile-career-20261217"></script>
+    <script src="./src/fisherArtData.js?v=mobile-career-20261217"></script>
+    <script src="./src/fisherAnimator.js?v=mobile-career-20261217"></script>
+    <script src="./src/residentArtData.js?v=mobile-career-20261217"></script>
+    <script src="./src/residents.js?v=mobile-career-20261217"></script>
+    <script src="./src/residentDialogue.js?v=mobile-career-20261217"></script>
+    <script src="./src/boatArtData.js?v=mobile-career-20261217"></script>
+    <script src="./src/boats.js?v=mobile-career-20261217"></script>
+    <script src="./src/fishing.js?v=mobile-career-20261217"></script>
+    <script src="./src/restaurant.js?v=mobile-career-20261217"></script>
+    <script src="./src/ui.js?v=mobile-career-20261217"></script>
+    <script src="./src/saveSystem.js?v=mobile-career-20261217"></script>
+    <script src="./src/main.js?v=mobile-career-20261217"></script>
   </body>
 </html>

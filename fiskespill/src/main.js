@@ -77,21 +77,25 @@
       game.input.released.add(action);
     });
 
+    const actionPointers=new Map();
     document.querySelectorAll("[data-touch-action]").forEach((button) => {
       const action = button.dataset.touchAction;
       if (!action) {
         return;
       }
 
-      const release = () => {
-        if (game.input.touchHeld.has(action)) {
+      const release = (event) => {
+        if(!actionPointers.has(event.pointerId))return;
+        actionPointers.delete(event.pointerId);
+        if (![...actionPointers.values()].includes(action)&&game.input.touchHeld.has(action)) {
           game.input.touchHeld.delete(action);
-          game.input.touchReleased.add(action);
+          if(event.type==="pointerup")game.input.touchReleased.add(action);
         }
       };
 
       button.addEventListener("pointerdown", (event) => {
         event.preventDefault();
+        actionPointers.set(event.pointerId,action);
         if (!game.input.touchHeld.has(action)) {
           game.input.touchPressed.add(action);
         }
@@ -184,6 +188,7 @@
     window.addEventListener("blur", () => {
       game.input.held.clear();
       game.input.touchHeld.clear();
+      actionPointers.clear();
       hideJoystick();
     });
   }
@@ -351,6 +356,17 @@
     ctx.restore();
   }
 
+  function resizeGameSurface(game){
+    const rect=game.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+    const width=rect.width<600?480:960,scale=width/rect.width,height=Math.round(rect.height*scale);
+    if(game.canvas.width!==width)game.canvas.width=width;
+    if(game.canvas.height!==height)game.canvas.height=height;
+    App.WORLD_WIDTH=width;App.WORLD_HEIGHT=height;
+    const header=document.querySelector('.top-banner').getBoundingClientRect(),nav=document.querySelector('.bottom-nav').getBoundingClientRect();
+    App.TOP_BANNER_HEIGHT=Math.ceil((header.bottom-rect.top)*scale);
+    App.BOTTOM_BAR_HEIGHT=Math.ceil((rect.bottom-nav.top)*scale);
+  }
+
   function updateCamera(game) {
     const map = App.getMapById(game.state.currentMapId);
     if (!map) {
@@ -412,6 +428,11 @@
     drawPlayer(ctx, state, map);
     drawFishingLine(ctx, state);
     ctx.restore();
+    const target=game.refs.fisherActionButton;
+    const left=((state.player.x-game.camera.x+viewport.x)/App.WORLD_WIDTH*100).toFixed(2)+"%";
+    const top=((state.player.y-game.camera.y+viewport.y)/App.WORLD_HEIGHT*100).toFixed(2)+"%";
+    if(target.style.left!==left)target.style.left=left;
+    if(target.style.top!==top)target.style.top=top;
   }
 
   function update(game, deltaSeconds) {
@@ -740,6 +761,8 @@
     attachActions(game);
     App.initializeUI(game);
     installInput(game);
+    resizeGameSurface(game);
+    window.addEventListener('resize',()=>{resizeGameSurface(game);updateCamera(game);});
     updateCamera(game);
     App.renderUI(game);
     window.requestAnimationFrame((timeMs) => frame(timeMs, game));
