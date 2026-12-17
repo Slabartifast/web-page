@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fjord &amp; Fritert</title>
-    <link rel="stylesheet" href="./styles.css?v=mobile-career-20261217" />
+    <link rel="stylesheet" href="./styles.css?v=coastal-dining-20261217" />
   </head>
   <body>
     <div class="app-shell">
@@ -171,6 +171,7 @@
                     <div><p class="phase-kicker">Kveld på restauranten</p><h2>Hva skal du servere?</h2></div>
                     <div id="restaurantMeta" class="restaurant-meta" aria-label="Kveldens kapasitet"></div>
                   </div>
+                  <details class="restaurant-audience"><summary id="restaurantAudience"></summary><div id="restaurantPreferences"></div></details>
                   <div class="phase-scroll" id="restaurantPanel"></div>
                   <div class="report-footer"><button class="secondary-button" id="closeRestaurantButton" type="button">← Lukk</button><button class="primary-button" id="serveButton" type="button">Server gjestene →</button></div>
                 </div>
@@ -268,13 +269,14 @@
             </section>
 
             <section class="catch-overlay hidden" id="catchOverlay" role="dialog" aria-modal="true" aria-labelledby="catchTitle">
-              <article class="catch-card">
+              <article class="catch-card catch-report-card">
                 <p class="phase-kicker">Fangstrapport</p>
                 <h2 id="catchTitle"></h2>
                 <p id="catchDetails"></p>
                 <p id="catchBagStatus"></p>
                 <img id="catchSprite" class="fish-sprite" alt="" />
                 <p id="catchAdvice"></p>
+                <section class="catch-bag"><h3>I fiskebagen</h3><div id="catchBagList"></div></section>
                 <div class="catch-actions" id="catchActions"></div>
               </article>
             </section>
@@ -317,40 +319,40 @@
       </section>
     </div>
 
-    <script src="./src/gameState.js?v=mobile-career-20261217"></script>
-    <script src="./src/spriteData.js?v=mobile-career-20261217"></script>
-    <script src="./src/fishData.js?v=mobile-career-20261217"></script>
-    <script src="./src/fishArt.js?v=mobile-career-20261217"></script>
-    <script src="./src/maps.js?v=mobile-career-20261217"></script>
-    <script src="./src/worldGeometry.js?v=mobile-career-20261217"></script>
-    <script src="./src/world.js?v=mobile-career-20261217"></script>
-    <script src="./src/worldMap.js?v=mobile-career-20261217"></script>
-    <script src="./src/villageSprites.js?v=mobile-career-20261217"></script>
-    <script src="./src/houseSprites.js?v=mobile-career-20261217"></script>
-    <script src="./src/environmentArt.js?v=mobile-career-20261217"></script>
-    <script src="./src/worldArtData.js?v=mobile-career-20261217"></script>
-    <script src="./src/worldArt.js?v=mobile-career-20261217"></script>
-    <script src="./src/fishingFeatures.js?v=mobile-career-20261217"></script>
-    <script src="./src/worldLife.js?v=mobile-career-20261217"></script>
-    <script src="./src/fishSchools.js?v=mobile-career-20261217"></script>
-    <script src="./src/terrainArt.js?v=mobile-career-20261217"></script>
-    <script src="./src/calmWaterArt.js?v=mobile-career-20261217"></script>
-    <script src="./src/terrain.js?v=mobile-career-20261217"></script>
-    <script src="./src/worldRender.js?v=mobile-career-20261217"></script>
-    <script src="./src/shop.js?v=mobile-career-20261217"></script>
-    <script src="./src/player.js?v=mobile-career-20261217"></script>
-    <script src="./src/fishBehavior.js?v=mobile-career-20261217"></script>
-    <script src="./src/fisherArtData.js?v=mobile-career-20261217"></script>
-    <script src="./src/fisherAnimator.js?v=mobile-career-20261217"></script>
-    <script src="./src/residentArtData.js?v=mobile-career-20261217"></script>
-    <script src="./src/residents.js?v=mobile-career-20261217"></script>
-    <script src="./src/residentDialogue.js?v=mobile-career-20261217"></script>
-    <script src="./src/boatArtData.js?v=mobile-career-20261217"></script>
-    <script src="./src/boats.js?v=mobile-career-20261217"></script>
-    <script src="./src/fishing.js?v=mobile-career-20261217"></script>
-    <script src="./src/restaurant.js?v=mobile-career-20261217"></script>
-    <script src="./src/ui.js?v=mobile-career-20261217"></script>
-    <script src="./src/saveSystem.js?v=mobile-career-20261217"></script>
-    <script src="./src/main.js?v=mobile-career-20261217"></script>
+    <script src="./src/gameState.js?v=coastal-dining-20261217"></script>
+    <script src="./src/spriteData.js?v=coastal-dining-20261217"></script>
+    <script src="./src/fishData.js?v=coastal-dining-20261217"></script>
+    <script src="./src/fishArt.js?v=coastal-dining-20261217"></script>
+    <script src="./src/maps.js?v=coastal-dining-20261217"></script>
+    <script src="./src/worldGeometry.js?v=coastal-dining-20261217"></script>
+    <script src="./src/world.js?v=coastal-dining-20261217"></script>
+    <script src="./src/worldMap.js?v=coastal-dining-20261217"></script>
+    <script src="./src/villageSprites.js?v=coastal-dining-20261217"></script>
+    <script src="./src/houseSprites.js?v=coastal-dining-20261217"></script>
+    <script src="./src/environmentArt.js?v=coastal-dining-20261217"></script>
+    <script src="./src/worldArtData.js?v=coastal-dining-20261217"></script>
+    <script src="./src/worldArt.js?v=coastal-dining-20261217"></script>
+    <script src="./src/fishingFeatures.js?v=coastal-dining-20261217"></script>
+    <script src="./src/worldLife.js?v=coastal-dining-20261217"></script>
+    <script src="./src/fishSchools.js?v=coastal-dining-20261217"></script>
+    <script src="./src/terrainArt.js?v=coastal-dining-20261217"></script>
+    <script src="./src/calmWaterArt.js?v=coastal-dining-20261217"></script>
+    <script src="./src/terrain.js?v=coastal-dining-20261217"></script>
+    <script src="./src/worldRender.js?v=coastal-dining-20261217"></script>
+    <script src="./src/shop.js?v=coastal-dining-20261217"></script>
+    <script src="./src/player.js?v=coastal-dining-20261217"></script>
+    <script src="./src/fishBehavior.js?v=coastal-dining-20261217"></script>
+    <script src="./src/fisherArtData.js?v=coastal-dining-20261217"></script>
+    <script src="./src/fisherAnimator.js?v=coastal-dining-20261217"></script>
+    <script src="./src/residentArtData.js?v=coastal-dining-20261217"></script>
+    <script src="./src/residents.js?v=coastal-dining-20261217"></script>
+    <script src="./src/residentDialogue.js?v=coastal-dining-20261217"></script>
+    <script src="./src/boatArtData.js?v=coastal-dining-20261217"></script>
+    <script src="./src/boats.js?v=coastal-dining-20261217"></script>
+    <script src="./src/fishing.js?v=coastal-dining-20261217"></script>
+    <script src="./src/restaurant.js?v=coastal-dining-20261217"></script>
+    <script src="./src/ui.js?v=coastal-dining-20261217"></script>
+    <script src="./src/saveSystem.js?v=coastal-dining-20261217"></script>
+    <script src="./src/main.js?v=coastal-dining-20261217"></script>
   </body>
 </html>

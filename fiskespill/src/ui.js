@@ -25,6 +25,7 @@
       catchDetails: byId("catchDetails"),
       catchBagStatus: byId("catchBagStatus"),
       catchActions: byId("catchActions"),
+      catchBagList: byId("catchBagList"),
       catchSprite: byId("catchSprite"),
       catchAdvice: byId("catchAdvice"),
       rodValue: byId("rodValue"),
@@ -61,6 +62,8 @@
       reputationFactors: byId("reputationFactors"),
       restaurantPanel: byId("restaurantPanel"),
       restaurantMeta: byId("restaurantMeta"),
+      restaurantAudience: byId("restaurantAudience"),
+      restaurantPreferences: byId("restaurantPreferences"),
       serveButton: byId("serveButton"),
       afterShopScreen: byId("afterShopScreen"),
       afterShopPanel: byId("afterShopPanel"),
@@ -127,6 +130,7 @@
     };
 
     game.refs = refs;
+    refs.catchBagList.addEventListener("click",event=>{const b=event.target.closest('[data-release-bag-fish]');if(b)game.actions.releaseBagFish(b.dataset.releaseBagFish);});
     refs.nextDialogueButton.addEventListener("click",()=>game.actions.nextDialogue());
     refs.panelBackdrop.addEventListener("click",()=>game.actions.closePanel());
     refs.equipmentPanel.addEventListener("click",event=>{
@@ -472,6 +476,8 @@
     const skillCards = Object.values(App.SKILLS)
       .map((skill) => {
         const level = App.getSkillLevel(game.state, skill.id);
+        const power=n=>n+.1*n*(n-1),fmt=n=>Number(n.toFixed(1)).toLocaleString("nb-NO");
+        const effect=n=>({casting:`+${fmt(18*power(n))} kastelengde`,instincts:`+${fmt(.2*power(n))} s nappvindu`,reeling:`+${fmt(3*power(n))} % sonebonus`,commerce:`+${fmt(8*power(n))} % pris`,social:`+${fmt(4*power(n))} % driks og bedre vertskap`,kitchen:`+${fmt(2.5*power(n))} matpoeng`}[skill.id]);
         const dots = new Array(skill.maxLevel)
           .fill(0)
           .map((_, index) => `<span class="skill-dot ${index < level ? "filled" : ""}"></span>`)
@@ -483,6 +489,7 @@
               <span class="tag">Nivå ${level}/${skill.maxLevel}</span>
             </div>
             <p class="skill-meta">${skill.description}</p>
+            <p class="skill-meta">Nå: ${effect(level)}${level<skill.maxLevel?` · Neste: ${effect(level+1)}`:""}</p>
             <div class="skill-levels">${dots}</div>
             <button
               class="skill-button"
@@ -627,15 +634,16 @@
       refs.catchTitle.textContent = fish.name;
       refs.catchSprite.src = App.getFishSprite(fish.fishId);
       refs.catchSprite.alt = fish.name;
-      refs.catchDetails.textContent = `${fish.weightKg.toFixed(1)} kg · ${fish.qualityLabel} · kvalitet ${Math.round(fish.quality || 50)}/100 · smak ${Math.round(fish.taste || 45)}/100 · ca. ${fish.baseSaleValue} kr`;
+      refs.catchDetails.textContent = `${fish.weightKg.toFixed(1)} kg · ${fish.qualityLabel}`;
       const best = state.journal[fish.fishId]?.bestWeight || 0;
-      refs.catchAdvice.textContent = `${demandFish && demandFish.id === fish.fishId ? "Dagens ønskefisk! " : ""}${fish.weightKg >= best ? "Ny vekt­rekord. " : ""}${fish.coverName ? fish.coverName+". " : ""}Velg hva som skal i bagen.`;
+      refs.catchAdvice.textContent = `${demandFish && demandFish.id === fish.fishId ? "Dagens ønskefisk! " : ""}${fish.weightKg >= best ? "Ny vekt­rekord." : ""}`;
+      setHtml(refs.catchBagList,state.inventory.length?state.inventory.map(f=>`<article class="catch-bag-fish"><img src="${App.getFishSprite(f.fishId)}" alt=""><div><strong>${f.name}</strong><small>${f.weightKg.toFixed(1)} kg · ${f.qualityLabel}</small></div><button type="button" class="secondary-button" data-release-bag-fish="${f.id}">Slipp ut ${f.name}</button></article>`).join(""):'<p>Bagen er tom.</p>');
       refs.catchBagStatus.textContent = `Fiskebag: ${bagWeight.toFixed(1)}/${capacity} kg${full ? " — for lite plass" : ""}`;
       const actionKey = `${fish.id}|${capacity}|${state.inventory.map((entry) => entry.id).join("|")}`;
       if (refs.catchActions.dataset.renderKey !== actionKey) {
         refs.catchActions.innerHTML = `
           <button class="secondary-button" type="button" data-catch-action="release">Slipp ut</button>
-          ${full ? [...state.inventory].filter((entry) => bagWeight - entry.weightKg + fish.weightKg <= capacity + 0.001).sort((a,b) => a.baseSaleValue - b.baseSaleValue).map((entry) => `<button class="primary-button" type="button" data-catch-action="replace" data-replace-id="${entry.id}">Bytt ut ${entry.name} (${entry.weightKg.toFixed(1)} kg · ${entry.baseSaleValue} kr)</button>`).join("") : '<button class="primary-button" type="button" data-catch-action="keep">Behold</button>'}
+          <button class="primary-button" type="button" data-catch-action="keep" ${full?"disabled":""}>Behold</button>
         `;
         refs.catchActions.dataset.renderKey = actionKey;
       }
@@ -673,6 +681,9 @@
       .filter(({ fish, source }) => App.getRestaurantChoice(state, fish, source) === "tank")
       .reduce((sum, { fish }) => sum + fish.weightKg, 0);
     const seats = 2 + (App.CHAIRS[state.equipment.chairsLevel]?.seats || 0);
+    const guestCounts=App.CUSTOMERS.map(c=>({customer:c,count:state.customerMix.filter(id=>id===c.id).length})).filter(g=>g.count);
+    refs.restaurantAudience.textContent=guestCounts.length?guestCounts.map(g=>`${g.count} × ${g.customer.name}`).join(" · "):"Ingen gjester ennå";
+    refs.restaurantPreferences.textContent=`Familier liker fiskekaker. Ekteparet liker kokt fisk. Matsnobber liker stekt fisk og filet. Dagens ønsker: ${demandFish?.name||"fersk fisk"}${state.dailyDemand?.recipeId?" og "+App.RECIPES.find(r=>r.id===state.dailyDemand.recipeId)?.name.toLowerCase():""}.`;
     setHtml(refs.restaurantMeta, `<div><strong>${state.customerMix.length}</strong><span>kunder venter</span></div><div><strong>${seats}</strong><span>sitteplasser</span></div><div class="${plannedTankWeight > App.getTankCapacity(state) ? "over-capacity" : ""}"><strong>${plannedTankWeight.toFixed(1)} / ${App.getTankCapacity(state)} kg</strong><span>tankplass${plannedTankWeight > App.getTankCapacity(state) ? " · for fullt" : ""}</span></div>`);
     refs.serveButton.disabled = plannedTankWeight > App.getTankCapacity(state) + 0.001;
     refs.closeRestaurantButton.classList.toggle("hidden", !state.restaurantOpenedAt);
@@ -717,7 +728,7 @@
     refs.summaryReputationChange.textContent = summary && Number.isFinite(summary.reputationChange)
       ? `${summary.reputationChange >= 0 ? "+" : ""}${summary.reputationChange.toFixed(1)} i kveld` : "";
     setHtml(refs.reputationFactors, summary?.reputationFactors
-      ? summary.reputationFactors.map((factor) => `<div><span>${factor.label}</span><strong class="${factor.value < 0 ? "negative" : "positive"}">${factor.value >= 0 ? "+" : ""}${factor.value.toFixed(1)}</strong></div>`).join("")
+      ? summary.reputationFactors.map((factor) => `<div><span>${factor.label}</span><strong class="${factor.value < 0 ? "negative" : "positive"}">${factor.value >= 0 ? "+" : ""}${factor.value.toFixed(2)}</strong></div>`).join("")
       : "");
     const evening = state.evening;
     const elapsed = phase === "evening" ? evening?.elapsed || 0 : 0;
@@ -729,7 +740,7 @@
     setHtml(refs.eveningEvents, events.slice(0, visibleCount).map((line) => `<p>${line}</p>`).join(""));
     refs.summaryIncomeHero.textContent = summary ? App.utils.formatKr(summary.revenue) : "0 kr";
     setHtml(refs.incomeBreakdown, summary && Number.isFinite(summary.tableRevenue)
-      ? `<h3>Inntektsregnskap</h3><div class="income-items">${(summary.incomeItems || []).map((item) => `<div><span>${item.label}${item.detail ? `<small>${item.detail}</small>` : ""}</span><strong>+${App.utils.formatKr(item.amount)}</strong></div>`).join("")}</div><div class="income-total"><span>Servering ${App.utils.formatKr(summary.tableRevenue)} + grossist ${App.utils.formatKr(summary.wholesaleRevenue)}</span><strong>= ${App.utils.formatKr(summary.revenue)}</strong></div>`
+      ? `<h3>Inntektsregnskap</h3>${summary.incomeFactors?summary.incomeFactors.filter(f=>f.amount||f.id==="base"||f.id==="social"&&state.skills.social>0).map(f=>`<div class="income-factor"><span>${f.label}</span><strong>+${App.utils.formatKr(f.amount)}</strong></div>`).join(""):""}<details ${summary.incomeFactors?"":"open"}><summary>Gjester og grossist</summary><div class="income-items">${(summary.incomeItems || []).map((item) => `<div><span>${item.label}${item.detail ? `<small>${item.detail}</small>` : ""}</span><strong>+${App.utils.formatKr(item.amount)}</strong></div>`).join("")}</div></details><div class="income-total"><span>Servering ${App.utils.formatKr(summary.tableRevenue)} + grossist ${App.utils.formatKr(summary.wholesaleRevenue)}</span><strong>= ${App.utils.formatKr(summary.revenue)}</strong></div>`
       : "");
     refs.summaryCaught.textContent = summary ? String(summary.caughtCount) : "0";
     refs.summaryXp.textContent = summary ? `${summary.xpGained} XP` : "0 XP";

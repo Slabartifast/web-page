@@ -32,7 +32,7 @@ const bitten=s.fishing.bitingFishId;
 s.fishSchools=[];
 A.handleFishingInput(s,A.WORLD,{interactPressed:true});
 assert.equal(s.fishing.hookedFishId,bitten,"Arten som bet må låses før tilslag");
-assert.equal(Object.keys(A.FISH_ART).length,14);
+assert.equal(Object.keys(A.FISH_ART).length,16);
 for(const id of Object.keys(A.FISH))assert.match(A.getFishSprite(id),/^data:image\/png;base64,/);
 assert.equal(A.getFishSprite("mort"),A.SPRITES.mort,"Brukerens tegninger må beholdes");
 console.log("School targeting, attraction, bite identity and all 18 species sprites passed");

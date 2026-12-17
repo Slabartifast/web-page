@@ -7,7 +7,7 @@
     const rodData = App.getRodData(state.equipment.rodLevel) || App.getRodData(1);
     const lineData = App.getLineData(state.equipment.lineLevel) || App.getLineData(1);
     const boatData = App.getBoatData(state.equipment.boatLevel) || App.getBoatData(0);
-    const castingSkill = App.getSkillLevel(state, "casting");
+    const castingSkill = App.getSkillPower(state, "casting");
 
     const castPoint=point||state.fishing.castPoint||state.player;
     const cover=App.getFishCoverAt?.(castPoint);
@@ -27,13 +27,13 @@
           weight *= Math.pow(0.72, fish.qualityTier - 1);
         }
         const depth = point ? App.getWaterDepth(map, point.x, point.y) : state.fishing.waterDepth || 0;
-        const requiredDepth = Math.max(0, (fish.basePrice - 30) * 0.65);
+        const requiredDepth = fish.habitatDepth || Math.max(0, (fish.basePrice - 30) * 0.65);
         if (depth < requiredDepth) weight *= Math.max(.008,Math.pow(depth/Math.max(1,requiredDepth),3));
-        if(salt&&fish.qualityTier>=3&&fish.id!=="torsk"){
+        if(salt&&fish.qualityTier>=3){
           weight*=Math.max(.012,Math.min(1,Math.pow(depth/(requiredDepth+75),2)));
           if(!state.onBoat)weight*=.035;
         }
-        if(salt&&fish.id==="torsk"&&depth<70)weight*=2.8;
+        if(salt&&fish.coastalStarter)weight*=.12+.88*Math.exp(-depth/65);
         weight *= 0.8 + Math.min(1, depth / 180) * Math.max(0, fish.qualityTier - 1) * 0.45;
         weight *= 1 + rodData.rareBonus * Math.max(0, fish.qualityTier - 1);
         weight *= 1 + lineData.heavyBonus * Math.max(0, fish.baseDifficulty - 1);
@@ -61,8 +61,8 @@
     const reelData = App.getReelData(state.equipment.reelLevel) || App.getReelData(1);
     const lineData = App.getLineData(state.equipment.lineLevel) || App.getLineData(1);
     const boatData = App.getBoatData(state.equipment.boatLevel) || App.getBoatData(0);
-    const castingSkill = App.getSkillLevel(state, "casting");
-    const reelingSkill = App.getSkillLevel(state, "reeling");
+    const castingSkill = App.getSkillPower(state, "casting");
+    const reelingSkill = App.getSkillPower(state, "reeling");
 
     const minWeight = fish.weightRangeKg[0];
     const maxWeight = fish.weightRangeKg[1];
@@ -81,15 +81,15 @@
     const fight=clamp(12+fish.baseDifficulty*17+Math.random()*24,5,99);
     const exceptionalQuality=Math.random()<.008;
     const baitQuality={mais:-3,mark:0,spinner:3,sluk:3,reke:3,sild:5,pilk:6}[state.activeBaitId]||0;
-    const quality=clamp(10+Math.pow(Math.random(),2.2)*34+gear*4.5+line*1.4+
-      (state.equipment.reelLevel-1)*1.1+reelingSkill*1.4+Math.max(0,fish.qualityTier-1)*1.2+
+    const quality=clamp(10+Math.pow(Math.random(),2.2)*34+gear*6+line*2+
+      (state.equipment.reelLevel-1)*2+reelingSkill*1.7+Math.max(0,fish.qualityTier-1)*1.2+
       reactionScore*2+reelScore*2+Math.min(6,depth/50)+baitQuality+
       (exceptionalQuality?24+Math.random()*8:0),5,99);
     const qualityScore=quality/20+.2;
     const qualityInfo = App.getQualityInfo(qualityScore);
     const qualityRank = App.QUALITY_CLASSES.indexOf(qualityInfo);
     const baseSaleValue = Math.max(
-      8,
+      2,
       Math.round(fish.basePrice * weightKg * qualityInfo.multiplier)
     );
 
@@ -118,7 +118,7 @@
 
   // Uneven intervals include quick nibbles and occasional quiet stretches.
   App.rollBiteDelay=function(state){
-    const active=ACTIVE_BAITS.has(state.activeBaitId),instincts=App.getSkillLevel(state,"instincts");
+    const active=ACTIVE_BAITS.has(state.activeBaitId),instincts=App.getSkillPower(state,"instincts");
     const quiet=Math.random()<.13?3+Math.random()*6:0;
     const delay=.65-Math.log(Math.max(.0001,1-Math.random()))*(active?2.2:3.1)+quiet;
     return Math.min(22,delay)*Math.max(.8,1-instincts*.025);
@@ -153,7 +153,7 @@
 
   function startHooking(state, map) {
     const fishing = state.fishing;
-    const instincts = App.getSkillLevel(state, "instincts");
+    const instincts = App.getSkillPower(state, "instincts");
     const maxWindow = fishing.biteWindow;
     const ratio = maxWindow <= 0 ? 0.5 : clamp(fishing.timer / maxWindow, 0, 1);
     const centered = 1 - Math.abs(ratio - 0.55) / 0.55;
@@ -162,7 +162,7 @@
     const eligible = getEligibleFish(state, map);
     const preview = eligible.find(entry=>entry.fish.id===fishing.bitingFishId) || weightedPick(eligible, (entry) => entry.weight);
     const difficulty = preview ? preview.fish.baseDifficulty : map.difficulty + 1;
-    const reelingSkill = App.getSkillLevel(state, "reeling");
+    const reelingSkill = App.getSkillPower(state, "reeling");
     const reelData = App.getReelData(state.equipment.reelLevel) || App.getReelData(1);
     const rodData = App.getRodData(state.equipment.rodLevel) || App.getRodData(1);
 
@@ -173,7 +173,7 @@
     fishing.hookMarker = Math.random() * 0.2;
     fishing.hookDirection = 1;
     fishing.hookCenter = 0.18 + Math.random() * 0.64;
-    fishing.hookWidth = clamp(0.34 - difficulty * 0.035 + instincts * 0.018, 0.13, 0.32);
+    fishing.hookWidth = clamp(0.34 - difficulty * 0.035 + instincts * 0.018, 0.13, 0.42);
     fishing.hookTime = 3.5;
     fishing.message = "Tilslag!";
     fishing.hint = "";
@@ -183,10 +183,12 @@
     const fishing = state.fishing;
     const fish = App.getFishById(fishing.hookedFishId);
     const difficulty = fish ? fish.baseDifficulty : map.difficulty + 1;
-    const reelingSkill = App.getSkillLevel(state, "reeling");
+    const reelingSkill = App.getSkillPower(state, "reeling");
     const reelData = App.getReelData(state.equipment.reelLevel) || App.getReelData(1);
     const rodData = App.getRodData(state.equipment.rodLevel) || App.getRodData(1);
     fishing.mode = "reeling";
+    fishing.catchPreview=buildCatch(state,map,fishing.reactionScore||.7,.8,fishing.castStrength,fishing.hookedFishId);
+    fishing.expectedSaleValue=fishing.catchPreview?.baseSaleValue;
     fishing.timer = 0;
     fishing.elapsed = 0;
     fishing.progress = 0.15 + reelData.controlBonus * 0.10 + reelingSkill * 0.015;
@@ -311,7 +313,7 @@
     fishing.inputLock = Math.max(0, fishing.inputLock - deltaSeconds);
 
     if (fishing.mode === "charging") {
-      fishing.charge += deltaSeconds * (1.25 + App.getSkillLevel(state, "casting") * 0.03) * (fishing.chargeDirection || 1);
+      fishing.charge += deltaSeconds * (1.25 + App.getSkillPower(state, "casting") * 0.03) * (fishing.chargeDirection || 1);
       if (fishing.charge >= 1 || fishing.charge <= 0) {
         fishing.charge = clamp(fishing.charge, 0, 1);
         fishing.chargeDirection = fishing.charge >= 1 ? -1 : 1;
@@ -368,11 +370,11 @@
           fishing.waitTime = App.rollBiteDelay(state) / Math.max(.35,App.getBaitHabitatRate(state));
           return;
         }
-        const instincts = App.getSkillLevel(state, "instincts");
+        const instincts = App.getSkillPower(state, "instincts");
         fishing.mode = "bite";
         App.recordBalanceEvent(state,"bite",{bait:state.activeBaitId,depth:fishing.waterDepth,waitSeconds:+fishing.waitElapsed.toFixed(2)});
         fishing.bitingFishId = weightedPick(getEligibleFish(state,map), entry=>entry.weight)?.fish.id || null;
-        fishing.biteWindow = clamp(1.9 + instincts * 0.2 - map.difficulty * 0.1, 1.2, 2.7);
+        fishing.biteWindow = clamp(1.9 + instincts * 0.2 - map.difficulty * 0.1, 1.2, 3.6);
         fishing.timer = fishing.biteWindow;
         fishing.exclamationTimer = fishing.biteWindow;
         fishing.message = "Napp!";
@@ -409,7 +411,7 @@
     if (fishing.mode === "reeling") {
       const reelData = App.getReelData(state.equipment.reelLevel) || App.getReelData(1);
       const rodData = App.getRodData(state.equipment.rodLevel) || App.getRodData(1);
-      const reelingSkill = App.getSkillLevel(state, "reeling");
+      const reelingSkill = App.getSkillPower(state, "reeling");
       fishing.elapsed += deltaSeconds;
 
       App.updateFishFight(fishing,deltaSeconds);
@@ -446,7 +448,7 @@
 
       if (fishing.progress >= 1) {
         const reelScore = clamp(0.72 + (1 - fishing.elapsed / 20) * 0.18, 0.55, 1);
-        const catchData = buildCatch(
+        const catchData = fishing.catchPreview || buildCatch(
           state,
           map,
           fishing.reactionScore,
@@ -454,6 +456,12 @@
           fishing.castStrength,
           fishing.hookedFishId
         );
+        if(catchData&&fishing.catchPreview){
+          catchData.quality=clamp(catchData.quality+(reelScore-.8)*2,5,99);
+          const grade=App.getQualityInfo(catchData.quality/20+.2);
+          catchData.qualityLabel=grade.label;catchData.qualityMultiplier=grade.multiplier;catchData.qualityRank=App.QUALITY_CLASSES.indexOf(grade);
+          catchData.baseSaleValue=Math.max(2,Math.round(App.getFishById(catchData.fishId).basePrice*catchData.weightKg*grade.multiplier));
+        }
         state.fishing = App.createEmptyFishingState();
         if (!catchData) {
           App.addMessage(state, "Det ble bare rusk på kroken denne gangen.");
@@ -492,6 +500,13 @@
     }
   };
 
+  App.releaseBagFish=function(state,id){
+    if(state.phase!=="day"||!state.pendingCatch)return false;
+    const index=state.inventory.findIndex(f=>f.id===id);if(index<0)return false;
+    const fish=state.inventory.splice(index,1)[0];state.stats.released=(state.stats.released||0)+1;
+    App.addMessage(state,`${fish.name} sluppet ut av bagen.`);
+    App.recordBalanceEvent(state,"bag_release",{fish:fish.fishId,kg:fish.weightKg,pending:state.pendingCatch.fishId});return true;
+  };
   App.resolvePendingCatch = function resolvePendingCatch(state, action, replaceId) {
     const catchData = state.pendingCatch;
     if (!catchData || state.phase !== "day") return false;

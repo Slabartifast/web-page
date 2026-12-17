@@ -17,9 +17,9 @@ assert.ok(A.getDishFoodScore(basic,mort,recipe('kaker'))<35);
 assert.ok(A.getDishFoodScore(basic,abbor,recipe('kaker'))>A.getDishFoodScore(basic,abbor,recipe('stekt'))+8);
 assert.ok(A.getDishFoodScore(basic,pike,recipe('kaker'))>A.getDishFoodScore(basic,abbor,recipe('kaker'))+10);
 function serve(s,fish,choice='kaker',customers=2){s.phase='restaurant';s.inventory=[fish];s.customerMix=Array(customers).fill('lokale');s.restaurantPlan={meal:choice};A.runRestaurantService(s);return s.lastDaySummary;}
-const first=serve(basic,abbor);assert.ok(first.revenue>=100&&first.revenue<=180);assert.ok(first.reputationChange>=0&&first.reputationChange<.15);
-const roach=serve(A.createInitialState(),mort);assert.equal(roach.reputation,0);
-const long=A.createInitialState();for(let i=0;i<20;i++)serve(long,fish('mort',25));assert.equal(long.reputation,0,'Mort cakes cannot farm a reputation');
+const first=serve(basic,abbor);assert.ok(first.revenue>=100&&first.revenue<=180);assert.ok(first.reputationChange>=0&&first.reputationChange<.4);
+const roach=serve(A.createInitialState(),mort);assert.ok(roach.reputation<.12,'Poor mort earns only a small reputation change');
+const long=A.createInitialState();for(let i=0;i<20;i++)serve(long,fish('mort',25));assert.ok(long.reputation<2,'Poor raw materials have a low reputation ceiling, without banning a species');
 const empty=serve(A.createInitialState(),{...abbor,weightKg:0});assert.equal(empty.reputation,0);
 const premium=A.createInitialState();premium.reputation=15;premium.equipment.kitchenLevel=3;premium.skills.kitchen=4;premium.equipment.chairsLevel=2;
 const fine=serve(premium,{...fish('kveite',80),weightKg:5},'stekt',8);assert.ok(fine.avgFood>75&&fine.reputationChange>1);

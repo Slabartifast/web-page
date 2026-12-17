@@ -2,6 +2,11 @@
  const App=window.FjordFritert;
  const activeBaits=new Set(["sluk","spinner","pilk"]);
  const clamp=App.utils.clamp;
+ App.getAmbientFishSize=function(fish,image){
+   const species=App.getFishById(fish.id),kg=fish.visualWeightKg||species.weightRangeKg[0];
+   const width=clamp(18+Math.sqrt(kg)*22,22,110);
+   return {width,height:width*image.naturalHeight/image.naturalWidth};
+ };
  App.updateFishSchools=function(s,dt){
    const natural=App.getNaturalFish(s,s.worldTime||0);
    const previous=new Map((s.fishSchools||[]).map(f=>[f.seed,f]));
@@ -36,7 +41,7 @@
      const x=f.x+(dx/(distance||1))*step,y=f.y+(dy/(distance||1))*step;
      const allowed=App.getWaterBody(x,y)&&App.getFishingHabitat(s,{x,y}).fishPool.some(e=>e.fishId===f.id);
      if(allowed){f.x=x;f.y=y;}
-     f.reacting=!!canChase;
+     f.reacting=!!canChase;f.visualWeightKg=n.visualWeightKg;
      f.heading=Math.abs(dx)>.5?(dx>0?1:-1):n.heading;
      f.opacity=canChase?Math.max(.22,n.opacity):n.opacity;
      return f;

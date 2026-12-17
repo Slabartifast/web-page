@@ -2,6 +2,8 @@
  const App=window.FjordFritert,clamp=App.utils.clamp;
  // 0 is the surface, 1 is the bottom of the vertical fight track.
  App.FISH_FIGHTS={
+   sild:{style:"settle",start:.92,range:.03,speed:.075,rest:2.6},
+   hvitting:{style:"settle",start:.87,range:.065,speed:.115,rest:2.3},
    laue:{style:"settle",start:.9,range:.025,speed:.065,rest:2.8},
    mort:{style:"settle",start:.84,range:.055,speed:.095,rest:2.1},
    abbor:{style:"perch",start:.79,range:.1,speed:.22,rest:1.6},
@@ -23,7 +25,8 @@
  };
  App.startFishFight=function(f,id){
    const p=App.FISH_FIGHTS[id]||App.FISH_FIGHTS.abbor;
-   f.fishPosition=p.start;f.fishDestination=p.start;f.fishSpeed=p.speed;
+   f.fightActivity=Number.isFinite(f.expectedSaleValue)?clamp(.55+Math.log2(1+f.expectedSaleValue/10)*.2,.58,1.55):1;
+   f.fishPosition=p.start;f.fishDestination=p.start;f.fishSpeed=p.speed*f.fightActivity;
    f.fishMoveTimer=p.rest;f.swimVelocity=0;f.fightStep=0;f.movementPhase="rest";
  };
  App.updateFishFight=function(f,dt){
@@ -53,9 +56,10 @@
        case "zigzag":target=n%2?.08+Math.random()*.22:.7+Math.random()*.22;wait=.5+Math.random()*.25;sprint=true;break;
        case "surge":target=n%4===0?.48:n%2?.07:.92;wait=n%4===0?.32:.7+Math.random()*.25;sprint=true;break;
      }
-     f.fishDestination=clamp(target,.06,.94);
+     const activity=f.fightActivity||1;
+     f.fishDestination=clamp(p.start+(target-p.start)*activity,.06,.94);
      // Let each chosen run finish: fast fish still travel continuously, never teleport.
-     f.fishMoveTimer=Math.max(wait,Math.abs(f.fishDestination-f.fishPosition)/p.speed+.12);
+     f.fishMoveTimer=Math.max(wait/activity,Math.abs(f.fishDestination-f.fishPosition)/f.fishSpeed+.12);
      f.movementPhase=sprint?"burst":p.style==="settle"?"rest":"swim";
    }
    const distance=f.fishDestination-f.fishPosition;

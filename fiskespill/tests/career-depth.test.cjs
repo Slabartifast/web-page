@@ -16,7 +16,7 @@ const start=A.createInitialState();A.beginCareer(start);start.fishing.castPoint=
 const percent=(list,id)=>list.find(e=>e.fish.id===id)?.weight/list.reduce((n,e)=>n+e.weight,0)||0;
 const shore=A.getCastFishChoices(start,A.WORLD),shoreWolf=percent(shore,"steinbit"),shoreCod=percent(shore,"torsk");
 assert.ok(shoreWolf<.002,"Delicate wolffish is an exceptional shore catch with starter gear");
-assert.ok(shoreCod>.6,"Small cod dominate the starter shoreline");
+assert.ok(percent(shore,"sild")+percent(shore,"hvitting")>.9,"Herring and whiting dominate the starter shoreline");
 start.fishSchools=[{id:"steinbit",seed:5,x:2890,y:3380,opacity:.3,count:1}];
 assert.ok(percent(A.getCastFishChoices(start,A.WORLD),"steinbit")>shoreWolf,"Rare visible fish still reward targeted casting");start.fishSchools=[];
 const shoreSizes=Array.from({length:1000},()=>A.buildFishingCatch(start,A.WORLD,.8,.8,.6,"torsk").weightKg).sort((a,b)=>a-b);

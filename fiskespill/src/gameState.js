@@ -79,13 +79,13 @@
       id: "casting",
       name: "Kasteteknikk",
       maxLevel: 5,
-      description: "+18 rekkevidde per poeng. Dypere kast gir bedre odds, aldri garantier.",
+      description: "Lengre kast. Senere nivåer gir større løft. Dypere kast gir bedre odds.",
     },
     instincts: {
       id: "instincts",
       name: "Fiskeblikk",
       maxLevel: 5,
-      description: "+0,2 sekunder på nappet og bredere felt for tilslaget.",
+      description: "Mer tid på nappet og bredere tilslagssone. Senere nivåer gir større løft.",
     },
     reeling: {
       id: "reeling",
@@ -97,12 +97,12 @@
       id: "commerce",
       name: "Markedssans",
       maxLevel: 5,
-      description: "+8 % pris per poeng på rettene du serverer.",
+      description: "Bedre priser på rettene. Senere nivåer gir større løft.",
     },
     social: { id: "social", name: "Sosial sommerfugl", maxLevel: 5,
-      description: "+4 servicepoeng per nivå. Gjestene trives bedre, også på en svak fiskedag." },
+      description: "Bedre vertskap og driks. Senere nivåer gir større løft." },
     kitchen: { id: "kitchen", name: "Kjøkkenhånd", maxLevel: 5,
-      description: "+2 matpoeng per nivå. Du får mer ut av råvaren og oppskriften." },
+      description: "Bedre mat og håndverk. Senere nivåer gir større løft." },
   };
   const milestone=(id,name,hint,progress,target=1,rewardMoney=15)=>({id,name,title:name,hint,description:hint,progress,target,rewardMoney,rewardXp:10,check:s=>progress(s)>=target});
   const count=id=>s=>s.stats.catchesByFishId[id]||0;
@@ -140,10 +140,11 @@
     milestone("veteran","Fast fisker","Start dag ti.",s=>s.day,10),
   ];
   App.QUESTS=App.ACHIEVEMENTS;
-  App.BALANCE_VERSION="2026-12-17-gradual-career-v3";
+  App.BALANCE_VERSION="2026-12-17-coastal-dining-v4";
   App.recordBalanceEvent=function(state,type,data={}) {
     if(!Array.isArray(state.balanceLog))state.balanceLog=[];
-    state.balanceLog.push({version:App.BALANCE_VERSION,day:state.day,clock:Math.round(360+(180-state.dayTimeRemaining)*4),type,...data});
+    const payload={...data};if(payload.type){payload.category=payload.type;delete payload.type;}
+    state.balanceLog.push({version:App.BALANCE_VERSION,day:state.day,clock:Math.round(360+(180-state.dayTimeRemaining)*4),...payload,type});
     if(state.balanceLog.length>800){state.balanceDiscarded=(state.balanceDiscarded||0)+state.balanceLog.length-800;state.balanceLog=state.balanceLog.slice(-800);}
   };
   App.exportBalanceLog=state=>JSON.stringify({format:"Fjord & Fritert balanselogg",version:App.BALANCE_VERSION,
@@ -426,6 +427,7 @@
     };
   };
 
+  App.getSkillPower = (state,id) => {const rank=App.getSkillLevel(state,id);return rank+.1*rank*(rank-1);};
   App.getSkillLevel = function getSkillLevel(state, skillId) {
     return (state.skills && state.skills[skillId]) || 0;
   };
@@ -470,6 +472,7 @@
       return { ok: false, message: `${skill.name} er allerede på maks.` };
     }
     state.skills[skillId] = currentLevel + 1;
+    App.recordBalanceEvent(state,"skill",{skill:skillId,from:currentLevel,to:currentLevel+1,power:App.getSkillPower(state,skillId),free:!!state.devFreeUpgrades});
     if (!state.devFreeUpgrades) state.skillPoints -= 1;
     App.addMessage(state, `${skill.name} økte til nivå ${state.skills[skillId]}.`);
     App.syncAchievements(state);

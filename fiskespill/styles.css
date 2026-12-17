@@ -986,6 +986,25 @@ button:focus-visible { outline:3px solid #29789c; outline-offset:3px; }
 .fisher-action:active { box-shadow:inset 0 0 0 2px #fff3bd99; background:#fff3bd0a; }
 .fishing-hud > * { min-width:0; }
 .fishing-hud .minigame-track { width:min(100%,140px); }
+.catch-report-card { width:min(96%,760px); height:min(94%,780px); max-height:100%; display:grid; grid-template-columns:minmax(0,1fr) 150px; grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto; gap:6px 12px; padding:18px; text-align:left; }
+.catch-report-card > p,.catch-report-card > h2 { margin:0; grid-column:1; }
+.catch-report-card > .fish-sprite { grid-column:2; grid-row:1 / 6; width:146px; height:100px; align-self:center; margin:0; }
+.catch-bag { grid-column:1 / -1; min-height:0; overflow:auto; padding:10px; border:2px solid #aab7aa; border-radius:14px; background:#f4f5e9; }
+.catch-bag h3 { margin:0 0 8px; font-size:1rem; }
+.catch-bag-fish { display:grid; grid-template-columns:56px minmax(0,1fr) auto; gap:8px; align-items:center; padding:8px 0; border-top:1px solid #c4cbbf; }
+.catch-bag-fish img { width:54px; height:38px; object-fit:contain; image-rendering:pixelated; }
+.catch-bag-fish small { display:block; color:var(--muted); }
+.catch-bag-fish button { min-height:44px; }
+.catch-report-card > .catch-actions { grid-column:1 / -1; margin-top:4px; }
+.catch-actions button:disabled { opacity:.45; cursor:not-allowed; }
+.restaurant-audience { flex-shrink:0; font-size:.8rem; border-bottom:1px solid #bdc6ba; padding-bottom:8px; }
+.restaurant-audience summary { cursor:pointer; min-height:30px; }
+.restaurant-audience div { line-height:1.5; padding:6px 0; }
+.income-factor { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid #d4d7ca; }
+.income-factor strong { white-space:nowrap; }
+.income-breakdown details { margin-top:10px; }
+.income-breakdown summary { cursor:pointer; min-height:36px; }
+@media(max-width:600px) { .catch-overlay { padding:8px; } .catch-report-card { width:100%; height:100%; grid-template-columns:minmax(0,1fr) 104px; padding:12px; border-radius:14px; } .catch-report-card > .fish-sprite { width:104px; height:74px; } .catch-report-card h2 { font-size:1.6rem; } .catch-bag { padding:8px; } .catch-bag-fish { grid-template-columns:42px minmax(0,1fr) auto; font-size:.8rem; } .catch-bag-fish img { width:40px; } .catch-bag-fish button { padding:6px 8px; } }
 @media(pointer:coarse) and (max-width:1100px) { .fisher-action { display:block; } }
 .phone-controls .fisher-action { display:block; }
 .phone-controls .touch-controls { display:flex !important; }

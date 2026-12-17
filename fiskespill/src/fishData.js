@@ -10,6 +10,8 @@
   ];
 
   App.FISH = {
+    sild: {id:"sild",name:"Sild",waterType:"saltvann",rarity:"common",basePrice:9,qualityTier:1,minRodLevel:1,weightRangeKg:[.06,.4],baseDifficulty:.8,preferredBaits:["sluk","reke"],coastalStarter:true,description:"Liten sølvblank stimfisk fra grunna."},
+    hvitting: {id:"hvitting",name:"Hvitting",waterType:"saltvann",rarity:"common",basePrice:13,qualityTier:1,minRodLevel:1,weightRangeKg:[.12,1.1],baseDifficulty:1,preferredBaits:["reke","sluk","sild"],coastalStarter:true,description:"En rolig startfangst langs fjordbredden."},
     mort: {
       id: "mort",
       name: "Mort",
@@ -112,7 +114,8 @@
       name: "Makrell",
       waterType: "saltvann",
       rarity: "common",
-      basePrice: 22,
+      basePrice: 29,
+      habitatDepth: 65,
       qualityTier: 2,
       minRodLevel: 2,
       weightRangeKg: [0.25, 1.6],
@@ -125,7 +128,8 @@
       name: "Sei",
       waterType: "saltvann",
       rarity: "common",
-      basePrice: 28,
+      basePrice: 36,
+      habitatDepth: 85,
       qualityTier: 2,
       minRodLevel: 2,
       weightRangeKg: [0.5, 4.5],
@@ -138,7 +142,8 @@
       name: "Torsk",
       waterType: "saltvann",
       rarity: "uncommon",
-      basePrice: 42,
+      basePrice: 52,
+      habitatDepth: 100,
       qualityTier: 3,
       minRodLevel: 2,
       weightRangeKg: [0.18, 8.0],
@@ -151,7 +156,8 @@
       name: "Lyr",
       waterType: "saltvann",
       rarity: "uncommon",
-      basePrice: 48,
+      basePrice: 65,
+      habitatDepth: 125,
       qualityTier: 3,
       minRodLevel: 3,
       weightRangeKg: [1.0, 7.0],

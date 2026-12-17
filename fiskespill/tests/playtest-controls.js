@@ -5,6 +5,9 @@ window.FjordFritert.installPlaytest=function(game){
  document.body.append(bar);
  const mobile=document.createElement('button');mobile.textContent='Mobilkontroller';bar.append(mobile);mobile.onclick=()=>document.body.classList.toggle('phone-controls');
  const intro=document.createElement('button');intro.textContent='Test introduksjon';bar.append(intro);intro.onclick=()=>{game.state.phase='welcome';game.state.ui.activePanel=null;A.renderUI(game);};
+ const bag=document.createElement('button');bag.textContent='Test bagplass';bar.append(bag);bag.onclick=()=>{const s=game.state;s.phase='day';s.ui.activePanel=null;s.fishing=A.createEmptyFishingState();s.onBoat=false;s.equipment.boatLevel=0;s.equipment.bagLevel=1;s.player.x=2400;s.player.y=3000;s.dayTimeRemaining=90;
+   const fish=(id,kg,fishId='mort')=>({id,fishId,name:A.FISH[fishId].name,weightKg:kg,quality:30,qualityLabel:'Vanlig',baseSaleValue:8});s.inventory=[fish('bag-one',.25),fish('bag-two',.25),fish('bag-three',.15,'laue')];s.pendingCatch=fish('new-pike',2.7,'gjedde');A.renderUI(game);};
+ const dining=document.createElement('button');dining.textContent='Test kundekveld';bar.append(dining);dining.onclick=()=>{const s=game.state;s.phase='restaurant';s.ui.activePanel=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();s.onBoat=false;s.restaurantOpenedAt=90;s.dailyDemand={fishId:'hvitting',recipeId:'kokt',multiplier:1.12};s.equipment.chairsLevel=2;s.equipment.kitchenLevel=1;s.equipment.serviceLevel=1;s.equipment.restaurantLevel=2;s.skills.social=1;s.skills.kitchen=1;s.skills.commerce=1;s.fishTank=[];s.customerMix=['familier','eldre','matnerder','turister','lokale'];s.inventory=[{id:'dinner-a',fishId:'gjedde',name:'Gjedde',weightKg:1.2,quality:45,taste:50,baseSaleValue:70,qualityLabel:'Fin'},{id:'dinner-b',fishId:'hvitting',name:'Hvitting',weightKg:.8,quality:50,taste:50,baseSaleValue:40,qualityLabel:'Fin'},{id:'dinner-c',fishId:'sild',name:'Sild',weightKg:.2,quality:20,taste:40,baseSaleValue:3,qualityLabel:'Vanlig'}];s.restaurantPlan={'dinner-a':'kaker','dinner-b':'kokt','dinner-c':'stekt'};A.renderUI(game);};
  for(const id of ['astrid','ivar','mina']){
   const meet=document.createElement('button');meet.textContent='Møt '+id;bar.append(meet);
   meet.onclick=()=>{const s=game.state;s.phase='day';s.ui.activePanel=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();s.onBoat=false;A.startResidentDay(s);
@@ -53,7 +56,7 @@ window.FjordFritert.installPlaytest=function(game){
    s.phase="day";s.ui.activePanel=null;s.pendingCatch=null;s.dayTimeRemaining=180;
    s.equipment.rodLevel=Number(gear.value);s.equipment.reelLevel=Number(gear.value)===1?1:3;
    s.fishing=A.createEmptyFishingState();
-   const point=A.getFishById(id).waterType==="ferskvann"?id==="laks"?{x:1510,y:1690}:id==="roye"?{x:1400,y:550}:{x:800,y:2450}:{x:4100,y:3800};
+   const point=A.getFishById(id).waterType==="ferskvann"?id==="laks"?{x:1510,y:1690}:id==="roye"?{x:1400,y:550}:{x:800,y:2450}:A.getFishById(id).coastalStarter?{x:2890,y:3380}:{x:4100,y:3800};
    s.onBoat=A.getFishById(id).waterType==="saltvann";
    s.player.x=s.onBoat?point.x:id==="laks"?1360:id==="roye"?1200:1900;
    s.player.y=s.onBoat?point.y:id==="laks"?1690:id==="roye"?1120:2330;

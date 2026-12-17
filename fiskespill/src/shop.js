@@ -23,7 +23,7 @@
     {
       level: 3,
       name: "Solid haspelstang",
-      cost: 760,
+      cost: 980,
       rareBonus: 0.12,
       easeBonus: 0.1,
       sizeBonus: 0.1,
@@ -32,7 +32,7 @@
     {
       level: 4,
       name: "Proff kyststang",
-      cost: 1850,
+      cost: 2900,
       rareBonus: 0.18,
       easeBonus: 0.16,
       sizeBonus: 0.16,
@@ -41,7 +41,7 @@
     {
       level: 5,
       name: "Dypvannsstang",
-      cost: 4200,
+      cost: 7800,
       rareBonus: 0.24,
       easeBonus: 0.22,
       sizeBonus: 0.22,
@@ -52,22 +52,22 @@
   App.REELS = [
     { level: 1, name: "Enkel snelle", cost: 0, controlBonus: 0, note: "Den durer, den virker, og den klager ikke." },
     { level: 2, name: "Bedre snelle", cost: 240, controlBonus: 0.07, note: "Litt glattere gange, litt mindre banning." },
-    { level: 3, name: "Presisjonssnelle", cost: 640, controlBonus: 0.14, note: "Lar deg late som alt var planlagt." },
-    { level: 4, name: "Havsnelle", cost: 1800, controlBonus: 0.22, note: "Bygd for tyngre tak og roligere skuldre." },
+    { level: 3, name: "Presisjonssnelle", cost: 820, controlBonus: 0.14, note: "Lar deg late som alt var planlagt." },
+    { level: 4, name: "Havsnelle", cost: 3000, controlBonus: 0.22, note: "Bygd for tyngre tak og roligere skuldre." },
   ];
 
   App.LINES = [
     { level: 1, name: "Tynt snøre", cost: 0, heavyBonus: 0.02, note: "Billig og modig. Noen ganger litt for modig." },
     { level: 2, name: "Sterkere snøre", cost: 210, heavyBonus: 0.08, note: "Tåler mer før dramatikken starter." },
-    { level: 3, name: "Flettet snøre", cost: 620, heavyBonus: 0.14, note: "Skikkelig arbeidsjern med færre overraskelser." },
-    { level: 4, name: "Havsnøre", cost: 1550, heavyBonus: 0.22, note: "Til fisk som tror de driver treningssenter." },
+    { level: 3, name: "Flettet snøre", cost: 820, heavyBonus: 0.14, note: "Skikkelig arbeidsjern med færre overraskelser." },
+    { level: 4, name: "Havsnøre", cost: 2600, heavyBonus: 0.22, note: "Til fisk som tror de driver treningssenter." },
   ];
 
   App.BOATS = [
     { level: 0, name: "Ingen båt", cost: 0, rareBonus: 0, speedBonus: 0, cargoBonus: 0, note: "To bein og en drøm." },
     { level: 1, name: "Liten robåt", cost: 2500, rareBonus: 0.12, speedBonus: 0, cargoBonus: 30, note: "Sakte, men med 30 kg lasteplass." },
-    { level: 2, name: "Påhengsmotor", cost: 6200, rareBonus: 0.22, speedBonus: 52, cargoBonus: 100, note: "Raskere og 100 kg lasteplass." },
-    { level: 3, name: "Havkutter", cost: 16000, rareBonus: 0.38, speedBonus: 100, cargoBonus: 300, note: "Stor båt med 300 kg lasteplass." },
+    { level: 2, name: "Påhengsmotor", cost: 8200, rareBonus: 0.22, speedBonus: 52, cargoBonus: 100, note: "Raskere og 100 kg lasteplass." },
+    { level: 3, name: "Havkutter", cost: 28000, rareBonus: 0.38, speedBonus: 100, cargoBonus: 300, note: "Stor båt med 300 kg lasteplass." },
   ];
 
   App.getBoatSpeed = level => 42 + (App.getBoatData(level).speedBonus || 0);
@@ -75,55 +75,55 @@
   App.BAGS = [
     { level: 1, name: "Liten fiskebag", cost: 0, capacity: 3, note: "Plass til 3 kg fisk." },
     { level: 2, name: "Romslig fiskebag", cost: 300, capacity: 10, note: "Plass til 10 kg fisk." },
-    { level: 3, name: "Stor fiskebag", cost: 850, capacity: 30, note: "Plass til 30 kg fisk." },
-    { level: 4, name: "Kjølekasse", cost: 1900, capacity: 80, note: "Plass til 80 kg fisk." },
-    { level: 5, name: "Stor kjølekasse", cost: 5200, capacity: 200, note: "Plass til 200 kg fisk." },
+    { level: 3, name: "Stor fiskebag", cost: 1100, capacity: 30, note: "Plass til 30 kg fisk." },
+    { level: 4, name: "Kjølekasse", cost: 3200, capacity: 80, note: "Plass til 80 kg fisk." },
+    { level: 5, name: "Stor kjølekasse", cost: 9800, capacity: 200, note: "Plass til 200 kg fisk." },
   ];
   App.TANKS = [
     { level: 0, name: "Ingen fisketank", cost: 0, capacity: 0, note: "Kjøp en tank for å spare fisk." },
     { level: 1, name: "Liten fisketank", cost: 320, capacity: 5, note: "Lagrer 5 kg levende fisk til senere kvelder." },
-    { level: 2, name: "Større fisketank", cost: 650, capacity: 12, note: "Lagrer 12 kg levende fisk." },
-    { level: 3, name: "Fjordbasseng", cost: 1750, capacity: 25, note: "Lagrer 25 kg levende fisk." },
+    { level: 2, name: "Større fisketank", cost: 850, capacity: 12, note: "Lagrer 12 kg levende fisk." },
+    { level: 3, name: "Fjordbasseng", cost: 3000, capacity: 25, note: "Lagrer 25 kg levende fisk." },
   ];
   App.KITCHENS = [
     { level: 0, name: "Enkelt kjøkken", cost: 0, bonus: 0, note: "Grunnutstyr." },
-    { level: 1, name: "God stekeplass", cost: 500, bonus: 4, note: "+4 matpoeng." },
-    { level: 2, name: "Fagkjøkken", cost: 1450, bonus: 8, note: "+8 matpoeng og fin filet." },
-    { level: 3, name: "Mesterkjøkken", cost: 3600, bonus: 13, note: "+13 matpoeng og fiskesuppe." },
+    { level: 1, name: "God stekeplass", cost: 500, bonus: 6, note: "+6 matpoeng." },
+    { level: 2, name: "Fagkjøkken", cost: 2100, bonus: 13, note: "+13 matpoeng og fin filet." },
+    { level: 3, name: "Mesterkjøkken", cost: 6400, bonus: 22, note: "+22 matpoeng og fiskesuppe." },
   ];
   App.CHAIRS = [
     { level: 0, name: "Ingen ekstra stoler", cost: 0, seats: 0, note: "Grunnkapasitet." },
     { level: 1, name: "Flere bord", cost: 320, seats: 2, note: "4 sitteplasser totalt." },
-    { level: 2, name: "Utvidet sal", cost: 950, seats: 6, note: "8 sitteplasser totalt." },
-    { level: 3, name: "Stor sal", cost: 2600, seats: 18, note: "20 sitteplasser totalt." },
-    { level: 4, name: "Festsal", cost: 8500, seats: 48, note: "50 sitteplasser totalt." },
-    { level: 5, name: "Festivalservering", cost: 19000, seats: 98, note: "100 sitteplasser totalt." },
+    { level: 2, name: "Utvidet sal", cost: 1200, seats: 6, note: "8 sitteplasser totalt." },
+    { level: 3, name: "Stor sal", cost: 4100, seats: 18, note: "20 sitteplasser totalt." },
+    { level: 4, name: "Festsal", cost: 15000, seats: 48, note: "50 sitteplasser totalt." },
+    { level: 5, name: "Festivalservering", cost: 42000, seats: 98, note: "100 sitteplasser totalt." },
   ];
   App.COMFORTS = [
     { level: 0, name: "Enkel innredning", cost: 0, bonus: 0, note: "Nøkternt og rent." },
     { level: 1, name: "Varme benker", cost: 360, bonus: 3, note: "+3 servicepoeng." },
-    { level: 2, name: "Trivelig sal", cost: 950, bonus: 7, note: "+7 servicepoeng." },
-    { level: 3, name: "Fjordutsikt", cost: 2400, bonus: 12, note: "+12 servicepoeng." },
+    { level: 2, name: "Trivelig sal", cost: 1450, bonus: 7, note: "+7 servicepoeng." },
+    { level: 3, name: "Fjordutsikt", cost: 4300, bonus: 12, note: "+12 servicepoeng." },
   ];
   App.SERVICE_UPGRADES = [
     { level: 0, name: "Enmannsdrift", cost: 0, bonus: 0, note: "Du gjør alt selv." },
     { level: 1, name: "Raskere servering", cost: 650, bonus: 4, note: "+4 servicepoeng." },
-    { level: 2, name: "God flyt", cost: 1700, bonus: 9, note: "+9 servicepoeng." },
+    { level: 2, name: "God flyt", cost: 2700, bonus: 9, note: "+9 servicepoeng." },
   ];
   App.WHOLESALE = [
     { level: 0, name: "Tilfeldig grossist", cost: 0, rate: 0.1, note: "10 % av råvareverdien." },
     { level: 1, name: "Fast avtale", cost: 520, rate: 0.25, note: "25 % av råvareverdien." },
-    { level: 2, name: "Bygrossist", cost: 1450, rate: 0.45, note: "45 % av råvareverdien." },
-    { level: 3, name: "Kystmarked", cost: 3600, rate: 0.65, note: "65 % av råvareverdien." },
-    { level: 4, name: "Eksportavtale", cost: 8200, rate: 0.8, note: "80 % av råvareverdien." },
+    { level: 2, name: "Bygrossist", cost: 2000, rate: 0.45, note: "45 % av råvareverdien." },
+    { level: 3, name: "Kystmarked", cost: 6000, rate: 0.65, note: "65 % av råvareverdien." },
+    { level: 4, name: "Eksportavtale", cost: 14000, rate: 0.8, note: "80 % av råvareverdien." },
   ];
 
   App.RESTAURANT_UPGRADES = [
-    { level: 1, name: "Enkelt lokale", cost: 0, saleMultiplier: 1.0, ambienceBonus: 0, note: "Et nøkternt sted ved vannet." },
-    { level: 2, name: "Nymalt lokale", cost: 420, saleMultiplier: 1.04, ambienceBonus: 2, note: "Litt finere omgivelser." },
-    { level: 3, name: "Maritim stil", cost: 980, saleMultiplier: 1.08, ambienceBonus: 4, note: "Gjestene legger merke til detaljene." },
-    { level: 4, name: "Fjordrestaurant", cost: 2300, saleMultiplier: 1.13, ambienceBonus: 7, note: "Et lokale med særpreg." },
-    { level: 5, name: "Kystperle", cost: 5200, saleMultiplier: 1.2, ambienceBonus: 10, note: "Et sted folk forteller om." },
+    { level: 1, name: "Enkelt lokale", cost: 0, saleMultiplier: 1, ambienceBonus: 0, note: "Et nøkternt sted ved vannet." },
+    { level: 2, name: "Nymalt lokale", cost: 420, saleMultiplier: 1.08, ambienceBonus: 2, note: "Litt finere omgivelser." },
+    { level: 3, name: "Maritim stil", cost: 1500, saleMultiplier: 1.18, ambienceBonus: 4, note: "Gjestene legger merke til detaljene." },
+    { level: 4, name: "Fjordrestaurant", cost: 4100, saleMultiplier: 1.32, ambienceBonus: 7, note: "Et lokale med særpreg." },
+    { level: 5, name: "Kystperle", cost: 9800, saleMultiplier: 1.5, ambienceBonus: 10, note: "Et sted folk forteller om." },
   ];
 
   App.BAITS = {

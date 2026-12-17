@@ -2,7 +2,7 @@
   const App = window.FjordFritert;
   const oldMaps = App.MAPS;
   const pools = Object.fromEntries(oldMaps.map(m => [m.id, m.fishPool]));
-  pools.fjordkanten=[{fishId:"torsk",weight:72},{fishId:"makrell",weight:20},{fishId:"sei",weight:14},{fishId:"lyr",weight:5},{fishId:"steinbit",weight:1}];
+  pools.fjordkanten=[{fishId:"sild",weight:80},{fishId:"hvitting",weight:65},{fishId:"torsk",weight:22},{fishId:"makrell",weight:20},{fishId:"sei",weight:20},{fishId:"lyr",weight:8},{fishId:"steinbit",weight:1}];
   if(!pools.skogstjern.some(e=>e.fishId==="gjedde"))pools.skogstjern=[...pools.skogstjern,{fishId:"gjedde",weight:.8}];
   const coast=App.smoothWorldPoints([[0,3370],[600,3310],[1180,3390],[1750,3350],[2330,3350],[2710,3350],[2830,3350],[2960,3350],[3240,3370],[3500,3260],[3490,2910],[3390,2630],[3070,2430],[2860,2270],[2940,2030],[3170,1890],[3370,1790],[3530,1480],[3470,1200],[3580,900],[3500,550],[3560,0]],false,3);
   const fjord=App.makeWorldPolygon("fjordkanten",[...coast,[4800,0],[4800,4400],[0,4400]]);fjord.coastline=coast;

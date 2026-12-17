@@ -711,6 +711,9 @@
         }
         App.renderUI(game);
       },
+      releaseBagFish(id) {
+        if(App.releaseBagFish(game.state,id)){App.saveGame(game.state,true);App.renderUI(game);}
+      },
       resolveCatch(action, replaceId) {
         if (App.resolvePendingCatch(game.state, action, replaceId)) {
           if (game.state.dayTimeRemaining <= 0) App.endDay(game.state);

@@ -157,7 +157,9 @@
       }
       const pulse=Math.sin(time*.53+a.seed*1.9);
       const opacity=Math.max(0,(pulse-.28)/.72)*.25;
-      out.push({x,y,id,seed:a.seed,opacity,heading:Math.cos(time*.24+a.seed)>=0?1:-1});
+      const species=App.getFishById(id),range=species.weightRangeKg;
+      const visualWeightKg=range[0]+(range[1]-range[0])*Math.pow(hash(a.seed+89),2.8)*.35;
+      out.push({x,y,id,seed:a.seed,opacity,visualWeightKg,heading:Math.cos(time*.24+a.seed)>=0?1:-1});
     }
     return out;
   };
@@ -243,10 +245,11 @@
       ctx.rotate(Math.sin(time*3+a.seed)*(a.reacting?.08:.04));
       const stretch=1+Math.sin(time*(a.reacting?9:4)+a.seed)*.055;
       ctx.scale(stretch,1/stretch);ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(img,-22,-9,44,18);
+      const size=App.getAmbientFishSize(a,img);
+      ctx.drawImage(img,-size.width/2,-size.height/2,size.width,size.height);
       for(let i=1;i<(a.count||1);i++){
         ctx.globalAlpha=a.opacity*.7;
-        ctx.drawImage(img,-22-i*13,-9+(i%2?10:-9),32,13);
+        ctx.drawImage(img,-size.width/2-i*13,-size.height/2+(i%2?10:-9),size.width*.75,size.height*.75);
       }
       ctx.restore();
     }
