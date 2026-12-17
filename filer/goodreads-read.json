@@ -3,6 +3,15 @@
   "exportedAt": "2026-11-27",
   "books": [
     {
+      "id": "40884944",
+      "title": "Søsterklokkene",
+      "author": "Lars Mytting",
+      "rating": 3,
+      "pages": 442,
+      "dateRead": "2026-12-17",
+      "readCount": 1
+    },
+    {
       "id": "18404522",
       "title": "Fugletribunalet",
       "author": "Agnes Ravatn",
@@ -2027,6 +2036,6 @@
       "dateRead": null,
       "readCount": 1
     }
-  ]
+  ],
+  "updatedAt": "2026-12-17"
 }
-

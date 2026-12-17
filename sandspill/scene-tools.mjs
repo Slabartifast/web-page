@@ -1,4 +1,4 @@
-import {shapeFor} from './botany.mjs?v=11';
+import {shapeFor} from './botany.mjs?v=12';
 export function sceneTools(w){
  const rect=(x,y,width,height,m)=>{for(let yy=y;yy<y+height;yy++)for(let xx=x;xx<x+width;xx++)w.set(xx,yy,m);};
  const cup=(x,y,width,height)=>{rect(x,y,4,height,16);rect(x+width-4,y,4,height,16);rect(x,y+height-4,width,4,16);};

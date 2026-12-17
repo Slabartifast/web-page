@@ -1,5 +1,7 @@
 # Sandspill 1000
 
+Mark (17. desember 2026): Tyngdekraft behandles hvert steg før søk etter jord, slik at jord/planter ved siden av en mark ikke holder den svevende. Mark faller to celler per steg, stopper ved første materiale og kan gå inn i vann, jord og gjørme. Disse tre materialene opprettholder livet; ellers tørker mark ut etter fire sekunder. Sterk varme, ild og lava dreper straks. Åpen bunn slipper mark ut. Uttørking lagres og valideres, med støtte for eldre lagringer uten feltet. Fuktig jord gir et avkom etter omtrent 80 sekunder under sammenhengende gode forhold; planter over kan korte dette til omtrent 53 sekunder. Vann alene gir ingen avkom. Bestanden er fortsatt begrenset til 32. Fire målrettede tester dekker fall, underlag/varme, langsom formering og lagring; eksisterende formerings-/lagringstester er også kjørt.
+
 ## Små lekesett og åpne byggemål (desember 2026)
 
 Spillet åpner nå på en blank tegneflate og har to valg: **Tom verden** og **Små lekesett**. Tom verden starter et tomt lerret og kan angres. Velgeren samler seks lekesett uten oppgaver og fire med oppgaver. Alle kan endres og lekes videre i; oppgavesettene starter på pause. Den gamle knappen for ny verden og hintknappene er fjernet.

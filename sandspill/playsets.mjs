@@ -1,4 +1,4 @@
-import {sceneTools} from './scene-tools.mjs?v=11';
+import {sceneTools} from './scene-tools.mjs?v=12';
 export const buildingChallenges=[
  {id:'tnt-cup',icon:'🧨',title:'Grus til værs',text:'Bruk TNT til å skyte minst 5 gruskorn oppi koppen. Tegn alt du trenger selv.',goal:5,tool:16},
  {id:'salt-back',icon:'🧂',title:'Skatten i saltvannet',text:'Få minst 12 saltkorn tilbake fra saltvannet. Tegn utstyret du vil bruke.',goal:12,tool:16},

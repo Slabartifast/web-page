@@ -1,7 +1,7 @@
-import {M,W,scene} from './engine.mjs?v=11';
-import {sceneTools} from './scene-tools.mjs?v=11';
-import {placeWorm} from './worms.mjs?v=11';
-import {placeSource} from './sources.mjs?v=11';
+import {M,W,scene} from './engine.mjs?v=12';
+import {sceneTools} from './scene-tools.mjs?v=12';
+import {placeWorm} from './worms.mjs?v=12';
+import {placeSource} from './sources.mjs?v=12';
 export const worlds=[
  {id:'cannon',icon:'💥',title:'Kanonverkstedet',description:'En ladet lekekanon, to kar og en stabel is. Fyr av, bygg om og prøv igjen.',tips:['Alt kan bygges om.','Hva skjer når du forandrer åpningen?','Prøv ulike løse materialer.']},
  {id:'rain-factory',icon:'🌧️',title:'Regnfabrikken',description:'Et varmt kar, et kaldt tak og et blomsterbed.',tips:['Følg vannet fra brønnen. Hvor tar det veien?','Prøv å forandre taket eller lage en renne til blomstene.','Hva skjer hvis du slipper det varme og det kalde sammen?']},
