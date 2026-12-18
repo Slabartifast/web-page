@@ -1036,3 +1036,16 @@ button:focus-visible { outline:3px solid #29789c; outline-offset:3px; }
   .fishing-hud.reeling { right:10px; width:140px; min-height:320px; bottom:calc(var(--bottom-bar-height) + 12px); }
   .reel-fish { width:100px; left:0; }
 }
+
+/* Long-term goals use the same compact, touch-friendly shop cards. */
+.legacy-card progress { width:100%; height:14px; accent-color:#548463; }
+.legacy-checks { padding-left:0; list-style:none; line-height:1.65; }
+.legacy-checks li { padding:4px 0; border-bottom:1px solid #c7ccbd; }
+.legacy-checks .complete { color:#346345; }
+.legacy-buttons { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.legacy-buttons button { min-height:46px; flex:1 1 150px; }
+.legacy-specimen { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:10px 0; border-bottom:1px solid #b9c4bb; }
+.legacy-specimen img { width:64px; height:40px; object-fit:contain; image-rendering:pixelated; }
+.legacy-specimen span { flex:1; min-width:110px; }
+.legacy-specimen small { display:block; }
+.legacy-specimen button { min-height:46px; }

@@ -680,6 +680,7 @@
         if (!["fishing", "boat", "bait", "restaurant"].includes(category)) return;
         if(game.state.phase==="day" && category!==App.BUILDINGS.find(b=>b.id===game.state.ui.shopBuildingId)?.category) return;
         game.state.ui.shopCategory = category;
+        game.state.ui.shopView = "shop";
         game.shopNotice = "";
         App.renderUI(game);
         game.refs.afterShopPanel.scrollTop = 0;

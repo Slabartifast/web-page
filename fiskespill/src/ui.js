@@ -93,6 +93,7 @@
       panelMeta: byId("panelMeta"),
       mapPanel: byId("mapPanel"),
       shopPanel: byId("shopPanel"),
+      projectsPanel: byId("projectsPanel"),
       equipmentPanel: byId("equipmentPanel"),
       balancePanel: byId("balancePanel"),
       panelBackdrop: byId("panelBackdrop"),
@@ -187,6 +188,7 @@
       }
     });
     refs.shopPanel.addEventListener("click", (event) => {
+      if (App.handleProjectClick(game,event)) return;
       const button = event.target.closest("[data-action]");
       if (!button) {
         return;
@@ -200,11 +202,13 @@
       }
     });
     refs.afterShopPanel.addEventListener("click", (event) => {
+      if (App.handleProjectClick(game,event)) return;
       const button = event.target.closest("[data-action]");
       if (button?.dataset.action === "buy") game.actions.purchase(button.dataset.upgradeType);
       if (button?.dataset.action === "bait") game.actions.chooseBait(button.dataset.baitId);
       if (button?.dataset.action === "shop-category") game.actions.chooseShopCategory(button.dataset.category);
     });
+    refs.projectsPanel.addEventListener("click", event => App.handleProjectClick(game,event));
     refs.afterSkillsPanel.addEventListener("click", (event) => {
       const button = event.target.closest("[data-action='skill']");
       if (button) game.actions.spendSkill(button.dataset.skillId);
@@ -255,6 +259,7 @@
       dialogue: { title: "En liten prat", meta: "" },
       equipment: { title: "Utstyr", meta: "Bytt mellom agn og sluk du eier. Nye kjøp finnes i butikkene." },
       balance: { title: "Balanselogg", meta: "Kopier loggen etter noen dager og del den i samtalen." },
+      projects: { title: "Bygdeprosjekter", meta: "Langsiktige mål · bidra hos restaurantverkstedet" },
       shop: { title: "Butikker", meta: "Sammenlign, kjøp og gjør deg klar til neste tur." },
       skills: { title: "Ferdigheter", meta: "Bruk erfaringspoeng på fordeler som faktisk merkes." },
       journal: { title: "Dagbok", meta: "Her bor rekordene og alle fiskene du skrøt av." },
@@ -428,6 +433,7 @@
     const tankCurrent = App.getTankData(state.equipment.tankLevel);
     const tankNext = App.TANKS.find((item) => item.level === state.equipment.tankLevel + 1);
     const category = (state.phase==="day" ? App.BUILDINGS.find(b=>b.id===state.ui.shopBuildingId)?.category : state.ui.shopCategory) || "fishing";
+    const projects = category === "restaurant" && state.ui.shopView === "projects";
     const categories = state.phase === "day" ? `<p class="shop-location">${App.BUILDINGS.find(b=>b.id===state.ui.shopBuildingId)?.name || "Butikk"} · andre varer finnes i de andre bygningene.</p>` : `<div class="shop-categories">${[["fishing", "Fiskeutstyr"], ["boat", "Båt"], ["bait", "Agn og sluk"], ["restaurant", "Restaurant"]].map(([id, label]) => `<button type="button" data-action="shop-category" data-category="${id}" class="secondary-button ${category === id ? "active" : ""}">${label}</button>`).join("")}</div>`;
 
     return `
@@ -435,6 +441,8 @@
       <p class="shop-wallet" role="status">Penger: ${App.utils.formatKr(state.money)}</p>
       ${game.shopNotice ? `<p class="shop-notice" role="status">${game.shopNotice}</p>` : ""}
       ${categories}
+      ${category === "restaurant" ? `<div class="shop-categories"><button type="button" class="secondary-button ${projects?"":"active"}" data-action="project-view" data-view="shop">Drift</button><button type="button" class="secondary-button ${projects?"active":""}" data-action="project-view" data-view="projects">Bygdeprosjekter</button></div>` : ""}
+      ${projects ? App.renderLegacyProjects(state,true) : ""}
       ${category === "fishing" ? `
       ${renderUpgradeCard("Fiskestang", rodCurrent, rodNext, "rod", state)}
       ${renderUpgradeCard("Snelle", reelCurrent, reelNext, "reel", state)}
@@ -442,7 +450,7 @@
       ${renderUpgradeCard("Fiskebag", bagCurrent, bagNext, "bag", state)}
       ` : ""}
       ${category === "boat" ? renderUpgradeCard("Båt", boatCurrent, boatNext, "boat", state) : ""}
-      ${category === "restaurant" ? `
+      ${category === "restaurant" && !projects ? `
       ${renderUpgradeCard("Restaurant", restaurantCurrent, restaurantNext, "restaurant", state)}
       ${renderUpgradeCard("Kjøkken", App.KITCHENS[state.equipment.kitchenLevel], App.KITCHENS[state.equipment.kitchenLevel + 1], "kitchen", state)}
       ${renderUpgradeCard("Stoler og bord", App.CHAIRS[state.equipment.chairsLevel], App.CHAIRS[state.equipment.chairsLevel + 1], "chairs", state)}
@@ -580,6 +588,7 @@
       <button class="secondary-button" type="button" data-action="panel" data-panel="journal">Dagbok</button>
       <button class="secondary-button" type="button" data-action="panel" data-panel="quests">Oppdrag</button></article>
       <article class="menu-card"><button class="secondary-button" type="button" data-action="panel" data-panel="balance">Kopier balanselogg</button></article>
+      <article class="menu-card"><button class="secondary-button" type="button" data-action="panel" data-panel="projects">Bygdeprosjekter</button><small>Utforsking, artsarkiv og bygdas framtid.</small></article>
       <article class="menu-card"><h3>Utviklerinnstilling</h3><p>For rask testing. Kjøp og ferdighetsøkninger blir gratis.</p>
       <button class="secondary-button" type="button" data-action="dev" aria-pressed="${game.state.devFreeUpgrades}">${game.state.devFreeUpgrades ? "Gratis oppgraderinger: På" : "Gratis oppgraderinger: Av"}</button></article>
       <article class="menu-card">
@@ -666,6 +675,7 @@
     if(activePanel==="maps") setHtml(refs.mapPanel, App.renderWorldMap(state));
     setHtml(refs.questsPanel, renderQuests(game));
     setHtml(refs.shopPanel, renderShop(game));
+    if (state.ui.activePanel === "projects") setHtml(refs.projectsPanel, App.renderLegacyProjects(state,false));
     setHtml(refs.equipmentPanel,renderEquipment(game));
     if(activePanel==="dialogue"&&state.dialogue){
       const person=App.VILLAGE_RESIDENTS.find(r=>r.id===state.dialogue.residentId);
@@ -715,6 +725,7 @@
       ? `Dag ${state.day} · Nivå ${state.level} · Rykte ${state.reputation.toFixed(1)} · ${upgrades}`
       : "Ingen lagret karriere ennå.";
     refs.titleOppdrag.textContent = `${earned.length}/${App.ACHIEVEMENTS.length} oppdrag · ${earned.slice(-2).map((item) => App.ACHIEVEMENTS.find((entry) => entry.id === item.id)?.name).filter(Boolean).join(" · ") || "Første venter på deg"}`;
+    if(state.legacy?.trophies.length) refs.titleOppdrag.textContent += ` · ${App.getLegacySummary(state).stages}/9 bygdemål`;
     refs.welcomeScreen.classList.toggle("hidden", phase !== "welcome");
     refs.mapSelectScreen.classList.toggle("hidden", phase !== "mapSelect");
     refs.summaryScreen.classList.toggle("hidden", phase !== "summary");
@@ -755,6 +766,8 @@
     setHtml(refs.summaryFishList,catches.length ? catches.map(fish=>'<article class="report-fish"><img src="'+App.getFishSprite(fish.fishId)+'" alt="'+fish.name+'"><div><strong>'+fish.name+'</strong><span>'+fish.weightKg.toFixed(1)+' kg · '+fish.qualityLabel+'</span></div></article>').join("") : '<p>Ingen fangster denne dagen.</p>');
     const today=earned.filter(item=>item.day===summary?.dayNumber);
     setHtml(refs.summaryOppdrag,today.length ? today.map(item=>{const a=App.ACHIEVEMENTS.find(a=>a.id===item.id);return '<article class="achievement-card earned"><strong>'+a.name+'</strong><span>'+(a.description||'Oppnådd i dag')+'</span></article>';}).join("") : '<p>Ingen nye i dag · '+earned.length+'/'+App.ACHIEVEMENTS.length+' oppnådd totalt.</p>');
+    const honours=(state.legacy?.trophies||[]).filter(t=>t.day===summary?.dayNumber);
+    if(honours.length) setHtml(refs.summaryOppdrag,refs.summaryOppdrag.innerHTML+honours.map(t=>`<article class="achievement-card earned"><strong>◆ ${t.title}</strong><span>Bygdeprosjekt fullført</span></article>`).join(''));
 
     refs.panelDrawer.classList.toggle("active", phase === "day" && !!activePanel);
     refs.panelDrawer.classList.toggle("map-open", activePanel === "maps");
@@ -762,7 +775,7 @@
     refs.panelDrawer.classList.toggle("centered",centered);
     refs.panelBackdrop.classList.toggle("hidden",phase!=="day"||!centered);
     refs.panelDrawer.setAttribute("aria-modal",centered?"true":"false");
-    refs.backMenuButton.classList.toggle("hidden", !["skills", "journal", "achievements"].includes(activePanel));
+    refs.backMenuButton.classList.toggle("hidden", !["skills", "journal", "achievements", "projects"].includes(activePanel));
     refs.nextDialogueButton.classList.toggle("hidden",activePanel!=="dialogue");
     refs.closePanelButton.textContent=activePanel==="dialogue"?"← Ha det!":"← Lukk";
     const panelConfig = getPanelConfig(activePanel);

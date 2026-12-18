@@ -140,7 +140,7 @@
     milestone("veteran","Fast fisker","Start dag ti.",s=>s.day,10),
   ];
   App.QUESTS=App.ACHIEVEMENTS;
-  App.BALANCE_VERSION="2026-12-17-hospitality-v6";
+  App.BALANCE_VERSION="2026-12-18-legacy-v7";
   App.recordBalanceEvent=function(state,type,data={}) {
     if(!Array.isArray(state.balanceLog))state.balanceLog=[];
     const payload={...data};if(payload.type){payload.category=payload.type;delete payload.type;}
@@ -150,7 +150,7 @@
   App.exportBalanceLog=state=>JSON.stringify({format:"Fjord & Fritert balanselogg",version:App.BALANCE_VERSION,
     day:state.day,level:state.level,xp:state.xp,money:state.money,reputation:state.reputation,
     developerMode:!!state.devFreeUpgrades,equipment:state.equipment,skills:state.skills,activeBait:state.activeBaitId,ownedBaits:state.ownedBaits,
-    stats:state.stats,lastDaySummary:state.lastDaySummary,discardedEvents:state.balanceDiscarded||0,events:state.balanceLog||[]},null,2);
+    stats:state.stats,legacy:state.legacy,lastDaySummary:state.lastDaySummary,discardedEvents:state.balanceDiscarded||0,events:state.balanceLog||[]},null,2);
   App.syncAchievements = function (state) {
     state.achievements=state.achievements||[];
     for(const entry of App.ACHIEVEMENTS) {
@@ -405,6 +405,7 @@
     if (!merged.phase) {
       merged.phase = "welcome";
     }
+    App.ensureLegacyState?.(merged);
     merged._hydrating=true;
     App.syncQuests(merged);
     delete merged._hydrating;
@@ -566,6 +567,7 @@
     state.journal[fishId] = existing;
     if (isFirstCatch) {
       App.gainXp(state, 18, `Ny art oppdaget: ${catchData.name}`);
+      App.syncLegacyProjects?.(state);
     }
   };
 

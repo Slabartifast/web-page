@@ -30,6 +30,7 @@
        ctx.drawImage(atlas,(b.sprite%2)*cell,Math.floor(b.sprite/2)*cell,cell,cell,b.x-95,b.y-140,190,190);
      } else {ctx.fillStyle=b.decorative?"#b09c7c":"#b85c43";ctx.fillRect(b.x-65,b.y-90,130,110);}
    });
+   App.drawLegacyWorld?.(ctx,s,time);
    const near=App.getWorldInteraction(s);
    if(near&&s.fishing.mode==="idle"&&!s.ui.activePanel){const label=near.action==="restaurant"?"Åpne restaurant":near.name;ctx.font="bold 14px sans-serif";ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="#2c423a";ctx.strokeText(label,s.player.x,s.player.y-65);ctx.fillStyle="#fff3cd";ctx.fillText(label,s.player.x,s.player.y-65);}
  };

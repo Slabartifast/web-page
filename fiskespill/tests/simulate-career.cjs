@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const root=path.resolve(__dirname,'..');
 const baselineArg=process.argv.find(a=>a.startsWith('--baseline='));
 const sourceOverrides=baselineArg?JSON.parse(fs.readFileSync(baselineArg.slice(11),'utf8')):{};
-const scripts=['gameState','spriteData','fishData','maps','worldGeometry','world','shop','player','fishBehavior','fishingFeatures','fishing','restaurant','fishSchools']
+const scripts=['gameState','spriteData','fishData','maps','worldGeometry','world','shop','legacy','player','fishBehavior','fishingFeatures','fishing','restaurant','fishSchools']
   .map(f=>new vm.Script(sourceOverrides[f]??fs.readFileSync(path.join(root,'src',f+'.js'),'utf8'),{filename:f+'.js'}));
 function makeRandom(seed){let n=seed>>>0;return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
 function loadGame(seed=1){

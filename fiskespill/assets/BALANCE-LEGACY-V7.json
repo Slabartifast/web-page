@@ -1,0 +1,427 @@
+{
+  "version": "2026-12-18-legacy-v7",
+  "elapsedSeconds": 56.86,
+  "method": "Same-seed paired real-fishing careers. Optional 10k contributions only after all core gear/bait, keeping three evenings of revenue or 20k in reserve. No simulated side trips or fish donations; unmet field requirements remain unmet. Financing horizons are estimates, not completed project timelines.",
+  "results": [
+    {
+      "pace": "normal",
+      "baseline": {
+        "careers": 3,
+        "days": 75,
+        "purchasesMedian": 47,
+        "gapMedian": 1,
+        "gapP90": 3,
+        "purchaseIntervalsWithin3Percent": 92.2,
+        "gapsOver3": 8,
+        "sameDayPurchases": 38,
+        "gaps": 141,
+        "tailP90": 0,
+        "finalReputationMedian": 32.1,
+        "finalRevenueMedian": 12402,
+        "finalMoneyMedian": 224713,
+        "first10PurchasesMedian": 6,
+        "catchesPerDay": 5.89,
+        "windows": [
+          {
+            "days": "1–10",
+            "revenueMedian": 155,
+            "reputationGainMedian": 0.361,
+            "purchasesMedian": 6
+          },
+          {
+            "days": "11–20",
+            "revenueMedian": 679,
+            "reputationGainMedian": 1.348,
+            "purchasesMedian": 7
+          },
+          {
+            "days": "21–30",
+            "revenueMedian": 1639,
+            "reputationGainMedian": 1.584,
+            "purchasesMedian": 9
+          },
+          {
+            "days": "31–40",
+            "revenueMedian": 3067,
+            "reputationGainMedian": 3.21,
+            "purchasesMedian": 8
+          },
+          {
+            "days": "41–50",
+            "revenueMedian": 7611,
+            "reputationGainMedian": 2.007,
+            "purchasesMedian": 9
+          },
+          {
+            "days": "51–60",
+            "revenueMedian": 10126,
+            "reputationGainMedian": 0.878,
+            "purchasesMedian": 7
+          },
+          {
+            "days": "61–70",
+            "revenueMedian": 11453,
+            "reputationGainMedian": 3.5,
+            "purchasesMedian": 0
+          },
+          {
+            "days": "71–75",
+            "revenueMedian": 12402,
+            "reputationGainMedian": 3.5,
+            "purchasesMedian": 0
+          }
+        ]
+      },
+      "funded": {
+        "careers": 3,
+        "days": 75,
+        "purchasesMedian": 47,
+        "gapMedian": 1,
+        "gapP90": 3,
+        "purchaseIntervalsWithin3Percent": 92.2,
+        "gapsOver3": 8,
+        "sameDayPurchases": 38,
+        "gaps": 141,
+        "tailP90": 0,
+        "finalReputationMedian": 32.1,
+        "finalRevenueMedian": 12402,
+        "finalMoneyMedian": 129713,
+        "first10PurchasesMedian": 6,
+        "catchesPerDay": 5.89,
+        "windows": [
+          {
+            "days": "1–10",
+            "revenueMedian": 155,
+            "reputationGainMedian": 0.361,
+            "purchasesMedian": 6
+          },
+          {
+            "days": "11–20",
+            "revenueMedian": 679,
+            "reputationGainMedian": 1.348,
+            "purchasesMedian": 7
+          },
+          {
+            "days": "21–30",
+            "revenueMedian": 1639,
+            "reputationGainMedian": 1.584,
+            "purchasesMedian": 9
+          },
+          {
+            "days": "31–40",
+            "revenueMedian": 3067,
+            "reputationGainMedian": 3.21,
+            "purchasesMedian": 8
+          },
+          {
+            "days": "41–50",
+            "revenueMedian": 7611,
+            "reputationGainMedian": 2.007,
+            "purchasesMedian": 9
+          },
+          {
+            "days": "51–60",
+            "revenueMedian": 10126,
+            "reputationGainMedian": 0.878,
+            "purchasesMedian": 7
+          },
+          {
+            "days": "61–70",
+            "revenueMedian": 11453,
+            "reputationGainMedian": 3.5,
+            "purchasesMedian": 0
+          },
+          {
+            "days": "71–75",
+            "revenueMedian": 12402,
+            "reputationGainMedian": 3.5,
+            "purchasesMedian": 0
+          }
+        ]
+      },
+      "spending": [
+        {
+          "seed": 1001,
+          "spent": 95000,
+          "firstContributionDay": 63,
+          "corePurchases": 47,
+          "revenueDifference": 0,
+          "terminalCash": 132951
+        },
+        {
+          "seed": 1002,
+          "spent": 95000,
+          "firstContributionDay": 59,
+          "corePurchases": 47,
+          "revenueDifference": 0,
+          "terminalCash": 129713
+        },
+        {
+          "seed": 1003,
+          "spent": 65000,
+          "firstContributionDay": 68,
+          "corePurchases": 47,
+          "revenueDifference": 0,
+          "terminalCash": 72686
+        }
+      ]
+    },
+    {
+      "pace": "efficient",
+      "baseline": {
+        "careers": 3,
+        "days": 75,
+        "purchasesMedian": 47,
+        "gapMedian": 1,
+        "gapP90": 3,
+        "purchaseIntervalsWithin3Percent": 91.8,
+        "gapsOver3": 7,
+        "sameDayPurchases": 56,
+        "gaps": 141,
+        "tailP90": 0,
+        "finalReputationMedian": 48.61,
+        "finalRevenueMedian": 22487,
+        "finalMoneyMedian": 588355,
+        "first10PurchasesMedian": 6,
+        "catchesPerDay": 9.58,
+        "windows": [
+          {
+            "days": "1–10",
+            "revenueMedian": 234,
+            "reputationGainMedian": 0.613,
+            "purchasesMedian": 6
+          },
+          {
+            "days": "11–20",
+            "revenueMedian": 951,
+            "reputationGainMedian": 1.439,
+            "purchasesMedian": 8
+          },
+          {
+            "days": "21–30",
+            "revenueMedian": 2850,
+            "reputationGainMedian": 1.959,
+            "purchasesMedian": 6
+          },
+          {
+            "days": "31–40",
+            "revenueMedian": 5709,
+            "reputationGainMedian": 2.501,
+            "purchasesMedian": 14
+          },
+          {
+            "days": "41–50",
+            "revenueMedian": 15515,
+            "reputationGainMedian": 3.5,
+            "purchasesMedian": 10
+          },
+          {
+            "days": "51–60",
+            "revenueMedian": 17824,
+            "reputationGainMedian": 1.768,
+            "purchasesMedian": 0
+          },
+          {
+            "days": "61–70",
+            "revenueMedian": 19875,
+            "reputationGainMedian": 3.5,
+            "purchasesMedian": 0
+          },
+          {
+            "days": "71–75",
+            "revenueMedian": 22437,
+            "reputationGainMedian": 3.5,
+            "purchasesMedian": 0
+          }
+        ]
+      },
+      "funded": {
+        "careers": 3,
+        "days": 75,
+        "purchasesMedian": 47,
+        "gapMedian": 1,
+        "gapP90": 3,
+        "purchaseIntervalsWithin3Percent": 91.8,
+        "gapsOver3": 7,
+        "sameDayPurchases": 56,
+        "gaps": 141,
+        "tailP90": 0,
+        "finalReputationMedian": 48.61,
+        "finalRevenueMedian": 22487,
+        "finalMoneyMedian": 403355,
+        "first10PurchasesMedian": 6,
+        "catchesPerDay": 9.58,
+        "windows": [
+          {
+            "days": "1–10",
+            "revenueMedian": 234,
+            "reputationGainMedian": 0.613,
+            "purchasesMedian": 6
+          },
+          {
+            "days": "11–20",
+            "revenueMedian": 951,
+            "reputationGainMedian": 1.439,
+            "purchasesMedian": 8
+          },
+          {
+            "days": "21–30",
+            "revenueMedian": 2850,
+            "reputationGainMedian": 1.959,
+            "purchasesMedian": 6
+          },
+          {
+            "days": "31–40",
+            "revenueMedian": 5709,
+            "reputationGainMedian": 2.501,
+            "purchasesMedian": 14
+          },
+          {
+            "days": "41–50",
+            "revenueMedian": 15515,
+            "reputationGainMedian": 3.5,
+            "purchasesMedian": 10
+          },
+          {
+            "days": "51–60",
+            "revenueMedian": 17824,
+            "reputationGainMedian": 1.768,
+            "purchasesMedian": 0
+          },
+          {
+            "days": "61–70",
+            "revenueMedian": 19875,
+            "reputationGainMedian": 3.5,
+            "purchasesMedian": 0
+          },
+          {
+            "days": "71–75",
+            "revenueMedian": 22437,
+            "reputationGainMedian": 3.5,
+            "purchasesMedian": 0
+          }
+        ]
+      },
+      "spending": [
+        {
+          "seed": 1001,
+          "spent": 185000,
+          "firstContributionDay": 51,
+          "corePurchases": 47,
+          "revenueDifference": 0,
+          "terminalCash": 403355
+        },
+        {
+          "seed": 1002,
+          "spent": 185000,
+          "firstContributionDay": 49,
+          "corePurchases": 47,
+          "revenueDifference": 0,
+          "terminalCash": 433252
+        },
+        {
+          "seed": 1003,
+          "spent": 135000,
+          "firstContributionDay": 57,
+          "corePurchases": 47,
+          "revenueDifference": 0,
+          "terminalCash": 275054
+        }
+      ]
+    }
+  ],
+  "horizons": [
+    {
+      "pace": "normal",
+      "observedEveningKr": 12402,
+      "stageCosts": [
+        {
+          "project": "atlas",
+          "costs": [
+            25000,
+            65000,
+            140000
+          ],
+          "eveningsAtObservedIncome": [
+            2,
+            5.2,
+            11.3
+          ]
+        },
+        {
+          "project": "lighthouse",
+          "costs": [
+            40000,
+            100000,
+            220000
+          ],
+          "eveningsAtObservedIncome": [
+            3.2,
+            8.1,
+            17.7
+          ]
+        },
+        {
+          "project": "feast",
+          "costs": [
+            30000,
+            90000,
+            190000
+          ],
+          "eveningsAtObservedIncome": [
+            2.4,
+            7.3,
+            15.3
+          ]
+        }
+      ],
+      "all900kEvenings": 72.6
+    },
+    {
+      "pace": "efficient",
+      "observedEveningKr": 22487,
+      "stageCosts": [
+        {
+          "project": "atlas",
+          "costs": [
+            25000,
+            65000,
+            140000
+          ],
+          "eveningsAtObservedIncome": [
+            1.1,
+            2.9,
+            6.2
+          ]
+        },
+        {
+          "project": "lighthouse",
+          "costs": [
+            40000,
+            100000,
+            220000
+          ],
+          "eveningsAtObservedIncome": [
+            1.8,
+            4.4,
+            9.8
+          ]
+        },
+        {
+          "project": "feast",
+          "costs": [
+            30000,
+            90000,
+            190000
+          ],
+          "eveningsAtObservedIncome": [
+            1.3,
+            4,
+            8.4
+          ]
+        }
+      ],
+      "all900kEvenings": 40
+    }
+  ]
+}

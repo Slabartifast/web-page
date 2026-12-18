@@ -83,6 +83,7 @@
       .sort((a,b)=>Math.hypot(s.player.x-a.x,s.player.y-a.y-85)-Math.hypot(s.player.x-b.x,s.player.y-b.y-85))[0] || App.getResidentInteraction?.(s) || null;
   };
   App.revealWorld = s => {
+    App.discoverLegacyLandmarks?.(s);
     if(s.onBoat && (s.player.x>4550 || s.player.y>4150)) {
       if(!s.stats.boatEdge) {s.stats.boatEdge=true;App.syncQuests(s);}
     }
