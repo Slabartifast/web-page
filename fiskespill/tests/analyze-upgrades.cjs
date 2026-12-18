@@ -13,20 +13,24 @@ function buy(A,s,type,id){
   s.money=Math.max(s.money,item.cost);const phase=s.phase;s.phase='summary';
   const r=A.purchaseItem(s,type,id);s.phase=phase;if(!r.ok)throw Error(r.message);return item;
 }
-function analyze({seeds=12,careerSeeds=4,days=30}={}){
+function analyze({seeds=12,careerSeeds=4,days=30,includeFishing=true,reference}={}){
   const {A}=loadGame(),groups=new Map(),morning=new Map();
   const dining=['chairs','kitchen','restaurant','comfort','service','wholesale','tank'];
-  for(let i=0;i<careerSeeds;i++)simulate({seed:1001+i,days,onMorning:(_,s)=>{
-    if(i===0&&[1,2,5,10,20].includes(s.day))morning.set(s.day,clone(s));
-  },onService:(_,source)=>{
-    const original=clone(source),base=clone(original);A.runRestaurantService(base);const b=base.lastDaySummary;
+  function inspect(source){
+    const original=A.hydrateState(clone(source)),base=clone(original);base.restaurantPlan={};planMeals(A,base);A.runRestaurantService(base);const b=base.lastDaySummary;
     for(const type of dining){
       const upgraded=clone(original),item=buy(A,upgraded,type);if(!item)continue;
       upgraded.restaurantPlan={};planMeals(A,upgraded);A.runRestaurantService(upgraded);const u=upgraded.lastDaySummary;
       const key=type+':'+item.level;if(!groups.has(key))groups.set(key,{type,name:item.name,level:item.level,cost:item.cost,rows:[]});
       groups.get(key).rows.push({day:original.day,delta:u.revenue-b.revenue,base:b.revenue,binding:b.turnedAway>0,rep:u.reputationChange-b.reputationChange,wholesale:b.wholesaleRevenue});
     }
-  }});
+  }
+  if(reference){
+    for(const source of reference.cohorts.flat())inspect(source);
+    for(const [day,state] of reference.mornings)morning.set(day,state);
+  }else for(let i=0;i<careerSeeds;i++)simulate({seed:1001+i,days,onMorning:(_,s)=>{
+    if(i===0&&[1,2,5,10,20].includes(s.day))morning.set(s.day,clone(s));
+  },onService:(_,source)=>inspect(source)});
   const diningResults=[...groups.values()].filter(g=>g.rows.length>=4).map(g=>{
     const delta=mean(g.rows.map(r=>r.delta)),bound=g.rows.filter(r=>r.binding);
     return {type:g.type,name:g.name,level:g.level,cost:g.cost,samples:g.rows.length,meanDay:round(mean(g.rows.map(r=>r.day))),baselineIncome:round(mean(g.rows.map(r=>r.base))),dailyIncomeDelta:round(delta),paybackEvenings:delta>0?round(g.cost/delta):null,
@@ -42,7 +46,7 @@ function analyze({seeds=12,careerSeeds=4,days=30}={}){
     {day:20,type:'bag',smallBag:true},
     {day:20,type:'boat',coastal:true},
   ];
-  for(const config of cases){
+  for(const config of includeFishing?cases:[]){
     if(!morning.has(config.day))continue;
     const state=clone(morning.get(config.day));
     if(config.smallBag)state.equipment.bagLevel=1;
@@ -68,7 +72,8 @@ module.exports={analyze};
 if(require.main===module){
   const args=process.argv.slice(2),get=(key,fallback)=>args.find(s=>s.startsWith('--'+key+'='))?.split('=')[1]||fallback;
   const seeds=+get('seeds',12);if(!Number.isInteger(seeds)||seeds<2||seeds>100)throw Error('Use --seeds=2..100');
-  const start=performance.now(),report=analyze({seeds});report.elapsedSeconds=round((performance.now()-start)/1000);
+  const reference=get('reference','')?JSON.parse(fs.readFileSync(get('reference',''),'utf8')):undefined;
+  const start=performance.now(),report=analyze({seeds,includeFishing:!args.includes('--dining-only'),reference});report.elapsedSeconds=round((performance.now()-start)/1000);
   if(get('out',''))fs.writeFileSync(get('out',''),JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(report,null,2));
 }

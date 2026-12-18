@@ -17,6 +17,12 @@
   ];
   App.getCustomerPreference=(customer,fish,recipe)=>Math.min(10,(customer.recipes?.[recipe.id]||0)+(customer.fish?.[fish.fishId]||0));
   App.getAvailableRecipes = (state) => App.RECIPES.filter((r) => state.equipment.kitchenLevel >= r.minKitchen);
+  App.autoStoreUnservedFish=true;
+  App.getSuggestedRecipe=function(state,fish){
+    const audience=state.customerMix||[];
+    const score=r=>App.getDishFoodScore(state,fish,r)+audience.reduce((n,id)=>n+App.getCustomerPreference(App.CUSTOMERS.find(c=>c.id===id)||App.CUSTOMERS[0],fish,r),0)/Math.max(1,audience.length);
+    return App.getAvailableRecipes(state).slice().sort((a,b)=>score(b)-score(a))[0];
+  };
   App.getRestaurantCandidates = (state) => state.inventory.map((fish) => ({ fish, source: "bag" }))
     .concat(state.fishTank.map((fish) => ({ fish, source: "tank" })));
   App.getRestaurantChoice = (state, fish, source) =>
@@ -25,7 +31,8 @@
     if (state.phase !== "restaurant") return false;
     const candidate = App.getRestaurantCandidates(state).find(({ fish }) => fish.id === fishId);
     if (!candidate) return false;
-    if (choice !== "tank" && !App.getAvailableRecipes(state).some((r) => r.id === choice)) return false;
+    if (choice === "grossist" && candidate.source !== "tank") return false;
+    if (!["tank","grossist"].includes(choice) && !App.getAvailableRecipes(state).some((r) => r.id === choice)) return false;
     if (choice === "tank" && candidate.fish.weightKg > App.getTankCapacity(state)) return false;
     if(choice==="tank"){
       const used=App.getRestaurantCandidates(state).filter(({fish,source})=>fish.id!==fishId&&App.getRestaurantChoice(state,fish,source)==="tank").reduce((sum,{fish})=>sum+fish.weightKg,0);
@@ -71,6 +78,15 @@
       state.customerMix = Array.from({ length: arrivals }, () => App.CUSTOMERS[Math.floor(Math.random() * App.CUSTOMERS.length)].id);
       state.customerForecastDay=state.day;
     }
+    if(!missed){
+      const capacity=2+App.CHAIRS[state.equipment.chairsLevel].seats;
+      let missing=state.customerMix.slice(0,capacity).reduce((n,id)=>n+(App.CUSTOMERS.find(c=>c.id===id)||App.CUSTOMERS[0]).appetite,0)-App.getBagWeight(state);
+      // A suggestion only: the player can put a whole fish back in the tank.
+      for(const fish of state.fishTank.slice().sort((a,b)=>b.quality-a.quality)){
+        if(missing<=.001)break;
+        state.restaurantPlan[fish.id]=App.getSuggestedRecipe(state,fish).id;missing-=fish.weightKg;
+      }
+    }
     if(!missed)App.addMessage(state, state.restaurantOpenedAt > 0 ? "Restauranten åpner. Planlegg kveldens servering." : "Klokka er 18. Planlegg kveldens servering.");
     if (missed) {
       const reputationBefore=state.reputation;
@@ -111,7 +127,7 @@
   App.getDishFoodScore=(state,fish,recipe)=>clamp(foodScore(fish,recipe,App.getSkillPower(state,"kitchen"))+(App.KITCHENS[state.equipment.kitchenLevel]?.bonus||0),5,100);
   // Shared by service and the local log-replay tool, including the exact clamp
   // and accounting adjustment. No minimum gain: poor food can still lose trust.
-  App.calculateRestaurantReputation=function({before,served,baseFood,preference,ambience,host,social,socialLevel,turnedAway,withoutFood}){
+  App.calculateRestaurantReputation=function({before,served,baseFood,preference,ambience,host,social,socialLevel,turnedAway,withoutFood,queueCare=0}){
     const expectations=32+before*.6;
     const exposure=served?Math.min(1,.2+.8*Math.sqrt(served/8)):0;
     const factors=[
@@ -119,7 +135,7 @@
       {label:"Kundenes favoritter",value:preference*.065*exposure},
       {label:"Vertskap og service",value:served?(ambience+host)*.045*exposure:0},
       {label:`Sosial sommerfugl (nivå ${socialLevel})`,value:served?social*.2*exposure:0},
-      {label:`${turnedAway} avvist ved døra`,value:-turnedAway*.12},
+      {label:`${turnedAway} avvist ved døra`,value:-turnedAway*.12*(1-clamp(queueCare,0,.3))},
       {label:`${withoutFood} uten mat`,value:-withoutFood*.8},
     ];
     const rawChange=factors.reduce((n,f)=>n+f.value,0);
@@ -133,14 +149,17 @@
     const stored=candidates.filter(({fish,source})=>App.getRestaurantChoice(state,fish,source)==="tank").map(e=>e.fish);
     if(stored.reduce((n,f)=>n+f.weightKg,0)>App.getTankCapacity(state)+.001)return false;
     const recipeFor=part=>App.getAvailableRecipes(state).find(r=>r.id===App.getRestaurantChoice(state,part.fish,part.source))||App.RECIPES[0];
-    const portions=candidates.filter(({fish,source})=>App.getRestaurantChoice(state,fish,source)!=="tank").map(part=>({...part,remaining:part.fish.weightKg}));
+    const portions=candidates.filter(({fish,source})=>!["tank","grossist"].includes(App.getRestaurantChoice(state,fish,source))).map(part=>({...part,remaining:part.fish.weightKg}));
+    const wholesaleOnly=candidates.filter(({fish,source})=>App.getRestaurantChoice(state,fish,source)==="grossist").map(part=>({...part,remaining:part.fish.weightKg,forcedWholesale:true}));
     const arrivals=state.customerMix.length,seated=Math.min(arrivals,2+(App.CHAIRS[state.equipment.chairsLevel]?.seats||0)),turnedAway=arrivals-seated;
     const social=App.getSkillPower(state,"social"),chef=App.getSkillPower(state,"kitchen"),commerce=App.getSkillPower(state,"commerce");
     const kitchen=App.KITCHENS[state.equipment.kitchenLevel]?.bonus||0;
-    const host=(App.COMFORTS[state.equipment.comfortLevel]?.bonus||0)+(App.SERVICE_UPGRADES[state.equipment.serviceLevel]?.bonus||0);
+    const comfort=App.COMFORTS[state.equipment.comfortLevel],service=App.SERVICE_UPGRADES[state.equipment.serviceLevel];
+    const host=comfort.bonus+service.bonus;
     const serviceScore=clamp(58+(restaurant.ambienceBonus||0)+host+social*4,0,100);
     const reviews=[],foods=[],baseFoods=[],preferences=[],events=[],lines=[],incomeItems=[];
-    const ledger={base:0,kitchen:0,chef:0,design:0,commerce:0,social:0,service:0,demand:0,wholesale:0};
+    const ledger={base:0,kitchen:0,chef:0,design:0,commerce:0,social:0,comfort:0,service:0,demand:0,wholesale:0};
+    const soldIds=new Set();let tankUsedKg=0,autoStoredKg=0,servedKg=0,wholesaleKg=0;
     let served=0,bonusCount=0,tableRevenue=0,wholesaleRevenue=0,ingredientRevenue=0;
     for(let i=0;i<seated;i++){
       const customer=App.CUSTOMERS.find(c=>c.id===state.customerMix[i])||App.CUSTOMERS[0],appetite=customer.appetite;
@@ -161,6 +180,7 @@
         rawPrice+=fish.baseSaleValue*used/Math.max(.001,fish.weightKg)*recipe.price;
         demand+=used*((state.dailyDemand?.fishId===fish.fishId? .12:0)+(state.dailyDemand?.recipeId===recipe.id? .04:0));
         recipePrices+=recipe.price*used;weight+=used;needed-=used;part.remaining-=used;
+        servedKg+=used;soldIds.add(fish.id);if(part.source==="tank")tankUsedKg+=used;
         mainFish ||= fish;mainRecipe ||= recipe;
         mealParts.push(`${App.getRecipeName(fish,recipe)} · ${fish.name} ${Math.round(used*1000)} g`);
       }
@@ -175,10 +195,10 @@
       let price=baseKr+kitchenKr+chefKr;
       const designKr=Math.round(price*(restaurant.saleMultiplier-1));price+=designKr;
       const commerceKr=Math.round(price*commerce*.08);price+=commerceKr;
-      const serviceKr=Math.round(price*host*.01);price+=serviceKr;
+      const comfortKr=Math.round(price*(comfort.spendBonus||0)),serviceKr=Math.round(price*(service.spendBonus||0));price+=comfortKr+serviceKr;
       const socialKr=Math.round(price*social*.04);price+=socialKr;
       const demandKr=Math.round(price*demand/weight);price+=demandKr;
-      ledger.base+=baseKr;ledger.kitchen+=kitchenKr;ledger.chef+=chefKr;ledger.design+=designKr;ledger.commerce+=commerceKr;ledger.service+=serviceKr;ledger.social+=socialKr;ledger.demand+=demandKr;
+      ledger.base+=baseKr;ledger.kitchen+=kitchenKr;ledger.chef+=chefKr;ledger.design+=designKr;ledger.commerce+=commerceKr;ledger.comfort+=comfortKr;ledger.service+=serviceKr;ledger.social+=socialKr;ledger.demand+=demandKr;
       ingredientRevenue+=cooked.ingredients;tableRevenue+=price;
       const review=clamp(Math.round(food*.8+serviceScore*.2-Math.max(0,mainRecipe.price-1)*customer.priceSensitivity*10),5,100);
       reviews.push(review);foods.push(food);baseFoods.push(baseFood);preferences.push(food-baseFood);
@@ -190,11 +210,20 @@
       lines.push(`${customer.name}: ${App.getRecipeName(mainFish,mainRecipe)} · ${Math.round(weight*1000)} g · ${price} kr · ${review}/100.`);
       events.push(`${customer.name}: ${App.getRecipeName(mainFish,mainRecipe)} · ${review}/100${pref>=5?" · en favoritt!":""}`);
     }
-    for(const part of portions){
+    let tankFree=App.getTankCapacity(state)-stored.reduce((n,f)=>n+f.weightKg,0);
+    for(const part of [...portions,...wholesaleOnly]){
+      // Only untouched, whole fish can return alive. A partially served fish
+      // goes to the wholesaler; it is never duplicated or returned to the tank.
+      if(!part.forcedWholesale&&!soldIds.has(part.fish.id)&&part.remaining>0&&part.remaining<=tankFree+.000001){
+        stored.push(part.fish);tankFree-=part.remaining;
+        if(part.source==="bag")autoStoredKg+=part.remaining;
+        continue;
+      }
       const fish=part.fish,amount=Math.round(fish.baseSaleValue*part.remaining/Math.max(.001,fish.weightKg)*App.WHOLESALE[state.equipment.wholesaleLevel].rate);
-      wholesaleRevenue+=amount;
+      wholesaleRevenue+=amount;wholesaleKg+=part.remaining;
       if(amount>0||part.remaining>.01)incomeItems.push({label:`Grossist · ${fish.name} · ${part.remaining.toFixed(3)} kg × ${Math.round(App.WHOLESALE[state.equipment.wholesaleLevel].rate*100)} %`,amount});
-      state.stats.soldByFishId[fish.fishId]=(state.stats.soldByFishId[fish.fishId]||0)+1;
+      if(part.remaining>0)soldIds.add(fish.id);
+      if(soldIds.has(fish.id))state.stats.soldByFishId[fish.fishId]=(state.stats.soldByFishId[fish.fishId]||0)+1;
     }
     ledger.wholesale=wholesaleRevenue;
     const revenue=tableRevenue+wholesaleRevenue,preparationRevenue=tableRevenue-ingredientRevenue,withoutFood=seated-served;
@@ -205,15 +234,17 @@
     const avgFood=mean(foods),avgReview=Math.round(mean(reviews)),before=state.reputation;
     const {expectations,factors,reputation,appliedChange}=App.calculateRestaurantReputation({before,served,
       baseFood:mean(baseFoods),preference:mean(preferences),ambience:restaurant.ambienceBonus||0,
-      host,social,socialLevel:App.getSkillLevel(state,"social"),turnedAway,withoutFood});
+      host,social,socialLevel:App.getSkillLevel(state,"social"),turnedAway,withoutFood,queueCare:service.queueCare||0});
     state.reputation=reputation;
-    const labels={base:"Fisk og tilberedning",kitchen:"Kjøkkenoppgradering",chef:"Kjøkkenhånd",design:"Lokale og oppussing",commerce:"Markedssans",service:"Komfort og servering",social:"Sosial sommerfugl · driks",demand:"Dagens etterspørsel",wholesale:"Grossist"};
+    const labels={base:"Fisk og tilberedning",kitchen:"Kjøkkenoppgradering",chef:"Kjøkkenhånd",design:"Lokale og oppussing",commerce:"Markedssans",comfort:"Komfort og vertskap",service:"Servering",social:"Sosial sommerfugl · driks",demand:"Dagens etterspørsel",wholesale:"Grossist"};
     const incomeFactors=Object.entries(ledger).map(([id,amount])=>({id,label:labels[id],amount}));
     if(served>=5&&avgReview>=70&&!turnedAway&&!withoutFood)state.stats.happyEvening=true;
-    state.lastReview=avgReview;state.money+=revenue;state.stats.totalSold+=portions.length;state.stats.totalServed=(state.stats.totalServed||0)+served;state.stats.bestDayRevenue=Math.max(state.stats.bestDayRevenue,revenue);
-    if(portions.length)App.gainXp(state,Math.round(12+portions.length*4+revenue/25),`Kveldssalg ga ${revenue} kr`);
-    state.lastDaySummary={dayNumber:state.day,soldCount:portions.length,served,arrivals,seated,turnedAway,withoutFood,revenue,tableRevenue,wholesaleRevenue,preparationRevenue,ingredientRevenue,wholesaleRate:App.WHOLESALE[state.equipment.wholesaleLevel].rate,bonusCount,avgFood:Math.round(avgFood),avgReview,serviceScore,reputationBefore:before,reputation:state.reputation,reputationChange:appliedChange,foodExpectation:+expectations.toFixed(1),reputationFactors:factors,incomeFactors,incomeItems,storedCount:stored.length,lines:lines.slice(0,12),caughtCount:state.dayStats.caughtCount,xpGained:state.dayStats.xpGained,catches:state.dayStats.catches.slice(),demandFishName:App.getFishById(state.dailyDemand?.fishId)?.name||"Ingen",mapName:App.getMapById(state.currentMapId)?.name||"Ukjent sted"};
-    App.recordBalanceEvent(state,"evening",{moneyBefore:state.money-revenue,revenue,tableRevenue,wholesaleRevenue,ingredientRevenue,preparationRevenue,arrivals,seated,served,turnedAway,withoutFood,avgFood:Math.round(avgFood),avgReview,reputationBefore:before,reputation:state.reputation,reputationFactors:factors,incomeFactors,incomeItems,foodExpectation:+expectations.toFixed(1),reputationInputs:{baseFood:mean(baseFoods),preference:mean(preferences),ambience:restaurant.ambienceBonus||0,host,social,socialLevel:App.getSkillLevel(state,"social")},free:!!state.devFreeUpgrades});
+    state.lastReview=avgReview;state.money+=revenue;state.stats.totalSold+=soldIds.size;state.stats.totalServed=(state.stats.totalServed||0)+served;state.stats.bestDayRevenue=Math.max(state.stats.bestDayRevenue,revenue);
+    // Experience follows the work done, so price bonuses do not also compound
+    // into faster skill-point gains. Early two-guest evenings stay comparable.
+    if(soldIds.size)App.gainXp(state,12+soldIds.size*4+served*3,`Kveldssalg ga ${revenue} kr`);
+    state.lastDaySummary={dayNumber:state.day,soldCount:soldIds.size,served,arrivals,seated,turnedAway,withoutFood,revenue,tableRevenue,wholesaleRevenue,preparationRevenue,ingredientRevenue,tankUsedKg,autoStoredKg,servedKg,wholesaleKg,wholesaleRate:App.WHOLESALE[state.equipment.wholesaleLevel].rate,bonusCount,avgFood:Math.round(avgFood),avgReview,serviceScore,reputationBefore:before,reputation:state.reputation,reputationChange:appliedChange,foodExpectation:+expectations.toFixed(1),reputationFactors:factors,incomeFactors,incomeItems,storedCount:stored.length,lines:lines.slice(0,12),caughtCount:state.dayStats.caughtCount,xpGained:state.dayStats.xpGained,catches:state.dayStats.catches.slice(),demandFishName:App.getFishById(state.dailyDemand?.fishId)?.name||"Ingen",mapName:App.getMapById(state.currentMapId)?.name||"Ukjent sted"};
+    App.recordBalanceEvent(state,"evening",{moneyBefore:state.money-revenue,tankUsedKg,autoStoredKg,servedKg,wholesaleKg,revenue,tableRevenue,wholesaleRevenue,ingredientRevenue,preparationRevenue,arrivals,seated,served,turnedAway,withoutFood,avgFood:Math.round(avgFood),avgReview,reputationBefore:before,reputation:state.reputation,reputationFactors:factors,incomeFactors,incomeItems,foodExpectation:+expectations.toFixed(1),reputationInputs:{baseFood:mean(baseFoods),preference:mean(preferences),ambience:restaurant.ambienceBonus||0,host,social,socialLevel:App.getSkillLevel(state,"social"),queueCare:service.queueCare||0},free:!!state.devFreeUpgrades});
     state.inventory=[];state.fishTank=stored;state.restaurantPlan={};state.evening={elapsed:0,events};state.phase="evening";App.syncQuests(state);state.lastDaySummary.xpGained=state.dayStats.xpGained;return true;
   };
 

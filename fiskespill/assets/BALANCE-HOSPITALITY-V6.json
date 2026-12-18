@@ -1,0 +1,1157 @@
+{
+  "version": "2026-12-17-hospitality-v6",
+  "referenceCommit": "6674376f4592b028933e7871b066f8be763f0727",
+  "strategiesBefore": {
+    "version": "2026-12-17-career-benchmark-v5",
+    "days": 30,
+    "seeds": 6,
+    "pace": "normal",
+    "skillStrategy": "balanced",
+    "results": [
+      {
+        "strategy": "bottleneck",
+        "careers": 6,
+        "days": 30,
+        "purchasesMedian": 20,
+        "gapMedian": 1,
+        "gapP90": 3,
+        "purchaseIntervalsWithin3Percent": 96.4,
+        "gapsOver3": 4,
+        "sameDayPurchases": 15,
+        "gaps": 125,
+        "tailP90": 0,
+        "finalReputationMedian": 20.99,
+        "finalRevenueMedian": 2674,
+        "finalMoneyMedian": 3357,
+        "first10PurchasesMedian": 6,
+        "catchesPerDay": 5.03,
+        "windows": [
+          {
+            "days": "1–10",
+            "revenueMedian": 194,
+            "reputationGainMedian": 0.449,
+            "purchasesMedian": 6
+          },
+          {
+            "days": "11–20",
+            "revenueMedian": 602,
+            "reputationGainMedian": 1.253,
+            "purchasesMedian": 7
+          },
+          {
+            "days": "21–30",
+            "revenueMedian": 1457,
+            "reputationGainMedian": 2.241,
+            "purchasesMedian": 9
+          }
+        ],
+        "purchasesByCategory": {
+          "bait": 13,
+          "rod": 18,
+          "chairs": 18,
+          "bag": 9,
+          "reel": 14,
+          "tank": 17,
+          "service": 8,
+          "kitchen": 5,
+          "line": 7,
+          "comfort": 11,
+          "wholesale": 2,
+          "boat": 1,
+          "restaurant": 2
+        }
+      },
+      {
+        "strategy": "random",
+        "careers": 6,
+        "days": 30,
+        "purchasesMedian": 21,
+        "gapMedian": 1,
+        "gapP90": 2,
+        "purchaseIntervalsWithin3Percent": 100,
+        "gapsOver3": 0,
+        "sameDayPurchases": 0,
+        "gaps": 128,
+        "tailP90": 0,
+        "finalReputationMedian": 20.43,
+        "finalRevenueMedian": 995,
+        "finalMoneyMedian": 1256,
+        "first10PurchasesMedian": 6,
+        "catchesPerDay": 4.89,
+        "windows": [
+          {
+            "days": "1–10",
+            "revenueMedian": 120,
+            "reputationGainMedian": 0.346,
+            "purchasesMedian": 6
+          },
+          {
+            "days": "11–20",
+            "revenueMedian": 302,
+            "reputationGainMedian": 0.621,
+            "purchasesMedian": 7
+          },
+          {
+            "days": "21–30",
+            "revenueMedian": 537,
+            "reputationGainMedian": 0.822,
+            "purchasesMedian": 8
+          }
+        ],
+        "purchasesByCategory": {
+          "bait": 33,
+          "line": 10,
+          "chairs": 11,
+          "reel": 11,
+          "tank": 11,
+          "comfort": 6,
+          "bag": 10,
+          "rod": 12,
+          "kitchen": 6,
+          "restaurant": 6,
+          "wholesale": 6,
+          "service": 6
+        }
+      },
+      {
+        "strategy": "fishing",
+        "careers": 6,
+        "days": 30,
+        "purchasesMedian": 15,
+        "gapMedian": 2,
+        "gapP90": 3,
+        "purchaseIntervalsWithin3Percent": 91.9,
+        "gapsOver3": 7,
+        "sameDayPurchases": 5,
+        "gaps": 91,
+        "tailP90": 3,
+        "finalReputationMedian": 21.8,
+        "finalRevenueMedian": 834,
+        "finalMoneyMedian": 2876,
+        "first10PurchasesMedian": 6,
+        "catchesPerDay": 5.09,
+        "windows": [
+          {
+            "days": "1–10",
+            "revenueMedian": 144,
+            "reputationGainMedian": 0.582,
+            "purchasesMedian": 6
+          },
+          {
+            "days": "11–20",
+            "revenueMedian": 379,
+            "reputationGainMedian": 0.826,
+            "purchasesMedian": 5
+          },
+          {
+            "days": "21–30",
+            "revenueMedian": 768,
+            "reputationGainMedian": 0.679,
+            "purchasesMedian": 4
+          }
+        ],
+        "purchasesByCategory": {
+          "bait": 17,
+          "rod": 18,
+          "bag": 8,
+          "reel": 14,
+          "line": 12,
+          "chairs": 12,
+          "tank": 4,
+          "boat": 6
+        }
+      }
+    ],
+    "elapsedSeconds": 37.94
+  },
+  "strategiesAfter": {
+    "version": "2026-12-17-hospitality-v6",
+    "days": 30,
+    "seeds": 6,
+    "pace": "normal",
+    "skillStrategy": "balanced",
+    "results": [
+      {
+        "strategy": "bottleneck",
+        "careers": 6,
+        "days": 30,
+        "purchasesMedian": 23,
+        "gapMedian": 1,
+        "gapP90": 3,
+        "purchaseIntervalsWithin3Percent": 94.4,
+        "gapsOver3": 6,
+        "sameDayPurchases": 24,
+        "gaps": 131,
+        "tailP90": 1,
+        "finalReputationMedian": 18.13,
+        "finalRevenueMedian": 2271,
+        "finalMoneyMedian": 3159,
+        "first10PurchasesMedian": 6,
+        "catchesPerDay": 5.06,
+        "windows": [
+          {
+            "days": "1–10",
+            "revenueMedian": 196,
+            "reputationGainMedian": 0.449,
+            "purchasesMedian": 6
+          },
+          {
+            "days": "11–20",
+            "revenueMedian": 668,
+            "reputationGainMedian": 1.415,
+            "purchasesMedian": 7
+          },
+          {
+            "days": "21–30",
+            "revenueMedian": 1596,
+            "reputationGainMedian": 1.355,
+            "purchasesMedian": 10
+          }
+        ],
+        "purchasesByCategory": {
+          "bait": 15,
+          "rod": 18,
+          "chairs": 18,
+          "bag": 7,
+          "reel": 12,
+          "tank": 17,
+          "service": 11,
+          "kitchen": 4,
+          "line": 11,
+          "comfort": 12,
+          "restaurant": 3,
+          "boat": 3
+        }
+      },
+      {
+        "strategy": "random",
+        "careers": 6,
+        "days": 30,
+        "purchasesMedian": 23,
+        "gapMedian": 1,
+        "gapP90": 2,
+        "purchaseIntervalsWithin3Percent": 100,
+        "gapsOver3": 0,
+        "sameDayPurchases": 2,
+        "gaps": 132,
+        "tailP90": 1,
+        "finalReputationMedian": 22.9,
+        "finalRevenueMedian": 1313,
+        "finalMoneyMedian": 1624,
+        "first10PurchasesMedian": 6,
+        "catchesPerDay": 4.96,
+        "windows": [
+          {
+            "days": "1–10",
+            "revenueMedian": 120,
+            "reputationGainMedian": 0.346,
+            "purchasesMedian": 6
+          },
+          {
+            "days": "11–20",
+            "revenueMedian": 346,
+            "reputationGainMedian": 0.695,
+            "purchasesMedian": 9
+          },
+          {
+            "days": "21–30",
+            "revenueMedian": 670,
+            "reputationGainMedian": 0.986,
+            "purchasesMedian": 8
+          }
+        ],
+        "purchasesByCategory": {
+          "bait": 36,
+          "line": 10,
+          "chairs": 11,
+          "reel": 12,
+          "tank": 10,
+          "comfort": 7,
+          "bag": 11,
+          "rod": 9,
+          "kitchen": 6,
+          "service": 6,
+          "restaurant": 8,
+          "wholesale": 6
+        }
+      },
+      {
+        "strategy": "fishing",
+        "careers": 6,
+        "days": 30,
+        "purchasesMedian": 15,
+        "gapMedian": 2,
+        "gapP90": 3,
+        "purchaseIntervalsWithin3Percent": 91.7,
+        "gapsOver3": 7,
+        "sameDayPurchases": 7,
+        "gaps": 91,
+        "tailP90": 3,
+        "finalReputationMedian": 21.72,
+        "finalRevenueMedian": 1184,
+        "finalMoneyMedian": 2012,
+        "first10PurchasesMedian": 6,
+        "catchesPerDay": 5.12,
+        "windows": [
+          {
+            "days": "1–10",
+            "revenueMedian": 144,
+            "reputationGainMedian": 0.58,
+            "purchasesMedian": 6
+          },
+          {
+            "days": "11–20",
+            "revenueMedian": 384,
+            "reputationGainMedian": 0.82,
+            "purchasesMedian": 5
+          },
+          {
+            "days": "21–30",
+            "revenueMedian": 729,
+            "reputationGainMedian": 0.873,
+            "purchasesMedian": 4
+          }
+        ],
+        "purchasesByCategory": {
+          "bait": 17,
+          "rod": 18,
+          "bag": 7,
+          "reel": 14,
+          "line": 12,
+          "chairs": 12,
+          "tank": 5,
+          "boat": 6
+        }
+      }
+    ],
+    "elapsedSeconds": 38.3
+  },
+  "fixedDiningBefore": {
+    "version": "2026-12-17-career-benchmark-v5",
+    "method": "Dining: identical catches and customers from real simulated careers, one next upgrade, recipe choices re-optimized. Fishing/storage: paired three-day careers, same seed and starting state, only one purchase; no subsequent buying or skill spending. Payback is price / measured daily income delta and excludes future reputation-led demand.",
+    "dining": [
+      {
+        "type": "kitchen",
+        "name": "Fagkjøkken",
+        "level": 2,
+        "cost": 2100,
+        "samples": 52,
+        "meanDay": 23.88,
+        "baselineIncome": 1427.58,
+        "dailyIncomeDelta": 353.48,
+        "paybackEvenings": 5.94,
+        "whenFullSamples": 29,
+        "whenFullIncomeDelta": 328.69,
+        "dailyReputationDelta": 0.5
+      },
+      {
+        "type": "restaurant",
+        "name": "Nymalt lokale",
+        "level": 2,
+        "cost": 420,
+        "samples": 120,
+        "meanDay": 15.5,
+        "baselineIncome": 831.48,
+        "dailyIncomeDelta": 65.91,
+        "paybackEvenings": 6.37,
+        "whenFullSamples": 60,
+        "whenFullIncomeDelta": 64.52,
+        "dailyReputationDelta": 0.08
+      },
+      {
+        "type": "kitchen",
+        "name": "God stekeplass",
+        "level": 1,
+        "cost": 500,
+        "samples": 68,
+        "meanDay": 9.09,
+        "baselineIncome": 375.65,
+        "dailyIncomeDelta": 62.91,
+        "paybackEvenings": 7.95,
+        "whenFullSamples": 31,
+        "whenFullIncomeDelta": 62.97,
+        "dailyReputationDelta": 0.36
+      },
+      {
+        "type": "chairs",
+        "name": "Utvidet sal",
+        "level": 2,
+        "cost": 750,
+        "samples": 27,
+        "meanDay": 6.93,
+        "baselineIncome": 248.44,
+        "dailyIncomeDelta": 67.93,
+        "paybackEvenings": 11.04,
+        "whenFullSamples": 13,
+        "whenFullIncomeDelta": 141.08,
+        "dailyReputationDelta": 0.09
+      },
+      {
+        "type": "chairs",
+        "name": "Flere bord",
+        "level": 1,
+        "cost": 320,
+        "samples": 12,
+        "meanDay": 2.25,
+        "baselineIncome": 96,
+        "dailyIncomeDelta": 28,
+        "paybackEvenings": 11.43,
+        "whenFullSamples": 6,
+        "whenFullIncomeDelta": 56,
+        "dailyReputationDelta": 0.02
+      },
+      {
+        "type": "chairs",
+        "name": "Stor sal",
+        "level": 3,
+        "cost": 3600,
+        "samples": 40,
+        "meanDay": 15.68,
+        "baselineIncome": 685.98,
+        "dailyIncomeDelta": 307.98,
+        "paybackEvenings": 11.69,
+        "whenFullSamples": 28,
+        "whenFullIncomeDelta": 439.96,
+        "dailyReputationDelta": -0.51
+      },
+      {
+        "type": "comfort",
+        "name": "Varme benker",
+        "level": 1,
+        "cost": 360,
+        "samples": 81,
+        "meanDay": 10.89,
+        "baselineIncome": 483.15,
+        "dailyIncomeDelta": 14.73,
+        "paybackEvenings": 24.44,
+        "whenFullSamples": 37,
+        "whenFullIncomeDelta": 13.24,
+        "dailyReputationDelta": 0.11
+      },
+      {
+        "type": "comfort",
+        "name": "Trivelig sal",
+        "level": 2,
+        "cost": 1450,
+        "samples": 27,
+        "meanDay": 23.81,
+        "baselineIncome": 1386.15,
+        "dailyIncomeDelta": 51.81,
+        "paybackEvenings": 27.98,
+        "whenFullSamples": 19,
+        "whenFullIncomeDelta": 47.42,
+        "dailyReputationDelta": 0.18
+      },
+      {
+        "type": "service",
+        "name": "God flyt",
+        "level": 2,
+        "cost": 2700,
+        "samples": 63,
+        "meanDay": 21.54,
+        "baselineIncome": 1188.3,
+        "dailyIncomeDelta": 55.86,
+        "paybackEvenings": 48.34,
+        "whenFullSamples": 36,
+        "whenFullIncomeDelta": 49.03,
+        "dailyReputationDelta": 0.22
+      },
+      {
+        "type": "comfort",
+        "name": "Fjordutsikt",
+        "level": 3,
+        "cost": 4300,
+        "samples": 12,
+        "meanDay": 27.92,
+        "baselineIncome": 1934.75,
+        "dailyIncomeDelta": 85.25,
+        "paybackEvenings": 50.44,
+        "whenFullSamples": 4,
+        "whenFullIncomeDelta": 89.5,
+        "dailyReputationDelta": 0.18
+      },
+      {
+        "type": "service",
+        "name": "Raskere servering",
+        "level": 1,
+        "cost": 650,
+        "samples": 53,
+        "meanDay": 7.28,
+        "baselineIncome": 280.36,
+        "dailyIncomeDelta": 11.19,
+        "paybackEvenings": 58.09,
+        "whenFullSamples": 22,
+        "whenFullIncomeDelta": 10.73,
+        "dailyReputationDelta": 0.13
+      },
+      {
+        "type": "wholesale",
+        "name": "Fast avtale",
+        "level": 1,
+        "cost": 520,
+        "samples": 119,
+        "meanDay": 15.38,
+        "baselineIncome": 811.48,
+        "dailyIncomeDelta": 6.93,
+        "paybackEvenings": 75.01,
+        "whenFullSamples": 60,
+        "whenFullIncomeDelta": 8.88,
+        "dailyReputationDelta": 0
+      },
+      {
+        "type": "chairs",
+        "name": "Festsal",
+        "level": 4,
+        "cost": 15000,
+        "samples": 41,
+        "meanDay": 24.85,
+        "baselineIncome": 1572.66,
+        "dailyIncomeDelta": 42.49,
+        "paybackEvenings": 353.04,
+        "whenFullSamples": 13,
+        "whenFullIncomeDelta": 134,
+        "dailyReputationDelta": -0.25
+      },
+      {
+        "type": "tank",
+        "name": "Liten fisketank",
+        "level": 1,
+        "cost": 320,
+        "samples": 50,
+        "meanDay": 6.96,
+        "baselineIncome": 289.9,
+        "dailyIncomeDelta": -8.58,
+        "paybackEvenings": null,
+        "whenFullSamples": 23,
+        "whenFullIncomeDelta": -12,
+        "dailyReputationDelta": -0.02
+      },
+      {
+        "type": "tank",
+        "name": "Større fisketank",
+        "level": 2,
+        "cost": 850,
+        "samples": 35,
+        "meanDay": 17.11,
+        "baselineIncome": 750.06,
+        "dailyIncomeDelta": -6.57,
+        "paybackEvenings": null,
+        "whenFullSamples": 21,
+        "whenFullIncomeDelta": -10.95,
+        "dailyReputationDelta": 0
+      },
+      {
+        "type": "tank",
+        "name": "Fjordbasseng",
+        "level": 3,
+        "cost": 3000,
+        "samples": 27,
+        "meanDay": 25.26,
+        "baselineIncome": 1608.78,
+        "dailyIncomeDelta": 0,
+        "paybackEvenings": null,
+        "whenFullSamples": 12,
+        "whenFullIncomeDelta": 0,
+        "dailyReputationDelta": 0
+      }
+    ],
+    "fishingAndStorage": [],
+    "elapsedSeconds": 0.93
+  },
+  "fixedDiningAfter": {
+    "version": "2026-12-17-hospitality-v6",
+    "method": "Dining: identical catches and customers from real simulated careers, one next upgrade, recipe choices re-optimized. Fishing/storage: paired three-day careers, same seed and starting state, only one purchase; no subsequent buying or skill spending. Payback is price / measured daily income delta and excludes future reputation-led demand.",
+    "dining": [
+      {
+        "type": "kitchen",
+        "name": "Fagkjøkken",
+        "level": 2,
+        "cost": 2100,
+        "samples": 52,
+        "meanDay": 23.88,
+        "baselineIncome": 1653.85,
+        "dailyIncomeDelta": 403.83,
+        "paybackEvenings": 5.2,
+        "whenFullSamples": 29,
+        "whenFullIncomeDelta": 375.45,
+        "dailyReputationDelta": 0.49
+      },
+      {
+        "type": "restaurant",
+        "name": "Nymalt lokale",
+        "level": 2,
+        "cost": 420,
+        "samples": 120,
+        "meanDay": 15.5,
+        "baselineIncome": 937.32,
+        "dailyIncomeDelta": 74.47,
+        "paybackEvenings": 5.64,
+        "whenFullSamples": 60,
+        "whenFullIncomeDelta": 73.83,
+        "dailyReputationDelta": 0.08
+      },
+      {
+        "type": "kitchen",
+        "name": "God stekeplass",
+        "level": 1,
+        "cost": 500,
+        "samples": 68,
+        "meanDay": 9.09,
+        "baselineIncome": 389.38,
+        "dailyIncomeDelta": 64.63,
+        "paybackEvenings": 7.74,
+        "whenFullSamples": 31,
+        "whenFullIncomeDelta": 65.23,
+        "dailyReputationDelta": 0.36
+      },
+      {
+        "type": "comfort",
+        "name": "Varme benker",
+        "level": 1,
+        "cost": 360,
+        "samples": 81,
+        "meanDay": 10.89,
+        "baselineIncome": 508.41,
+        "dailyIncomeDelta": 41.7,
+        "paybackEvenings": 8.63,
+        "whenFullSamples": 37,
+        "whenFullIncomeDelta": 38.62,
+        "dailyReputationDelta": 0.11
+      },
+      {
+        "type": "chairs",
+        "name": "Flere bord",
+        "level": 1,
+        "cost": 320,
+        "samples": 12,
+        "meanDay": 2.25,
+        "baselineIncome": 96,
+        "dailyIncomeDelta": 28,
+        "paybackEvenings": 11.43,
+        "whenFullSamples": 6,
+        "whenFullIncomeDelta": 56,
+        "dailyReputationDelta": 0.02
+      },
+      {
+        "type": "chairs",
+        "name": "Stor sal",
+        "level": 3,
+        "cost": 4200,
+        "samples": 40,
+        "meanDay": 15.68,
+        "baselineIncome": 740.3,
+        "dailyIncomeDelta": 341.63,
+        "paybackEvenings": 12.29,
+        "whenFullSamples": 28,
+        "whenFullIncomeDelta": 488.04,
+        "dailyReputationDelta": -0.59
+      },
+      {
+        "type": "comfort",
+        "name": "Trivelig sal",
+        "level": 2,
+        "cost": 1450,
+        "samples": 27,
+        "meanDay": 23.81,
+        "baselineIncome": 1566.48,
+        "dailyIncomeDelta": 116.7,
+        "paybackEvenings": 12.42,
+        "whenFullSamples": 19,
+        "whenFullIncomeDelta": 109.58,
+        "dailyReputationDelta": 0.18
+      },
+      {
+        "type": "chairs",
+        "name": "Utvidet sal",
+        "level": 2,
+        "cost": 850,
+        "samples": 27,
+        "meanDay": 6.93,
+        "baselineIncome": 248.44,
+        "dailyIncomeDelta": 67.93,
+        "paybackEvenings": 12.51,
+        "whenFullSamples": 13,
+        "whenFullIncomeDelta": 141.08,
+        "dailyReputationDelta": 0.09
+      },
+      {
+        "type": "service",
+        "name": "Raskere servering",
+        "level": 1,
+        "cost": 450,
+        "samples": 53,
+        "meanDay": 7.28,
+        "baselineIncome": 280.6,
+        "dailyIncomeDelta": 33.28,
+        "paybackEvenings": 13.52,
+        "whenFullSamples": 22,
+        "whenFullIncomeDelta": 31.95,
+        "dailyReputationDelta": 0.15
+      },
+      {
+        "type": "service",
+        "name": "God flyt",
+        "level": 2,
+        "cost": 2700,
+        "samples": 63,
+        "meanDay": 21.54,
+        "baselineIncome": 1341.65,
+        "dailyIncomeDelta": 178.97,
+        "paybackEvenings": 15.09,
+        "whenFullSamples": 36,
+        "whenFullIncomeDelta": 159.08,
+        "dailyReputationDelta": 0.28
+      },
+      {
+        "type": "comfort",
+        "name": "Fjordutsikt",
+        "level": 3,
+        "cost": 4300,
+        "samples": 12,
+        "meanDay": 27.92,
+        "baselineIncome": 2416.83,
+        "dailyIncomeDelta": 212.08,
+        "paybackEvenings": 20.28,
+        "whenFullSamples": 4,
+        "whenFullIncomeDelta": 226.25,
+        "dailyReputationDelta": 0.18
+      },
+      {
+        "type": "wholesale",
+        "name": "Fast avtale",
+        "level": 1,
+        "cost": 520,
+        "samples": 119,
+        "meanDay": 15.38,
+        "baselineIncome": 913.59,
+        "dailyIncomeDelta": 6.98,
+        "paybackEvenings": 74.46,
+        "whenFullSamples": 60,
+        "whenFullIncomeDelta": 8.12,
+        "dailyReputationDelta": 0
+      },
+      {
+        "type": "chairs",
+        "name": "Festsal",
+        "level": 4,
+        "cost": 17000,
+        "samples": 41,
+        "meanDay": 24.85,
+        "baselineIncome": 1829.41,
+        "dailyIncomeDelta": 43.51,
+        "paybackEvenings": 390.7,
+        "whenFullSamples": 13,
+        "whenFullIncomeDelta": 137.23,
+        "dailyReputationDelta": -0.28
+      },
+      {
+        "type": "tank",
+        "name": "Liten fisketank",
+        "level": 1,
+        "cost": 320,
+        "samples": 50,
+        "meanDay": 6.96,
+        "baselineIncome": 296.06,
+        "dailyIncomeDelta": -2.66,
+        "paybackEvenings": null,
+        "whenFullSamples": 23,
+        "whenFullIncomeDelta": -3.43,
+        "dailyReputationDelta": 0
+      },
+      {
+        "type": "tank",
+        "name": "Større fisketank",
+        "level": 2,
+        "cost": 850,
+        "samples": 35,
+        "meanDay": 17.11,
+        "baselineIncome": 811.51,
+        "dailyIncomeDelta": -0.97,
+        "paybackEvenings": null,
+        "whenFullSamples": 21,
+        "whenFullIncomeDelta": -1.62,
+        "dailyReputationDelta": 0
+      },
+      {
+        "type": "tank",
+        "name": "Fjordbasseng",
+        "level": 3,
+        "cost": 3000,
+        "samples": 27,
+        "meanDay": 25.26,
+        "baselineIncome": 1873.85,
+        "dailyIncomeDelta": 0,
+        "paybackEvenings": null,
+        "whenFullSamples": 12,
+        "whenFullIncomeDelta": 0,
+        "dailyReputationDelta": 0
+      }
+    ],
+    "fishingAndStorage": [],
+    "elapsedSeconds": 1.01
+  },
+  "tankAndSkills": {
+    "version": "2026-12-17-hospitality-v6",
+    "referenceVersion": "2026-12-17-career-benchmark-v5",
+    "method": "Tank: same recorded fresh fish, guests and other purchases in each arm, whole-fish stock carries across nights; empty-catch stress days are explicit. Cash excludes terminal inventory, which is reported separately. Skills: one earned point, all other skills held at zero, identical dinners or paired real-fishing branches with a slower test hand. Per-cast and forecast random streams are paired to reduce chance differences.",
+    "tank": [
+      {
+        "level": 1,
+        "capacity": 5,
+        "scenario": "Registrerte fangster hver dag",
+        "pairs": 4,
+        "days": 20,
+        "totalPurchaseCost": 320,
+        "extraRevenue": 1479,
+        "netCashAfterCost": 1159,
+        "extraGuestsFed": 13.25,
+        "reputationDelta": 10.15,
+        "tankUsedKg": 8.58,
+        "terminalKg": 1.16,
+        "terminalRawValue": 42
+      },
+      {
+        "level": 2,
+        "capacity": 12,
+        "scenario": "Registrerte fangster hver dag",
+        "pairs": 4,
+        "days": 20,
+        "totalPurchaseCost": 1170,
+        "extraRevenue": 1632.75,
+        "netCashAfterCost": 462.75,
+        "extraGuestsFed": 14.25,
+        "reputationDelta": 11.05,
+        "tankUsedKg": 9.27,
+        "terminalKg": 5.39,
+        "terminalRawValue": 174
+      },
+      {
+        "level": 3,
+        "capacity": 25,
+        "scenario": "Registrerte fangster hver dag",
+        "pairs": 4,
+        "days": 20,
+        "totalPurchaseCost": 4170,
+        "extraRevenue": 1631.75,
+        "netCashAfterCost": -2538.25,
+        "extraGuestsFed": 14.25,
+        "reputationDelta": 11.05,
+        "tankUsedKg": 9.27,
+        "terminalKg": 5.62,
+        "terminalRawValue": 182.75
+      },
+      {
+        "level": 1,
+        "capacity": 5,
+        "scenario": "En fangstløs dag av fire",
+        "pairs": 4,
+        "days": 20,
+        "totalPurchaseCost": 320,
+        "extraRevenue": 2223.25,
+        "netCashAfterCost": 1903.25,
+        "extraGuestsFed": 27,
+        "reputationDelta": 12.12,
+        "tankUsedKg": 9.84,
+        "terminalKg": 0.59,
+        "terminalRawValue": 22.25
+      },
+      {
+        "level": 2,
+        "capacity": 12,
+        "scenario": "En fangstløs dag av fire",
+        "pairs": 4,
+        "days": 20,
+        "totalPurchaseCost": 1170,
+        "extraRevenue": 2639.25,
+        "netCashAfterCost": 1469.25,
+        "extraGuestsFed": 31.25,
+        "reputationDelta": 15.2,
+        "tankUsedKg": 11.43,
+        "terminalKg": 1.38,
+        "terminalRawValue": 49
+      },
+      {
+        "level": 3,
+        "capacity": 25,
+        "scenario": "En fangstløs dag av fire",
+        "pairs": 4,
+        "days": 20,
+        "totalPurchaseCost": 4170,
+        "extraRevenue": 2639.25,
+        "netCashAfterCost": -1530.75,
+        "extraGuestsFed": 31.25,
+        "reputationDelta": 15.2,
+        "tankUsedKg": 11.43,
+        "terminalKg": 1.38,
+        "terminalRawValue": 49
+      }
+    ],
+    "skills": {
+      "dining": [
+        {
+          "id": "kitchen",
+          "from": 0,
+          "to": 1,
+          "samples": 80,
+          "extraIncomePerEvening": 27.23,
+          "relativeIncomePercent": 6.87,
+          "extraReputationPerEvening": 0.16,
+          "extraFood": 2.52
+        },
+        {
+          "id": "kitchen",
+          "from": 3,
+          "to": 4,
+          "samples": 42,
+          "extraIncomePerEvening": 66.12,
+          "relativeIncomePercent": 8.99,
+          "extraReputationPerEvening": 0.28,
+          "extraFood": 4
+        },
+        {
+          "id": "commerce",
+          "from": 0,
+          "to": 1,
+          "samples": 80,
+          "extraIncomePerEvening": 31.29,
+          "relativeIncomePercent": 7.9,
+          "extraReputationPerEvening": 0,
+          "extraFood": 0
+        },
+        {
+          "id": "commerce",
+          "from": 3,
+          "to": 4,
+          "samples": 42,
+          "extraIncomePerEvening": 74.05,
+          "relativeIncomePercent": 9.8,
+          "extraReputationPerEvening": 0,
+          "extraFood": 0
+        },
+        {
+          "id": "social",
+          "from": 0,
+          "to": 1,
+          "samples": 80,
+          "extraIncomePerEvening": 15.53,
+          "relativeIncomePercent": 3.92,
+          "extraReputationPerEvening": 0.17,
+          "extraFood": 0
+        },
+        {
+          "id": "social",
+          "from": 3,
+          "to": 4,
+          "samples": 42,
+          "extraIncomePerEvening": 37.38,
+          "relativeIncomePercent": 5.56,
+          "extraReputationPerEvening": 0.3,
+          "extraFood": 0
+        }
+      ],
+      "fishing": [
+        {
+          "id": "casting",
+          "from": 0,
+          "to": 1,
+          "pairs": 12,
+          "daysPerBranch": 3,
+          "pace": "relaxed",
+          "extraIncomePerDay": -1.06,
+          "standardError": 1.04,
+          "relativeIncomePercent": -1.23,
+          "extraCatchesPerDay": 0,
+          "extraCatchQuality": 0.29,
+          "changeInMissedBitesPerDay": 0,
+          "threeDayReputationDelta": 0.05
+        },
+        {
+          "id": "casting",
+          "from": 3,
+          "to": 4,
+          "pairs": 12,
+          "daysPerBranch": 3,
+          "pace": "relaxed",
+          "extraIncomePerDay": -1.53,
+          "standardError": 7.68,
+          "relativeIncomePercent": -0.33,
+          "extraCatchesPerDay": 0.06,
+          "extraCatchQuality": -0.21,
+          "changeInMissedBitesPerDay": 0.03,
+          "threeDayReputationDelta": 0.15
+        },
+        {
+          "id": "instincts",
+          "from": 0,
+          "to": 1,
+          "pairs": 12,
+          "daysPerBranch": 3,
+          "pace": "relaxed",
+          "extraIncomePerDay": 2.72,
+          "standardError": 2.28,
+          "relativeIncomePercent": 3.17,
+          "extraCatchesPerDay": 0.19,
+          "extraCatchQuality": -0.41,
+          "changeInMissedBitesPerDay": -0.11,
+          "threeDayReputationDelta": 0.09
+        },
+        {
+          "id": "instincts",
+          "from": 3,
+          "to": 4,
+          "pairs": 12,
+          "daysPerBranch": 3,
+          "pace": "relaxed",
+          "extraIncomePerDay": 5.94,
+          "standardError": 23.94,
+          "relativeIncomePercent": 1.19,
+          "extraCatchesPerDay": 0.39,
+          "extraCatchQuality": 0.12,
+          "changeInMissedBitesPerDay": -0.06,
+          "threeDayReputationDelta": 0.37
+        },
+        {
+          "id": "reeling",
+          "from": 0,
+          "to": 1,
+          "pairs": 12,
+          "daysPerBranch": 3,
+          "pace": "relaxed",
+          "extraIncomePerDay": -0.75,
+          "standardError": 1.02,
+          "relativeIncomePercent": -0.87,
+          "extraCatchesPerDay": 0.06,
+          "extraCatchQuality": 1.6,
+          "changeInMissedBitesPerDay": 0,
+          "threeDayReputationDelta": 0.17
+        },
+        {
+          "id": "reeling",
+          "from": 3,
+          "to": 4,
+          "pairs": 12,
+          "daysPerBranch": 3,
+          "pace": "relaxed",
+          "extraIncomePerDay": 32,
+          "standardError": 11.74,
+          "relativeIncomePercent": 7.06,
+          "extraCatchesPerDay": 0.03,
+          "extraCatchQuality": 2.7,
+          "changeInMissedBitesPerDay": 0,
+          "threeDayReputationDelta": 0.71
+        }
+      ]
+    },
+    "elapsedSeconds": 27.6
+  },
+  "stressBefore": {
+    "careers": 3,
+    "days": 60,
+    "purchasesMedian": 47,
+    "gapMedian": 1,
+    "gapP90": 3,
+    "purchaseIntervalsWithin3Percent": 90.6,
+    "gapsOver3": 8,
+    "sameDayPurchases": 56,
+    "gaps": 141,
+    "tailP90": 0,
+    "finalReputationMedian": 36.71,
+    "finalRevenueMedian": 15309,
+    "finalMoneyMedian": 175534,
+    "first10PurchasesMedian": 6,
+    "catchesPerDay": 9.03,
+    "windows": [
+      {
+        "days": "1–10",
+        "revenueMedian": 221,
+        "reputationGainMedian": 0.857,
+        "purchasesMedian": 6
+      },
+      {
+        "days": "11–20",
+        "revenueMedian": 781,
+        "reputationGainMedian": 1.127,
+        "purchasesMedian": 8
+      },
+      {
+        "days": "21–30",
+        "revenueMedian": 2459,
+        "reputationGainMedian": 1.915,
+        "purchasesMedian": 6
+      },
+      {
+        "days": "31–40",
+        "revenueMedian": 4618,
+        "reputationGainMedian": 1.46,
+        "purchasesMedian": 14
+      },
+      {
+        "days": "41–50",
+        "revenueMedian": 12515,
+        "reputationGainMedian": 3.5,
+        "purchasesMedian": 9
+      },
+      {
+        "days": "51–60",
+        "revenueMedian": 15416,
+        "reputationGainMedian": 3.328,
+        "purchasesMedian": 0
+      }
+    ]
+  },
+  "stressAfter": {
+    "careers": 3,
+    "days": 60,
+    "purchasesMedian": 47,
+    "gapMedian": 1,
+    "gapP90": 3,
+    "purchaseIntervalsWithin3Percent": 96.3,
+    "gapsOver3": 3,
+    "sameDayPurchases": 59,
+    "gaps": 141,
+    "tailP90": 0,
+    "finalReputationMedian": 38.73,
+    "finalRevenueMedian": 21569,
+    "finalMoneyMedian": 265685,
+    "first10PurchasesMedian": 6,
+    "catchesPerDay": 9.15,
+    "windows": [
+      {
+        "days": "1–10",
+        "revenueMedian": 221,
+        "reputationGainMedian": 0.857,
+        "purchasesMedian": 6
+      },
+      {
+        "days": "11–20",
+        "revenueMedian": 944,
+        "reputationGainMedian": 1.4,
+        "purchasesMedian": 6
+      },
+      {
+        "days": "21–30",
+        "revenueMedian": 3091,
+        "reputationGainMedian": 2.258,
+        "purchasesMedian": 12
+      },
+      {
+        "days": "31–40",
+        "revenueMedian": 8157,
+        "reputationGainMedian": 2.957,
+        "purchasesMedian": 13
+      },
+      {
+        "days": "41–50",
+        "revenueMedian": 17352,
+        "reputationGainMedian": 3.5,
+        "purchasesMedian": 8
+      },
+      {
+        "days": "51–60",
+        "revenueMedian": 18635,
+        "reputationGainMedian": 3.5,
+        "purchasesMedian": 0
+      }
+    ]
+  }
+}

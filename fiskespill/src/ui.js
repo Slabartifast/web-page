@@ -328,10 +328,11 @@
         item.note,
       ];
     }
-    if (type === "bag" || type === "tank") return [`Kapasitet: ${item.capacity} kg.`, item.note];
+    if (type === "bag") return [`Kapasitet: ${item.capacity} kg.`, item.note];
+    if (type === "tank") return [`Kapasitet: ${item.capacity} kg.`, item.capacity?"Urørt fisk spares automatisk. Bruk lageret på svake fangstdager.":"Ingen lagerplass ennå."];
     if (type === "kitchen") return [`Matbonus: +${item.bonus}.`, item.note];
     if (type === "chairs") return [`${2 + item.seats} sitteplasser totalt.`, "Én bordsetning hver kveld."];
-    if (type === "comfort" || type === "service") return [`Servicebonus: +${item.bonus}.`, item.note];
+    if (type === "comfort" || type === "service") return [`Servicebonus: +${item.bonus}.`, `Serveringsinntekt: +${Math.round((item.spendBonus||0)*100)} %.`, ...(type==="service"?[`Avviste gjester: ${Math.round((item.queueCare||0)*100)} % mildere ryktetap.`]:[]), item.note];
     if (type === "wholesale") return [`Grossist betaler ${Math.round(item.rate * 100)} % av råvareverdien.`, item.note];
     if (type === "restaurant") {
       return [
@@ -466,7 +467,7 @@
       const tankSpace=App.getTankCapacity(state)-tankUsed+(choice==="tank"?fish.weightKg:0),tankFits=fish.weightKg<=tankSpace+.001;
       return `<article class="restaurant-fish"><img src="${App.getFishSprite(fish.fishId)}" alt="" />
         <div><strong>${fish.name}</strong><small>${fish.weightKg.toFixed(1)} kg · ${fish.qualityLabel} · ${source === "tank" ? "i tanken" : "i bagen"}</small></div>
-        <div class="recipe-options" role="group" aria-label="Tilbered ${fish.name}">${options}<button type="button" class="recipe-button" aria-pressed="${choice==="tank"}" data-restaurant-fish="${fish.id}" data-recipe="tank" ${tankFits?"":"disabled"}><strong>Spar i tanken</strong><small>${App.getTankCapacity(state)?`${Math.max(0,tankSpace).toFixed(1)} kg ledig`:"Kjøp fisketank"}</small></button></div></article>`;
+        <div class="recipe-options" role="group" aria-label="Tilbered ${fish.name}">${options}<button type="button" class="recipe-button" aria-pressed="${choice==="tank"}" data-restaurant-fish="${fish.id}" data-recipe="tank" ${tankFits?"":"disabled"}><strong>Spar i tanken</strong><small>${App.getTankCapacity(state)?`${Math.max(0,tankSpace).toFixed(1)} kg ledig`:"Kjøp fisketank"}</small></button>${source==="tank"?`<button type="button" class="recipe-button" aria-pressed="${choice==="grossist"}" data-restaurant-fish="${fish.id}" data-recipe="grossist"><strong>Selg til grossist</strong><small>Frigjør tankplass</small></button>`:""}</div></article>`;
     }).join("");
   }
 

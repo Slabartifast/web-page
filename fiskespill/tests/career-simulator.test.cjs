@@ -27,7 +27,7 @@ assert.ok(modest.appliedChange>.3&&modest.appliedChange<.5,'An acceptable small 
 assert.equal(poor.reputation,0,'There is no unconditional minimum reputation reward');
 assert.equal(A.calculateRestaurantReputation({...inputs,served:0,baseFood:0,preference:0,ambience:10,host:20,social:7}).reputation,0,'Empty service earns no reputation from upgrades');
 assert.ok(A.calculateRestaurantReputation({...inputs,before:50}).appliedChange<0,'The same simple food cannot support a high reputation');
-assert.equal(A.CHAIRS[2].cost,750);assert.equal(A.CHAIRS[2].seats-A.CHAIRS[1].seats,4);
+assert.equal(A.CHAIRS[2].cost,850);assert.equal(A.CHAIRS[2].seats-A.CHAIRS[1].seats,4);
 const caster=A.createInitialState();caster.onBoat=true;Object.assign(caster.player,{x:4050,y:3850,facingX:1,facingY:0});
 const reach=rank=>{caster.skills.casting=rank;return A.getCastContext(caster,A.WORLD,1,.5).castDistance;};
 assert.ok(reach(5)-reach(4)>(reach(1)-reach(0))*1.5,'Later casting ranks deliver the stronger reach shown in the skill menu');
