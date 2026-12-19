@@ -169,6 +169,13 @@
   const environmentImages=new Map();
   const environmentSizes={spruce:[86,112],birch:[82,114],oak:[108,108],bush:[42,38],fern:[34,30],flowers:[30,36],reed:[29,38],stump:[34,32],log:[58,36],boulder:[49,43],fence:[65,50],bench:[56,48]};
   function drawSprite(ctx,d,t){
+    const propWidths={kelp:34,lily:30,mushrooms:27,barrel:36,well:62,lamp:52,flag:56,clothes:82,nets:65,crane:87};
+    if(propWidths[d.type]){
+      const sway=App.waterReducedMotion?0:Math.sin(t*.7+d.seed)*.025;
+      ctx.save();ctx.translate(d.x,d.y);if(['kelp','flag','clothes'].includes(d.type))ctx.transform(1,0,sway,1,0,0);
+      const drawn=App.drawDecorativeProp?.(ctx,d.type,0,0,propWidths[d.type],.86,d.type==='kelp'?.64:1);ctx.restore();if(drawn)return true;
+    }
+    if(['spruce','birch','oak','bush'].includes(d.type)&&App.drawVegetation?.(ctx,d.type,d.x,d.y+7,{spruce:120,birch:118,oak:132,bush:54}[d.type],t,d.seed))return true;
     if(d.nature&&App.drawNatureSprite?.(ctx,d,t))return true;
     if(d.type==="wind-grass"){
       const frame=App.getWorldAnimation?.("grass",t,d.seed%4+Math.floor(d.x/230));
@@ -191,55 +198,11 @@
     if(["spruce","birch","oak","flowers","reed","fern","bush"].includes(type))ctx.rotate(Math.sin(t*.8+d.seed)*.012);
     ctx.drawImage(img,-w/2,-h+7,w,h);ctx.restore();return true;
   }
-  function detail(ctx,d,t){
-    if(drawSprite(ctx,d,t))return;
-    const {x,y,type,seed}=d,w=Math.sin(t*1.1+seed)*2;
-    ctx.save();ctx.translate(Math.round(x),Math.round(y));
-    if(type==="flowers"||type==="heather"||type==="grass"||type==="fern"||type==="reed"||type==="kelp"){
-      const count=type==="fern"?7:3+seed%3;
-      for(let i=0;i<count;i++){
-        ctx.strokeStyle=type==="kelp"?"#326b5a":type==="heather"?"#78834d":"#537346";ctx.lineWidth=type==="reed"?2:3;
-        const height=type==="reed"||type==="kelp"?18+hash(seed*9+i)*17:8+hash(seed+i)*11;
-        ctx.beginPath();ctx.moveTo(i*4-8,3);ctx.quadraticCurveTo(i*4-8+w, -height/2,i*4-7+w,-height);ctx.stroke();
-        if(type==="flowers"||type==="heather"){ctx.fillStyle=["#e8ce72","#c591b0","#eadbc2"][seed%3];ctx.fillRect(i*4-9+w,-height-2,4,4);}
-        if(type==="reed"){ctx.fillStyle="#8d6943";ctx.fillRect(i*4-8+w,-height-7,3,8);}
-        if(type==="fern"){ctx.fillStyle="#648b4b";ctx.fillRect(i*4-12+w,-height+4,8,3);}
-      }
-    }else if(type==="bush"||type==="pine"){
-      ctx.fillStyle="#355b40";ctx.fillRect(-13,-12,26,16);ctx.fillStyle="#5c8048";ctx.fillRect(-10+w,-17,20,14);
-      ctx.fillStyle=seed%2?"#99a15c":"#b58c76";ctx.fillRect(-6+w,-13,3,3);ctx.fillRect(7+w,-9,3,3);
-    }else if(type==="stone"||type==="boulder"){
-      const k=type==="boulder"?2:1;
-      ctx.scale(k,k);ctx.fillStyle="#65746c";ctx.fillRect(-10,-8,20,10);ctx.fillStyle="#9a9f87";ctx.fillRect(-7,-12,13,7);ctx.fillStyle="#c1c0a1";ctx.fillRect(-5,-12,6,2);
-    }else if(type==="stump"||type==="log"){
-      ctx.fillStyle="#6c5039";ctx.fillRect(-9,-9,type==="log"?34:18,12);ctx.fillStyle="#ad8c5e";ctx.fillRect(-7,-11,14,5);ctx.fillStyle="#567648";ctx.fillRect(10,-10,9,4);
-    }else if(type==="mushrooms"){
-      for(let i=0;i<3;i++){ctx.fillStyle="#d1bf94";ctx.fillRect(i*6-8,-4-i,2,7);ctx.fillStyle="#a7644a";ctx.fillRect(i*6-11,-7-i,8,4);}
-    }else if(type==="lily"){
-      ctx.fillStyle="#42775b";ctx.beginPath();ctx.ellipse(0,w*.3,12,6,0,.4,Math.PI*2);ctx.fill();ctx.fillStyle="#dec6d0";ctx.fillRect(-2,-4,5,4);
-    }else if(type==="foam"){
-      ctx.globalAlpha=.18+.13*Math.sin(t+seed);ctx.fillStyle="#e3e8c7";ctx.fillRect(-15,Math.sin(t*.6+seed)*3,30,2);
-    }else if(type==="bench"||type==="fence"){
-      ctx.fillStyle="#73543b";ctx.fillRect(-24,-10,48,5);ctx.fillRect(-24,0,48,5);ctx.fillRect(-20,-12,4,25);ctx.fillRect(16,-12,4,25);
-    }else if(type==="barrel"||type==="well"){
-      ctx.fillStyle=type==="well"?"#85877a":"#956b40";ctx.fillRect(-12,-18,24,22);ctx.fillStyle="#505f5b";ctx.fillRect(-12,-14,24,3);ctx.fillRect(-12,-2,24,3);
-      if(type==="well"){ctx.fillStyle="#344f55";ctx.fillRect(-8,-17,16,7);}
-    }else if(type==="lamp"){
-      ctx.fillStyle="#5e573e";ctx.fillRect(-2,-34,4,36);ctx.fillStyle="#e3cd82";ctx.fillRect(-6,-40,12,10);ctx.fillStyle="#fff0bb";ctx.fillRect(-3,-38,6,6);
-    }else if(type==="flag"||type==="clothes"){
-      ctx.fillStyle="#776544";ctx.fillRect(-2,-45,3,46);ctx.fillRect(type==="flag"?-2:48,-45,3,46);
-      ctx.strokeStyle="#796548";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-40);ctx.lineTo(50,-40);ctx.stroke();
-      const colors=["#c37a50","#e0d8bd","#6d9294"];for(let i=0;i<(type==="flag"?1:3);i++){ctx.fillStyle=colors[i];ctx.fillRect(3+i*15,-40+w,12,17);}
-    }else if(type==="nets"){
-      ctx.strokeStyle="#9ba58b";ctx.lineWidth=1;for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(-18+i*6,-20);ctx.lineTo(-18+i*6,10);ctx.stroke();ctx.beginPath();ctx.moveTo(-18,-20+i*6);ctx.lineTo(18,-20+i*6);ctx.stroke();}
-    }else if(type==="crane"){
-      ctx.strokeStyle="#826646";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,7);ctx.lineTo(0,-45);ctx.lineTo(35,-45);ctx.stroke();
-      ctx.strokeStyle="#4f615d";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(32,-45);ctx.lineTo(32+w,-10);ctx.stroke();
-    }
-    ctx.restore();
-  }
+  const tallTypes=new Set(['spruce','birch','oak','bush','reed','stump','log','boulder','fence','bench','picnic','hay','standing-stone','stone-wall','barrel','well','lamp','flag','clothes','nets','crane']);
+  App.getSceneryActors=s=>App.getVisibleScenery(s).filter(d=>tallTypes.has(d.type));
+  App.drawSceneryActor=(ctx,d,time)=>drawSprite(ctx,d,time);
   App.drawWorldLife=(ctx,s,time)=>{
-    for(const d of App.getVisibleScenery(s)) detail(ctx,d,time);
+    for(const d of App.getVisibleScenery(s))if(!tallTypes.has(d.type))drawSprite(ctx,d,time);
     App.drawFishingFeatures?.(ctx,s,time);
     for(const a of App.getAmbientFish(s,time)){
       if(a.opacity<.025)continue;
@@ -256,38 +219,24 @@
       }
       ctx.restore();
     }
-    // Small wildlife: butterflies in meadows and gulls above the harbour.
+  };
+  App.drawSkyLife=(ctx,s,time)=>{
+    const t=App.waterReducedMotion?0:time;
     for(let i=0;i<10;i++){
-      const x=2040+i*80+Math.sin(time*.4+i)*18,y=2680+(i%3)*75+Math.cos(time*.6+i)*13;
-      if(!near(x,y,s.player.x,s.player.y,700))continue;
-      ctx.fillStyle=i%2?"#ddbf72":"#d3b0b1";const wing=2+Math.abs(Math.sin(time*7+i))*3;
-      ctx.fillRect(x-wing,y,wing,3);ctx.fillRect(x+2,y,wing,3);
+      const x=2040+i*80+Math.sin(t*.4+i)*18,y=2680+(i%3)*75+Math.cos(t*.6+i)*13;
+      if(near(x,y,s.player.x,s.player.y,700))App.drawDecorativeProp?.(ctx,'butterfly-'+(Math.floor(t*3+i)%2),x,y,15,.5,.85);
     }
     for(let i=0;i<4;i++){
-      const x=2850+Math.sin(time*.08+i)*180,y=3330+Math.cos(time*.09+i)*90;
-      if(!near(x,y,s.player.x,s.player.y,700))continue;
-      const flap=Math.sin(time*2+i)*4;ctx.strokeStyle="#dedfd1";ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(x-9,y+flap);ctx.lineTo(x,y);ctx.lineTo(x+9,y+flap);ctx.stroke();
+      const x=2850+Math.sin(t*.08+i)*180,y=3330+Math.cos(t*.09+i)*90;
+      if(near(x,y,s.player.x,s.player.y,700))App.drawDecorativeProp?.(ctx,'gull-'+(Math.floor(t*2+i)%2),x,y,31,.5,.9);
     }
     for(let i=0;i<6;i++){
-      const x=1150+Math.sin(time*.8+i)*38,y=2320+i*26+Math.cos(time*.6+i)*12;
-      if(!near(x,y,s.player.x,s.player.y,700))continue;
-      ctx.strokeStyle="#9ebec0";ctx.lineWidth=1;ctx.beginPath();
-      ctx.moveTo(x-5,y+Math.sin(time*24)*2);ctx.lineTo(x+5,y);ctx.stroke();
-      ctx.fillStyle="#3b6867";ctx.fillRect(x,y-3,2,7);
+      const x=1150+Math.sin(t*.8+i)*38,y=2320+i*26+Math.cos(t*.6+i)*12;
+      if(near(x,y,s.player.x,s.player.y,700))App.drawDecorativeProp?.(ctx,'dragonfly-'+(Math.floor(t*6+i)%2),x,y,16,.5,.75);
     }
     for(let i=0;i<8;i++){
-      const x=1470+hash(i+19)*155+Math.sin(time*.2+i)*5,y=900+((time*13+i*290)%2300);
-      if(!near(x,y,s.player.x,s.player.y,700)||!App.getWaterBody(x,y))continue;
-      ctx.fillStyle="#b2a36d";ctx.fillRect(x,y,4,2);
-    }
-    for(const b of App.BUILDINGS){
-      if(!near(b.x,b.y,s.player.x,s.player.y,750))continue;
-      if(b.id==="restaurant")for(let i=0;i<4;i++){
-        const rise=(time*9+i*12)%48;ctx.globalAlpha=(1-rise/48)*.24;ctx.fillStyle="#e8dfc7";
-        ctx.fillRect(b.x+42+Math.sin(time+i)*4,b.y-129-rise,7+rise*.12,6+rise*.1);
-      }
-      ctx.globalAlpha=1;
+      const x=1470+hash(i+19)*155+Math.sin(t*.2+i)*5,y=900+((t*13+i*290)%2300);
+      if(near(x,y,s.player.x,s.player.y,700)&&App.getWaterBody(x,y))App.drawDecorativeProp?.(ctx,'leaves',x,y,12,.5,.65);
     }
   };
 })();

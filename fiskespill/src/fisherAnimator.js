@@ -1,6 +1,6 @@
 (function(){
  const A=window.FjordFritert,cache=new Map(),clamp=A.utils.clamp;
- const rod=new Image();rod.src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 8" shape-rendering="crispEdges"><path fill="#352a21" d="M0 1h10v6H0zM10 2h50v3H10z"/><path fill="#9e7746" d="M1 2h8v3H1zM10 2h47v1H10z"/><path fill="#dbc28c" d="M15 2h3v2h-3zM35 2h2v2h-2zM56 2h6v2h-6z"/><path fill="#444c49" d="M5 5h5v3H5z"/></svg>');
+ const rod=new Image();if(A.DECO_ART?.['fishing-rod'])rod.src=A.DECO_ART['fishing-rod'];
  const grips={down:[[48,75],[44,59],[48,66],[48,73]],right:[[58,75],[46,61],[68,65],[64,69]],up:[[48,78],[63,62],[64,64],[63,68]],left:[[40,75],[48,61],[27,65],[32,69]]};
  A.getFisherDirection=function(s){const p=s.player;return Math.abs(p.facingX)>Math.abs(p.facingY)?p.facingX>0?"right":"left":p.facingY<0?"up":"down";};
  A.getFisherFrame=function(s){

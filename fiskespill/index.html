@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fjord &amp; Fritert</title>
-    <link rel="stylesheet" href="./styles.css?v=nature-v9-20261219" />
+    <link rel="stylesheet" href="./styles.css?v=art-v10-20261219" />
   </head>
   <body>
     <div class="app-shell">
@@ -171,6 +171,7 @@
                     <div><p class="phase-kicker">Kveld på restauranten</p><h2>Hva skal du servere?</h2></div>
                     <div id="restaurantMeta" class="restaurant-meta" aria-label="Kveldens kapasitet"></div>
                   </div>
+                  <details class="restaurant-illustration" open><summary>Restauranten din</summary><canvas id="restaurantScene" width="960" height="540" role="img" aria-label="Restaurantens rom, møbler og oppgraderinger"></canvas></details>
                   <details class="restaurant-audience"><summary id="restaurantAudience"></summary><div id="restaurantPreferences"></div></details>
                   <div class="phase-scroll" id="restaurantPanel"></div>
                   <div class="report-footer"><button class="secondary-button" id="closeRestaurantButton" type="button">← Lukk</button><button class="primary-button" id="serveButton" type="button">Server gjestene →</button></div>
@@ -180,6 +181,7 @@
                 <div class="phase-copy wide">
                   <p class="phase-kicker">Kvelden pågår</p>
                   <h2 id="eveningTitle">Serverer gjestene</h2>
+                  <div class="restaurant-illustration evening-illustration"><canvas id="eveningScene" width="960" height="540" role="img" aria-label="Restaurantens møbler og innredning"></canvas></div>
                   <div class="evening-progress"><div id="eveningProgressFill"></div></div>
                   <p id="eveningCount">0 kunder</p>
                   <div id="eveningEvents" class="phase-scroll evening-events"></div>
@@ -320,46 +322,49 @@
       </section>
     </div>
 
-    <script src="./src/gameState.js?v=nature-v9-20261219"></script>
-    <script src="./src/spriteData.js?v=nature-v9-20261219"></script>
-    <script src="./src/fishData.js?v=nature-v9-20261219"></script>
-    <script src="./src/fishArt.js?v=nature-v9-20261219"></script>
-    <script src="./src/maps.js?v=nature-v9-20261219"></script>
-    <script src="./src/worldGeometry.js?v=nature-v9-20261219"></script>
-    <script src="./src/world.js?v=nature-v9-20261219"></script>
-    <script src="./src/worldMap.js?v=nature-v9-20261219"></script>
-    <script src="./src/villageSprites.js?v=nature-v9-20261219"></script>
-    <script src="./src/houseSprites.js?v=nature-v9-20261219"></script>
-    <script src="./src/environmentArt.js?v=nature-v9-20261219"></script>
-    <script src="./src/worldArtData.js?v=nature-v9-20261219"></script>
-    <script src="./src/worldArt.js?v=nature-v9-20261219"></script>
-    <script src="./src/fishingFeatures.js?v=nature-v9-20261219"></script>
-    <script src="./src/natureArtData.js?v=nature-v9-20261219"></script>
-    <script src="./src/nature.js?v=nature-v9-20261219"></script>
-    <script src="./src/worldLife.js?v=nature-v9-20261219"></script>
-    <script src="./src/fishSchools.js?v=nature-v9-20261219"></script>
-    <script src="./src/terrainArt.js?v=nature-v9-20261219"></script>
-    <script src="./src/calmWaterArt.js?v=nature-v9-20261219"></script>
-    <script src="./src/waterArtData.js?v=nature-v9-20261219"></script>
-    <script src="./src/terrain.js?v=nature-v9-20261219"></script>
-    <script src="./src/worldRender.js?v=nature-v9-20261219"></script>
-    <script src="./src/shop.js?v=nature-v9-20261219"></script>
-    <script src="./src/legacy.js?v=nature-v9-20261219"></script>
-    <script src="./src/legacyRender.js?v=nature-v9-20261219"></script>
-    <script src="./src/legacyUI.js?v=nature-v9-20261219"></script>
-    <script src="./src/player.js?v=nature-v9-20261219"></script>
-    <script src="./src/fishBehavior.js?v=nature-v9-20261219"></script>
-    <script src="./src/fisherArtData.js?v=nature-v9-20261219"></script>
-    <script src="./src/fisherAnimator.js?v=nature-v9-20261219"></script>
-    <script src="./src/residentArtData.js?v=nature-v9-20261219"></script>
-    <script src="./src/residents.js?v=nature-v9-20261219"></script>
-    <script src="./src/residentDialogue.js?v=nature-v9-20261219"></script>
-    <script src="./src/boatArtData.js?v=nature-v9-20261219"></script>
-    <script src="./src/boats.js?v=nature-v9-20261219"></script>
-    <script src="./src/fishing.js?v=nature-v9-20261219"></script>
-    <script src="./src/restaurant.js?v=nature-v9-20261219"></script>
-    <script src="./src/ui.js?v=nature-v9-20261219"></script>
-    <script src="./src/saveSystem.js?v=nature-v9-20261219"></script>
-    <script src="./src/main.js?v=nature-v9-20261219"></script>
+    <script src="./src/gameState.js?v=art-v10-20261219"></script>
+    <script src="./src/spriteData.js?v=art-v10-20261219"></script>
+    <script src="./src/fishData.js?v=art-v10-20261219"></script>
+    <script src="./src/fishArt.js?v=art-v10-20261219"></script>
+    <script src="./src/maps.js?v=art-v10-20261219"></script>
+    <script src="./src/worldGeometry.js?v=art-v10-20261219"></script>
+    <script src="./src/world.js?v=art-v10-20261219"></script>
+    <script src="./src/worldMap.js?v=art-v10-20261219"></script>
+    <script src="./src/villageSprites.js?v=art-v10-20261219"></script>
+    <script src="./src/houseSprites.js?v=art-v10-20261219"></script>
+    <script src="./src/environmentArt.js?v=art-v10-20261219"></script>
+    <script src="./src/worldArtData.js?v=art-v10-20261219"></script>
+    <script src="./src/artDirectionData.js?v=art-v10-20261219"></script>
+    <script src="./src/artDirection.js?v=art-v10-20261219"></script>
+    <script src="./src/worldArt.js?v=art-v10-20261219"></script>
+    <script src="./src/fishingFeatures.js?v=art-v10-20261219"></script>
+    <script src="./src/natureArtData.js?v=art-v10-20261219"></script>
+    <script src="./src/nature.js?v=art-v10-20261219"></script>
+    <script src="./src/worldLife.js?v=art-v10-20261219"></script>
+    <script src="./src/fishSchools.js?v=art-v10-20261219"></script>
+    <script src="./src/terrainArt.js?v=art-v10-20261219"></script>
+    <script src="./src/calmWaterArt.js?v=art-v10-20261219"></script>
+    <script src="./src/waterArtData.js?v=art-v10-20261219"></script>
+    <script src="./src/terrain.js?v=art-v10-20261219"></script>
+    <script src="./src/worldRender.js?v=art-v10-20261219"></script>
+    <script src="./src/shop.js?v=art-v10-20261219"></script>
+    <script src="./src/legacy.js?v=art-v10-20261219"></script>
+    <script src="./src/legacyRender.js?v=art-v10-20261219"></script>
+    <script src="./src/legacyUI.js?v=art-v10-20261219"></script>
+    <script src="./src/player.js?v=art-v10-20261219"></script>
+    <script src="./src/fishBehavior.js?v=art-v10-20261219"></script>
+    <script src="./src/fisherArtData.js?v=art-v10-20261219"></script>
+    <script src="./src/fisherAnimator.js?v=art-v10-20261219"></script>
+    <script src="./src/residentArtData.js?v=art-v10-20261219"></script>
+    <script src="./src/residents.js?v=art-v10-20261219"></script>
+    <script src="./src/residentDialogue.js?v=art-v10-20261219"></script>
+    <script src="./src/boatArtData.js?v=art-v10-20261219"></script>
+    <script src="./src/boats.js?v=art-v10-20261219"></script>
+    <script src="./src/fishing.js?v=art-v10-20261219"></script>
+    <script src="./src/restaurant.js?v=art-v10-20261219"></script>
+    <script src="./src/restaurantScene.js?v=art-v10-20261219"></script>
+    <script src="./src/ui.js?v=art-v10-20261219"></script>
+    <script src="./src/saveSystem.js?v=art-v10-20261219"></script>
+    <script src="./src/main.js?v=art-v10-20261219"></script>
   </body>
 </html>

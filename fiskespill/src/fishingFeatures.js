@@ -26,7 +26,9 @@
        const frame=A.getWorldAnimation?.("pond",time*1.4);
        if(frame){ctx.translate(f.x,f.y);ctx.rotate(Math.sin(time*.35)*.25);ctx.globalAlpha=.7;ctx.drawImage(frame.img,-62,-42,124,84);}
      }else{
-       const img=art(f.kind==="log"?"log":"reed");
+       const kelp=f.id==='fjord-kelp';
+       const img=kelp?null:art(f.kind==="log"?"log":"reed");
+       if(kelp)for(let i=0;i<6;i++){const x=f.x+Math.cos(i*2.4)*35,y=f.y+Math.sin(i*2.4)*22;if(A.getWaterBody(x,y))A.drawDecorativeProp?.(ctx,'kelp',x,y,36,.86,.65);}
        if(img){
          ctx.globalAlpha=f.kind==="log"?.85:.75;
          const count=f.kind==="log"?1:6;

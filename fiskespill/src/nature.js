@@ -22,6 +22,7 @@
   A.drawNatureSprite=function(ctx,detail,time){
     const definition=detail.nature,src=A.NATURE_ART?.[definition?.id];
     if(!src)return false;
+    if(A.VEGETATION_ART?.[definition.id]&&A.drawVegetation?.(ctx,definition.id,detail.x,detail.y,definition.width,time,detail.seed))return true;
     if(!images.has(definition.id)){const img=new Image();img.src=src;images.set(definition.id,img);}
     const img=images.get(definition.id);if(!img.complete||!img.naturalWidth)return true;
     const t=A.waterReducedMotion?0:time;

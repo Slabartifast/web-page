@@ -31,5 +31,5 @@ assert.ok(A.WATER_MOTION.sea.width>A.WATER_MOTION.pond.width*1.5);
 assert.ok(fs.statSync('src/waterArtData.js').size<65000,'All water tiles and animation frames stay under 65 kB');
 const html=fs.readFileSync('index.html','utf8');
 assert.ok(html.indexOf('src/waterArtData.js')<html.indexOf('src/terrain.js'));
-assert.ok(html.includes('nature-v9-20261219'));
+assert.ok(html.includes('art-v10-20261219'));
 console.log('Skill recipe unlocks, existing kitchen compatibility, quality tradeoffs, southbound current, sprite frames and water budget passed');

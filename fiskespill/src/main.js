@@ -1,8 +1,6 @@
 (function () {
   const App = (window.FjordFritert = window.FjordFritert || {});
   const { clamp } = App.utils;
-  const fishermanSprite = new Image();
-  fishermanSprite.src = App.SPRITES.fisherman;
 
   function createInputState() {
     return {
@@ -244,76 +242,17 @@
     ctx.restore();
   }
 
-  function drawDecor(ctx, decor) {
-    ctx.save();
-    switch (decor.type) {
-      case "tree":
-        ctx.fillStyle = "#356044";
-        ctx.beginPath();
-        ctx.arc(decor.x, decor.y, 18 * decor.scale, 0, Math.PI * 2);
-        ctx.arc(decor.x - 10 * decor.scale, decor.y + 10 * decor.scale, 14 * decor.scale, 0, Math.PI * 2);
-        ctx.arc(decor.x + 12 * decor.scale, decor.y + 12 * decor.scale, 13 * decor.scale, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#5f4430";
-        ctx.fillRect(decor.x - 4, decor.y + 12 * decor.scale, 8, 16 * decor.scale);
-        break;
-      case "reed":
-        ctx.strokeStyle = "#648b46";
-        ctx.lineWidth = 3;
-        for (let i = -1; i <= 1; i += 1) {
-          ctx.beginPath();
-          ctx.moveTo(decor.x + i * 6, decor.y + 12);
-          ctx.lineTo(decor.x + i * 4, decor.y - 12 * decor.scale);
-          ctx.stroke();
-        }
-        break;
-      case "rock":
-        ctx.fillStyle = "#7e817f";
-        ctx.beginPath();
-        ctx.ellipse(decor.x, decor.y, 14 * decor.scale, 10 * decor.scale, 0, 0, Math.PI * 2);
-        ctx.fill();
-        break;
-      case "dock":
-        ctx.fillStyle = "#8a6243";
-        ctx.fillRect(decor.x, decor.y, 86 * decor.scale, 18 * decor.scale);
-        ctx.fillRect(decor.x + 10 * decor.scale, decor.y + 18 * decor.scale, 8, 24 * decor.scale);
-        ctx.fillRect(decor.x + 56 * decor.scale, decor.y + 18 * decor.scale, 8, 24 * decor.scale);
-        break;
-      case "hut":
-        ctx.fillStyle = "#c78652";
-        ctx.fillRect(decor.x, decor.y, 52 * decor.scale, 34 * decor.scale);
-        ctx.fillStyle = "#804f34";
-        ctx.beginPath();
-        ctx.moveTo(decor.x - 6, decor.y + 4);
-        ctx.lineTo(decor.x + 26 * decor.scale, decor.y - 18 * decor.scale);
-        ctx.lineTo(decor.x + 58 * decor.scale, decor.y + 4);
-        ctx.closePath();
-        ctx.fill();
-        break;
-      case "island":
-        ctx.fillStyle = "#9fa56f";
-        ctx.beginPath();
-        ctx.ellipse(decor.x, decor.y, 44 * decor.scale, 26 * decor.scale, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#557046";
-        ctx.beginPath();
-        ctx.arc(decor.x - 8, decor.y - 8, 10 * decor.scale, 0, Math.PI * 2);
-        ctx.arc(decor.x + 10, decor.y + 2, 12 * decor.scale, 0, Math.PI * 2);
-        ctx.fill();
-        break;
-      default:
-        break;
-    }
-    ctx.restore();
+  function drawDecor(ctx,decor){
+    const id={tree:'oak',reed:'reed',rock:'rock-slate',dock:'pier-end',hut:'picnic',island:'rock-moss'}[decor.type];
+    if(id==='oak')App.drawVegetation?.(ctx,id,decor.x,decor.y,95*(decor.scale||1),0,0);
+    else if(id)App.drawWorldProp?.(ctx,id,decor.x,decor.y,60*(decor.scale||1));
   }
 
   function drawPlayer(ctx, state, map) {
     const player = state.player;
     ctx.save();
     if(state.onBoat)App.drawBoat?.(ctx,state);
-    if(!App.drawFisherman(ctx,state,state.onBoat)&&fishermanSprite.complete&&fishermanSprite.naturalWidth){
-      ctx.imageSmoothingEnabled=false;ctx.drawImage(fishermanSprite,player.x-23,player.y-46,46,56);
-    }
+    App.drawFisherman(ctx,state,state.onBoat);
 
     if(state.onBoat){App.drawBoat?.(ctx,state,true);App.drawFisherRod?.(ctx,state);}
     if (state.fishing.mode === "bite" || state.fishing.exclamationTimer > 0) {
@@ -411,23 +350,13 @@
     ctx.fillStyle = map.palette.land;
     ctx.fillRect(0, 0, map.size.width, map.size.height);
 
-    ctx.globalAlpha = 0.18;
-    ctx.fillStyle = map.palette.landAlt;
-    for (let x = 120; x < map.size.width; x += 220) {
-      for (let y = 130; y < map.size.height; y += 210) {
-        ctx.beginPath();
-        ctx.ellipse(x, y, 92, 60, 0.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-
     drawWater(ctx, map, timeSeconds, {...game.camera,width:viewport.width,height:viewport.height});
     map.decor.forEach((decor) => drawDecor(ctx, decor));
-    App.drawWorld(ctx,state,timeSeconds);
-    drawPlayer(ctx, state, map);
+    App.drawWorld(ctx,state,timeSeconds,()=>drawPlayer(ctx,state,map));
     drawFishingLine(ctx, state);
+    App.drawWorldLighting?.(ctx,state,{x:game.camera.x,y:game.camera.y,width:viewport.width,height:viewport.height});
     ctx.restore();
+    App.renderRestaurantIllustration?.(state);
     const target=game.refs.fisherActionButton;
     const left=((state.player.x-game.camera.x+viewport.x)/App.WORLD_WIDTH*100).toFixed(2)+"%";
     const top=((state.player.y-game.camera.y+viewport.y)/App.WORLD_HEIGHT*100).toFixed(2)+"%";

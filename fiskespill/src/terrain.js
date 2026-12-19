@@ -106,6 +106,13 @@
           // Quiet grass keeps fish, buildings and the small sprites readable.
           color=mix(color,[111,143,80][channel],.42*(1-forest));
           if(grass)color+=grass.tone*[.8,1,-.45][channel]*(1-forest*.6);
+          if(tiles.granite){
+            const mountain=1-smooth(980,1460,y);
+            const outcrop=smooth(.05,1.2,Math.sin(x*.011+Math.sin(y*.008))+Math.cos(y*.014-x*.004));
+            const heath=mix(pixel('mountain-heath',tx,ty,channel),pixel('lichen',tx,ty,channel),outcrop*.65);
+            const stone=mix(heath,pixel('granite',tx,ty,channel),outcrop*.72);
+            color=mix(color,stone,mountain*(1-forest*.45));
+          }
         }
         data[i+channel]=mix(color,pixel(r.bank,bankU,bankV,channel),bankMix);
       }
@@ -175,7 +182,7 @@
   };
   if(typeof document === "undefined"||typeof Image === "undefined")return;
   let loaded=0;
-  const entries=Object.entries({...App.TERRAIN_ART,...App.CALM_WATER_ART});
+  const entries=Object.entries({...App.TERRAIN_ART,...App.CALM_WATER_ART,...App.BIOME_ART});
   entries.forEach(([name,src])=>{
     const img=new Image();
     img.onload=()=>{
