@@ -312,7 +312,7 @@
       return;
     }
     const viewport = App.getPlayableViewport();
-    const lookUp=App.getWorldInteraction(game.state)?.id==="workshop"?120:0;
+    const lookUp=Math.max(App.getLandmarkCameraLookUp(game.state,viewport.height),App.getWorldInteraction(game.state)?.id==="workshop"?120:0);
     game.camera.lookUp=(game.camera.lookUp||0)+(lookUp-(game.camera.lookUp||0))*.12;
     game.camera.x = clamp(
       game.state.player.x - viewport.width / 2,
@@ -446,14 +446,14 @@
     game.actions = {
       talkNearResident(){
         const resident=App.getNearbyResident(game.state);
-        if(resident&&App.startResidentConversation(game.state,resident.id))App.renderUI(game);
+        if(resident&&App.startResidentConversation(game.state,resident.id)){App.saveGame(game.state,true);App.renderUI(game);}
       },
       nextDialogue(){
         if(game.state.ui.activePanel!=="dialogue")return;
-        App.startResidentConversation(game.state,game.state.dialogue.residentId);App.renderUI(game);
+        if(App.startResidentConversation(game.state,game.state.dialogue.residentId))App.saveGame(game.state,true);App.renderUI(game);
       },
       closePanel() {
-        game.state.ui.activePanel=null;game.state.ui.shopBuildingId=null;game.state.dialogue=null;
+        game.state.ui.activePanel=null;game.state.ui.shopBuildingId=null;game.state.ui.projectPlaqueId=null;game.state.dialogue=null;
         App.saveGame(game.state,true);App.renderUI(game);
       },
       closeRestaurant() {
@@ -464,6 +464,9 @@
       worldInteract() {
         const s=game.state, target=App.getWorldInteraction(s);
         if(!target || s.phase!=="day") return;
+        if(target.action==="project"){
+          if(App.openProjectPlaque(s,target.projectId)){game.projectNotice="";App.renderUI(game);}return;
+        }
         if(target.action==="talk"){game.actions.talkNearResident();return;}
         if(target.action==="restaurant") { game.actions.endDay(); return; }
         if(target.action==="boat") {
@@ -655,6 +658,7 @@
         if (game.state.phase !== "day") {
           return;
         }
+        game.state.ui.projectPlaqueId=null;
         if(panelId==="achievements")panelId="quests";
         if(panelId==="shop")return; // Shops open only at their own building.
         if(panelId==="balance")game.balanceExport=App.exportBalanceLog(game.state);

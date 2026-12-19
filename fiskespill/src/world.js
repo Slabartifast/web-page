@@ -15,6 +15,11 @@
     { id: "workshop", name: "Restaurantverksted", x: 2160, y: 3240, sprite: 1, category: "restaurant", collisionHalfWidth:104 },
     ...[[1950,2770],[2850,2780],[3100,2920],[1950,3230],[2700,2570]].map(([x,y],i)=>({id:"house"+i,name:"",x,y,sprite:i%4,decorative:true})),
   ];
+  App.LEGACY_PLAQUES=[
+    {projectId:"feast",x:2410,y:3240},
+    {projectId:"lighthouse",x:2560,y:3240},
+    {projectId:"atlas",x:2710,y:3240},
+  ];
   App.WORLD = {
     id: "verden", name: "Fjordbygda", size: {width:4800,height:4400},
     spawn: App.HOME, difficulty: 1, requiresBoat: false,
@@ -48,6 +53,7 @@
     // Feet must stay on the deck; an oversized rectangle used to allow walking
     // past the painted end of the pier and onto the sea.
     if(App.isPointInWater(map,x,y)&&!onBridge(x,y)) return false;
+    if(App.LEGACY_PLAQUES.some(p=>Math.abs(x-p.x)<25&&y>p.y-17&&y<p.y+7))return false;
     return !App.BUILDINGS.some(b=>x>b.x-(b.collisionHalfWidth||68)&&x<b.x+(b.collisionHalfWidth||68)&&y>b.y-105&&y<b.y+22);
   };
   App.getDepthForBody = (b,x,y,distance) => {
@@ -80,7 +86,7 @@
     if(s.onBoat) return null;
     return App.BUILDINGS.filter(b=>!b.decorative&&Math.abs(s.player.x-b.x)<72&&
       s.player.y>b.y+25&&s.player.y<b.y+145)
-      .sort((a,b)=>Math.hypot(s.player.x-a.x,s.player.y-a.y-85)-Math.hypot(s.player.x-b.x,s.player.y-b.y-85))[0] || App.getResidentInteraction?.(s) || null;
+      .sort((a,b)=>Math.hypot(s.player.x-a.x,s.player.y-a.y-85)-Math.hypot(s.player.x-b.x,s.player.y-b.y-85))[0] || App.getProjectPlaqueInteraction?.(s) || App.getResidentInteraction?.(s) || null;
   };
   App.revealWorld = s => {
     App.discoverLegacyLandmarks?.(s);

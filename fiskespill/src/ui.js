@@ -259,7 +259,7 @@
       dialogue: { title: "En liten prat", meta: "" },
       equipment: { title: "Utstyr", meta: "Bytt mellom agn og sluk du eier. Nye kjøp finnes i butikkene." },
       balance: { title: "Balanselogg", meta: "Kopier loggen etter noen dager og del den i samtalen." },
-      projects: { title: "Bygdeprosjekter", meta: "Langsiktige mål · bidra hos restaurantverkstedet" },
+      projects: { title: "Bygdeprosjekter", meta: "Les status og lever bidrag ved plakettene på gressletta" },
       shop: { title: "Butikker", meta: "Sammenlign, kjøp og gjør deg klar til neste tur." },
       skills: { title: "Ferdigheter", meta: "Bruk erfaringspoeng på fordeler som faktisk merkes." },
       journal: { title: "Dagbok", meta: "Her bor rekordene og alle fiskene du skrøt av." },
@@ -676,11 +676,11 @@
     if(activePanel==="maps") setHtml(refs.mapPanel, App.renderWorldMap(state));
     setHtml(refs.questsPanel, renderQuests(game));
     setHtml(refs.shopPanel, renderShop(game));
-    if (state.ui.activePanel === "projects") setHtml(refs.projectsPanel, App.renderLegacyProjects(state,false));
+    if (state.ui.activePanel === "projects") setHtml(refs.projectsPanel, (game.projectNotice?`<p role="status">${game.projectNotice}</p>`:"")+App.renderLegacyProjects(state,false,state.ui.projectPlaqueId));
     setHtml(refs.equipmentPanel,renderEquipment(game));
     if(activePanel==="dialogue"&&state.dialogue){
       const person=App.VILLAGE_RESIDENTS.find(r=>r.id===state.dialogue.residentId);
-      setHtml(refs.dialoguePanel,`<article class="resident-conversation"><img src="${App.RESIDENT_ART[person.id].down[0]}" alt="${person.name}"><div><h3>${person.name}</h3><p>${state.dialogue.line}</p></div></article>`);
+      setHtml(refs.dialoguePanel,`<article class="resident-conversation"><img src="${App.RESIDENT_ART[person.id].down[0]}" alt="${person.name}"><div><h3>${person.name}</h3><p>${state.dialogue.line}</p>${state.dialogue.projectId?'<small>Prosjektet er notert. Du finner status på plaketten og under Bygdeprosjekter.</small>':''}</div></article>`);
     }
     if(activePanel==="balance")setHtml(refs.balancePanel,renderBalance(game));
     setHtml(refs.skillsPanel, renderSkills(game));
@@ -781,7 +781,10 @@
     refs.closePanelButton.textContent=activePanel==="dialogue"?"← Ha det!":"← Lukk";
     const panelConfig = getPanelConfig(activePanel);
     refs.panelTitle.textContent = activePanel==="shop" ? App.BUILDINGS.find(b=>b.id===state.ui.shopBuildingId)?.name||panelConfig.title : panelConfig.title;
-    refs.panelMeta.textContent = panelConfig.meta;
+    if(activePanel==="projects"&&state.ui.projectPlaqueId){
+      refs.panelTitle.textContent=App.LEGACY_PROJECTS.find(d=>d.id===state.ui.projectPlaqueId)?.name||panelConfig.title;
+    }
+    refs.panelMeta.textContent = activePanel==="projects"&&state.ui.projectPlaqueId?"Minneplakett · prosjektstatus":panelConfig.meta;
     refs.navButtons.forEach((button) => {
       button.classList.toggle("active", button.dataset.panel === activePanel);
     });

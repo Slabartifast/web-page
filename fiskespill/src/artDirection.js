@@ -59,7 +59,7 @@
    }
    for(const d of A.getVisibleScenery(s))if(d.type==='lamp')shine(d.x,d.y-37,86,.8);
    const tower=A.LEGACY_LANDMARKS?.find(p=>p.id==='headland');
-   if(tower&&s.legacy?.projects.lighthouse.level)shine(tower.x,tower.y-72,100,.85);
+   if(tower&&s.legacy?.projects.lighthouse.level)shine(tower.x,tower.y+7+(A.getLighthouseArt?.(s).lanternOffset||-255),132,.85);
  };
  A.getArtCacheInfo=()=>({images:images.size});
 })();

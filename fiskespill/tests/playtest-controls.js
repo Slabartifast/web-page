@@ -38,6 +38,14 @@ window.FjordFritert.installPlaytest=function(game){
    s.inventory=[fish];s.customerMix=["lokale","turister","familier"];s.dayStats.caughtCount=2;s.dayStats.catches=[fish,{...fish,id:"test-mort",fishId:"mort",name:"Mort",weightKg:.4}];s.dayStats.xpGained=80;
    s.restaurantPlan={};A.runRestaurantService(s);
  };
+ for(const [id,label]of [['feast','Gildeplakett'],['lighthouse','Fyrplakett'],['atlas','Atlasplakett']]){
+  const b=document.createElement('button');b.textContent=label;bar.append(b);
+  b.onclick=()=>{const s=game.state,p=A.LEGACY_PLAQUES.find(p=>p.projectId===id);s.phase='day';s.ui.activePanel=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();s.onBoat=false;s.dayTimeRemaining=180;s.player.x=p.x;s.player.y=p.y+42;A.renderUI(game);};
+ }
+ const tower=document.createElement('select');tower.setAttribute('aria-label','Fyrtrinn');tower.innerHTML='<option value="">Vis fyret</option>'+[0,1,2,3].map(n=>'<option value="'+n+'">Fyr '+n+'</option>').join('');bar.append(tower);
+ const projectFixture=document.createElement('button');projectFixture.textContent='Test prosjektmidler';bar.append(projectFixture);
+ projectFixture.onclick=()=>{const s=game.state;s.legacy=null;A.ensureLegacyState(s);s.devFreeUpgrades=false;s.day=25;s.level=8;s.money=150000;s.inventory=[{id:'atlas-test-abbor',fishId:'abbor',name:'Abbor',weightKg:.5,quality:50,qualityLabel:'Fin',baseSaleValue:20}];s.fishTank=[];s.phase='day';s.pendingCatch=null;s.fishing=A.createEmptyFishingState();A.renderUI(game);};
+ tower.onchange=()=>{if(tower.value==='')return;const s=game.state;A.ensureLegacyState(s).projects.lighthouse.level=Number(tower.value);s.phase='day';s.ui.activePanel=null;s.pendingCatch=null;s.fishing=A.createEmptyFishingState();s.onBoat=false;s.dayTimeRemaining=90;s.player.x=3330;s.player.y=1160;A.renderUI(game);};
  let crossing=false;
  for(const [label,x,y,cross] of [["Gå over bro",1460,1965,true],["Gå til bryggekant",2890,3450,"pier"],["Ved brygga",2890,3315,false],["Ved verksted",2160,3325,false],["Ved båtbygger",3150,3285,false],["Ved fiskeutstyr",2150,2985,false],["Ved agnbutikk",2640,2985,false],["Hjem",2400,3000,false]]){
    const button=document.createElement("button");button.textContent=label;bar.append(button);

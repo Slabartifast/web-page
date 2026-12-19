@@ -1,29 +1,37 @@
 (function(){
  const A=window.FjordFritert;
+ A.getLighthouseArt=function(s){
+   const level=A.ensureLegacyState(s).projects.lighthouse.level;
+   return {id:'lighthouse-'+level,width:level?180:260,source:level?'project':'deco',anchor:level?246/256:.86,lanternOffset:level?-255:-181};
+ };
+ A.getLandmarkCameraLookUp=function(s,height){
+   const p=A.LEGACY_LANDMARKS.find(p=>p.id==='headland'),distance=Math.hypot(s.player.x-p.x,s.player.y-p.y);
+   if(s.onBoat||distance>=420)return 0;
+   const tower=A.getLighthouseArt(s),top=p.y+7-tower.width*(tower.source==='project'?2:1)*tower.anchor;
+   const focus=Math.max(0,Math.min(height/2-10,(s.player.y-top)/2));
+   return focus*Math.max(0,Math.min(1,(420-distance)/220));
+ };
  A.getLegacyRenderActors=function(s){
-   const l=s.legacy;if(!l)return [];const out=[];
-   const add=(key,id,x,y,width,source='deco')=>out.push({kind:'legacy',key:'legacy-'+key,id,x,y,width,source});
+   const l=A.ensureLegacyState(s),out=[];
+   const add=(key,id,x,y,width,source='deco',anchor=.86)=>out.push({kind:'legacy',key:'legacy-'+key,id,x,y,width,source,anchor});
+   for(const p of A.LEGACY_PLAQUES)add('plaque-'+p.projectId,'plaque-'+p.projectId,p.x,p.y,88,'project',89/96);
    for(const p of A.LEGACY_LANDMARKS){if(p.boat)continue;
-     if(p.id==='headland')add(p.id,'lighthouse-'+l.projects.lighthouse.level,p.x,p.y+7,145);
+     if(p.id==='headland'){const tower=A.getLighthouseArt(s);add(p.id,tower.id,p.x,p.y+7,tower.width,tower.source,tower.anchor);}
      else add(p.id,p.id==='old_falls'?'rock-slate':p.id==='mountain_cairn'?'rock-split':'rock-moss',p.x,p.y,35,'world');
    }
    if(l.projects.atlas.level)add('atlas','signboard',2327,3251,75);
    if(l.projects.feast.level){add('feast','bunting',2400,2940,205);if(l.projects.feast.level>=2){add('lamp-left','lamp',2304,2946,50);add('lamp-right','lamp',2482,2946,50);}if(l.projects.feast.level===3)add('flag','flag',2380,2927,42);}
    return out;
  };
- A.drawLegacyActor=(ctx,s,a)=>a.source==='world'?A.drawWorldProp?.(ctx,a.id,a.x,a.y,a.width):A.drawDecorativeProp?.(ctx,a.id,a.x,a.y,a.width,.86);
+ A.drawLegacyActor=function(ctx,s,a){
+   if(a.source==='world')return A.drawWorldProp?.(ctx,a.id,a.x,a.y,a.width);
+   if(a.source!=='project')return A.drawDecorativeProp?.(ctx,a.id,a.x,a.y,a.width,a.anchor);
+   const img=A.getArtImage(A.PROJECT_ART?.[a.id]);if(!img)return false;
+   const height=a.width*img.naturalHeight/img.naturalWidth;
+   ctx.save();ctx.imageSmoothingEnabled=false;
+   ctx.drawImage(img,Math.round(a.x-a.width/2),Math.round(a.y-height*a.anchor),a.width,height);ctx.restore();return true;
+ };
  A.drawLegacyWorld=function(ctx,s,time){
-   const l=s.legacy;if(!l)return;
-   for(const p of A.LEGACY_LANDMARKS){
-     if(Math.abs(s.player.x-p.x)>850||Math.abs(s.player.y-p.y)>650||p.boat)continue;
-     if(p.id==='headland')A.drawDecorativeProp?.(ctx,'lighthouse-'+l.projects.lighthouse.level,p.x,p.y+7,145,.86);
-     else A.drawWorldProp?.(ctx,p.id==='old_falls'?'rock-slate':p.id==='mountain_cairn'?'rock-split':'rock-moss',p.x,p.y,35);
-   }
-   if(l.projects.atlas.level)A.drawDecorativeProp?.(ctx,'signboard',2327,3251,75,.86);
-   if(l.projects.feast.level){
-     A.drawDecorativeProp?.(ctx,'bunting',2400,2940,205,.86);
-     if(l.projects.feast.level>=2){A.drawDecorativeProp?.(ctx,'lamp',2304,2946,50,.86);A.drawDecorativeProp?.(ctx,'lamp',2482,2946,50,.86);}
-     if(l.projects.feast.level===3)A.drawDecorativeProp?.(ctx,'flag',2380,2927,42,.86);
-   }
+   for(const actor of A.getLegacyRenderActors(s))if(Math.abs(s.player.x-actor.x)<850&&Math.abs(s.player.y-actor.y)<750)A.drawLegacyActor(ctx,s,actor);
  };
 })();

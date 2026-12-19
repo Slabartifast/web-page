@@ -22,6 +22,7 @@
   const clearings=[{x:1900,y:2330,r:95},{x:1100,y:2070,r:80},{x:560,y:2760,r:85}];
   function clear(x,y,margin=75){
     return !App.getWaterBody(x,y)&&pathDistance(x,y)>margin&&
+      !(App.LEGACY_PLAQUES||[]).some(p=>Math.abs(x-p.x)<65&&Math.abs(y-p.y)<65)&&
       !App.BUILDINGS.some(b=>Math.hypot(x-b.x,y-b.y)<160)&&
       !clearings.some(c=>Math.hypot(x-c.x,y-c.y)<c.r)&&
       ![[2000,2250],[2000,1300],[2650,3080]].some(([sx,sy])=>Math.abs(x-sx)<140&&Math.abs(y-sy)<75);
@@ -239,6 +240,12 @@
     const frame=App.waterReducedMotion||gliding?0:Math.floor(t*(2.1+hash(bird.seed)*.8)+bird.offset)%2;
     return {x,y,angle:Math.atan2(dy,dx)+Math.PI/2,frame,gliding,width:27+hash(bird.seed+9)*6};
   };
+  App.drawAmbientBird=function(ctx,bird){
+    const img=App.getArtImage(App.DECO_ART?.['gull-'+bird.frame]);if(!img)return false;
+    const sw=img.naturalWidth,sy=30,sh=28;
+    ctx.save();ctx.translate(bird.x,bird.y);ctx.rotate(bird.angle);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=.9;
+    ctx.drawImage(img,0,sy,sw,sh,-bird.width/2,-bird.width*sh/sw/2,bird.width,bird.width*sh/sw);ctx.restore();return true;
+  };
   App.drawSkyLife=(ctx,s,time)=>{
     const t=App.waterReducedMotion?0:time;
     for(let i=0;i<10;i++){
@@ -248,8 +255,7 @@
     for(let i=0;i<birds.length;i++){
       const bird=App.getAmbientBirdPose(i,t);
       if(!near(bird.x,bird.y,s.player.x,s.player.y,700))continue;
-      ctx.save();ctx.translate(bird.x,bird.y);ctx.rotate(bird.angle);
-      App.drawDecorativeProp?.(ctx,'gull-'+bird.frame,0,0,bird.width,.5,.9);ctx.restore();
+      App.drawAmbientBird(ctx,bird);
     }
     for(let i=0;i<6;i++){
       const x=1150+Math.sin(t*.8+i)*38,y=2320+i*26+Math.cos(t*.6+i)*12;

@@ -1,9 +1,9 @@
 (function(){
   const A=window.FjordFritert;
   A.LEGACY_PROJECTS=[
-    {id:"atlas",name:"Fjordatlaset",description:"Gi bygda et artsarkiv. Reis ut, finn fisk og avstå noen av fangstene.",costs:[25000,65000,140000],titles:["Kartverksted","Artsgalleri","Fjordens minne"]},
-    {id:"lighthouse",name:"Kystfyret",description:"Gjenreis fyret ved Kystodden og før logg fra ytterleden.",costs:[40000,100000,220000],titles:["Lykta tent","Ny linse","Kystens vokter"]},
-    {id:"feast",name:"Bygdegildet",description:"Finansier bygdas festtradisjon og vis at kjøkkenet tåler en stor kveld.",costs:[30000,90000,190000],titles:["Bygdas vert","Fjordens festbord","Et sted å høre til"]},
+    {id:"atlas",residentId:"mina",name:"Fjordatlaset",description:"Gi bygda et artsarkiv. Reis ut, finn fisk og avstå noen av fangstene.",costs:[25000,65000,140000],titles:["Kartverksted","Artsgalleri","Fjordens minne"]},
+    {id:"lighthouse",residentId:"ivar",name:"Kystfyret",description:"Gjenreis fyret ved Kystodden og før logg fra ytterleden.",costs:[40000,100000,220000],titles:["Lykta tent","Ny linse","Kystens vokter"]},
+    {id:"feast",residentId:"astrid",name:"Bygdegildet",description:"Finansier bygdas festtradisjon og vis at kjøkkenet tåler en stor kveld.",costs:[30000,90000,190000],titles:["Bygdas vert","Fjordens festbord","Et sted å høre til"]},
   ];
   A.LEGACY_LANDMARKS=[
     {id:"reed_cove",name:"Sivvika",x:230,y:2370,hint:"Følg skogstjernet mot vest.",line:"Sivvika. Her får selv vinden beskjed om å hviske."},
@@ -30,12 +30,35 @@
       p.spent=Math.max(0,Number(p.spent)||0);
       p.specimens=Array.isArray(p.specimens)?p.specimens.filter((f,i,all)=>A.FISH[f.fishId]&&all.findIndex(x=>x.fishId===f.fishId)===i):[];
       p.serviceDays=Array.isArray(p.serviceDays)?[...new Set(p.serviceDays.filter(Number.isInteger))]:[];
+      // Preserve access to projects already funded in saves from before discovery.
+      p.discovered=!!p.discovered||p.level>0||p.paid>0||p.spent>0||p.specimens.length>0;
       l.projects[def.id]=p;
     }
     normalized.add(l);s.legacy=l;return l;
   };
+  A.hasDiscoveredProject=(s,id)=>!!A.ensureLegacyState(s).projects[id]?.discovered;
+  A.discoverResidentProject=function(s,residentId){
+    const def=A.LEGACY_PROJECTS.find(d=>d.residentId===residentId);
+    if(!def||A.hasDiscoveredProject(s,def.id))return false;
+    const p=A.ensureLegacyState(s).projects[def.id];p.discovered=true;p.discoveredDay=s.day;
+    A.addMessage(s,def.name+" er nå kjent. Les plaketten på gressletta i bygda.");
+    return true;
+  };
+  A.getProjectPlaqueInteraction=function(s){
+    if(s.phase!=="day"||s.onBoat)return null;
+    const point=A.LEGACY_PLAQUES.filter(p=>Math.hypot(s.player.x-p.x,s.player.y-p.y)<70)
+      .sort((a,b)=>Math.hypot(s.player.x-a.x,s.player.y-a.y)-Math.hypot(s.player.x-b.x,s.player.y-b.y))[0];
+    if(!point)return null;
+    const resident=A.getNearbyResident?.(s);
+    if(resident&&Math.hypot(s.player.x-resident.x,s.player.y-resident.y)<Math.hypot(s.player.x-point.x,s.player.y-point.y))return null;
+    return {id:"project:"+point.projectId,projectId:point.projectId,action:"project",name:"Les plakett: "+project(point.projectId).name};
+  };
   A.legacyUnlocked=s=>!!s.devFreeUpgrades||(s.day>=25&&s.level>=8);
-  A.atProjectWorkshop=s=>(s.phase==="afterShop")||(s.phase==="day"&&!s.pendingCatch&&s.fishing.mode==="idle"&&s.ui.shopBuildingId==="workshop"&&A.getWorldInteraction(s)?.id==="workshop");
+  A.openProjectPlaque=function(s,id){
+    if(s.fishing.mode!=="idle"||s.pendingCatch||A.getWorldInteraction(s)?.projectId!==id)return false;
+    s.ui.shopBuildingId=null;s.ui.projectPlaqueId=id;s.ui.activePanel="projects";return true;
+  };
+  A.atProjectPlaque=(s,id)=>s.phase==="day"&&!s.pendingCatch&&s.fishing.mode==="idle"&&A.getWorldInteraction(s)?.projectId===id;
   A.getLegacyChecks=function(s,id){
     const l=A.ensureLegacyState(s),p=l.projects[id];if(!p||p.level>=3)return [];
     const n=p.level,check=(label,current,target)=>({label,current,target,done:current>=target});
@@ -63,7 +86,8 @@
   };
   A.contributeToProject=function(s,id,all=false){
     const def=project(id);if(!def)return {ok:false,message:"Fant ikke prosjektet."};
-    if(!A.atProjectWorkshop(s))return {ok:false,message:"Bidra hos restaurantverkstedet."};
+    if(!A.hasDiscoveredProject(s,id))return {ok:false,message:"Spør de lokale om prosjektet først."};
+    if(!A.atProjectPlaque(s,id))return {ok:false,message:"Bidra ved prosjektets plakett."};
     if(!A.legacyUnlocked(s))return {ok:false,message:"Bygdeprosjekter åpner på dag 25 og fiskernivå 8."};
     const p=A.ensureLegacyState(s).projects[id];if(p.level>=3)return {ok:false,message:"Prosjektet er ferdig."};
     const left=def.costs[p.level]-p.paid;if(left<=0)return {ok:false,message:"Finansiert. Nå mangler feltarbeidet."};
@@ -74,7 +98,7 @@
     A.syncLegacyProjects(s);return {ok:true,message:`${value} kr satt av til ${def.name}.`};
   };
   A.donateAtlasFish=function(s,fishId){
-    if(!A.atProjectWorkshop(s)||!A.legacyUnlocked(s))return {ok:false,message:"Lever fisken hos restaurantverkstedet."};
+    if(!A.hasDiscoveredProject(s,"atlas")||!A.atProjectPlaque(s,"atlas")||!A.legacyUnlocked(s))return {ok:false,message:"Lever fisken ved atlasplaketten."};
     const p=A.ensureLegacyState(s).projects.atlas;
     if(p.level>=3||(!p.level&&!p.paid))return {ok:false,message:"Start Fjordatlaset før du donerer fisk."};
     const source=s.inventory.some(f=>f.id===fishId)?s.inventory:s.fishTank;
