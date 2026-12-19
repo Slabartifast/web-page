@@ -5,8 +5,8 @@
     { id: "stekt", name: "Stekt fisk", minKitchen: 0, price: 1.15, likes: ["lokale", "turister"], description: "Best med høy kvalitet." },
     { id: "kokt", name: "Kokt fisk", minKitchen: 0, price: 1, likes: ["lokale"], description: "Trygt mellomvalg." },
     { id: "kaker", name: "Fiskekaker", minKitchen: 0, price: 0.9, likes: ["familier"], description: "Løfter enkel fisk." },
-    { id: "filet", name: "Fin filet", minKitchen: 2, price: 1.35, likes: ["matnerder", "turister"], description: "Krever topp råvare." },
-    { id: "suppe", name: "Fiskesuppe", minKitchen: 3, price: 1.2, likes: ["familier", "turister"], description: "Allsidig rett." },
+    { id: "filet", name: "Fin filet", minKitchen: 2, minSkill: 2, price: 1.35, likes: ["matnerder", "turister"], description: "Høyere pris. Best fra 65 i kvalitet; svak fisk trekker maten kraftig ned." },
+    { id: "suppe", name: "Fiskesuppe", minKitchen: 3, minSkill: 3, price: 1.2, likes: ["familier", "turister"], description: "Allsidig rett med pristillegg. En favoritt hos familier og turister." },
   ];
   App.CUSTOMERS = [
     { id: "lokale", name: "Lokale stamgjester", priceSensitivity: .75,appetite:.3,recipes:{kokt:3,kaker:2},fish:{abbor:2,sei:2} },
@@ -16,7 +16,8 @@
     { id: "turister", name: "Turister", priceSensitivity: .9,appetite:.28,recipes:{stekt:3,suppe:4},fish:{makrell:3,laks:3} },
   ];
   App.getCustomerPreference=(customer,fish,recipe)=>Math.min(10,(customer.recipes?.[recipe.id]||0)+(customer.fish?.[fish.fishId]||0));
-  App.getAvailableRecipes = (state) => App.RECIPES.filter((r) => state.equipment.kitchenLevel >= r.minKitchen);
+  App.getAvailableRecipes = (state) => App.RECIPES.filter((r) =>
+    state.equipment.kitchenLevel >= r.minKitchen || (r.minSkill && App.getSkillLevel(state,"kitchen") >= r.minSkill));
   App.autoStoreUnservedFish=true;
   App.getSuggestedRecipe=function(state,fish){
     const audience=state.customerMix||[];

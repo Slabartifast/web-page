@@ -11,18 +11,38 @@
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,Math.round(x-width/2),Math.round(y-height*anchor),width,height);ctx.restore();return true;
  };
  A.WATER_MOTION={
-   pond:{period:12,opacity:.16,cell:210,row:170,width:82,height:48},
-   river:{period:8,opacity:.18,cell:180,row:145,width:95,height:48},
-   sea:{period:10,opacity:.22,cell:230,row:180,width:110,height:56},
+   pond:{period:12,opacity:.20,cell:165,row:115,width:100,height:56},
+   river:{period:8,opacity:.22,cell:115,row:110,width:100,height:90},
+   sea:{period:10,opacity:.22,cell:245,row:150,width:190,height:96},
  };
+ // Positions are anchored to the world, so moving the camera never swims the texture.
+ const mod=(n,d)=>((n%d)+d)%d;
+ A.getWaterMotionPlacement=function(kind,time,gx,gy){
+   const m=A.WATER_MOTION[kind],seed=mod(gx*37+gy*101,997);
+   const x=gx*m.cell+mod(gy,2)*m.cell*.4+seed%29;
+   if(kind==="river"){
+     const progress=mod(time*10+seed,m.row)/m.row;
+     return {x:x+Math.sin(time*.4+seed)*4,y:gy*m.row+progress*m.row,
+       alpha:Math.sin(progress*Math.PI),offset:seed%113/113*4};
+   }
+   return {x:x+Math.sin(time*(kind==="pond"?.13:.22)+seed)*(kind==="pond"?2:6),
+     y:gy*m.row+seed%37+Math.sin(time*.25+seed)*(kind==="pond"?1:5),alpha:1,offset:seed%113/113*4};
+ };
+ if(typeof window.matchMedia==="function"){
+   const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
+   A.waterReducedMotion=preference.matches;
+   preference.addEventListener?.("change",event=>{A.waterReducedMotion=event.matches;});
+ }
  function frameAt(name,index){
-   const sources=A.ANIMATION_ART?.[name];if(!sources)return null;
+   const painted=A.WATER_SPRITES?.[name];
+   const sources=painted||A.ANIMATION_ART?.[name];if(!sources)return null;
    index=((index%sources.length)+sources.length)%sources.length;
    const key=name+index;
    if(!animations.has(key)){
      const img=new Image();
      const frame={img,index};
-     if(name!=="grass"&&typeof document!=="undefined")img.onload=()=>{
+     if(painted)img.onload=()=>{frame.ready=true;};
+     else if(name!=="grass"&&typeof document!=="undefined")img.onload=()=>{
        // Import the painted foam as a light-only layer. Blue body pixels remain
        // transparent so the underlying depth colours and fish stay readable.
        const canvas=document.createElement("canvas");canvas.width=canvas.height=64;

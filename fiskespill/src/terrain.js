@@ -115,6 +115,7 @@
   }
   App.drawTerrain = function(ctx,map,time,view){
     if(!ready)return false;
+    if(App.waterReducedMotion)time=0;
     view=view||{x:App.HOME.x-480,y:App.HOME.y-270,width:960,height:540};
     ctx.save();ctx.imageSmoothingEnabled=false;
     for(let y=Math.floor(view.y/CHUNK);y<=Math.floor((view.y+view.height)/CHUNK);y++)
@@ -128,14 +129,16 @@
       const kind=river?"river":pond?"pond":"sea",motion=App.WATER_MOTION?.[kind];
       if(!motion){ctx.restore();continue;}
       const {cell,row}=motion;
-      for(let gy=Math.floor(view.y/row)-1;gy<=(view.y+view.height)/row;gy++)
-        for(let gx=Math.floor(view.x/cell)-1;gx<=(view.x+view.width)/cell;gx++){
-          const seed=Math.abs(gx*37+gy*101),layers=App.getWaterMotionLayers?.(kind,time,(seed%113)/113*4)||[];
-          const driftX=Math.sin(time*.22+seed)*1.5,driftY=river?Math.sin(time*.16+seed)*2.5:Math.cos(time*.17+seed)*.7;
-          const x=gx*cell+(gy%2)*cell*.45+(seed%53)+driftX,y=gy*row+(seed%31)+driftY;
+      const left=Math.max(view.x,b.x-motion.width),right=Math.min(view.x+view.width,b.x+b.w);
+      const top=Math.max(view.y,b.y-motion.height),bottom=Math.min(view.y+view.height,b.y+b.h);
+      for(let gy=Math.floor(top/row)-1;gy<=bottom/row;gy++)
+        for(let gx=Math.floor(left/cell)-1;gx<=right/cell;gx++){
+          const placement=App.getWaterMotionPlacement(kind,time,gx,gy);
+          const {x,y}=placement,layers=App.getWaterMotionLayers?.(kind,time,placement.offset)||[];
+          if(x+motion.width<view.x||x>view.x+view.width||y+motion.height<view.y||y>view.y+view.height)continue;
           for(const layer of layers){
             if(!layer.frame||layer.alpha<.001)continue;
-            ctx.globalAlpha=motion.opacity*layer.alpha;
+            ctx.globalAlpha=motion.opacity*layer.alpha*placement.alpha;
             ctx.drawImage(layer.frame.img,x,y,motion.width,motion.height);
           }
         }

@@ -471,7 +471,7 @@
     if (!candidates.length) return `<p class="phase-lead">Ingen fisk i dag. Det blir en rolig kveld.</p>`;
     return candidates.map(({ fish, source }) => {
       const choice = App.getRestaurantChoice(state, fish, source);
-      const options = recipes.map((recipe) => `<button type="button" class="recipe-button" aria-pressed="${choice===recipe.id}" data-restaurant-fish="${fish.id}" data-recipe="${recipe.id}"><strong>${App.getRecipeName(fish,recipe)}</strong><small>${Math.round(App.getDishFoodScore(state,fish,recipe))}/100</small></button>`).join("");
+      const options = recipes.map((recipe) => `<button type="button" class="recipe-button" title="${recipe.description}" aria-pressed="${choice===recipe.id}" data-restaurant-fish="${fish.id}" data-recipe="${recipe.id}"><strong>${App.getRecipeName(fish,recipe)}</strong><small>${Math.round(App.getDishFoodScore(state,fish,recipe))}/100${recipe.id==="filet"&&fish.quality<65?" · Svak råvare":""}</small></button>`).join("");
       const tankSpace=App.getTankCapacity(state)-tankUsed+(choice==="tank"?fish.weightKg:0),tankFits=fish.weightKg<=tankSpace+.001;
       return `<article class="restaurant-fish"><img src="${App.getFishSprite(fish.fishId)}" alt="" />
         <div><strong>${fish.name}</strong><small>${fish.weightKg.toFixed(1)} kg · ${fish.qualityLabel} · ${source === "tank" ? "i tanken" : "i bagen"}</small></div>
@@ -498,6 +498,7 @@
               <span class="tag">Nivå ${level}/${skill.maxLevel}</span>
             </div>
             <p class="skill-meta">${skill.description}</p>
+            ${skill.id==="kitchen"?App.RECIPES.filter(r=>r.minSkill).map(r=>`<p class="skill-meta">${App.getAvailableRecipes(game.state).includes(r)?"Tilgjengelig":"Nivå "+r.minSkill}: <strong>${r.name}</strong>. ${r.description}</p>`).join(""):""}
             <p class="skill-meta">Nå: ${effect(level)}${level<skill.maxLevel?` · Neste: ${effect(level+1)}`:""}</p>
             <div class="skill-levels">${dots}</div>
             <button

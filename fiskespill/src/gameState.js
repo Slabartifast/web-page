@@ -79,13 +79,13 @@
       id: "casting",
       name: "Kasteteknikk",
       maxLevel: 5,
-      description: "Lengre kast. Senere nivåer gir større løft. Dypere kast gir bedre odds.",
+      description: "Lengre kast. Dypere kast gir bedre odds.",
     },
     instincts: {
       id: "instincts",
       name: "Fiskeblikk",
       maxLevel: 5,
-      description: "Mer tid på nappet og bredere tilslagssone. Senere nivåer gir større løft.",
+      description: "Mer tid på nappet og bredere tilslagssone.",
     },
     reeling: {
       id: "reeling",
@@ -97,12 +97,12 @@
       id: "commerce",
       name: "Markedssans",
       maxLevel: 5,
-      description: "Bedre priser på rettene. Senere nivåer gir større løft.",
+      description: "Bedre priser på rettene.",
     },
     social: { id: "social", name: "Sosial sommerfugl", maxLevel: 5,
-      description: "Bedre vertskap og driks. Senere nivåer gir større løft." },
+      description: "Bedre vertskap og driks." },
     kitchen: { id: "kitchen", name: "Kjøkkenhånd", maxLevel: 5,
-      description: "Bedre mat og håndverk. Senere nivåer gir større løft." },
+      description: "Bedre mat og håndverk." },
   };
   const milestone=(id,name,hint,progress,target=1,rewardMoney=15)=>({id,name,title:name,hint,description:hint,progress,target,rewardMoney,rewardXp:10,check:s=>progress(s)>=target});
   const count=id=>s=>s.stats.catchesByFishId[id]||0;
