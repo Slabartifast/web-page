@@ -4,7 +4,9 @@ Denne oppdateringen samler spillets grafikk rundt samme tegnede pikselstil.
 
 ## Vegetasjon og naturtyper
 
-Gran, bjørk, eik, bærbusk, kratt og blåbærlyng har fire originale bildeframes hver. Bildene har felles størrelse og bakkefeste innen hver art. En rolig sekvens på seks steg bruker de fire bildene frem og tilbake. Rotfestet flytter seg ikke, og redusert bevegelse låser animasjonen til første bilde. Trær og busker i verden bruker de nye bildene, ikke bare rotasjon av det gamle bildet.
+Revidert etter tilbakemelding: gran, bjørk, eik og busker bruker igjen ett av de tidligere godkjente stillbildene. De fire tegnede animasjonsrutene er beholdt som kildemateriale, men veksles ikke mellom i spillet. Vind er nå en svært liten, kontinuerlig skjæring og skalering rundt et fast rotfeste: normalt under en halv verdenspiksel i trekronen. Redusert bevegelse slår deformasjonen av.
+
+Måkene har hver sin startposisjon, hastighet, fase og løpende genererte veipunkter, koblet sammen med myke kurver. De vender i flyretningen og har ulike perioder med vingeslag og glideflukt. De deler ikke lenger samme sirkulære bane.
 
 Fjellområdet bruker nye teksturer av granitt, lav og lyngmark, blandet gradvis inn mot lavlandet. Skogen har ny mose- og humusbunn med myke overganger. Fiske, stier, vanngeometri og kollisjon er ikke endret.
 

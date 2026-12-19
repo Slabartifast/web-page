@@ -18,7 +18,8 @@ for(const [name,frames] of Object.entries(A.VEGETATION_ART)){
  }
 }
 assert.equal(frameCount,24);
-const wind=new Set();for(let t=0;t<12;t+=.1)wind.add(A.getWindFrame(t,42));assert.equal(wind.size,4);A.waterReducedMotion=true;assert.equal(A.getWindFrame(7,9),0);A.waterReducedMotion=false;
+for(let t=0;t<30;t+=.1){const wind=A.getVegetationWind(t,42);assert.ok(Math.abs(wind.shear)<=.0035);assert.ok(Math.abs(wind.scaleY-1)<=.0007);}
+A.waterReducedMotion=true;assert.deepEqual(JSON.parse(JSON.stringify(A.getVegetationWind(7,9))),{shear:0,scaleX:1,scaleY:1});A.waterReducedMotion=false;
 for(const name of ['kelp','flag','clothes','nets','crane','well','barrel','lamp','lily','mushrooms','lighthouse-0','lighthouse-3','gull-0','gull-1','butterfly-0','dragonfly-1','fishing-rod','shadow','glow'])assert.ok(A.DECO_ART[name]);
 assert.ok(pixels(A.DECO_ART.shadow).alpha.some(a=>a>0&&a<255),'Contact shadows have soft raster alpha');
 const s=A.createInitialState();A.beginCareer(s);s.residents=[];

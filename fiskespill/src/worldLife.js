@@ -175,7 +175,7 @@
       ctx.save();ctx.translate(d.x,d.y);if(['kelp','flag','clothes'].includes(d.type))ctx.transform(1,0,sway,1,0,0);
       const drawn=App.drawDecorativeProp?.(ctx,d.type,0,0,propWidths[d.type],.86,d.type==='kelp'?.64:1);ctx.restore();if(drawn)return true;
     }
-    if(['spruce','birch','oak','bush'].includes(d.type)&&App.drawVegetation?.(ctx,d.type,d.x,d.y+7,{spruce:120,birch:118,oak:132,bush:54}[d.type],t,d.seed))return true;
+    if(['spruce','birch','oak'].includes(d.type)&&App.drawVegetation?.(ctx,d.type,d.x,d.y+7,{spruce:86,birch:82,oak:108}[d.type],t,d.seed))return true;
     if(d.nature&&App.drawNatureSprite?.(ctx,d,t))return true;
     if(d.type==="wind-grass"){
       const frame=App.getWorldAnimation?.("grass",t,d.seed%4+Math.floor(d.x/230));
@@ -220,15 +220,36 @@
       ctx.restore();
     }
   };
+  const birds=[
+    {x:2780,y:3260,duration:23,offset:7,seed:211},
+    {x:3010,y:3160,duration:31,offset:22,seed:967},
+    {x:3110,y:3420,duration:27,offset:41,seed:1429},
+    {x:2820,y:3500,duration:37,offset:13,seed:2083},
+  ];
+  const curve=(a,b,c,d,u)=>.5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);
+  const tangent=(a,b,c,d,u)=>.5*((-a+c)+2*(2*a-5*b+4*c-d)*u+3*(-a+3*b-3*c+d)*u*u);
+  App.getAmbientBirdPose=function(index,time){
+    const bird=birds[index],t=App.waterReducedMotion?0:time;
+    const age=(Math.max(0,t)+bird.offset)/bird.duration,leg=Math.floor(age),u=age-leg;
+    const point=n=>({x:bird.x+(hash(bird.seed+n*79)-.5)*430,y:bird.y+(hash(bird.seed+n*137+37)-.5)*290});
+    const points=[point(leg-1),point(leg),point(leg+1),point(leg+2)];
+    const x=curve(...points.map(p=>p.x),u),y=curve(...points.map(p=>p.y),u);
+    const dx=tangent(...points.map(p=>p.x),u),dy=tangent(...points.map(p=>p.y),u);
+    const gliding=hash(bird.seed+leg*43)>.35&&u>.16&&u<.8;
+    const frame=App.waterReducedMotion||gliding?0:Math.floor(t*(2.1+hash(bird.seed)*.8)+bird.offset)%2;
+    return {x,y,angle:Math.atan2(dy,dx)+Math.PI/2,frame,gliding,width:27+hash(bird.seed+9)*6};
+  };
   App.drawSkyLife=(ctx,s,time)=>{
     const t=App.waterReducedMotion?0:time;
     for(let i=0;i<10;i++){
       const x=2040+i*80+Math.sin(t*.4+i)*18,y=2680+(i%3)*75+Math.cos(t*.6+i)*13;
       if(near(x,y,s.player.x,s.player.y,700))App.drawDecorativeProp?.(ctx,'butterfly-'+(Math.floor(t*3+i)%2),x,y,15,.5,.85);
     }
-    for(let i=0;i<4;i++){
-      const x=2850+Math.sin(t*.08+i)*180,y=3330+Math.cos(t*.09+i)*90;
-      if(near(x,y,s.player.x,s.player.y,700))App.drawDecorativeProp?.(ctx,'gull-'+(Math.floor(t*2+i)%2),x,y,31,.5,.9);
+    for(let i=0;i<birds.length;i++){
+      const bird=App.getAmbientBirdPose(i,t);
+      if(!near(bird.x,bird.y,s.player.x,s.player.y,700))continue;
+      ctx.save();ctx.translate(bird.x,bird.y);ctx.rotate(bird.angle);
+      App.drawDecorativeProp?.(ctx,'gull-'+bird.frame,0,0,bird.width,.5,.9);ctx.restore();
     }
     for(let i=0;i<6;i++){
       const x=1150+Math.sin(t*.8+i)*38,y=2320+i*26+Math.cos(t*.6+i)*12;

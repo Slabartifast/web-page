@@ -7,17 +7,24 @@
    if(!images.has(src)){const img=new Image();img.src=src;images.set(src,img);}
    const img=images.get(src);return img.complete&&img.naturalWidth?img:null;
  };
- A.getWindFrame=function(time,seed=0){
-   if(A.waterReducedMotion)return 0;
-   const cycle=[0,1,2,3,2,1];return cycle[((Math.floor((time+seed*.37)*1.35)%6)+6)%6];
+ A.getVegetationWind=function(time,seed=0){
+   if(A.waterReducedMotion)return {shear:0,scaleX:1,scaleY:1};
+   const phase=seed*2.3999632297;
+   const breeze=.7*Math.sin(time*.24+phase)+.3*Math.sin(time*.43+phase*.61);
+   return {shear:breeze*.0035,scaleX:1+Math.sin(time*.17+phase)*.0012,
+     scaleY:1+Math.sin(time*.13+phase*.83)*.0007};
  };
  A.drawVegetation=function(ctx,id,x,y,width,time,seed=0){
-   const sources=A.VEGETATION_ART?.[id];if(!sources)return false;
-   const img=A.getArtImage(sources[A.getWindFrame(time,seed)])||A.getArtImage(sources[0]);
+   // Restore the approved still artwork. Never switch silhouettes between frames.
+   const original=A.ENV_ART?.[id],source=original||A.NATURE_ART?.[id]||A.VEGETATION_ART?.[id]?.[0];
+   const img=A.getArtImage(source);
    if(!img)return false;
-   const root=['spruce','birch','oak'].includes(id)?120/128:56/64;
+   const height=width*(original?({spruce:112/86,birch:114/82,oak:1,bush:38/42}[id]||1):1);
+   const root=original?1:55/64,wind=A.getVegetationWind(time,seed);
    ctx.save();ctx.imageSmoothingEnabled=false;
-   ctx.drawImage(img,Math.round(x-width/2),Math.round(y-width*root),width,width);ctx.restore();return true;
+   ctx.translate(Math.round(x),Math.round(y));
+   ctx.transform(wind.scaleX,0,wind.shear,wind.scaleY,0,0);
+   ctx.drawImage(img,-width/2,-height*root,width,height);ctx.restore();return true;
  };
  A.drawDecorativeProp=function(ctx,id,x,y,width,anchor=.86,alpha=1){
    const img=A.getArtImage(A.DECO_ART?.[id]);if(!img)return false;
