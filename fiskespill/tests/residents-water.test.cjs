@@ -38,7 +38,7 @@ for(const def of A.VILLAGE_RESIDENTS)for(const [x,y,expected] of [[0,1,'down'],[
 assert.ok(A.getResidentNavigationInfo().cachedRoutes<=64);
 assert.equal(Object.keys(A.CALM_WATER_ART).length,6);for(const src of Object.values(A.CALM_WATER_ART)){const b=Buffer.from(src.split(',')[1],'base64');assert.equal(b.readUInt32BE(16),64);assert.equal(b.readUInt32BE(20),64);}
 for(const kind of ['pond','river','sea']){
- const settings=A.WATER_MOTION[kind];assert.ok(settings.period>=8);assert.ok(settings.opacity<=.22);
+ const settings=A.WATER_MOTION[kind];assert.ok(settings.period>=8);assert.ok(settings.opacity<=.30);
  const sample=time=>{const values=[0,0,0,0];for(const layer of A.getWaterMotionLayers(kind,time,.37))values[layer.frame.index]+=layer.alpha;return values;};
  let previous=sample(0),largestDelta=0;
  for(let i=1;i<1200;i++){

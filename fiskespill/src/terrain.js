@@ -24,6 +24,19 @@
     return data[(((Math.floor(y)%64+64)%64)*64+(Math.floor(x)%64+64)%64)*4+c];
   }
   function mix(a,b,t){return a+(b-a)*t;}
+  // Two warped samples break the old 128-world-pixel mirror pattern. These
+  // coordinates are continuous and world anchored, including chunk boundaries.
+  App.getGrassTextureSample=function(x,y){
+    return {u:x+7*Math.sin(y/43)+5*Math.sin(x/79),
+      v:y+6*Math.sin(x/51)-4*Math.cos(y/67),
+      blend:.5+.18*Math.sin(x/137+y/193),
+      tone:Math.sin(x/211+Math.sin(y/137))*2+Math.cos(y/179-x/307)*1.5};
+  };
+  function groundPixel(name,x,y,channel,grass){
+    if(name!=="grass"||!grass)return pixel(name,x,y,channel);
+    const {u,v,blend}=grass;
+    return mix(pixel(name,u,v,channel),pixel(name,v*1.13+19,-u*.91+37,channel),blend);
+  }
   function waterPalette(zone,depth){
     if(zone==="skogstjern")return ["pond-shallow","pond-deep",smooth(25,230,depth)];
     if(zone==="elvebredden")return ["river","fjord",smooth(30,155,depth)*.35];
@@ -80,8 +93,9 @@
       // Land is the upper half of each bank tile, water the lower half.
       const bankV=clamp(30+d*.88,0,63);
       const i=(py*canvas.width+px)*4;
+      const grass=!r.water&&(first==="grass"||second==="grass")?App.getGrassTextureSample(tx,ty):null;
       for(let channel=0;channel<3;channel++){
-        let color=mix(pixel(first,tx,ty,channel),pixel(second,tx,ty,channel),blend);
+        let color=mix(groundPixel(first,tx,ty,channel,grass),groundPixel(second,tx,ty,channel,grass),blend);
         if(r.water){
           // Blend colour across river/lake/sea joins while retaining the quiet tile detail.
           const base=mix(mix(a.waterColor[channel],b.waterColor[channel],fx),mix(c.waterColor[channel],e.waterColor[channel],fx),fy);
@@ -90,7 +104,8 @@
         }
         if(!r.water&&d<-36){
           // Quiet grass keeps fish, buildings and the small sprites readable.
-          color=mix(color,[111,143,80][channel],.32*(1-forest));
+          color=mix(color,[111,143,80][channel],.42*(1-forest));
+          if(grass)color+=grass.tone*[.8,1,-.45][channel]*(1-forest*.6);
         }
         data[i+channel]=mix(color,pixel(r.bank,bankU,bankV,channel),bankMix);
       }

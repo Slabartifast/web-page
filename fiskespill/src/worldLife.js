@@ -16,7 +16,7 @@
   function add(type,x,y,seed){
     const key=Math.floor(x/400)+","+Math.floor(y/400);
     if(!buckets.has(key)) buckets.set(key,[]);
-    buckets.get(key).push({type,x,y,seed});
+    buckets.get(key).push({type,x,y,seed,nature:App.getNatureDefinition?.(type,seed,x,y)});
   }
 
   const clearings=[{x:1900,y:2330,r:95},{x:1100,y:2070,r:80},{x:560,y:2760,r:85}];
@@ -46,6 +46,8 @@
       add(gi===4||seed%3===0?"spruce":seed%3===1?"birch":"oak",x,y,seed);
       if(seed%2===0&&clear(x+24,y+18,58))add("fern",x+24,y+18,seed);
       if(seed%7===0)add("mushrooms",x-22,y+20,seed);
+      if(seed%5===0&&clear(x-25,y+26,50))add("leaf-litter",x-25,y+26,seed+12000);
+      if(seed%11===0&&clear(x+38,y+28,50))add("fallen-branch",x+38,y+28,seed+13000);
     }
   });
   // A small logging clearing, rather than stumps scattered through every meadow.
@@ -167,6 +169,7 @@
   const environmentImages=new Map();
   const environmentSizes={spruce:[86,112],birch:[82,114],oak:[108,108],bush:[42,38],fern:[34,30],flowers:[30,36],reed:[29,38],stump:[34,32],log:[58,36],boulder:[49,43],fence:[65,50],bench:[56,48]};
   function drawSprite(ctx,d,t){
+    if(d.nature&&App.drawNatureSprite?.(ctx,d,t))return true;
     if(d.type==="wind-grass"){
       const frame=App.getWorldAnimation?.("grass",t,d.seed%4+Math.floor(d.x/230));
       if(!frame)return true;
