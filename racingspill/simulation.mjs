@@ -80,12 +80,15 @@ export function aiSteering(car,track,time=0,random=Math.random) {
 }
 
 export function updateProgress(car,track,time,targetLaps) {
-  const near=nearestPoint(track,car.x,car.y,wrapDistance(car.progress,track.length),130);
+  const projectionWindow=Math.max(240,track.width*2.5);
+  const near=nearestPoint(track,car.x,car.y,wrapDistance(car.progress,track.length),projectionWindow);
   if(!near) return;
   const old=wrapDistance(car.progress,track.length);
   const delta=wrapDistance(near.s-old+track.length/2,track.length)-track.length/2;
-  // Reject teleports. Sequential quarter-lap gates also reject backwards finish crossings.
-  if(Math.abs(delta)>24) return;
+  // A continuous drive across a hairpin apex can jump between centreline projections.
+  // Bound by the local route neighbourhood, not by per-frame vehicle displacement.
+  // The window remains well below the distance to the other figure-eight branch.
+  if(Math.abs(delta)>projectionWindow) return;
   const next=car.progress+delta;
   car.progress=next;
   const gateDistance=track.length/4;
@@ -99,9 +102,19 @@ export function resolveWallCollision(car,track,events=[]) {
   const near=nearestPoint(track,car.x,car.y);
   const limit=track.width/2-CAR_RADIUS;
   if(near.distance<=limit) return false;
-  const dx=car.x-near.x,dy=car.y-near.y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d;
+  // The rendered road is the UNION of wide, round strokes. Shrinking each stroke
+  // separately creates phantom barriers at overlapping hairpin corners.
+  // Test the car perimeter against that same road union instead.
+  let contact=null,penetration=0;
+  for(let i=0;i<32;i++) {
+    const angle=i*Math.PI/16,x=car.x+Math.cos(angle)*CAR_RADIUS,y=car.y+Math.sin(angle)*CAR_RADIUS;
+    const road=nearestPoint(track,x,y),depth=road.distance-track.width/2;
+    if(depth>penetration){penetration=depth;contact={nx:(x-road.x)/road.distance,ny:(y-road.y)/road.distance};}
+  }
+  if(!contact)return false;
+  const {nx,ny}=contact;
   const impact=car.vx*nx+car.vy*ny;
-  car.x=near.x+nx*(limit-.02);car.y=near.y+ny*(limit-.02);
+  car.x-=nx*(penetration+.02);car.y-=ny*(penetration+.02);
   if(impact>0) {
     // Bounce only the component into the barrier. The along-wall speed is preserved,
     // including during repeated constraint passes, so brushing a wall does not glue a car down.

@@ -1,6 +1,6 @@
 import {TRACKS,getTrack} from './tracks.mjs';
 import {COLORS,STAT_KEYS,STAT_LABELS,POINT_BUDGET,defaultSettings,sanitizeSettings,validStats,CPU_LEVELS} from './config.mjs?v=3';
-import {createRace,stepRace,standings,STEP} from './simulation.mjs?v=3';
+import {createRace,stepRace,standings,STEP} from './simulation.mjs?v=4';
 import {RaceRenderer,drawCar,drawThumbnail} from './renderer.mjs';
 import {RaceInput} from './input.mjs';
 import {RaceSound} from './sound.mjs';

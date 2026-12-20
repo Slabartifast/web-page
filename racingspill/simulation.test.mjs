@@ -4,6 +4,21 @@ import {TRACKS,pointAt,nearestPoint,wallEdges,angleDelta} from './tracks.mjs';
 import {defaultSettings,validStats,carSpecs,PROFILES,sanitizeSettings,randomStats,CPU_LEVELS} from './config.mjs';
 import {createRace,stepRace,STEP,resolveCarCollision,resolveWallCollision,updateProgress,aiSteering} from './simulation.mjs';
 function seeded(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);}
+test('player lines around both sides of twist hairpins count every lap and rank correctly',()=>{
+  const t=TRACKS[2];
+  for(const lane of [-38,-25,0,25,38]){
+    const r=createRace({...defaultSettings(),track:'twist',count:2,laps:3}),c=r.cars[0];
+    for(let s=-40;s<t.length*3+5;s+=2){const p=pointAt(t,s);c.x=p.x-p.ty*lane;c.y=p.y+p.tx*lane;updateProgress(c,t,s/200,3);}
+    assert.equal(c.lap,3,`lane ${lane}`);assert.ok(c.finished);
+    assert.ok(c.progress>r.cars[1].progress);
+  }
+});
+test('the marked twist apex has no wall inside the visible asphalt union',()=>{
+  const track=TRACKS[2],car={x:944,y:372,vx:140,vy:80,angle:0,spin:0,wallCooldown:0};
+  assert.ok(nearestPoint(track,car.x,car.y).distance>track.width/2-12,'reproduces the old false collision');
+  for(let i=0;i<128;i++){const a=i*Math.PI/64;assert.ok(nearestPoint(track,car.x+12*Math.cos(a),car.y+12*Math.sin(a)).distance<=track.width/2);}
+  const before={...car};assert.equal(resolveWallCollision(car,track),false);assert.deepEqual(car,before);
+});
 
 test('three points, including extreme builds, are required',()=>{
   for(const stats of PROFILES) assert.ok(validStats(stats));
