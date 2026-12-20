@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#152c31">
+  <meta name="description" content="Fullgass 3000: et lite derbysportspill for én eller to spillere. Tre baner, åtte biler og bare to knapper.">
+  <title>Fullgass 3000 · Lokalt bilderby</title>
+  <link rel="stylesheet" href="style.css?v=1">
+  <script type="module" src="app.mjs?v=1"></script>
+</head>
+<body>
+<main id="game">
+  <header class="masthead">
+    <a class="home-link" href="../#racingspill" target="_top" aria-label="Tilbake til nettsiden">↖ Hjem</a>
+    <div class="wordmark"><h1>FULLGASS<span>3000</span></h1><p>SMÅ BILER. STORE SAMMENSTØT.</p></div>
+    <span class="meet-badge"><i></i> LOKALT BILDERBY</span>
+  </header>
+
+  <section id="lobby" aria-label="Sett opp løpet">
+    <div class="lobby-grid">
+      <div class="track-select">
+        <div class="section-heading"><span class="eyebrow">01 / VELG ASFALT</span><span class="stamp">3 BANER · NULL BREMSEPEDAL</span></div>
+        <div class="preview-wrap"><canvas id="preview" width="1200" height="800" aria-label="Forhåndsvisning av valgt bane"></canvas><span class="preview-label" id="preview-label">01 / SIRKELEN</span><span class="preview-note">Hele banen. Samme skjerm.</span></div>
+        <div class="track-buttons" role="group" aria-label="Velg bane">
+          <button type="button" class="track-button selected" data-track="circle" aria-pressed="true"><canvas width="144" height="90" aria-hidden="true"></canvas><span><b>Sirkelen</b><small>Lær linjene.</small></span><em>01</em></button>
+          <button type="button" class="track-button" data-track="eight" aria-pressed="false"><canvas width="144" height="90" aria-hidden="true"></canvas><span><b>Åttetallet</b><small>Se opp i krysset.</small></span><em>02</em></button>
+          <button type="button" class="track-button" data-track="twist" aria-pressed="false"><canvas width="144" height="90" aria-hidden="true"></canvas><span><b>Krøllbanen</b><small>Hold deg fast.</small></span><em>03</em></button>
+        </div>
+        <p class="track-description" id="track-description">Brede svinger. Albuer ut.</p>
+      </div>
+
+      <aside class="pit">
+        <div class="section-heading"><span class="eyebrow">02 / I DEPOTET</span><span class="pit-status">KLAR TIL START</span></div>
+        <div class="race-options">
+          <label>Spillere<select id="players"><option value="1">1 spiller</option><option value="2">2 spillere</option></select></label>
+          <label>Biler totalt<select id="car-count"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
+          <label>Runder<select id="laps"><option value="3">3 runder</option><option value="5" selected>5 runder</option><option value="10">10 runder</option></select></label>
+        </div>
+        <div class="garage-tabs" role="group" aria-label="Velg spillerbil"><button type="button" data-garage="0" class="selected" aria-pressed="true">P1 / DIN BIL</button><button type="button" data-garage="1" aria-pressed="false" hidden>P2 / DIN BIL</button></div>
+        <div id="garage" class="garage">
+          <div class="car-identity"><canvas id="car-preview" width="156" height="62" aria-hidden="true"></canvas><div><strong id="car-name">SPILLER 1</strong><span id="car-color-name">Korall</span></div><span class="number-plate" id="car-number">01</span></div>
+          <div id="colors" class="colors" role="group" aria-label="Bilfarge"></div>
+          <div class="points-heading"><strong>Tre poeng. Din strategi.</strong><output id="points-left" aria-live="polite">0 igjen</output></div>
+          <div id="stats" class="stats"></div>
+          <p class="garage-note">0 = grunnverdi. Fordel akkurat 3 poeng.<br>Databilene får samme poengbudsjett.</p>
+          <div class="presets" role="group" aria-label="Ferdige biloppsett"><button type="button" data-preset="balanced">Jevn</button><button type="button" data-preset="turn">Sving</button><button type="button" data-preset="acceleration">Aks.</button><button type="button" data-preset="speed">Fart</button></div>
+        </div>
+        <button type="button" id="start" class="primary">UT PÅ BANEN <span>↗</span></button>
+        <p class="start-note" id="start-note">Du + 5 databiler · 5 runder</p>
+      </aside>
+    </div>
+    <div class="howto"><span class="howto-number">!</span><p><b>Bilen gasser. Du svinger.</b> Piltaster eller A/D. På nettbrett bruker dere pilene nederst. Krasj, dytt og kom først i mål.</p><button type="button" id="lobby-sound" class="text-button" aria-pressed="true">Lyd på</button></div>
+  </section>
+
+  <section id="race" hidden aria-label="Racerløp">
+    <div class="race-topline"><div><span class="live-dot"></span><strong id="race-track-name">Sirkelen</strong><span id="race-distance">5 RUNDER</span></div><time id="race-clock">0:00.0</time><button type="button" id="pause" class="small-button">Ⅱ Pause</button></div>
+    <div id="race-stage">
+      <div id="race-surface"><canvas id="road" width="1200" height="800" tabindex="0" aria-label="Racerbane. Bilen gasser automatisk. Spiller 1 bruker A og D. I énspillermodus virker også venstre og høyre piltast. Spiller 2 bruker venstre og høyre piltast."></canvas><div id="banner" role="status" aria-live="polite"></div><div id="pause-cover" hidden><span class="eyebrow">EN LITEN PUST I BAKKEN</span><h2>DEPOTSTOPP</h2><button type="button" class="primary" id="resume">KJØR VIDERE ↗</button><button type="button" class="secondary" id="pause-menu">Tilbake til depotet</button></div></div>
+    </div>
+    <div id="touch-controls" class="touch-controls">
+      <div class="steering" data-control-player="0"><div class="player-control-label"><i></i><strong>P1</strong><span id="p1-position">1. plass</span><span id="p1-lap">Runde 1/5</span></div><div class="arrow-pair"><button type="button" data-player="0" data-steer="-1" aria-label="Spiller 1: sving venstre">◀<small>A</small></button><button type="button" data-player="0" data-steer="1" aria-label="Spiller 1: sving høyre">▶<small>D</small></button></div></div>
+      <div class="steering" data-control-player="1" hidden><div class="player-control-label"><i></i><strong>P2</strong><span id="p2-position">2. plass</span><span id="p2-lap">Runde 1/5</span></div><div class="arrow-pair"><button type="button" data-player="1" data-steer="-1" aria-label="Spiller 2: sving venstre">◀<small>←</small></button><button type="button" data-player="1" data-steer="1" aria-label="Spiller 2: sving høyre">▶<small>→</small></button></div></div>
+    </div>
+    <ol id="standings" class="standings" aria-label="Plasseringer"></ol>
+    <div class="race-toolbar"><button type="button" id="race-menu">↖ Depotet</button><span>Mellomrom: pause · Automatisk gass</span><button type="button" id="sound" aria-pressed="true">Lyd på</button><button type="button" id="fullscreen" aria-pressed="false">⛶ Fullskjerm</button></div>
+  </section>
+
+  <section id="results" hidden aria-labelledby="result-title">
+    <div class="result-heading"><span class="eyebrow">MÅLFLAGGET ER NEDE</span><h2 id="result-title">FOR ET LØP.</h2><p id="result-subtitle"></p></div>
+    <div class="result-table-wrap"><table><caption class="sr-only">Resultatliste</caption><thead><tr><th>Plass</th><th>Bil</th><th>Poeng: sving / aks. / fart</th><th>Tid</th></tr></thead><tbody id="result-rows"></tbody></table></div>
+    <div class="result-actions"><button type="button" id="rematch" class="primary">EN RUNDE TIL ↗</button><button type="button" id="back-to-lobby" class="secondary">Bytt bane eller bil</button></div>
+  </section>
+  <footer id="footer"><span>FULLGASS 3000</span><span>2–8 BILER / 1–2 SPILLERE / SAMME SKJERM</span></footer>
+  <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+</main>
+<noscript>Slå på JavaScript for å spille Fullgass 3000.</noscript>
+</body>
+</html>

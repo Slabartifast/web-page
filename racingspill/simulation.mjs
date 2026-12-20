@@ -1,0 +1,149 @@
+import {getTrack,pointAt,nearestPoint,wrapDistance,angleDelta,clamp} from './tracks.mjs';
+import {COLORS,PROFILES,carSpecs,sanitizeSettings} from './config.mjs';
+
+export const STEP=1/120, CAR_RADIUS=12;
+const GRID_GAP=43;
+export function createRace(settings, {allCPU=false}={}) {
+  const config=sanitizeSettings(settings),track=getTrack(config.track),used=new Set();
+  const cars=Array.from({length:config.count},(_,i)=>{
+    const human=i<config.players;
+    const stats={...(human?config.cars[i].stats:PROFILES[(i-config.players+track.id.length)%PROFILES.length])};
+    let color=human?config.cars[i].color:COLORS.findIndex((_,c)=>!used.has(c));
+    used.add(color);
+    const gridS=-(Math.floor(i/2)+1)*GRID_GAP, p=pointAt(track,gridS),lane=(i%2===0?-1:1)*23;
+    return {id:i,player:human&&!allCPU?i:null,name:human?`Spiller ${i+1}`:`CPU ${i-config.players+1}`,
+      color:COLORS[color].hex,stats,specs:carSpecs(stats),x:p.x-p.ty*lane,y:p.y+p.tx*lane,
+      vx:0,vy:0,angle:p.angle,spin:0,progress:gridS,startProgress:gridS,checkpoint:0,lap:0,
+      finished:false,finishTime:null,stuck:0,wallCooldown:0,hitCooldown:0,recoveries:0,
+      progressAnchor:gridS,noProgress:0,aiLane:((i*17)%21)-10};
+  });
+  return {config,track,cars,phase:'countdown',countdown:3,time:0,finishClock:null,events:[],finishOrder:[],ticks:0};
+}
+export function standings(race) {
+  return [...race.cars].sort((a,b)=>{
+    if(a.finished&&b.finished) return a.finishTime-b.finishTime||a.id-b.id;
+    if(a.finished!==b.finished) return a.finished?-1:1;
+    return b.progress-a.progress||a.id-b.id;
+  });
+}
+export function aiSteering(car,track) {
+  const speed=Math.hypot(car.vx,car.vy);
+  // Aim along the route, then use both lateral error and heading to steer.
+  // Every CPU has exactly the same throttle and physics as a human car.
+  const aim=pointAt(track,car.progress+clamp(30+speed*.12,38,72));
+  const lane=car.aiLane;
+  const dx=aim.x-aim.ty*lane-car.x,dy=aim.y+aim.tx*lane-car.y;
+  const desired=Math.atan2(dy,dx);
+  const headingError=angleDelta(desired-car.angle);
+  if(Math.abs(headingError)>1.3)return Math.sign(headingError);
+  const angularSpeed=2*Math.max(65,speed)*Math.sin(headingError)/Math.max(25,Math.hypot(dx,dy));
+  return clamp(angularSpeed/(car.specs.turnRate*clamp(speed/75,.28,1)),-1,1);
+}
+export function recoverCar(car,track) {
+  // Recovery never advances the car along the route or adds a checkpoint.
+  const p=pointAt(track,car.progress-8);
+  car.x=p.x;car.y=p.y;car.angle=p.angle;car.vx=p.tx*32;car.vy=p.ty*32;car.spin=0;
+  car.stuck=0;car.noProgress=0;car.progressAnchor=car.progress;car.recoveries++;car.wallCooldown=.5;
+}
+
+export function updateProgress(car,track,time,targetLaps) {
+  const near=nearestPoint(track,car.x,car.y,wrapDistance(car.progress,track.length),130);
+  if(!near) return;
+  const old=wrapDistance(car.progress,track.length);
+  const delta=wrapDistance(near.s-old+track.length/2,track.length)-track.length/2;
+  // Reject teleports. Sequential quarter-lap gates also reject backwards finish crossings.
+  if(Math.abs(delta)>24) return;
+  const next=car.progress+delta;
+  car.progress=next;
+  const gateDistance=track.length/4;
+  while(next >= (car.checkpoint+1)*gateDistance) car.checkpoint++;
+  const completed=Math.floor(car.checkpoint/4);
+  car.lap=Math.min(completed,targetLaps);
+  if(completed>=targetLaps&&!car.finished) {car.finished=true;car.finishTime=time;}
+}
+
+function wallCollision(car,track,dt,events) {
+  const near=nearestPoint(track,car.x,car.y);
+  const limit=track.width/2-CAR_RADIUS;
+  if(near.distance<=limit) return false;
+  const dx=car.x-near.x,dy=car.y-near.y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d;
+  const impact=car.vx*nx+car.vy*ny;
+  car.x=near.x+nx*limit;car.y=near.y+ny*limit;
+  if(impact>0) {
+    car.vx-=nx*impact*1.4;car.vy-=ny*impact*1.4;
+    car.vx*=.85;car.vy*=.85;
+    car.spin=clamp(car.spin+(nx*Math.sin(car.angle)-ny*Math.cos(car.angle))*impact*.007,-2.5,2.5);
+    if(impact>45&&car.wallCooldown<=0) {events.push({type:'wall',x:car.x+nx*12,y:car.y+ny*12,power:impact});car.wallCooldown=.18;}
+  }
+  return true;
+}
+export function resolveCarCollision(a,b,events=[]) {
+  let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),sum=CAR_RADIUS*2;
+  if(d>=sum) return false;
+  if(d<.001) {dx=1;dy=0;d=1;}
+  const nx=dx/d,ny=dy/d,overlap=(sum-d)*.5+.01;
+  a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;
+  const relative=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+  if(relative<0) {
+    const impulse=-relative*.79;
+    a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;
+    const sideA=nx*Math.sin(a.angle)-ny*Math.cos(a.angle), sideB=nx*Math.sin(b.angle)-ny*Math.cos(b.angle);
+    a.spin=clamp(a.spin+sideA*impulse*.009,-3,3);b.spin=clamp(b.spin-sideB*impulse*.009,-3,3);
+    if(impulse>35&&a.hitCooldown<=0&&b.hitCooldown<=0) {
+      events.push({type:'car',x:(a.x+b.x)/2,y:(a.y+b.y)/2,power:impulse});a.hitCooldown=b.hitCooldown=.15;
+    }
+  }
+  return true;
+}
+
+export function stepRace(race,inputs=[],dt=STEP) {
+  race.events.length=0;
+  if(race.phase==='finished'||race.phase==='paused') return;
+  if(race.phase==='countdown') {race.countdown-=dt;if(race.countdown<=0) {race.phase='racing';race.events.push({type:'go'});}return;}
+  race.time+=dt;race.ticks++;
+  const track=race.track;
+  for(const car of race.cars) {
+    car.wallCooldown=Math.max(0,car.wallCooldown-dt);car.hitCooldown=Math.max(0,car.hitCooldown-dt);
+    const steer=car.finished?aiSteering(car,track):(car.player===null?aiSteering(car,track):clamp(inputs[car.player]||0,-1,1));
+    const speed=Math.hypot(car.vx,car.vy);
+    const speedFactor=clamp(speed/75,.28,1);
+    car.angle=angleDelta(car.angle+(steer*car.specs.turnRate*speedFactor+car.spin)*dt);
+    car.spin*=Math.exp(-4.5*dt);
+    const fx=Math.cos(car.angle),fy=Math.sin(car.angle),rx=-fy,ry=fx;
+    let forward=car.vx*fx+car.vy*fy,lateral=car.vx*rx+car.vy*ry;
+    forward+=car.specs.acceleration*(1-Math.max(0,forward)/car.specs.maxSpeed)*dt;
+    // Steering scrubs speed. This is automatic, so only left/right input is needed.
+    // A car with good handling needs less steering lock and keeps more corner speed.
+    forward*=Math.exp(-steer*steer*.65*dt);
+    lateral*=Math.exp(-car.specs.grip*dt);
+    car.vx=fx*forward+rx*lateral;car.vy=fy*forward+ry*lateral;
+    // Equal cap and friction for AI and humans. Impacts may briefly exceed engine speed.
+    const velocity=Math.hypot(car.vx,car.vy),cap=car.specs.maxSpeed*1.12;
+    if(velocity>cap) {car.vx*=cap/velocity;car.vy*=cap/velocity;}
+    car.x+=car.vx*dt;car.y+=car.vy*dt;
+    const wall=wallCollision(car,track,dt,race.events);
+    const facing=pointAt(track,car.progress);
+    const wrong=fx*facing.tx+fy*facing.ty<-.45;
+    car.stuck=wall||speed<20||wrong?car.stuck+dt:Math.max(0,car.stuck-dt*2);
+    if(car.stuck>2.6) {recoverCar(car,track);race.events.push({type:'recover',id:car.id});}
+  }
+  // Two constraint passes avoid cars pushing one another through a wall.
+  for(let pass=0;pass<2;pass++) {
+    for(let i=0;i<race.cars.length;i++) for(let j=i+1;j<race.cars.length;j++) resolveCarCollision(race.cars[i],race.cars[j],race.events);
+    for(const car of race.cars) wallCollision(car,track,dt,race.events);
+  }
+  for(const car of race.cars) {
+    if(car.finished) {updateProgress(car,track,race.time,race.config.laps);continue;}
+    updateProgress(car,track,race.time,race.config.laps);
+    if(Math.abs(car.progress-car.progressAnchor)>18) {car.noProgress=0;car.progressAnchor=car.progress;}
+    else car.noProgress+=dt;
+    if(car.noProgress>3.5) {recoverCar(car,track);race.events.push({type:'recover',id:car.id});}
+    if(car.finished) {race.finishOrder.push(car.id);race.events.push({type:'finish',id:car.id});}
+  }
+  const humans=race.cars.filter(c=>c.player!==null);
+  if(race.cars.some(c=>c.finished)&&race.finishClock===null) race.finishClock=race.time;
+  const allHumansFinished=humans.length>0&&humans.every(c=>c.finished);
+  const allFinished=race.cars.every(c=>c.finished);
+  // Everyone gets at least 25 seconds after the winner; a player still racing gets up to 60.
+  if(allFinished||(race.finishClock!==null&&race.time-race.finishClock>(allHumansFinished?8:60))) race.phase='finished';
+}
