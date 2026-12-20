@@ -1,4 +1,12 @@
 export const POINT_BUDGET = 3;
+export const CPU_LEVELS = {
+  easy:{label:'Lett',description:'Roligere tempo og flere bommerter. Ulike førere i samme felt.',
+    pace:[.70,.90],reaction:[.22,.42],mistake:1.25,interval:[2.8,7],laneWidth:.52},
+  normal:{label:'Normal',description:'Mer fart, varierende førere og noen skikkelige feilvurderinger.',
+    pace:[.75,.97],reaction:[.15,.33],mistake:1.05,interval:[3.5,9],laneWidth:.48},
+  hard:{label:'Vanskelig',description:'Raske motstandere, men fortsatt stor spredning og førere som bommer.',
+    pace:[.82,1],reaction:[.10,.25],mistake:.9,interval:[4,10],laneWidth:.44}
+};
 export const COLORS = [
   { hex:'#f65b45', name:'Korall' }, { hex:'#46b9ff', name:'Blå' },
   { hex:'#e8f05c', name:'Lime' }, { hex:'#bd8cff', name:'Lilla' },
@@ -27,7 +35,7 @@ export function carSpecs(stats) {
     turnRate:[1.45,1.93,2.48,3.12][stats.turn], grip:[4.2,5.5,7.2,9.5][stats.turn]};
 }
 export function defaultSettings() {
-  return {track:'circle',count:6,players:1,laps:5,cars:[
+  return {track:'circle',count:6,players:1,laps:5,difficulty:'normal',cars:[
     {color:0,stats:{turn:1,acceleration:1,speed:1}},
     {color:1,stats:{turn:1,acceleration:1,speed:1}}
   ]};
@@ -39,6 +47,7 @@ export function sanitizeSettings(value) {
   if(Number.isInteger(value.count)&&value.count>=2&&value.count<=8) out.count=value.count;
   if([1,2].includes(value.players)) out.players=value.players;
   if([3,5,10].includes(value.laps)) out.laps=value.laps;
+  if(Object.hasOwn(CPU_LEVELS,value.difficulty))out.difficulty=value.difficulty;
   const used=new Set();
   out.cars=out.cars.map((fallback,i)=>{
     const c=value.cars?.[i];

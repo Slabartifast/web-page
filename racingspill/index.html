@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#152c31">
   <meta name="description" content="Fullgass 3000: et lite derbysportspill for én eller to spillere. Tre baner, åtte biler og bare to knapper.">
   <title>Fullgass 3000 · Lokalt bilderby</title>
-  <link rel="stylesheet" href="style.css?v=2">
-  <script type="module" src="app.mjs?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script type="module" src="app.mjs?v=3"></script>
 </head>
 <body>
 <main id="game">
@@ -27,7 +27,9 @@
           <label>Spillere<select id="players"><option value="1">1 spiller</option><option value="2">2 spillere</option></select></label>
           <label>Biler totalt<select id="car-count"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
           <label>Runder<select id="laps"><option value="3">3 runder</option><option value="5" selected>5 runder</option><option value="10">10 runder</option></select></label>
+          <label>CPU-nivå<select id="difficulty" aria-describedby="cpu-difficulty-note"><option value="easy">Lett</option><option value="normal" selected>Normal</option><option value="hard">Vanskelig</option></select></label>
         </div>
+<p id="cpu-difficulty-note" class="difficulty-note"></p>
 <div id="starting-grid" class="starting-grid" aria-label="Startfelt"></div><p id="participants-summary" class="participants-summary"></p></div>
       <div class="step-actions"><button type="button" id="next-participants" class="primary">VELG BANE <span>↗</span></button></div>
     </section>

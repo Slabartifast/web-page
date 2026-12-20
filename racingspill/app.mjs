@@ -1,6 +1,6 @@
 import {TRACKS,getTrack} from './tracks.mjs';
-import {COLORS,STAT_KEYS,STAT_LABELS,POINT_BUDGET,defaultSettings,sanitizeSettings,validStats} from './config.mjs?v=2';
-import {createRace,stepRace,standings,STEP} from './simulation.mjs?v=2';
+import {COLORS,STAT_KEYS,STAT_LABELS,POINT_BUDGET,defaultSettings,sanitizeSettings,validStats,CPU_LEVELS} from './config.mjs?v=3';
+import {createRace,stepRace,standings,STEP} from './simulation.mjs?v=3';
 import {RaceRenderer,drawCar,drawThumbnail} from './renderer.mjs';
 import {RaceInput} from './input.mjs';
 import {RaceSound} from './sound.mjs';
@@ -84,14 +84,16 @@ document.querySelectorAll('[data-track]').forEach(b=>{
   drawThumbnail(b.querySelector('canvas'),getTrack(b.dataset.track));
   b.addEventListener('click',()=>{settings.track=b.dataset.track;paintPreview();save();});
 });
-$('players').value=settings.players;$('car-count').value=settings.count;$('laps').value=settings.laps;
-for(const [id,key] of [['players','players'],['car-count','count'],['laps','laps']])$(id).addEventListener('change',()=>{
-  settings[key]=Number($(id).value);editingPlayer=Math.min(editingPlayer,settings.players-1);
+$('players').value=settings.players;$('car-count').value=settings.count;$('laps').value=settings.laps;$('difficulty').value=settings.difficulty;
+for(const [id,key] of [['players','players'],['car-count','count'],['laps','laps'],['difficulty','difficulty']])$(id).addEventListener('change',()=>{
+  settings[key]=key==='difficulty'?$(id).value:Number($(id).value);editingPlayer=Math.min(editingPlayer,settings.players-1);
   if(settings.cars[0].color===settings.cars[1].color)settings.cars[1].color=COLORS.findIndex((_,i)=>i!==settings.cars[0].color);
   paintGarage();paintPreview();paintParticipants();save();
 });
 function paintParticipants() {
   const count=settings.count-settings.players;
+  $('difficulty').disabled=count===0;
+  $('cpu-difficulty-note').textContent=count?CPU_LEVELS[settings.difficulty].description:'Ingen databiler i dette løpet.';
   $('participants-summary').textContent=`${settings.players} spiller${settings.players===1?'':'e'}${count?` + ${count} databil${count===1?'':'er'}`:''} · ${settings.laps} runder`;
   $('starting-grid').replaceChildren(...Array.from({length:settings.count},(_,i)=>{
     const car=document.createElement('span');car.className='grid-car';

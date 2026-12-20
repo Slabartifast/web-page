@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TRACKS,pointAt,nearestPoint,wallEdges,angleDelta} from './tracks.mjs';
-import {defaultSettings,validStats,carSpecs,PROFILES,sanitizeSettings,randomStats} from './config.mjs';
-import {createRace,stepRace,STEP,resolveCarCollision,updateProgress,aiSteering} from './simulation.mjs';
+import {defaultSettings,validStats,carSpecs,PROFILES,sanitizeSettings,randomStats,CPU_LEVELS} from './config.mjs';
+import {createRace,stepRace,STEP,resolveCarCollision,resolveWallCollision,updateProgress,aiSteering} from './simulation.mjs';
 function seeded(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);}
 
 test('three points, including extreme builds, are required',()=>{
@@ -18,6 +18,44 @@ test('malformed saved settings fall back safely and colours remain unique',()=>{
   const s=sanitizeSettings({players:8,count:99,laps:-1,cars:[{color:2,stats:null},{color:2,stats:PROFILES[0]}]});
   assert.equal(s.players,1);assert.equal(s.count,6);assert.equal(s.laps,5);assert.notEqual(s.cars[0].color,s.cars[1].color);
   assert.ok(s.cars.every(c=>validStats(c.stats)));
+  assert.equal(s.difficulty,'normal');
+  assert.equal(sanitizeSettings({...defaultSettings(),difficulty:'invalid'}).difficulty,'normal');
+  for(const difficulty of Object.keys(CPU_LEVELS))assert.equal(sanitizeSettings({...defaultSettings(),difficulty}).difficulty,difficulty);
+});
+test('wall glancing blows preserve along-wall speed through repeated collision passes',()=>{
+  const track=TRACKS[0],p=pointAt(track,track.length*.12345),offset=track.width/2-12+.5;
+  const x=p.x-p.ty*offset,y=p.y+p.tx*offset,near=nearestPoint(track,x,y);
+  const nx=(x-near.x)/near.distance,ny=(y-near.y)/near.distance,tx=-ny,ty=nx;
+  const car={x,y,vx:tx*200+nx*50,vy:ty*200+ny*50,angle:p.angle,spin:0,wallCooldown:0};
+  assert.ok(resolveWallCollision(car,track));
+  assert.ok(Math.abs(car.vx*tx+car.vy*ty-200)<1e-8,'a brush must retain tangent speed');
+  assert.ok(car.vx*nx+car.vy*ny<0,'the car must bounce away from the wall');
+  const velocity={x:car.vx,y:car.vy};
+  for(let i=0;i<6;i++)resolveWallCollision(car,track);
+  assert.ok(Math.abs(car.vx-velocity.x)<1e-8&&Math.abs(car.vy-velocity.y)<1e-8);
+});
+test('a head-on wall hit rebounds without adding energy',()=>{
+  const track=TRACKS[0],p=pointAt(track,0),x=p.x+track.width/2-12+1,y=p.y;
+  const near=nearestPoint(track,x,y),nx=(x-near.x)/near.distance,ny=(y-near.y)/near.distance;
+  const car={x,y,vx:nx*200,vy:ny*200,angle:0,spin:0,wallCooldown:0};
+  resolveWallCollision(car,track);
+  assert.ok(car.vx*nx+car.vy*ny< -90);
+  assert.ok(Math.hypot(car.vx,car.vy)<200);
+});
+test('difficulty changes CPU driving with substantial variation even on hard',()=>{
+  const races=Object.keys(CPU_LEVELS).map(difficulty=>createRace({...defaultSettings(),count:8,difficulty},{random:seeded(18)}));
+  const [easy,normal,hard]=races;
+  for(const race of races){assert.ok(race.cars.every(c=>validStats(c.stats)));assert.deepEqual(race.cars[0].specs,easy.cars[0].specs);}
+  for(let i=1;i<8;i++){
+    assert.deepEqual(easy.cars[i].stats,hard.cars[i].stats);
+    assert.ok(easy.cars[i].driver.pace<normal.cars[i].driver.pace);
+    assert.ok(normal.cars[i].driver.pace<hard.cars[i].driver.pace);
+    assert.ok(easy.cars[i].driver.reaction>normal.cars[i].driver.reaction);
+    assert.ok(normal.cars[i].driver.reaction>hard.cars[i].driver.reaction);
+  }
+  const drivers=hard.cars.slice(1).map(c=>c.driver),paces=drivers.map(d=>d.pace);
+  assert.ok(Math.max(...paces)-Math.min(...paces)>.12);
+  assert.ok(drivers.every(d=>d.mistakeStrength>.6&&d.reaction>.09&&d.pace<=1));
 });
 test('all 2–8 car grids fit inside each track without overlap',()=>{
   for(const track of TRACKS) for(let count=2;count<=8;count++) {
@@ -78,13 +116,31 @@ test('CPU steering has reaction delay, changing lines and bounded mistakes',()=>
   const oldTarget=c.driver.laneTarget;aiSteering(c,r.track,20,r.random);
   assert.notEqual(c.driver.laneTarget,oldTarget);assert.ok(c.driver.mistakeUntil>20);
   assert.ok(Math.abs(c.driver.command)<=1);assert.ok(c.driver.reaction>.1);
+  c.noProgress=5;c.angle=pointAt(r.track,c.progress).angle+Math.PI;c.driver.nextThink=0;
+  const position={x:c.x,y:c.y};aiSteering(c,r.track,21,r.random);
+  assert.equal(c.driver.throttle,0,'a stuck CPU should lift the throttle while turning out');
+  assert.deepEqual({x:c.x,y:c.y},position,'self-extraction must not move or teleport the car');
 });
-test('eight imperfect CPU cars finish three laps on every track without invalid physics',()=>{
-  for(const seed of [7,87,190]) for(const track of TRACKS) {
-    const r=createRace({...defaultSettings(),track:track.id,count:8,laps:3,players:1},{allCPU:true,random:seeded(seed)});
-    for(let i=0;i<120*240&&r.phase!=='finished';i++) stepRace(r,[],STEP);
+test('varied CPU races finish safely at every level and all drivers can complete the route',()=>{
+  const cases=[['normal',7],['normal',87],['normal',190],['easy',87],['hard',87]];
+  for(const [difficulty,seed] of cases) for(const track of TRACKS) {
+    const r=createRace({...defaultSettings(),track:track.id,count:8,laps:3,players:1,difficulty},{allCPU:true,random:seeded(seed)});
+    let regulation=null;
+    for(let i=0;i<120*240;i++) {
+      stepRace(r,[],STEP);
+      if(r.phase==='finished') {
+        regulation??={time:r.time,finished:r.cars.filter(c=>c.finished).length};
+        if(r.cars.every(c=>c.finished))break;
+        // A broad field may legitimately miss the existing 60-second cut-off.
+        // Separately verify that those drivers can finish without any position reset.
+        r.phase='racing';
+      }
+    }
     const finished=r.cars.filter(c=>c.finished).length;
-    console.log(track.name, {seed,time:Math.round(r.time),finished});
+    console.log(track.name, {difficulty,seed,atCutOff:regulation?.finished,allFinishedAt:Math.round(r.time)});
+    assert.ok(regulation,'the race must terminate within its time limit');
+    assert.ok(regulation.finished>=6,'the majority of the CPU field should finish before the cut-off');
+    assert.ok(regulation.time-r.finishClock<=60+STEP*2);
     for(const c of r.cars) {
       assert.ok(Number.isFinite(c.x)&&Number.isFinite(c.y)&&Number.isFinite(c.vx)&&Number.isFinite(c.vy));
       assert.ok(nearestPoint(track,c.x,c.y).distance<track.width/2);

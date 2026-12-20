@@ -1,10 +1,25 @@
 import {getTrack,pointAt,nearestPoint,wrapDistance,angleDelta,clamp} from './tracks.mjs';
-import {COLORS,randomStats,carSpecs,sanitizeSettings} from './config.mjs?v=2';
+import {COLORS,randomStats,carSpecs,sanitizeSettings,CPU_LEVELS} from './config.mjs?v=3';
 
 export const STEP=1/120, CAR_RADIUS=12;
 const GRID_GAP=43;
+const mix=(range,t)=>range[0]+(range[1]-range[0])*t;
+function createDriver(level,ability,random) {
+  const skill=CPU_LEVELS[level],flaw=1-ability;
+  return {ability,pace:mix(skill.pace,ability),throttle:1,command:0,nextThink:0,
+    reaction:mix(skill.reaction,flaw),lookahead:.84+random()*.42,
+    laneTarget:(random()-.5)*38,nextLineChange:1.5+random()*3,
+    laneWidth:skill.laneWidth*(.8+random()*.4),wobble:3+random()*6,
+    mistakeStrength:skill.mistake*(.7+flaw*.7),mistakeInterval:skill.interval,
+    nextMistake:2+random()*5,mistakeUntil:0,mistakeBias:0,phase:random()*Math.PI*2};
+}
 export function createRace(settings, {allCPU=false,random=Math.random}={}) {
   const config=sanitizeSettings(settings),track=getTrack(config.track),used=new Set();
+  const cpuCount=config.count-config.players;
+  // Shuffle ability strata so even a hard field contains noticeably different drivers.
+  // Their order and exact abilities are sampled again for every race.
+  const abilities=Array.from({length:cpuCount},(_,i)=>(i+random())/cpuCount);
+  for(let i=abilities.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[abilities[i],abilities[j]]=[abilities[j],abilities[i]];}
   const cars=Array.from({length:config.count},(_,i)=>{
     const human=i<config.players;
     const stats=human?{...config.cars[i].stats}:randomStats(random);
@@ -16,9 +31,7 @@ export function createRace(settings, {allCPU=false,random=Math.random}={}) {
       vx:0,vy:0,angle:p.angle,spin:0,progress:gridS,startProgress:gridS,checkpoint:0,lap:0,
       finished:false,finishTime:null,wallCooldown:0,hitCooldown:0,
       progressAnchor:gridS,noProgress:0,aiLane:(random()-.5)*24,
-      driver:{command:0,nextThink:0,reaction:.12+random()*.13,lookahead:.88+random()*.3,
-        laneTarget:(random()-.5)*32,nextLineChange:2+random()*3,
-        nextMistake:3+random()*6,mistakeUntil:0,mistakeBias:0,phase:random()*Math.PI*2}};
+      driver:createDriver(config.difficulty,human ? .65 : abilities[i-config.players],random)};
   });
   return {config,track,cars,random,phase:'countdown',countdown:3,time:0,finishClock:null,events:[],finishOrder:[],ticks:0};
 }
@@ -35,25 +48,29 @@ export function aiSteering(car,track,time=0,random=Math.random) {
   const elapsed=driver.reaction;
   driver.nextThink=time+driver.reaction;
   if(time>=driver.nextLineChange) {
-    driver.laneTarget=(random()-.5)*track.width*.42;
-    driver.nextLineChange=time+2+random()*4;
+    driver.laneTarget=(random()-.5)*track.width*driver.laneWidth;
+    driver.nextLineChange=time+1.5+random()*4;
   }
   if(time>=driver.nextMistake) {
-    driver.mistakeBias=(random()-.5)*1.1;
-    driver.mistakeUntil=time+.35+random()*.5;
-    driver.nextMistake=time+4+random()*7;
+    driver.mistakeBias=(random()-.5)*driver.mistakeStrength;
+    driver.mistakeUntil=time+.35+random()*.65;
+    driver.nextMistake=time+mix(driver.mistakeInterval,random());
   }
   car.aiLane+=(driver.laneTarget-car.aiLane)*Math.min(1,elapsed*.8);
   const speed=Math.hypot(car.vx,car.vy);
   // Drivers react at different intervals, change lines and occasionally misjudge a corner.
   // None of these choices changes engine power, grip or the collision rules.
   const aim=pointAt(track,car.progress+clamp(30+speed*.12,38,72)*driver.lookahead);
-  const lane=car.aiLane+Math.sin(time*1.4+driver.phase)*4;
+  const lane=car.aiLane+Math.sin(time*1.4+driver.phase)*driver.wobble;
   const dx=aim.x-aim.ty*lane-car.x,dy=aim.y+aim.tx*lane-car.y;
   const desired=Math.atan2(dy,dx);
   const headingError=angleDelta(desired-car.angle);
+  // Lift the automatic throttle while pointing away from the route after a bad hit.
+  // This lets a driver steer out naturally instead of circling at full power or teleporting.
+  driver.throttle=Math.abs(headingError)>1.05 ? .4 : 1;
   if(Math.abs(headingError)>1.3||car.noProgress>2.8) {
     driver.command=Math.abs(headingError)>.2?Math.sign(headingError):0;
+    if(car.noProgress>2.8)driver.throttle=Math.abs(headingError)>.4?0:1;
     return driver.command;
   }
   const angularSpeed=2*Math.max(65,speed)*Math.sin(headingError)/Math.max(25,Math.hypot(dx,dy));
@@ -78,16 +95,17 @@ export function updateProgress(car,track,time,targetLaps) {
   if(completed>=targetLaps&&!car.finished) {car.finished=true;car.finishTime=time;}
 }
 
-function wallCollision(car,track,dt,events) {
+export function resolveWallCollision(car,track,events=[]) {
   const near=nearestPoint(track,car.x,car.y);
   const limit=track.width/2-CAR_RADIUS;
   if(near.distance<=limit) return false;
   const dx=car.x-near.x,dy=car.y-near.y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d;
   const impact=car.vx*nx+car.vy*ny;
-  car.x=near.x+nx*limit;car.y=near.y+ny*limit;
+  car.x=near.x+nx*(limit-.02);car.y=near.y+ny*(limit-.02);
   if(impact>0) {
-    car.vx-=nx*impact*1.4;car.vy-=ny*impact*1.4;
-    car.vx*=.85;car.vy*=.85;
+    // Bounce only the component into the barrier. The along-wall speed is preserved,
+    // including during repeated constraint passes, so brushing a wall does not glue a car down.
+    car.vx-=nx*impact*1.55;car.vy-=ny*impact*1.55;
     car.spin=clamp(car.spin+(nx*Math.sin(car.angle)-ny*Math.cos(car.angle))*impact*.007,-2.5,2.5);
     if(impact>45&&car.wallCooldown<=0) {events.push({type:'wall',x:car.x+nx*12,y:car.y+ny*12,power:impact});car.wallCooldown=.18;}
   }
@@ -127,7 +145,8 @@ export function stepRace(race,inputs=[],dt=STEP) {
     car.spin*=Math.exp(-4.5*dt);
     const fx=Math.cos(car.angle),fy=Math.sin(car.angle),rx=-fy,ry=fx;
     let forward=car.vx*fx+car.vy*fy,lateral=car.vx*rx+car.vy*ry;
-    forward+=car.specs.acceleration*(1-Math.max(0,forward)/car.specs.maxSpeed)*dt;
+    const throttle=car.player===null||car.finished?car.driver.pace*car.driver.throttle:1;
+    forward+=car.specs.acceleration*(throttle-Math.max(0,forward)/car.specs.maxSpeed)*dt;
     // Steering scrubs speed. This is automatic, so only left/right input is needed.
     // A car with good handling needs less steering lock and keeps more corner speed.
     forward*=Math.exp(-steer*steer*.65*dt);
@@ -137,17 +156,18 @@ export function stepRace(race,inputs=[],dt=STEP) {
     const velocity=Math.hypot(car.vx,car.vy),cap=car.specs.maxSpeed*1.12;
     if(velocity>cap) {car.vx*=cap/velocity;car.vy*=cap/velocity;}
     car.x+=car.vx*dt;car.y+=car.vy*dt;
-    wallCollision(car,track,dt,race.events);
+    resolveWallCollision(car,track,race.events);
   }
   // Two constraint passes avoid cars pushing one another through a wall.
   for(let pass=0;pass<2;pass++) {
     for(let i=0;i<race.cars.length;i++) for(let j=i+1;j<race.cars.length;j++) resolveCarCollision(race.cars[i],race.cars[j],race.events);
-    for(const car of race.cars) wallCollision(car,track,dt,race.events);
+    for(const car of race.cars) resolveWallCollision(car,track,race.events);
   }
   for(const car of race.cars) {
     if(car.finished) {updateProgress(car,track,race.time,race.config.laps);continue;}
     updateProgress(car,track,race.time,race.config.laps);
-    if(Math.abs(car.progress-car.progressAnchor)>18) {car.noProgress=0;car.progressAnchor=car.progress;}
+    // Moving back and forth in a small circle is not forward progress.
+    if(car.progress-car.progressAnchor>18) {car.noProgress=0;car.progressAnchor=car.progress;}
     else car.noProgress+=dt;
     if(car.finished) {race.finishOrder.push(car.id);race.events.push({type:'finish',id:car.id});}
   }
