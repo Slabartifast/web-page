@@ -1,6 +1,6 @@
 import {TRACKS,getTrack} from './tracks.mjs';
-import {COLORS,STAT_KEYS,STAT_LABELS,POINT_BUDGET,defaultSettings,sanitizeSettings,validStats} from './config.mjs';
-import {createRace,stepRace,standings,STEP} from './simulation.mjs';
+import {COLORS,STAT_KEYS,STAT_LABELS,POINT_BUDGET,defaultSettings,sanitizeSettings,validStats} from './config.mjs?v=2';
+import {createRace,stepRace,standings,STEP} from './simulation.mjs?v=2';
 import {RaceRenderer,drawCar,drawThumbnail} from './renderer.mjs';
 import {RaceInput} from './input.mjs';
 import {RaceSound} from './sound.mjs';
@@ -11,9 +11,9 @@ root.classList.toggle('embedded',window.parent!==window);
 const storageKey='fullgass-3000-v1';
 let settings=defaultSettings(),soundEnabled=true;
 try {const saved=JSON.parse(localStorage.getItem(storageKey));settings=sanitizeSettings(saved?.settings);if(typeof saved?.sound==='boolean')soundEnabled=saved.sound;}catch{}
-let editingPlayer=0,race=null,view='lobby',lastTime=null,accumulator=0,lastHUD=-1,lastCount=null,wasPhase='countdown',hostActive=true,noticeUntil=0;
+let editingPlayer=0,setupStep=0,race=null,view='lobby',lastTime=null,accumulator=0,lastHUD=-1,lastCount=null,wasPhase='countdown',hostActive=true,noticeUntil=0;
 const sound=new RaceSound();sound.enabled=soundEnabled;
-const renderer=new RaceRenderer($('road')),preview=new RaceRenderer($('preview'));
+const renderer=new RaceRenderer($('road'));
 const input=new RaceInput($('touch-controls'),{onPause:()=>togglePause()});
 
 function save(){try{localStorage.setItem(storageKey,JSON.stringify({settings,sound:sound.enabled}));}catch{}}
@@ -49,13 +49,14 @@ for(const key of STAT_KEYS) {
 document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
   settings.cars[editingPlayer].stats={...presets[b.dataset.preset]};paintGarage();save();
 }));
-document.querySelectorAll('[data-garage]').forEach(b=>b.addEventListener('click',()=>{editingPlayer=Number(b.dataset.garage);paintGarage();}));
 
 function paintGarage() {
   const car=settings.cars[editingPlayer],stats=car.stats,color=COLORS[car.color],remaining=POINT_BUDGET-allocated(stats);
   $('car-name').textContent=`SPILLER ${editingPlayer+1}`;$('car-color-name').textContent=color.name;$('car-number').textContent=`0${editingPlayer+1}`;
   const ctx=$('car-preview').getContext('2d');ctx.clearRect(0,0,156,62);drawCar(ctx,{x:78,y:31,angle:0,color:color.hex},{label:false,scale:2.4});
-  document.querySelectorAll('[data-garage]').forEach(b=>{const i=Number(b.dataset.garage);b.hidden=i>=settings.players;b.classList.toggle('selected',i===editingPlayer);b.setAttribute('aria-pressed',String(i===editingPlayer));});
+  $('car-step-count').textContent=`Spiller ${editingPlayer+1} av ${settings.players} · velg farge og ferdigheter`;
+  $('car-setup-summary').textContent=`${getTrack(settings.track).name} · ${settings.count} biler`;
+  $('back-car').textContent=editingPlayer>0?'← Spiller 1':'← Bane';
   document.querySelectorAll('[data-color]').forEach(b=>{
     const c=Number(b.dataset.color);b.setAttribute('aria-pressed',String(c===car.color));
     b.disabled=settings.players===2&&settings.cars[1-editingPlayer].color===c;
@@ -67,16 +68,15 @@ function paintGarage() {
     [...pips.children].forEach((pip,i)=>pip.classList.toggle('filled',i<stats[key]));
   });
   document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('active',STAT_KEYS.every(k=>stats[k]===presets[b.dataset.preset][k])));
-  const ready=settings.cars.slice(0,settings.players).every(c=>validStats(c.stats));
+  const ready=validStats(stats),moreCars=editingPlayer<settings.players-1;
   $('start').disabled=!ready;
+  $('start').textContent=moreCars?'SPILLER 2 VELGER BIL ↗':'UT PÅ BANEN ↗';
   $('start-note').textContent=ready?`${settings.players===1?'Du':'Dere'}${settings.count>settings.players?` + ${settings.count-settings.players} databil${settings.count-settings.players===1?'':'er'}`:''} · ${settings.laps} runder`:'Fordel alle tre poengene for hver spiller.';
   document.querySelector('.pit-status').textContent=ready?'KLAR TIL START':'FORDEL POENG';
 }
 
 function paintPreview() {
-  const track=getTrack(settings.track),r=createRace({...settings,cars:settings.cars.map(c=>({...c,stats:validStats(c.stats)?c.stats:presets.balanced}))});
-  preview.reset(track);preview.render(r);
-  $('preview-label').textContent=`0${TRACKS.indexOf(track)+1} / ${track.name.toUpperCase()}`;
+  const track=getTrack(settings.track);
   $('track-description').textContent=track.description;
   document.querySelectorAll('[data-track]').forEach(b=>{const chosen=b.dataset.track===settings.track;b.classList.toggle('selected',chosen);b.setAttribute('aria-pressed',String(chosen));});
 }
@@ -88,9 +88,33 @@ $('players').value=settings.players;$('car-count').value=settings.count;$('laps'
 for(const [id,key] of [['players','players'],['car-count','count'],['laps','laps']])$(id).addEventListener('change',()=>{
   settings[key]=Number($(id).value);editingPlayer=Math.min(editingPlayer,settings.players-1);
   if(settings.cars[0].color===settings.cars[1].color)settings.cars[1].color=COLORS.findIndex((_,i)=>i!==settings.cars[0].color);
-  paintGarage();paintPreview();save();
+  paintGarage();paintPreview();paintParticipants();save();
 });
-paintGarage();paintPreview();
+function paintParticipants() {
+  const count=settings.count-settings.players;
+  $('participants-summary').textContent=`${settings.players} spiller${settings.players===1?'':'e'}${count?` + ${count} databil${count===1?'':'er'}`:''} · ${settings.laps} runder`;
+  $('starting-grid').replaceChildren(...Array.from({length:settings.count},(_,i)=>{
+    const car=document.createElement('span');car.className='grid-car';
+    car.style.setProperty('--car-color',i<settings.players?COLORS[settings.cars[i].color].hex:COLORS[(i+2)%COLORS.length].hex);
+    car.textContent=i<settings.players?`P${i+1}`:'CPU';return car;
+  }));
+}
+function setSetupStep(step,focus=true) {
+  setupStep=step;
+  document.querySelectorAll('[data-step]').forEach(el=>el.hidden=Number(el.dataset.step)!==step);
+  document.querySelectorAll('[data-progress]').forEach(el=>{
+    const n=Number(el.dataset.progress);el.classList.toggle('complete',n<step);
+    if(n===step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+  });
+  if(step===0)paintParticipants();if(step===1)paintPreview();if(step===2)paintGarage();
+  if(focus){$(['participants-title','track-title','car-title'][step]).focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'});}
+  notifyHeight();
+}
+$('next-participants').addEventListener('click',()=>setSetupStep(1));
+$('back-participants').addEventListener('click',()=>setSetupStep(0));
+$('next-track').addEventListener('click',()=>{editingPlayer=0;setSetupStep(2);});
+$('back-car').addEventListener('click',()=>{if(editingPlayer>0){editingPlayer--;setSetupStep(2);}else setSetupStep(1);});
+paintGarage();paintPreview();setSetupStep(0,false);
 
 function showView(next) {
   view=next;for(const id of ['lobby','race','results'])$(id).hidden=id!==next;
@@ -114,7 +138,11 @@ function startRace() {
   if(!root.classList.contains('screen-mode'))window.scrollTo({top:0,behavior:'auto'});
   announce('Tre, to, én. Bilen gasser automatisk. Sving venstre eller høyre.');
 }
-$('start').addEventListener('click',startRace);$('rematch').addEventListener('click',startRace);
+$('start').addEventListener('click',()=>{
+  if(!validStats(settings.cars[editingPlayer].stats))return;
+  if(editingPlayer<settings.players-1){editingPlayer++;setSetupStep(2);}else startRace();
+});
+$('rematch').addEventListener('click',startRace);
 
 function togglePause(forcePause=false) {
   if(view!=='race'||!race||race.phase==='finished')return;
@@ -133,9 +161,18 @@ function leaveFullscreen() {
   root.classList.remove('screen-mode','race-fullscreen');$('race-surface').style.width='';$('race-surface').style.height='';
   $('fullscreen').textContent='⛶ Fullskjerm';$('fullscreen').setAttribute('aria-pressed','false');
 }
-function toLobby() {input.setActive(false);race=null;leaveFullscreen();showView('lobby');paintGarage();paintPreview();$('start').focus({preventScroll:true});}
-for(const id of ['race-menu','pause-menu','back-to-lobby'])$(id).addEventListener('click',toLobby);
+function toLobby() {input.setActive(false);race=null;editingPlayer=0;leaveFullscreen();showView('lobby');setSetupStep(0);}
+for(const id of ['pause-menu','back-to-lobby'])$(id).addEventListener('click',toLobby);
 gameFullscreen({root,button:$('fullscreen'),className:'race-fullscreen',stage:$('race-stage'),surface:$('race-surface'),ratio:1.5,status:announce});
+function fitRace() {
+  if(view!=='race')return;
+  const surface=$('race-surface');
+  if(root.classList.contains('embedded')&&!root.classList.contains('screen-mode')) {surface.style.width='';surface.style.height='';return;}
+  const box=$('race-stage').getBoundingClientRect(),width=Math.min(box.width,box.height*1.5);
+  if(width>0){surface.style.width=width+'px';surface.style.height=width/1.5+'px';}
+}
+new ResizeObserver(fitRace).observe($('race-stage'));
+new MutationObserver(()=>requestAnimationFrame(fitRace)).observe(root,{attributes:true,attributeFilter:['class']});
 new MutationObserver(()=>document.body.classList.toggle('fullscreen-fallback',root.classList.contains('screen-mode'))).observe(root,{attributes:true,attributeFilter:['class']});
 
 function updateHUD() {
@@ -188,7 +225,6 @@ function frame(timestamp) {
       for(const e of race.events) {
         if(e.type==='go')sound.beep(640,.22,.07);
         if(e.type==='wall'||e.type==='car')sound.collision(e.power);
-        if(e.type==='recover'&&race.cars[e.id].player!==null) {noticeUntil=race.time+1.2;$('banner').classList.add('small-banner');$('banner').textContent=`P${race.cars[e.id].player+1}: Tilbake på hjul!`;}
         if(e.type==='finish'&&race.cars[e.id].player!==null) {noticeUntil=race.time+2;$('banner').classList.add('small-banner');$('banner').textContent=`SPILLER ${race.cars[e.id].player+1} ER I MÅL!`;}
       }
       accumulator-=STEP;if(race.phase==='finished'){showResults();return;}

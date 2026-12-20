@@ -4,11 +4,15 @@ Lokalt arkaderacing for 1–2 spillere, med 2–8 biler totalt. Resten kjøres a
 
 ## Spill
 
-Åpne `racingspill/` via en statisk HTTP-server. Velg bane, antall biler og runder, farge og nøyaktig **tre poeng** per spillerbil. Alle poengene kan brukes på én ferdighet. Null poeng gir en fungerende grunnverdi.
+Åpne `racingspill/` via en statisk HTTP-server. Menyene går stegvis gjennom **deltakere → bane → bil → løp**. Ved to spillere bygger P1 og P2 hver sin bil, etter hverandre. Velg nøyaktig **tre poeng** per spillerbil. Alle poengene kan brukes på én ferdighet. Null poeng gir en fungerende grunnverdi.
 
 Bilene gasser automatisk. P1: A/D, eller også venstre/høyre piltast i énspillermodus. P2: venstre/høyre piltast. Berøringsknappene under banen støtter flere samtidige fingre, pointer capture og pointer cancellation. Mellomrom eller Escape pauser. Spillet pauser også ved tapt fokus, skjult nettleserfane eller inaktiv fane på hovedsiden.
 
-Sirkelen, Åttetallet (fysisk kryss uten bro) og Krøllbanen har barrierer. Bilene kan dytte og rotere hverandre. Etter vedvarende fastkjøring settes bilen tilbake på sin eksisterende fremdrift, med lav fart. Ingen skade/eliminering.
+Oppsettvalg vises bare før løpet. Under banen ligger bare styrepilene og spillerstatus. Lyd og nytt oppsett ligger i pausemenyen, fullskjerm ved siden av pauseknappen.
+
+Sirkelen, Åttetallet (fysisk kryss uten bro) og Krøllbanen har barrierer. Bilene kan dytte og rotere hverandre. Ingen bil flyttes automatisk tilbake til banen etter krasj, feil kjøreretning eller stillstand. Spillerne svinger seg ut av situasjonen selv. CPU-biler som står fast forsøker å styre seg løs med de samme kreftene. Ingen skade/eliminering.
+
+CPU-bilene trekker ett av alle ti mulige trepoengsoppsett på nytt ved hvert løp. De har individuelle reaksjonstider, skifter kjørespor og gjør korte styrefeil. Fart, grep og kollisjonsregler er de samme som for spillerne. Simuleringen kan få en injisert tilfeldig generator for reproduserbare tester.
 
 ## Arkitektur
 

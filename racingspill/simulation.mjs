@@ -1,23 +1,26 @@
 import {getTrack,pointAt,nearestPoint,wrapDistance,angleDelta,clamp} from './tracks.mjs';
-import {COLORS,PROFILES,carSpecs,sanitizeSettings} from './config.mjs';
+import {COLORS,randomStats,carSpecs,sanitizeSettings} from './config.mjs?v=2';
 
 export const STEP=1/120, CAR_RADIUS=12;
 const GRID_GAP=43;
-export function createRace(settings, {allCPU=false}={}) {
+export function createRace(settings, {allCPU=false,random=Math.random}={}) {
   const config=sanitizeSettings(settings),track=getTrack(config.track),used=new Set();
   const cars=Array.from({length:config.count},(_,i)=>{
     const human=i<config.players;
-    const stats={...(human?config.cars[i].stats:PROFILES[(i-config.players+track.id.length)%PROFILES.length])};
+    const stats=human?{...config.cars[i].stats}:randomStats(random);
     let color=human?config.cars[i].color:COLORS.findIndex((_,c)=>!used.has(c));
     used.add(color);
     const gridS=-(Math.floor(i/2)+1)*GRID_GAP, p=pointAt(track,gridS),lane=(i%2===0?-1:1)*23;
     return {id:i,player:human&&!allCPU?i:null,name:human?`Spiller ${i+1}`:`CPU ${i-config.players+1}`,
       color:COLORS[color].hex,stats,specs:carSpecs(stats),x:p.x-p.ty*lane,y:p.y+p.tx*lane,
       vx:0,vy:0,angle:p.angle,spin:0,progress:gridS,startProgress:gridS,checkpoint:0,lap:0,
-      finished:false,finishTime:null,stuck:0,wallCooldown:0,hitCooldown:0,recoveries:0,
-      progressAnchor:gridS,noProgress:0,aiLane:((i*17)%21)-10};
+      finished:false,finishTime:null,wallCooldown:0,hitCooldown:0,
+      progressAnchor:gridS,noProgress:0,aiLane:(random()-.5)*24,
+      driver:{command:0,nextThink:0,reaction:.12+random()*.13,lookahead:.88+random()*.3,
+        laneTarget:(random()-.5)*32,nextLineChange:2+random()*3,
+        nextMistake:3+random()*6,mistakeUntil:0,mistakeBias:0,phase:random()*Math.PI*2}};
   });
-  return {config,track,cars,phase:'countdown',countdown:3,time:0,finishClock:null,events:[],finishOrder:[],ticks:0};
+  return {config,track,cars,random,phase:'countdown',countdown:3,time:0,finishClock:null,events:[],finishOrder:[],ticks:0};
 }
 export function standings(race) {
   return [...race.cars].sort((a,b)=>{
@@ -26,24 +29,37 @@ export function standings(race) {
     return b.progress-a.progress||a.id-b.id;
   });
 }
-export function aiSteering(car,track) {
+export function aiSteering(car,track,time=0,random=Math.random) {
+  const driver=car.driver;
+  if(time<driver.nextThink)return driver.command;
+  const elapsed=driver.reaction;
+  driver.nextThink=time+driver.reaction;
+  if(time>=driver.nextLineChange) {
+    driver.laneTarget=(random()-.5)*track.width*.42;
+    driver.nextLineChange=time+2+random()*4;
+  }
+  if(time>=driver.nextMistake) {
+    driver.mistakeBias=(random()-.5)*1.1;
+    driver.mistakeUntil=time+.35+random()*.5;
+    driver.nextMistake=time+4+random()*7;
+  }
+  car.aiLane+=(driver.laneTarget-car.aiLane)*Math.min(1,elapsed*.8);
   const speed=Math.hypot(car.vx,car.vy);
-  // Aim along the route, then use both lateral error and heading to steer.
-  // Every CPU has exactly the same throttle and physics as a human car.
-  const aim=pointAt(track,car.progress+clamp(30+speed*.12,38,72));
-  const lane=car.aiLane;
+  // Drivers react at different intervals, change lines and occasionally misjudge a corner.
+  // None of these choices changes engine power, grip or the collision rules.
+  const aim=pointAt(track,car.progress+clamp(30+speed*.12,38,72)*driver.lookahead);
+  const lane=car.aiLane+Math.sin(time*1.4+driver.phase)*4;
   const dx=aim.x-aim.ty*lane-car.x,dy=aim.y+aim.tx*lane-car.y;
   const desired=Math.atan2(dy,dx);
   const headingError=angleDelta(desired-car.angle);
-  if(Math.abs(headingError)>1.3)return Math.sign(headingError);
+  if(Math.abs(headingError)>1.3||car.noProgress>2.8) {
+    driver.command=Math.abs(headingError)>.2?Math.sign(headingError):0;
+    return driver.command;
+  }
   const angularSpeed=2*Math.max(65,speed)*Math.sin(headingError)/Math.max(25,Math.hypot(dx,dy));
-  return clamp(angularSpeed/(car.specs.turnRate*clamp(speed/75,.28,1)),-1,1);
-}
-export function recoverCar(car,track) {
-  // Recovery never advances the car along the route or adds a checkpoint.
-  const p=pointAt(track,car.progress-8);
-  car.x=p.x;car.y=p.y;car.angle=p.angle;car.vx=p.tx*32;car.vy=p.ty*32;car.spin=0;
-  car.stuck=0;car.noProgress=0;car.progressAnchor=car.progress;car.recoveries++;car.wallCooldown=.5;
+  const error=time<driver.mistakeUntil?driver.mistakeBias:0;
+  driver.command=clamp(angularSpeed/(car.specs.turnRate*clamp(speed/75,.28,1))+error,-1,1);
+  return driver.command;
 }
 
 export function updateProgress(car,track,time,targetLaps) {
@@ -104,7 +120,7 @@ export function stepRace(race,inputs=[],dt=STEP) {
   const track=race.track;
   for(const car of race.cars) {
     car.wallCooldown=Math.max(0,car.wallCooldown-dt);car.hitCooldown=Math.max(0,car.hitCooldown-dt);
-    const steer=car.finished?aiSteering(car,track):(car.player===null?aiSteering(car,track):clamp(inputs[car.player]||0,-1,1));
+    const steer=car.finished||car.player===null?aiSteering(car,track,race.time,race.random):clamp(inputs[car.player]||0,-1,1);
     const speed=Math.hypot(car.vx,car.vy);
     const speedFactor=clamp(speed/75,.28,1);
     car.angle=angleDelta(car.angle+(steer*car.specs.turnRate*speedFactor+car.spin)*dt);
@@ -121,11 +137,7 @@ export function stepRace(race,inputs=[],dt=STEP) {
     const velocity=Math.hypot(car.vx,car.vy),cap=car.specs.maxSpeed*1.12;
     if(velocity>cap) {car.vx*=cap/velocity;car.vy*=cap/velocity;}
     car.x+=car.vx*dt;car.y+=car.vy*dt;
-    const wall=wallCollision(car,track,dt,race.events);
-    const facing=pointAt(track,car.progress);
-    const wrong=fx*facing.tx+fy*facing.ty<-.45;
-    car.stuck=wall||speed<20||wrong?car.stuck+dt:Math.max(0,car.stuck-dt*2);
-    if(car.stuck>2.6) {recoverCar(car,track);race.events.push({type:'recover',id:car.id});}
+    wallCollision(car,track,dt,race.events);
   }
   // Two constraint passes avoid cars pushing one another through a wall.
   for(let pass=0;pass<2;pass++) {
@@ -137,13 +149,12 @@ export function stepRace(race,inputs=[],dt=STEP) {
     updateProgress(car,track,race.time,race.config.laps);
     if(Math.abs(car.progress-car.progressAnchor)>18) {car.noProgress=0;car.progressAnchor=car.progress;}
     else car.noProgress+=dt;
-    if(car.noProgress>3.5) {recoverCar(car,track);race.events.push({type:'recover',id:car.id});}
     if(car.finished) {race.finishOrder.push(car.id);race.events.push({type:'finish',id:car.id});}
   }
   const humans=race.cars.filter(c=>c.player!==null);
   if(race.cars.some(c=>c.finished)&&race.finishClock===null) race.finishClock=race.time;
   const allHumansFinished=humans.length>0&&humans.every(c=>c.finished);
   const allFinished=race.cars.every(c=>c.finished);
-  // Everyone gets at least 25 seconds after the winner; a player still racing gets up to 60.
+  // A player still racing gets up to 60 seconds after the winner.
   if(allFinished||(race.finishClock!==null&&race.time-race.finishClock>(allHumansFinished?8:60))) race.phase='finished';
 }

@@ -11,8 +11,12 @@ export const PROFILES = [
   {turn:3,acceleration:0,speed:0}, {turn:0,acceleration:3,speed:0},
   {turn:0,acceleration:0,speed:3}, {turn:1,acceleration:1,speed:1},
   {turn:2,acceleration:0,speed:1}, {turn:0,acceleration:2,speed:1},
-  {turn:1,acceleration:2,speed:0}, {turn:1,acceleration:0,speed:2}
+  {turn:1,acceleration:2,speed:0}, {turn:1,acceleration:0,speed:2},
+  {turn:2,acceleration:1,speed:0}, {turn:0,acceleration:1,speed:2}
 ];
+export function randomStats(random=Math.random) {
+  return {...PROFILES[Math.min(PROFILES.length-1,Math.floor(random()*PROFILES.length))]};
+}
 export function validStats(stats) {
   return stats && STAT_KEYS.every(k=>Number.isInteger(stats[k])&&stats[k]>=0&&stats[k]<=3)
     && STAT_KEYS.reduce((sum,k)=>sum+stats[k],0)===POINT_BUDGET;
