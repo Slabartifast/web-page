@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-21T05:41:59.908097+00:00",
+  "updated": "2026-12-21T15:24:51.197829+00:00",
   "games": [
-    {
-      "appid": 4530370,
-      "name": "Football Manager 27",
-      "playtime_2weeks": 169,
-      "playtime_forever": 3581
-    },
     {
       "appid": 220200,
       "name": "Kerbal Space Program",
       "playtime_2weeks": 129,
       "playtime_forever": 4184
+    },
+    {
+      "appid": 4530370,
+      "name": "Football Manager 27",
+      "playtime_2weeks": 108,
+      "playtime_forever": 3581
     },
     {
       "appid": 294100,
