@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const c=vm.createContext({window:{},Math,Date,console,Image:class{constructor(){this.complete=true;this.naturalWidth=160;this.naturalHeight=160;}}});
-for(const name of ['gameState','spriteData','fishData','maps','worldGeometry','world','shop','player','fishBehavior','fisherArtData','fisherAnimator','fishing','restaurant','residentArtData','residents','residentDialogue','boatArtData','boats'])vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),c);
+for(const name of ['gameState','spriteData','fishData','maps','worldGeometry','world','shop','player','fishBehavior','fisherArtData','fisherAnimator','fishing','restaurant','residentArtData','residents','residentDialogueData','residentDialogue','boatArtData','boats'])vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),c);
 const A=c.window.FjordFritert,s=A.createInitialState();A.beginCareer(s);
 s.onBoat=true;s.player.x=4300;s.player.y=3800;
 for(const [x,y] of [[0,1],[0,-1],[1,0],[-1,0]])for(const aim of [0,.25,.5,.75,1]){

@@ -83,6 +83,7 @@
       A.addMessage(s,`Bygdeprosjekt ferdig: ${def.titles[stage-1]}!`);
       A.recordBalanceEvent(s,"legacy_complete",{project:def.id,stage});
     }
+    A.checkCareerCompletion?.(s);
   };
   A.contributeToProject=function(s,id,all=false){
     const def=project(id);if(!def)return {ok:false,message:"Fant ikke prosjektet."};

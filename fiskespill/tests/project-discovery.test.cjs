@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),zlib=require('zlib');
 class Picture{constructor(){this.complete=true;this.naturalWidth=this.naturalHeight=64;}set src(src){this.source=src;if(src?.startsWith('data:image/png')){const b=Buffer.from(src.split(',')[1],'base64');this.naturalWidth=b.readUInt32BE(16);this.naturalHeight=b.readUInt32BE(20);}}}
 const c=vm.createContext({window:{},Math,Date,console,Image:Picture});
-for(const id of ['gameState','spriteData','fishData','fishArt','maps','worldGeometry','world','shop','legacy','player','fishBehavior','fishing','restaurant','residentArtData','residents','residentDialogue','artDirectionData','projectArtData','artDirection','legacyRender','legacyUI','worldLife'])vm.runInContext(fs.readFileSync('src/'+id+'.js','utf8'),c,{filename:id});
+for(const id of ['gameState','spriteData','fishData','fishArt','maps','worldGeometry','world','shop','legacy','player','fishBehavior','fishing','restaurant','residentArtData','residents','residentDialogueData','residentDialogue','artDirectionData','projectArtData','artDirection','legacyRender','legacyUI','worldLife'])vm.runInContext(fs.readFileSync('src/'+id+'.js','utf8'),c,{filename:id});
 const A=c.window.FjordFritert,s=A.createInitialState();A.beginCareer(s);s.residents=[];s.day=25;s.level=8;s.money=500000;
 let html=A.renderLegacyProjects(s,true);
 for(const d of A.LEGACY_PROJECTS){assert.ok(html.includes(d.name));assert.ok(!html.includes(d.description));assert.ok(!html.includes(d.titles[0]));assert.equal(A.hasDiscoveredProject(s,d.id),false);}
@@ -18,7 +18,7 @@ Object.assign(s.player,{x:2160,y:3325});s.ui.shopBuildingId='workshop';assert.eq
 let revealed=0;
 for(const d of A.LEGACY_PROJECTS){
  const resident={id:d.residentId,x:2400,y:3060,hidden:false,opacity:1,walking:false};s.residents=[resident];s.ui.activePanel=null;Object.assign(s.player,{x:2430,y:3060});
- assert.ok(A.startResidentConversation(s,d.residentId));assert.equal(s.dialogue.projectId,d.id);assert.ok(s.dialogue.line.includes(d.name));assert.ok(A.hasDiscoveredProject(s,d.id));revealed++;
+ assert.ok(A.startResidentConversation(s,d.residentId));assert.equal(A.hasDiscoveredProject(s,d.id),false);assert.ok(A.chooseResidentReply(s,'project'));assert.equal(s.dialogue.projectId,d.id);assert.ok(s.dialogue.line.includes(d.name));assert.ok(A.hasDiscoveredProject(s,d.id));revealed++;
  assert.equal(A.LEGACY_PROJECTS.filter(d=>A.hasDiscoveredProject(s,d.id)).length,revealed,'Each resident reveals exactly one project');
  const panel=A.renderLegacyProjects(s,false,d.id);assert.ok(panel.includes(d.description));assert.ok(panel.includes('Finansiert:'));assert.ok(!panel.includes('project-fund'),'Plaques are status displays');
  const saved=A.hydrateState(JSON.parse(JSON.stringify(s)));assert.ok(A.hasDiscoveredProject(saved,d.id));assert.equal(saved.legacy.projects[d.id].discoveredDay,25,'Project conversations survive loading');

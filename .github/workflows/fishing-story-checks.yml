@@ -1,0 +1,40 @@
+name: Fjord and Fritert checks
+on:
+  push:
+    paths:
+      - 'fiskespill/**'
+      - '.github/workflows/fishing-story-checks.yml'
+  pull_request:
+    paths:
+      - 'fiskespill/**'
+      - '.github/workflows/fishing-story-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fishing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify dialogue, ending and existing fishing systems
+        working-directory: fiskespill
+        run: node tests/run-all.cjs
+      - name: Install isolated browser tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/fishing-browser" --no-save playwright@1.62.1
+          "$RUNNER_TEMP/fishing-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Play conversations and the finale on desktop and mobile
+        env:
+          FISH_PLAYWRIGHT_MODULE: ${{ runner.temp }}/fishing-browser/node_modules/playwright
+        run: node fiskespill/tests/story-browser.cjs
+      - name: Save interface screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fishing-story-screenshots
+          path: fiskespill/test-results/story/
+          if-no-files-found: ignore

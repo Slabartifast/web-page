@@ -567,6 +567,7 @@
       discoveredAtDay: state.day,
     };
     const isFirstCatch = !state.journal[fishId];
+    const previousBest = existing.bestWeight;
     existing.count += 1;
     existing.bestWeight = Math.max(existing.bestWeight, catchData.weightKg);
     if (catchData.qualityRank > existing.bestQuality) {
@@ -574,6 +575,7 @@
       existing.bestQualityLabel = catchData.qualityLabel;
     }
     state.journal[fishId] = existing;
+    App.rememberResidentRecord?.(state, catchData, previousBest);
     if (isFirstCatch) {
       App.gainXp(state, 18, `Ny art oppdaget: ${catchData.name}`);
       App.syncLegacyProjects?.(state);

@@ -16,6 +16,10 @@
     const refs = {
       worldActionButton: byId("worldActionButton"),
       dialoguePanel: byId("dialoguePanel"),
+      gameSurface: byId("gameSurface"),
+      careerEndingOverlay: byId("careerEndingOverlay"),
+      careerEndingContent: byId("careerEndingContent"),
+      careerEndingContinue: byId("careerEndingContinue"),
       closePanelButton: byId("closePanelButton"),
       closeRestaurantButton: byId("closeRestaurantButton"),
       moneyValue: byId("moneyValue"),
@@ -132,6 +136,14 @@
 
     game.refs = refs;
     refs.catchBagList.addEventListener("click",event=>{const b=event.target.closest('[data-release-bag-fish]');if(b)game.actions.releaseBagFish(b.dataset.releaseBagFish);});
+    refs.careerEndingContinue.addEventListener("click",()=>game.actions.continueAfterEnding());
+    refs.dialoguePanel.addEventListener("click",event=>{
+      const b=event.target.closest('[data-dialogue-topic]');if(!b)return;
+      if(App.chooseResidentReply(game.state,b.dataset.dialogueTopic)){
+        App.saveGame(game.state,true);App.renderUI(game);
+        (refs.dialoguePanel.querySelector('[data-dialogue-topic="'+b.dataset.dialogueTopic+'"]')||refs.dialoguePanel.querySelector('button'))?.focus({preventScroll:true});
+      }
+    });
     refs.nextDialogueButton.addEventListener("click",()=>game.actions.nextDialogue());
     refs.panelBackdrop.addEventListener("click",()=>game.actions.closePanel());
     refs.equipmentPanel.addEventListener("click",event=>{
@@ -231,6 +243,7 @@
       if (!button) {
         return;
       }
+      if (button.dataset.action === "ending") game.actions.reviewEnding();
       if (button.dataset.action === "save") {
         game.actions.save(false);
       }
@@ -590,6 +603,7 @@
       <button class="secondary-button" type="button" data-action="panel" data-panel="quests">Oppdrag</button></article>
       <article class="menu-card"><button class="secondary-button" type="button" data-action="panel" data-panel="balance">Kopier balanselogg</button></article>
       <article class="menu-card"><button class="secondary-button" type="button" data-action="panel" data-panel="projects">Bygdeprosjekter</button><small>Utforsking, artsarkiv og bygdas framtid.</small></article>
+      ${App.isCareerComplete(game.state)?'<article class="menu-card"><button class="secondary-button" type="button" data-action="ending">Se avslutningen igjen</button><small>Bygdas hilsener og karrieren ved målgang.</small></article>':''}
       <article class="menu-card"><h3>Utviklerinnstilling</h3><p>For rask testing. Kjøp og ferdighetsøkninger blir gratis.</p>
       <button class="secondary-button" type="button" data-action="dev" aria-pressed="${game.state.devFreeUpgrades}">${game.state.devFreeUpgrades ? "Gratis oppgraderinger: På" : "Gratis oppgraderinger: Av"}</button></article>
       <article class="menu-card">
@@ -632,6 +646,7 @@
     const activePanel = state.ui.activePanel;
     const fishing = state.fishing;
     const phase = state.phase;
+    App.renderCareerEnding(game);
 
     refs.moneyValue.textContent = App.utils.formatKr(state.money);
     refs.caughtValue.textContent = `${App.getBagWeight(state).toFixed(1)} / ${App.getBagCapacity(state)} kg`;
@@ -678,10 +693,7 @@
     setHtml(refs.shopPanel, renderShop(game));
     if (state.ui.activePanel === "projects") setHtml(refs.projectsPanel, (game.projectNotice?`<p role="status">${game.projectNotice}</p>`:"")+App.renderLegacyProjects(state,false,state.ui.projectPlaqueId));
     setHtml(refs.equipmentPanel,renderEquipment(game));
-    if(activePanel==="dialogue"&&state.dialogue){
-      const person=App.VILLAGE_RESIDENTS.find(r=>r.id===state.dialogue.residentId);
-      setHtml(refs.dialoguePanel,`<article class="resident-conversation"><img src="${App.RESIDENT_ART[person.id].down[0]}" alt="${person.name}"><div><h3>${person.name}</h3><p>${state.dialogue.line}</p>${state.dialogue.projectId?'<small>Prosjektet er notert. Du finner status på plaketten og under Bygdeprosjekter.</small>':''}</div></article>`);
-    }
+    if(activePanel==="dialogue"&&state.dialogue)setHtml(refs.dialoguePanel,App.renderResidentDialogue(state));
     if(activePanel==="balance")setHtml(refs.balancePanel,renderBalance(game));
     setHtml(refs.skillsPanel, renderSkills(game));
     const shopScroll = refs.afterShopPanel.scrollTop;

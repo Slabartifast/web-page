@@ -1,0 +1,70 @@
+(function(){
+ const A=window.FjordFritert;
+ A.RESIDENT_STORIES={
+  astrid:{
+   hello:["God dag! Hva har du på hjertet? Jeg tar også imot fisk, men helst ikke i håndveska.","Der er du! Sett av et øyeblikk. Gode historier skal få trekke litt.","Hyggelig å se deg. Er det fangst, fest eller bare litt fiskeprat i dag?"],
+   project:"Bygdegildet skal bli en festtradisjon hele bygda kan være stolt av. Lever bidrag ved gildeplaketten mellom verkstedet og båtbyggeren. Etter at et trinn er finansiert, trenger vi tre gode serveringskvelder med nok plass og mat til alle.",
+   stages:["", "Første Bygdegilde er i boks! Nå har vi en tradisjon. Og en imponerende stabel oppvask.","Fjordens festbord er ferdig! Folk snakker om maten lenge etterpå. Det er mye bedre enn at maten snakker tilbake.","Bygdegildet er fullført. Du har gitt oss et sted å høre til. Vi kom for fisken og ble for fellesskapet. Og desserten, hvis du lærer deg det en dag."],
+   freshwater:["Prøv mark ved sivet i skogstjernet. Abboren liker et dekket bord. Du trenger ikke ta med duk.","Småfisk er også middag. En beskjeden fangst kan bli fine fiskekaker hvis kjøkkenet ditt har lært oppskriften.","Spinneren skal bevege seg i ferskvann. Litt innsveiving er mer overbevisende enn å rope at middagen er klar."],
+   saltwater:["Reke og sild passer bedre i sjøen enn mark. Mark i saltvann er mest en veldig kort badeferie.","Havnen gir nyttig middagsfisk. Du trenger ikke hente en kveite hver gang du trenger å dekke på til to.","Ta vare på tiden til hjemturen. Det hjelper lite med dagens fangst hvis du kommer til morgendagens middag."],
+   cooking:["Fiskekaker er snille med ujevne råvarer, særlig gjedde. Steking er mer kresen på fiskekvaliteten.","Få nok fisk og nok sitteplasser før du lover halve bygda middag. En tom tallerken er vanskelig å krydre.","Den fineste fisken fortjener en rett kjøkkenet ditt mestrer. Se matpoengene før du bestemmer deg. Magefølelse er ikke en oppskrift."],
+   jokes:["Jeg kjøpte en bok om fluefiske. Jeg slukte den.","Hvorfor gikk torsken til psykolog? Den var lei av å bli dratt ned.","Jeg meldte meg på kurs i laksefiske. Det kostet en hel laks.","Jeg ba gjedda om en ærlig anmeldelse. Den var litt vel bitende."],
+   record:"Det er jo middag og hovedoppslag i samme fisk! Jeg håper du løftet med knærne og ikke med skrytet.",
+   catch:"Det er en fangst å være stolt av. Men husk at en liten fisk på tallerkenen slår en stor fisk i en forklaring.",
+   emptyCatch:"Ingen fangst å skryte av ennå? Da har du i det minste hendene fri til å gestikulere når du forteller om den som slapp unna.",
+   restaurant:"Restauranten har fått seg et løft! Det ser innbydende ut. Selv gjedda kunne fått lyst til å legge igjen en pen anmeldelse.",
+  },
+  ivar:{
+   hello:["Hei på deg. Hva lurer du på? Jeg kan svare om både fiske og båter. Kaffen min er fortsatt et mysterium.","God dag! Båtene flyter, foreløpig. Skal vi snakke om fyret eller fisket?","Der kommer du. Har du en plan, eller skal vi fiske fram en sammen?"],
+   project:"Kystfyret på Kystodden skal lyse igjen. Du må besøke odden, føre logg fra Ytterleden på ulike dager og finansiere hvert byggetrinn ved fyrplaketten i bygda. Det er en lang rotur for å bytte ei lyspære, men noen må gjøre det.",
+   stages:["", "Lykta i Kystfyret er tent! Du har fått lys på saken. Endelig kan jeg slutte å lyse med lommelykt og optimisme.","Den nye linsa er på plass i Kystfyret. Nå ser vi langt. Fortsatt ikke helt fram til neste kaffepause.","Kystens vokter er ferdig! Det fyret står støtt. Du har satt et skikkelig sjømerke etter deg her i bygda."],
+   freshwater:["Bruk spinner i ferskvann og sveiv den litt inn. Fisk er interessert i bevegelse, ikke i hvor dyrt utstyret ser ut.","Oppgrader snøret hvis de større fiskene stadig slipper unna. Optimisme har dårlig bruddstyrke.","Se etter siv og sunkne stammer. Fisken liker skjul. Jeg liker at den i det minste skjuler seg på faste adresser."],
+   saltwater:["Prøv reke eller sild ved havnen. Norskesilden liker litt innsveiving. Det er en sluk, ikke en fortøyning.","Båt og dypere vann åpner for andre fisk enn havnen. Men dypere betyr muligheter, ikke en kveitegaranti.","Hold inne knappen i tre sekunder for å ta inn snøret. Ta høyde for roturen hjem også. Havet har ingen snarveiknapp."],
+   cooking:["En stor bag hjelper lite hvis stolene tar slutt før gjestene gjør det. Se på hvor flaskehalsen faktisk er.","Fisk i tanken kan bli råvarer en annen kveld. Det er ikke latskap. Det er langsiktig gjelleforvaltning.","Gjedde kan bli gode fiskekaker. Det er fint når en fisk med så mye holdning kan bidra til god stemning."],
+   jokes:["Hva sier fisken når den svømmer i veggen? Dam.","Jeg fisket etter komplimenter. Fikk bare et «sei det igjen».","Jeg prøvde å fortelle en vits om ål. Den bare gled unna.","Jeg søkte jobb på fiskebåten. De spurte om jeg hadde tråløs erfaring."],
+   record:"Det var en skikkelig rugg. Jeg ville målt båten etterpå, bare for å sjekke hvem som egentlig fraktet hvem.",
+   catch:"Den er notert. Hvis du forteller historien tre ganger, får den ikke automatisk tre ganger så høy vekt.",
+   emptyCatch:"Du får ta en tur med snøret først. Jeg hjelper gjerne med fisketips, men driver ikke oppdrett av skrøner.",
+   restaurant:"Jeg så oppgraderingen på restauranten. Solid arbeid! Der skulle du sett, nå er det huset som gjør et godt inntrykk før fisken gjør det.",
+  },
+  mina:{
+   hello:["Hei! Hva har du oppdaget siden sist? Jeg fant en fin omvei. Den førte nesten dit jeg skulle.","God dag. Vil du snakke om fisk, steder eller Fjordatlaset? Jeg har en hel stim av tanker.","Der er du! Jeg tok den naturskjønne ruta. De andre rutene har begynt å bli fornærmet."],
+   project:"Fjordatlaset skal samle bygdas fiskearter og landemerker. Utforsk, fyll dagboka og doner én fisk av hver art ved atlasplaketten. Bidrag leveres der også. En donert fisk blir i arkivet, så velg en du kan avse fra middagen.",
+   stages:["", "Kartverkstedet er ferdig! Vi har begynt å sette bygda på kartet. Nå gjelder det bare å ikke søle kaffe på den.","Artsgalleriet er åpnet! Alle de ulike fiskene har fått en plass. Abboren insisterte på å sitte ved vinduet.","Fjordens minne er ferdig. Du har samlet kunnskap som blir igjen etter dagens fangst. Nå er det lov å være både rørt og litt ørret."],
+   freshwater:["Kast ved siv og sunkne stammer, og se etter synlige stimer. Fiskene liker møbler, men har sjelden postkasse.","Fjellvannet er et bedre sted å lete etter ørret og røye enn å bare håpe på dem i skogstjernet. Sett av tid til turen.","Spinneren liker bevegelse i ferskvann. Prøv litt innsveiving. Å stirre hardere på vannet teller dessverre ikke."],
+   saltwater:["Skal atlaset få saltvannsarter, må du til sjøen. Prøv reke eller sild ved havnen før du planlegger den store ekspedisjonen.","Noen arter krever dypere vann og båt. Se på fangstene som spor i et kart, ikke som en garanti for neste kast.","Ytterleden er langt mot sørøst og krever båt. Besøk teller én gang per dag. Du får ikke en ny dag av å snu rundt tre ganger."],
+   cooking:["En art som allerede står i atlaset kan godt havne på menyen. Vi trenger ett eksemplar av arten, ikke et helt slektstre.","Sjekk hvilken rett som passer kvaliteten på fisken. Fiskekaker kan redde en beskjeden råvare. En fin tallerken kan ikke gjøre det alene.","Husk å ta med fisk hjem også. Et fullt atlas og en tom gryte er en litt ensidig restaurantidé."],
+   jokes:["Hvorfor tok fisken med kart? Den ville finne riktig strømning.","Abboren betalte ikke regningen. Den hadde glemt bank-kortet.","Jeg spurte laksen om veien. Den ba meg følge strømmen. Svært lite originalt av en som svømmer motsatt.","Jeg prøvde å tegne en ål i atlaset. Det ble bare en lang strek. Nå kaller jeg det minimalistisk artskartlegging."],
+   record:"Da må vi nesten ha større marg i dagboka! Det er fint når en fisk utvider horisonten uten å spise kartet.",
+   catch:"Den gjør seg i dagboka. Hver art har sin historie, selv om fiskeren gjerne legger på et ekstra kapittel.",
+   emptyCatch:"Dagboka er tom foreløpig. Det er faktisk det eneste tidspunktet du kan si at alle fiskene dine er like store.",
+   restaurant:"Restauranten har vokst siden sist! Jeg fant fram uten kart. Lukta av middag var uvanlig presis veivisning.",
+  },
+ };
+ A.RESIDENT_SMALLTALK={
+  astrid:{
+   morning:["God morgen! Kaffen bet. Nå venter jeg på fisken.","Mark i tjernet, kaffe i koppen. Ikke bytt om."],
+   village:["Gjedda har tenner. Gjeddekaka har folkeskikk.","Dårlig fisk stekt er fortsatt dårlig fisk. Lag kaker!","Flere stoler er fint. Fiskene nekter å stå i kø."],
+   forest:["Det er mest småfisk i tjernet. Små gleder passer også i bagen.","Abboren liker sivet. Jeg liker at noen andre rydder det."],
+   harbour:["Mark i sjøen? Da rekker du å strikke ei snelle. Prøv reke.","Norskesilden vil bevege seg. Den er ikke et anker."],
+   afternoon:["Har du fisk i bagen, eller bare gode forklaringer?","Klokka 18 er en frist, ikke et forslag."],
+   home:["Nå går jeg hjem. Middagen lager seg mistenkelig sjelden selv.","Hjem før 18! Fisk lukter ikke mindre av en unnskyldning."],
+  },
+  ivar:{
+   morning:["God morgen. Båten er tett. Det er mer enn jeg kan si om kaffen.","Første robåt er treg. Du rekker å bli kjent med hver bølge."],
+   village:["Oppgrader snøret før fisken gjør det om til hyssing.","Jeg handler bare én ting. Det sier jeg i hver butikk."],
+   harbour:["Reke og sild funker her. Mark tar stort sett bare ferie.","Sveiv Norskesilden litt inn. Hold knappen tre sekunder når du skal hjem.","Dypere vann gir bedre odds. Ikke en bestilling på kveite.","Store båter har bedre fart. Årene mine har sendt en takk."],
+   forest:["Spinneren hører best hjemme i ferskvann. Sveiv litt, så skjer det mer.","Større bag er nyttig. Særlig når historiene dine begynner å veie."],
+   afternoon:["Ikke ro lenger ut enn du orker å forklare på vei hjem.","Fangsten er ikke inntekt før du har kommet hjem med den."],
+   home:["Nå går jeg hjem. Båtene får klare seg uten tilsyn.","Tre sekunders hold tar inn snøret. Bruk beina resten av veien."],
+  },
+  mina:{
+   morning:["Jeg går skogsrunden. Trærne har alltid tid til en prat.","Mark i tjernet, spinner i bevegelse. Enkel frokost for abboren."],
+   village:["Jeg gikk en omvei. Den hadde flere fugler.","Kartet husker veien. Jeg husker hvor jeg satte matpakka. Nesten."],
+   forest:["Kast ved siv og sunkne stammer. Fiskene liker møbler.","Ser du en stim? Kast nær den. Ryktene om fisk er mindre nyttige.","Fjellvannet har mer ørret og røye. Turen betales i tid.","Spinneren liker fart i ferskvann. Jeg liker pauser på land.","Ørret i skogstjernet er en overraskelse, ikke en plan."],
+   harbour:["Sjøen er fin. Skogen har færre bølger i skoene.","Reke her, mark i tjernet. Fiskene har sine vaner."],
+   afternoon:["En fin omvei er fortsatt en omvei når klokka nærmer seg 18.","Husk returen. Skogen deler ikke ut ekstra minutter."],
+   home:["Nå hjem. Selv turskoa vil ha fri etter 17.","Ta inn snøret og finn restauranten. Solnedgang betaler dårlig."],
+  },
+ };
+})();

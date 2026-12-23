@@ -1,36 +1,5 @@
 (function(){
  const A=window.FjordFritert;
- const projectLines={
-  astrid:"Jeg drømmer om Bygdegildet! Vi kan finansiere en skikkelig festtradisjon ved gildeplaketten på gressletta. Hvert trinn trenger tre gode serveringskvelder etter finansiering, med nok plass og mat til alle. Plaketten på gressletta viser hva som mangler.",
-  ivar:"Kystfyret på Kystodden fortjener å lyse igjen. Besøk odden og før logg fra Ytterleden på ulike dager. Fyrplaketten tar imot bidrag til restaureringen. Se etter fyrplaketten på gressletta mellom verkstedet og båtbyggeren.",
-  mina:"Vil du hjelpe med Fjordatlaset? Utforsk landemerker, finn nye fiskearter og doner én fisk av hver art til artsarkivet ved atlasplaketten. Plaketten med boka på gressletta viser hvor langt vi har kommet.",
- };
- const lines={
-  astrid:{
-   morning:["God morgen! Kaffen bet. Nå venter jeg på fisken.","Mark i tjernet, kaffe i koppen. Ikke bytt om."],
-   village:["Gjedda har tenner. Gjeddekaka har folkeskikk.","Dårlig fisk stekt er fortsatt dårlig fisk. Lag kaker!","Flere stoler er fint. Fiskene nekter å stå i kø."],
-   forest:["Det er mest småfisk i tjernet. Små gleder passer også i bagen.","Abboren liker sivet. Jeg liker at noen andre rydder det."],
-   harbour:["Mark i sjøen? Da rekker du å strikke ei snelle. Prøv reke.","Norskesilden vil bevege seg. Den er ikke et anker."],
-   afternoon:["Har du fisk i bagen, eller bare gode forklaringer?","Klokka 18 er en frist, ikke et forslag."],
-   home:["Nå går jeg hjem. Middagen lager seg mistenkelig sjelden selv.","Hjem før 18! Fisk lukter ikke mindre av en unnskyldning."],
-  },
-  ivar:{
-   morning:["God morgen. Båten er tett. Det er mer enn jeg kan si om kaffen.","Første robåt er treg. Du rekker å bli kjent med hver bølge."],
-   village:["Oppgrader snøret før fisken gjør det om til hyssing.","Jeg handler bare én ting. Det sier jeg i hver butikk."],
-   harbour:["Reke og sild funker her. Mark tar stort sett bare ferie.","Sveiv Norskesilden litt inn. Hold knappen tre sekunder når du skal hjem.","Dypere vann gir bedre odds. Ikke en bestilling på kveite.","Store båter har bedre fart. Årene mine har sendt en takk."],
-   forest:["Spinneren hører best hjemme i ferskvann. Sveiv litt, så skjer det mer.","Større bag er nyttig. Særlig når historiene dine begynner å veie."],
-   afternoon:["Ikke ro lenger ut enn du orker å forklare på vei hjem.","Fangsten er ikke inntekt før du har kommet hjem med den."],
-   home:["Nå går jeg hjem. Båtene får klare seg uten tilsyn.","Tre sekunders hold tar inn snøret. Bruk beina resten av veien."],
-  },
-  mina:{
-   morning:["Jeg går skogsrunden. Trærne har alltid tid til en prat.","Mark i tjernet, spinner i bevegelse. Enkel frokost for abboren."],
-   village:["Jeg gikk en omvei. Den hadde flere fugler.","Kartet husker veien. Jeg husker hvor jeg satte matpakka. Nesten."],
-   forest:["Kast ved siv og sunkne stammer. Fiskene liker møbler.","Ser du en stim? Kast nær den. Ryktene om fisk er mindre nyttige.","Fjellvannet har mer ørret og røye. Turen betales i tid.","Spinneren liker fart i ferskvann. Jeg liker pauser på land.","Ørret i skogstjernet er en overraskelse, ikke en plan."],
-   harbour:["Sjøen er fin. Skogen har færre bølger i skoene.","Reke her, mark i tjernet. Fiskene har sine vaner."],
-   afternoon:["En fin omvei er fortsatt en omvei når klokka nærmer seg 18.","Husk returen. Skogen deler ikke ut ekstra minutter."],
-   home:["Nå hjem. Selv turskoa vil ha fri etter 17.","Ta inn snøret og finn restauranten. Solnedgang betaler dårlig."],
-  },
- };
  A.getNearbyResident=function(s){
   if(s.onBoat||s.phase!=="day")return null;
   return (s.residents||[]).filter(r=>!r.hidden&&r.opacity>.5&&Math.hypot(r.x-s.player.x,r.y-s.player.y)<=76&&
@@ -38,24 +7,80 @@
    .sort((a,b)=>Math.hypot(a.x-s.player.x,a.y-s.player.y)-Math.hypot(b.x-s.player.x,b.y-s.player.y))[0]||null;
  };
  A.getResidentInteraction=s=>{const r=A.getNearbyResident(s);return r?{id:"resident:"+r.id,action:"talk",residentId:r.id,name:"Snakk med "+A.VILLAGE_RESIDENTS.find(d=>d.id===r.id).name}:null;};
- A.getResidentDialogue=function(s,id){
-  const r=s.residents?.find(r=>r.id===id),bank=lines[id];if(!r||!bank)return null;
-  const def=A.LEGACY_PROJECTS?.find(d=>d.residentId===id);
-  if(def&&!A.hasDiscoveredProject(s,def.id))return {residentId:id,context:"project",projectId:def.id,line:projectLines[id]};
-  const minute=A.getVillageClockMinutes(s);
-  const place=r.y<2650&&r.x<2200?"forest":r.y>3200||r.x>3000?"harbour":"village";
-  const context=minute>=1020?"home":minute>=960?"afternoon":minute<510?"morning":place;
-  s.dialogueCounts ||= {};const key=id+":"+context,count=s.dialogueCounts[key]||0;s.dialogueCounts[key]=count+1;
-  if(def&&count>0&&count%3===0)return {residentId:id,context:"project",projectId:def.id,line:projectLines[id]};
-  const pool=bank[context];return {residentId:id,context,line:pool[(count+s.day-1)%pool.length]};
+ const topics=['greeting','smalltalk','project','progress','tips','freshwater','saltwater','cooking','catch','joke','plaque'];
+ const defFor=id=>A.LEGACY_PROJECTS.find(d=>d.residentId===id);
+ const memory=(s,id)=>{s.residentMemories ||= {};if(!s.residentMemories[id]||typeof s.residentMemories[id]!== 'object')s.residentMemories[id]={};return s.residentMemories[id];};
+ const pick=(s,id,topic,pool)=>{s.dialogueCounts ||= {};const key=id+':'+topic,n=Number(s.dialogueCounts[key])||0;s.dialogueCounts[key]=n+1;return pool[(Math.max(0,s.day-1)+n)%pool.length];};
+ const recent=s=>{const f=s.recentRecordCatch;return f&&A.FISH[f.fishId]&&Number.isFinite(f.weightKg)&&f.weightKg>0&&f.day<=s.day&&f.day>=s.day-3?f:null;};
+ const recordKey=f=>f.fishId+':'+f.day+':'+f.weightKg+':'+f.serial;
+ A.escapeStoryText=text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ A.rememberResidentRecord=function(s,fish,previousBest){
+  if(!A.FISH[fish.fishId]||!Number.isFinite(fish.weightKg)||previousBest<=0||fish.weightKg<=previousBest+1e-8)return false;
+  s.recentRecordCatch={fishId:fish.fishId,weightKg:fish.weightKg,day:s.day,serial:(Number(s.recentRecordCatch?.serial)||0)+1};return true;
  };
- A.startResidentConversation=function(s,id){
-  if(s.fishing.mode!=="idle"||s.pendingCatch)return false;
+ A.getResidentDialogueChoices=function(s,id,topic='greeting'){
+  const def=defFor(id),known=A.hasDiscoveredProject(s,def.id);
+  const choices=[{id:'project',label:known?'Minn meg på '+def.name+'.':'Hva er '+def.name+'?'},{id:'progress',label:'Hvordan går det med bygda?'},{id:'tips',label:'Har du et fisketips?'},{id:'catch',label:'Jeg vil fortelle om fangsten.'},{id:'joke',label:'Kan du en fiskevits?'},{id:'smalltalk',label:'La oss slå av en prat.'}];
+  if(['tips','freshwater','saltwater','cooking'].includes(topic))return [{id:'freshwater',label:'Hvordan fisker jeg i ferskvann?'},{id:'saltwater',label:'Hva bør jeg prøve i sjøen?'},{id:'cooking',label:'Hva bør jeg tenke på til middagen?'},...choices.filter(c=>c.id!=='tips')];
+  if(['project','plaque'].includes(topic))choices.splice(1,0,{id:'plaque',label:'Hvor leverer jeg bidrag og fisk?'});
+  return choices;
+ };
+ A.getResidentProjectReminder=function(s,id){
+  const def=defFor(id),p=A.ensureLegacyState(s).projects[def.id],kr=A.utils.formatKr;
+  if(p.level===3)return def.name+' er fullført: '+def.titles[2]+'. '+A.RESIDENT_STORIES[id].stages[3];
+  const left=Math.max(0,def.costs[p.level]-p.paid),checks=A.getLegacyChecks(s,def.id).filter(c=>!c.done);
+  const funding=left?'Det mangler '+kr(left)+' til «'+def.titles[p.level]+'».':'«'+def.titles[p.level]+'» er finansiert.';
+  return funding+' '+(checks.length?'Neste mål: '+checks.slice(0,2).map(c=>c.label.toLowerCase()+' '+c.current+'/'+c.target).join('; ')+'.':'Målene er nådd. Lever resten av bidraget ved plaketten.')+(def.id==='feast'&&left?' Gildekveldene teller først etter at trinnet er fullfinansiert.':'');
+ };
+ A.getResidentDialogue=function(s,id,topic='greeting'){
+  const r=s.residents?.find(r=>r.id===id),bank=A.RESIDENT_STORIES?.[id];if(!r||!bank||!topics.includes(topic))return null;
+  const def=defFor(id),p=A.ensureLegacyState(s).projects[def.id],memo=memory(s,id),f=recent(s);
+  const minute=A.getVillageClockMinutes(s),place=r.y<2650&&r.x<2200?'forest':r.y>3200||r.x>3000?'harbour':'village';
+  const context=minute>=1020?'home':minute>=960?'afternoon':minute<510?'morning':place;
+  const label=A.getResidentDialogueChoices(s,id,topic).find(c=>c.id===topic)?.label||({tips:'Har du et fisketips?',progress:'Hvordan går det med bygda?',catch:'Jeg vil fortelle om fangsten.',joke:'Kan du en fiskevits?',smalltalk:'La oss slå av en prat.',plaque:'Hvor leverer jeg bidrag og fisk?'}[topic]||'');
+  const result={residentId:id,topic,context,playerLine:topic==='greeting'?'':label,line:''};
+  if(topic==='project'){
+   result.projectId=def.id;result.line=(p.discovered?'':bank.project+' ')+A.getResidentProjectReminder(s,id);return result;
+  }
+  if(topic==='plaque'){result.line='De tre plakettene står på gressletta mellom restaurantverkstedet og båtbyggeren. Bruk plaketten for '+def.name+' til å levere bidrag.'+(def.id==='atlas'?' Der donerer du også fisk fra bag eller tank. Donasjonen er permanent.':' Statusen der viser hva som mangler.');return result;}
+  if(topic==='tips'){result.line=pick(s,id,'tips',[bank.freshwater[0],bank.saltwater[0],bank.cooking[0]])+' Vil du ha råd om ferskvann, sjøen eller middagen?';return result;}
+  if(['freshwater','saltwater','cooking'].includes(topic)){result.line=pick(s,id,topic,bank[topic]);return result;}
+  if(topic==='joke'){result.line=pick(s,id,'joke',bank.jokes);return result;}
+  if(topic==='catch'||(topic==='greeting'&&f&&memo.recordKey!==recordKey(f)&&!(p.discovered&&p.level>(Number(memo.projectStage)||0)))){
+   if(f){result.line='Ny personlig vektrekord på '+A.FISH[f.fishId].name.toLowerCase()+': '+f.weightKg.toFixed(1)+' kg! '+bank.record;result.reaction={kind:'recordKey',value:recordKey(f)};}
+   else{const best=Object.entries(s.journal||{}).filter(([fishId,j])=>A.FISH[fishId]&&Number.isFinite(j.bestWeight)&&j.bestWeight>0).sort((a,b)=>b[1].bestWeight-a[1].bestWeight)[0];result.line=best?'Største fisken i dagboka er '+A.FISH[best[0]].name.toLowerCase()+' på '+best[1].bestWeight.toFixed(1)+' kg. '+bank.catch:bank.emptyCatch;}
+   return result;
+  }
+  if((topic==='greeting'||topic==='progress')&&p.discovered&&p.level>(Number(memo.projectStage)||0)){
+   result.line=bank.stages[p.level];result.reaction={kind:'projectStage',value:p.level};return result;
+  }
+  if(topic==='greeting'&&s.equipment.restaurantLevel>1&&s.equipment.restaurantLevel>(Number(memo.restaurantLevel)||0)){
+   result.line=bank.restaurant;result.reaction={kind:'restaurantLevel',value:s.equipment.restaurantLevel};return result;
+  }
+  if(topic==='progress'){
+   const stages=A.getLegacySummary(s).stages;
+   result.line=stages===9?'Alle bygdeprosjektene er ferdige. Det er litt av en historie du har gitt oss!':p.discovered?A.getResidentProjectReminder(s,id):'Du har oppdaget '+A.getDiscoveredFishCount(s)+' fiskearter og driver restauranten videre. Jeg har også en idé som heter '+def.name+'. Spør meg om den hvis du er nysgjerrig.';
+   if(stages<9&&p.discovered)result.line+=' Bygda har fullført '+stages+' av 9 prosjekttrinn.';return result;
+  }
+  if(topic==='smalltalk'||context==='home'){result.line=pick(s,id,context,A.RESIDENT_SMALLTALK[id][context]);return result;}
+  result.line=pick(s,id,'hello',bank.hello);return result;
+ };
+ A.startResidentConversation=function(s,id,topic='greeting'){
+  if(A.isCareerEndingOpen?.(s)||s.fishing.mode!=='idle'||s.pendingCatch)return false;
   const nearby=A.getNearbyResident(s);if(!nearby||nearby.id!==id)return false;
-  const dialogue=A.getResidentDialogue(s,id);if(!dialogue)return false;
+  const dialogue=A.getResidentDialogue(s,id,topic);if(!dialogue)return false;
   if(dialogue.projectId)A.discoverResidentProject(s,id);
-  s.dialogue=dialogue;s.ui.activePanel="dialogue";
-  nearby.facingX=s.player.x-nearby.x;nearby.facingY=s.player.y-nearby.y;nearby.walking=false;
-  return true;
+  if(dialogue.reaction)memory(s,id)[dialogue.reaction.kind]=dialogue.reaction.value;
+  dialogue.choices=A.getResidentDialogueChoices(s,id,topic);s.dialogue=dialogue;s.ui.activePanel='dialogue';
+  nearby.facingX=s.player.x-nearby.x;nearby.facingY=s.player.y-nearby.y;nearby.walking=false;return true;
+ };
+ A.chooseResidentReply=function(s,topic){
+  if(s.ui.activePanel!=='dialogue'||!s.dialogue?.choices?.some(c=>c.id===topic))return false;
+  return A.startResidentConversation(s,s.dialogue.residentId,topic);
+ };
+ A.renderResidentDialogue=function(s){
+  const d=s.dialogue,person=A.VILLAGE_RESIDENTS.find(r=>r.id===d?.residentId);if(!person)return '';
+  const esc=A.escapeStoryText,portrait=A.RESIDENT_ART?.[person.id]?.down?.[0]||'';
+  return `<article class="resident-conversation"><img src="${portrait}" alt=""><div><h3>${esc(person.name)}</h3>${d.playerLine?`<p class="dialogue-player"><span>Du:</span> ${esc(d.playerLine)}</p>`:''}<p class="dialogue-response" aria-live="polite">${esc(d.line)}</p>${d.projectId?'<small>Notert under Bygdeprosjekter. Bidrag leveres ved plaketten.</small>':''}</div></article><div class="dialogue-choices" role="group" aria-label="Hva vil du si?">${(d.choices||A.getResidentDialogueChoices(s,person.id)).map(c=>`<button type="button" class="secondary-button" data-dialogue-topic="${c.id}">${esc(c.label)}</button>`).join('')}</div>`;
  };
 })();

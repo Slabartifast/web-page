@@ -49,6 +49,9 @@
     };
 
     window.addEventListener("keydown", (event) => {
+      if(App.isCareerEndingOpen(game.state)){
+        if(event.code==="Escape"){event.preventDefault();game.actions.continueAfterEnding();}return;
+      }
       if(event.code==="Escape"){ game.actions.closePanel();return; }
       if(event.target.matches?.("input,select,textarea")) return;
       if(event.code==="KeyE"&&!game.state.ui.activePanel&&game.state.fishing.mode==="idle"&&App.getNearbyResident?.(game.state)){event.preventDefault();game.actions.talkNearResident();return;}
@@ -371,6 +374,11 @@
 
     App.ensureUnlockedMaps(state);
     App.ensurePlayerOnValidGround(state);
+    if(!game.confirmEndDay&&App.maybeShowCareerEnding(state)){
+      for(const key of ['held','pressed','released','touchHeld','touchPressed','touchReleased'])game.input[key]?.clear();
+      game.input.virtualJoystick.active=false;App.saveGame(state,true);
+    }
+    if(App.isCareerEndingOpen(state)){clearTransientInput(game);return;}
     if(state.phase==='day') App.revealWorld(state);
 
     if (state.phase === "evening" && App.updateEvening(state, deltaSeconds)) {
@@ -444,15 +452,22 @@
 
   function attachActions(game) {
     game.actions = {
+      continueAfterEnding(){
+        if(App.continueAfterCareerEnding(game.state)){App.saveGame(game.state,true);App.renderUI(game);}
+      },
+      reviewEnding(){
+        if(App.openCareerEnding(game.state)){App.saveGame(game.state,true);App.renderUI(game);}
+      },
       talkNearResident(){
         const resident=App.getNearbyResident(game.state);
         if(resident&&App.startResidentConversation(game.state,resident.id)){App.saveGame(game.state,true);App.renderUI(game);}
       },
       nextDialogue(){
         if(game.state.ui.activePanel!=="dialogue")return;
-        if(App.startResidentConversation(game.state,game.state.dialogue.residentId))App.saveGame(game.state,true);App.renderUI(game);
+        if(App.startResidentConversation(game.state,game.state.dialogue.residentId,'smalltalk'))App.saveGame(game.state,true);App.renderUI(game);
       },
       closePanel() {
+        if(App.isCareerEndingOpen(game.state)){game.actions.continueAfterEnding();return;}
         game.state.ui.activePanel=null;game.state.ui.shopBuildingId=null;game.state.ui.projectPlaqueId=null;game.state.dialogue=null;
         App.saveGame(game.state,true);App.renderUI(game);
       },
