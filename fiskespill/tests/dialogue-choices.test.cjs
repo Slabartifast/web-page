@@ -25,6 +25,7 @@ saved.equipment.restaurantLevel=3;meet(saved,'astrid');assert.ok(A.startResident
 const before=JSON.stringify({money:saved.money,xp:saved.xp,equipment:saved.equipment,inventory:saved.inventory});
 for(let i=0;i<12;i++)assert.ok(A.chooseResidentReply(saved,i%2?'joke':'tips'));
 assert.equal(JSON.stringify({money:saved.money,xp:saved.xp,equipment:saved.equipment,inventory:saved.inventory}),before,'Dialogue choices never award cash, XP or equipment');
+delete saved.dialogue.choices;assert.ok(A.chooseResidentReply(saved,'joke'),'Conversations saved before dialogue choices can still be used');
 saved.player.x=3000;assert.equal(A.chooseResidentReply(saved,'project'),false);saved.player.x=2430;saved.pendingCatch={};assert.equal(A.startResidentConversation(saved,'astrid'),false);
 assert.ok(A.escapeStoryText('<button>"fish"</button>').includes('&lt;button&gt;'));
 console.log('Player-selected topics, three voices, repeatable advice/jokes, deliberate project discovery, per-resident progress/record memory, recency, saves and guarded conversations passed');

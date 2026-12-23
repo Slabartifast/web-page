@@ -75,7 +75,9 @@
   nearby.facingX=s.player.x-nearby.x;nearby.facingY=s.player.y-nearby.y;nearby.walking=false;return true;
  };
  A.chooseResidentReply=function(s,topic){
-  if(s.ui.activePanel!=='dialogue'||!s.dialogue?.choices?.some(c=>c.id===topic))return false;
+  if(s.ui.activePanel!=='dialogue'||!A.RESIDENT_STORIES[s.dialogue?.residentId])return false;
+  const choices=s.dialogue.choices||A.getResidentDialogueChoices(s,s.dialogue.residentId,s.dialogue.topic);
+  if(!choices.some(c=>c.id===topic))return false;
   return A.startResidentConversation(s,s.dialogue.residentId,topic);
  };
  A.renderResidentDialogue=function(s){
