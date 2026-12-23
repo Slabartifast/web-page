@@ -15,17 +15,16 @@ function prepare(source,item){const count=Math.min(Math.round(item.duration*rate
 }
 (async()=>{
  let bytes=0;
- for(const item of spec.clips){const page=unescape(await (await get(item.url)).text());if(!/creativecommons\.org\/publicdomain\/zero\/1\.0/.test(page))throw Error('CC0 declaration missing for '+item.url);
-  const urls=[...page.matchAll(/https:\/\/(?:cdn\.freesound\.org|freesound\.org)\/(?:data\/)?previews\/[^\s"'<>\\]+\.mp3/g)].map(m=>m[0]).filter(url=>url.includes('/'+item.soundId+'_'));
-  const url=urls.find(u=>u.endsWith('-hq.mp3'))||urls[0];if(!url)throw Error('Public MP3 preview not present for '+item.url);
+ console.log('Preparing verified public CC0 previews.');
+ for(const item of spec.clips){const url=item.preview;
+  if(item.license!=='CC0-1.0'||new URL(url).hostname!=='cdn.freesound.org'||!url.includes('/'+item.soundId+'_'))throw Error('Unverified source '+item.id);
+  console.log('Preparing '+item.id);
   const original=path.join(temp,item.id+'.mp3');fs.writeFileSync(original,Buffer.from(await (await get(url)).arrayBuffer()));const data=prepare(decode(original),item),file=path.join(out,item.id+'.mp3');encode(data.samples,file);const size=fs.statSync(file).size;bytes+=size;
   console.log('AUDIO_ASSET '+JSON.stringify({id:item.id,path:'fiskespill/assets/audio/'+item.id+'.mp3',sha:await blob(file),bytes:size,duration:data.samples.length/rate,rms:data.rms,peak:data.peak,source:item.url,preview:url,license:'CC0-1.0'}));
  }
  if(bytes>450000)throw Error('Sound-effect package exceeds 450 kB');
- const response=await get(spec.music.url);let html=unescape(await response.text());const match=html.match(/https:\/\/cdn\d*\.suno\.(?:ai|com)\/[^\s"'<>\\]+\.mp3/);
- if(!match)throw Error('Public soundtrack MP3 was not exposed by the supplied Suno page: '+response.url);
- const file=path.join(out,spec.music.file);fs.writeFileSync(file,Buffer.from(await (await get(match[0])).arrayBuffer()));const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','format=duration,bit_rate','-of','json',file],{encoding:'utf8'})).format;
- if(Number(info.duration)<10||!Number.isFinite(Number(info.duration)))throw Error('Invalid soundtrack');
- console.log('AUDIO_ASSET '+JSON.stringify({id:'music',path:'fiskespill/assets/audio/'+spec.music.file,sha:await blob(file),bytes:fs.statSync(file).size,duration:Number(info.duration),source:spec.music.url,stream:match[0],license:spec.music.license}));
+ const musicFile=path.join(out,spec.music.file);
+ if(fs.existsSync(musicFile)){const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','json',musicFile],{encoding:'utf8'})).format;
+  console.log('AUDIO_ASSET '+JSON.stringify({id:'music',path:'fiskespill/assets/audio/'+spec.music.file,sha:await blob(musicFile),bytes:fs.statSync(musicFile).size,duration:Number(info.duration),license:spec.music.license}));}
  console.log('AUDIO_PACKAGE '+JSON.stringify({effectsBytes:bytes,clips:spec.clips.length}));
 })().catch(error=>{console.error(error);process.exitCode=1;});

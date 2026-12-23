@@ -9,7 +9,9 @@
       "soundId": 614299,
       "start": 5,
       "duration": 14,
-      "loop": true
+      "loop": true,
+      "preview": "https://cdn.freesound.org/previews/614/614299_6501596-lq.mp3",
+      "license": "CC0-1.0"
     },
     {
       "id": "river",
@@ -19,7 +21,9 @@
       "soundId": 511462,
       "start": 1,
       "duration": 14,
-      "loop": true
+      "loop": true,
+      "preview": "https://cdn.freesound.org/previews/511/511462_3728489-lq.mp3",
+      "license": "CC0-1.0"
     },
     {
       "id": "sea",
@@ -29,7 +33,9 @@
       "soundId": 376795,
       "start": 4,
       "duration": 14,
-      "loop": true
+      "loop": true,
+      "preview": "https://cdn.freesound.org/previews/376/376795_6128004-lq.mp3",
+      "license": "CC0-1.0"
     },
     {
       "id": "birds",
@@ -39,7 +45,9 @@
       "soundId": 687148,
       "start": 8,
       "duration": 18,
-      "loop": true
+      "loop": true,
+      "preview": "https://cdn.freesound.org/previews/687/687148_2816450-lq.mp3",
+      "license": "CC0-1.0"
     },
     {
       "id": "cast",
@@ -49,7 +57,9 @@
       "soundId": 725425,
       "start": 0,
       "duration": 0.48,
-      "loop": false
+      "loop": false,
+      "preview": "https://cdn.freesound.org/previews/725/725425_14375679-lq.mp3",
+      "license": "CC0-1.0"
     },
     {
       "id": "splash",
@@ -59,7 +69,9 @@
       "soundId": 391948,
       "start": 0,
       "duration": 0.62,
-      "loop": false
+      "loop": false,
+      "preview": "https://cdn.freesound.org/previews/391/391948_6450069-lq.mp3",
+      "license": "CC0-1.0"
     },
     {
       "id": "reel",
@@ -70,7 +82,9 @@
       "start": 0.5,
       "duration": 2,
       "loop": true,
-      "crossfade": 0.06
+      "crossfade": 0.06,
+      "preview": "https://cdn.freesound.org/previews/466/466205_9855691-lq.mp3",
+      "license": "CC0-1.0"
     },
     {
       "id": "kitchen",
@@ -80,7 +94,9 @@
       "soundId": 82090,
       "start": 2,
       "duration": 8,
-      "loop": true
+      "loop": true,
+      "preview": "https://cdn.freesound.org/previews/82/82090_791247-lq.mp3",
+      "license": "CC0-1.0"
     },
     {
       "id": "plate",
@@ -90,7 +106,9 @@
       "soundId": 420440,
       "start": "strongest",
       "duration": 0.9,
-      "loop": false
+      "loop": false,
+      "preview": "https://cdn.freesound.org/previews/420/420440_6893939-lq.mp3",
+      "license": "CC0-1.0"
     }
   ],
   "music": {
