@@ -4,11 +4,17 @@ on:
     paths:
       - 'racingspill/**'
       - 'shared/game-fullscreen.mjs'
+      - 'shared/leaderboards.mjs'
+      - 'fiskespill/src/gameState.js'
+      - 'fiskespill/tests/reputation-record.test.cjs'
       - '.github/workflows/racing-tests.yml'
   pull_request:
     paths:
       - 'racingspill/**'
       - 'shared/game-fullscreen.mjs'
+      - 'shared/leaderboards.mjs'
+      - 'fiskespill/src/gameState.js'
+      - 'fiskespill/tests/reputation-record.test.cjs'
       - '.github/workflows/racing-tests.yml'
 permissions:
   contents: read
@@ -21,4 +27,7 @@ jobs:
         with:
           node-version: '24'
       - name: Physics, track, lap and multiplayer input checks
-        run: node --test racingspill/*.test.mjs
+        run: node --test racingspill/*.test.mjs fiskespill/tests/reputation-record.test.cjs
+      - name: Existing fishing gameplay compatibility
+        working-directory: fiskespill
+        run: node tests/gameplay.test.js

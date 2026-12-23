@@ -108,7 +108,7 @@ const boards = {
   fiskespill: { frame: document.querySelector('#fiskespill iframe'), title: 'Felles toppliste · Fiskespillet' }
 };
 const labels = { easy: 'Lett', normal: 'Normal', hard: 'Vanskelig', standard: 'Alle' };
-const boardModes = { 'tower-defense': 'normal', fiskespill: 'standard' };
+const boardModes = { 'tower-defense': 'normal', fiskespill: 'reputation' };
 async function renderBoard(game) {
   const board = boards[game];
   if (!board?.list) return;
@@ -130,7 +130,7 @@ async function renderBoard(game) {
       const name = document.createElement('span');
       const score = document.createElement('strong');
       name.textContent = entry.player_name;
-      score.textContent = number.format(entry.score) + (game === 'tower-defense' ? ' bølge' : ' kr');
+      score.textContent = number.format(entry.score) + (game === 'tower-defense' ? ' bølge' : boardModes[game]==='reputation'?' i rykte':' kr');
       item.append(name, score);
       list.append(item);
     }
@@ -144,10 +144,10 @@ async function submitScore(game, payload) {
   const score = Math.round(Number(payload.score));
   const name = String(payload.name || '').trim().replace(/\s+/g, ' ').slice(0, 20);
   const mode = game === 'tower-defense' && ['easy', 'normal', 'hard'].includes(payload.mode)
-    ? payload.mode : 'standard';
+    ? payload.mode : game==='fiskespill'&&payload.mode==='reputation'?'reputation':'standard';
   if (!name || !Number.isSafeInteger(score) || score < 1 ||
       (game === 'tower-defense' && score > 1000) ||
-      (game === 'fiskespill' && score > 1000000)) {
+      (game === 'fiskespill' && score > (mode==='reputation'?100:1000000))) {
     board.status.textContent = 'Skriv inn et navn og oppnå et gyldig resultat først.';
     return;
   }
@@ -191,7 +191,8 @@ for (const [game, board] of Object.entries(boards)) {
     panel.append(mode);
   } else {
     const note = document.createElement('p');
-    note.textContent = 'Del din beste dagsomsetning. Utviklermodus teller ikke.';
+    note.textContent = 'Del høyeste oppnådde rykte eller beste dagsomsetning. Utviklermodus teller ikke.';
+    const metric=document.createElement('select');metric.setAttribute('aria-label','Rekordtype for fiskespillet');metric.add(new Option('Høyeste rykte','reputation'));metric.add(new Option('Beste dagsomsetning','standard'));metric.value='reputation';metric.addEventListener('change',()=>{boardModes[game]=metric.value;renderBoard(game);});panel.append(metric);
     const field = document.createElement('input');
     field.type = 'text'; field.maxLength = 20; field.placeholder = 'Navn på topplisten';
     field.setAttribute('aria-label', 'Navn på topplisten');
@@ -207,7 +208,7 @@ for (const [game, board] of Object.entries(boards)) {
         return;
       }
       board.status.textContent = 'Henter resultat fra spillet …';
-      board.frame.contentWindow.postMessage({ type: 'community-request-fish-score', name }, location.origin);
+      board.frame.contentWindow.postMessage({ type: 'community-request-fish-score', name, mode:boardModes[game] }, location.origin);
     });
     panel.append(note, field, button);
   }
@@ -232,7 +233,7 @@ window.addEventListener('message', event => {
       boards[game].status.textContent = 'Utviklermodus teller ikke på felles toppliste.';
       return;
     }
-    submitScore(game, { score: event.data.score, name: event.data.name });
+    submitScore(game, { score: event.data.score, name: event.data.name,mode:event.data.mode });
   }
 });
 refreshVotes().then(loadOwnVotes).catch(error => { voteStatus.textContent = explain(error); });

@@ -19,3 +19,4 @@
 @media(max-width:720px){#track-step .track-button{padding:10px 6px}#track-step .track-button.selected{padding:9px 5px}#track-step .track-button canvas{height:72px}#track-step .track-button b{font-size:12px}#track-step .track-button small{font-size:9px}}
 
 .difficulty-note{font-size:11px;line-height:1.6;color:var(--muted);margin:17px 0 0;min-height:18px}.race-options select:disabled{opacity:.5;cursor:default}
+.mode-picker{display:block;max-width:650px;margin:0 auto 10px;font:12px var(--mono)}#mode-description{max-width:650px;margin:0 auto 20px;color:var(--muted);font-size:12px;line-height:1.6}#time-records,#cup-results{max-width:760px;margin:20px auto;padding:20px;background:#e9ecd7;border:1px solid var(--line);border-radius:6px}#time-records input{font:inherit;max-width:200px;padding:10px;margin:0 10px 10px}#time-records button{padding:10px;border:1px solid var(--ink);background:var(--lime)}#time-list li,#cup-results li{padding:7px;font:13px var(--mono)}

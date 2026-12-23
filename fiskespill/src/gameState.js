@@ -1,5 +1,14 @@
 (function () {
   const App = (window.FjordFritert = window.FjordFritert || {});
+  App.trackReputation = function(state) {
+    state.stats ||= {};
+    let reputation=Number(state.reputation)||0,dev=!!state.devFreeUpgrades;
+    state.stats.reputationDevUsed ||= dev||!!state.devMode;
+    const record=()=>{if(!state.stats.reputationDevUsed){let past=0;try{past=Number(localStorage.getItem('fish-best-reputation'))||0;}catch{}state.stats.bestReputation=Math.max(Number(state.stats.bestReputation)||0,reputation,Math.min(100,past));try{localStorage.setItem('fish-best-reputation',String(state.stats.bestReputation));}catch{}}};
+    Object.defineProperty(state,'reputation',{enumerable:true,configurable:true,get:()=>reputation,set:value=>{reputation=Math.max(0,Math.min(100,Number(value)||0));record();}});
+    Object.defineProperty(state,'devFreeUpgrades',{enumerable:true,configurable:true,get:()=>dev,set:value=>{dev=!!value;if(dev)state.stats.reputationDevUsed=true;}});
+    record();App.leaderboardState=state;return state;
+  };
 
   App.ASSET_MODE = "vector";
   App.WORLD_WIDTH = 960;
@@ -409,7 +418,7 @@
     merged._hydrating=true;
     App.syncQuests(merged);
     delete merged._hydrating;
-    return merged;
+    return App.trackReputation(merged);
   };
 
   App.resetDayStats = function resetDayStats(state) {

@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#152c31">
   <meta name="description" content="Fullgass 3000: et lite derbysportspill for én eller to spillere. Tre baner, åtte biler og bare to knapper.">
   <title>Fullgass 3000 · Lokalt bilderby</title>
-  <link rel="stylesheet" href="style.css?v=3">
-  <script type="module" src="app.mjs?v=4"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script type="module" src="app.mjs?v=5"></script>
 </head>
 <body>
 <main id="game">
@@ -23,7 +23,7 @@
     </ol>
     <section id="participants-step" class="setup-step participants-step" data-step="0" aria-labelledby="participants-title">
       <div class="step-heading"><span class="eyebrow">01 / STARTFELTET</span><h2 id="participants-title" tabindex="-1">Hvem er med?</h2><p>Én eller to spillere. Databiler fyller resten av startfeltet.</p></div>
-      <div class="participants-card">        <div class="race-options">
+      <label class="mode-picker">Spillform<select id="mode"><option value="race">Enkeltløp</option><option value="cup">Cup · tre baner</option><option value="elimination">Utslagsløp</option><option value="time">Tidskjøring</option></select></label><p id="mode-description"></p><div class="participants-card">        <div class="race-options">
           <label>Spillere<select id="players"><option value="1">1 spiller</option><option value="2">2 spillere</option></select></label>
           <label>Biler totalt<select id="car-count"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
           <label>Runder<select id="laps"><option value="3">3 runder</option><option value="5" selected>5 runder</option><option value="10">10 runder</option></select></label>
@@ -78,8 +78,9 @@
   <section id="results" hidden aria-labelledby="result-title">
     <div class="result-heading"><span class="eyebrow">MÅLFLAGGET ER NEDE</span><h2 id="result-title">FOR ET LØP.</h2><p id="result-subtitle"></p></div>
     <div class="result-table-wrap"><table><caption class="sr-only">Resultatliste</caption><thead><tr><th>Plass</th><th>Bil</th><th>Poeng: sving / aks. / fart</th><th>Tid</th></tr></thead><tbody id="result-rows"></tbody></table></div>
-    <div class="result-actions"><button type="button" id="rematch" class="primary">EN RUNDE TIL ↗</button><button type="button" id="back-to-lobby" class="secondary">Nytt løpsoppsett</button></div>
+    <section id="cup-results" hidden></section><div class="result-actions"><button type="button" id="rematch" class="primary">EN RUNDE TIL ↗</button><button type="button" id="back-to-lobby" class="secondary">Nytt løpsoppsett</button></div>
   </section>
+  <section id="time-records" hidden aria-label="Felles runderekorder"><h2>Felles runderekorder</h2><p id="personal-time"></p><label>Navn på tavlen <input id="record-name" maxlength="20"></label><button type="button" id="send-time" disabled>Del min rekord</button><p id="time-status" role="status"></p><ol id="time-list"></ol></section>
   <footer id="footer"><span>FULLGASS 3000</span><span>2–8 BILER / 1–2 SPILLERE / SAMME SKJERM</span></footer>
   <p id="status" class="sr-only" role="status" aria-live="polite"></p>
 </main>

@@ -15,6 +15,8 @@ function createDriver(level,ability,random) {
 }
 export function createRace(settings, {allCPU=false,random=Math.random}={}) {
   const config=sanitizeSettings(settings),track=getTrack(config.track),used=new Set();
+  if(config.mode==='time'){config.count=1;config.players=1;}
+  if(config.mode==='elimination')config.laps=config.count-1;
   const cpuCount=config.count-config.players;
   // Shuffle ability strata so even a hard field contains noticeably different drivers.
   // Their order and exact abilities are sampled again for every race.
@@ -29,14 +31,16 @@ export function createRace(settings, {allCPU=false,random=Math.random}={}) {
     return {id:i,player:human&&!allCPU?i:null,name:human?`Spiller ${i+1}`:`CPU ${i-config.players+1}`,
       color:COLORS[color].hex,stats,specs:carSpecs(stats),x:p.x-p.ty*lane,y:p.y+p.tx*lane,
       vx:0,vy:0,angle:p.angle,spin:0,progress:gridS,startProgress:gridS,checkpoint:0,lap:0,
-      finished:false,finishTime:null,wallCooldown:0,hitCooldown:0,
+      finished:false,finishTime:null,lastLapTime:0,bestLap:null,eliminated:false,wallCooldown:0,hitCooldown:0,
       progressAnchor:gridS,noProgress:0,aiLane:(random()-.5)*24,
       driver:createDriver(config.difficulty,human ? .65 : abilities[i-config.players],random)};
   });
-  return {config,track,cars,random,phase:'countdown',countdown:3,time:0,finishClock:null,events:[],finishOrder:[],ticks:0};
+  return {config,track,cars,random,phase:'countdown',countdown:3,time:0,finishClock:null,events:[],finishOrder:[],eliminationLap:0,ticks:0};
 }
 export function standings(race) {
   return [...race.cars].sort((a,b)=>{
+    if(a.eliminated!==b.eliminated)return a.eliminated?1:-1;
+    if(a.eliminated&&b.eliminated)return a.eliminationPosition-b.eliminationPosition;
     if(a.finished&&b.finished) return a.finishTime-b.finishTime||a.id-b.id;
     if(a.finished!==b.finished) return a.finished?-1:1;
     return b.progress-a.progress||a.id-b.id;
@@ -148,8 +152,8 @@ export function stepRace(race,inputs=[],dt=STEP) {
   if(race.phase==='finished'||race.phase==='paused') return;
   if(race.phase==='countdown') {race.countdown-=dt;if(race.countdown<=0) {race.phase='racing';race.events.push({type:'go'});}return;}
   race.time+=dt;race.ticks++;
-  const track=race.track;
-  for(const car of race.cars) {
+  const track=race.track,active=race.cars.filter(c=>!c.eliminated);
+  for(const car of active) {
     car.wallCooldown=Math.max(0,car.wallCooldown-dt);car.hitCooldown=Math.max(0,car.hitCooldown-dt);
     const steer=car.finished||car.player===null?aiSteering(car,track,race.time,race.random):clamp(inputs[car.player]||0,-1,1);
     const speed=Math.hypot(car.vx,car.vy);
@@ -173,16 +177,25 @@ export function stepRace(race,inputs=[],dt=STEP) {
   }
   // Two constraint passes avoid cars pushing one another through a wall.
   for(let pass=0;pass<2;pass++) {
-    for(let i=0;i<race.cars.length;i++) for(let j=i+1;j<race.cars.length;j++) resolveCarCollision(race.cars[i],race.cars[j],race.events);
-    for(const car of race.cars) resolveWallCollision(car,track,race.events);
+    for(let i=0;i<active.length;i++) for(let j=i+1;j<active.length;j++) resolveCarCollision(active[i],active[j],race.events);
+    for(const car of active) resolveWallCollision(car,track,race.events);
   }
-  for(const car of race.cars) {
-    if(car.finished) {updateProgress(car,track,race.time,race.config.laps);continue;}
-    updateProgress(car,track,race.time,race.config.laps);
+  for(const car of active) {
+    const previousLap=car.lap;
+    if(car.finished) {updateProgress(car,track,race.time,race.config.mode==='elimination'?100000:race.config.laps);continue;}
+    updateProgress(car,track,race.time,race.config.mode==='elimination'?100000:race.config.laps);
+    if(car.lap>previousLap){const lapTime=race.time-car.lastLapTime;car.lastLapTime=race.time;car.bestLap=car.bestLap===null?lapTime:Math.min(car.bestLap,lapTime);race.events.push({type:'lap',id:car.id,time:lapTime});}
     // Moving back and forth in a small circle is not forward progress.
     if(car.progress-car.progressAnchor>18) {car.noProgress=0;car.progressAnchor=car.progress;}
     else car.noProgress+=dt;
     if(car.finished) {race.finishOrder.push(car.id);race.events.push({type:'finish',id:car.id});}
+  }
+  if(race.config.mode==='elimination'){
+    const order=standings(race).filter(c=>!c.eliminated),lap=Math.max(...order.map(c=>c.lap));
+    if(lap>race.eliminationLap&&order.length>1){const out=order.at(-1);out.eliminated=true;out.eliminationPosition=order.length;race.eliminationLap++;race.events.push({type:'eliminated',id:out.id});}
+    const remaining=race.cars.filter(c=>!c.eliminated);
+    if(remaining.length===1){remaining[0].finished=true;remaining[0].finishTime=race.time;race.phase='finished';}
+    return;
   }
   const humans=race.cars.filter(c=>c.player!==null);
   if(race.cars.some(c=>c.finished)&&race.finishClock===null) race.finishClock=race.time;

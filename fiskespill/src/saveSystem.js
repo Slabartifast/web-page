@@ -3,6 +3,7 @@
   const STORAGE_KEY = "fjord-og-fritert-save-v1";
 
   App.saveGame = function saveGame(state, silent) {
+    App.leaderboardState=state;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(App.utils.deepClone(state)));
       if (!silent) {

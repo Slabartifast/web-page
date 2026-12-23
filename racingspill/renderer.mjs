@@ -117,7 +117,7 @@ export class RaceRenderer {
       }
     }
     ctx.drawImage(this.trailCanvas,0,0);
-    for(const car of [...race.cars].sort((a,b)=>a.y-b.y))drawCar(ctx,car);
+    for(const car of race.cars.filter(c=>!c.eliminated).sort((a,b)=>a.y-b.y))drawCar(ctx,car);
     for(const p of this.particles) {
       p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.fillStyle=p.life>.15?'#fff8a5':'#f5a34f';ctx.fillRect(p.x,p.y,3,3);
     }

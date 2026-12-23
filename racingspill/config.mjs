@@ -35,7 +35,7 @@ export function carSpecs(stats) {
     turnRate:[1.45,1.93,2.48,3.12][stats.turn], grip:[4.2,5.5,7.2,9.5][stats.turn]};
 }
 export function defaultSettings() {
-  return {track:'circle',count:6,players:1,laps:5,difficulty:'normal',cars:[
+  return {track:'circle',count:6,players:1,laps:5,difficulty:'normal',mode:'race',cars:[
     {color:0,stats:{turn:1,acceleration:1,speed:1}},
     {color:1,stats:{turn:1,acceleration:1,speed:1}}
   ]};
@@ -48,6 +48,8 @@ export function sanitizeSettings(value) {
   if([1,2].includes(value.players)) out.players=value.players;
   if([3,5,10].includes(value.laps)) out.laps=value.laps;
   if(Object.hasOwn(CPU_LEVELS,value.difficulty))out.difficulty=value.difficulty;
+  if(['race','cup','elimination','time'].includes(value.mode))out.mode=value.mode;
+  if(out.mode==='time')out.players=1;
   const used=new Set();
   out.cars=out.cars.map((fallback,i)=>{
     const c=value.cars?.[i];
