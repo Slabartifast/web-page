@@ -239,6 +239,7 @@
         return;
       }
       fishing.mode = "casting";
+      App.audio?.playEffect("cast");
       fishing.castAngle=castContext.angle;
       state.fishingCastSerial=(state.fishingCastSerial||0)+1;
       fishing.castId=state.fishingCastSerial;
@@ -280,6 +281,7 @@
     if(fishing.mode!=="waiting"||!ACTIVE_BAITS.has(state.activeBaitId)||fishing.jigCooldown>0)return false;
       fishing.timer += 0.7;
       fishing.jigCooldown = 0.35;
+      App.audio?.playEffect('jig');
       fishing.jigTimer = 1.1;
       fishing.jigCount += 1;
       const distance = Math.hypot(fishing.castPoint.x - state.player.x, fishing.castPoint.y - state.player.y);
@@ -337,6 +339,7 @@
       fishing.timer += deltaSeconds;
       if (fishing.timer >= 0.5) {
         fishing.mode = "waiting";
+        App.audio?.playEffect("splash");
         fishing.timer = 0;
         fishing.waitTime = App.rollBiteDelay(state);
         fishing.waitElapsed = 0;
@@ -372,6 +375,7 @@
         }
         const instincts = App.getSkillPower(state, "instincts");
         fishing.mode = "bite";
+        App.audio?.playEffect("bite");
         App.recordBalanceEvent(state,"bite",{bait:state.activeBaitId,depth:fishing.waterDepth,waitSeconds:+fishing.waitElapsed.toFixed(2)});
         fishing.bitingFishId = weightedPick(getEligibleFish(state,map), entry=>entry.weight)?.fish.id || null;
         fishing.biteWindow = clamp(1.9 + instincts * 0.2 - map.difficulty * 0.1, 1.2, 3.6);
@@ -468,6 +472,7 @@
           return;
         }
         state.pendingCatch = catchData;
+        App.audio?.playEffect("catch");
         App.recordBalanceEvent(state,"catch",{fish:catchData.fishId,kg:+catchData.weightKg.toFixed(3),quality:+catchData.quality.toFixed(1),
           value:catchData.baseSaleValue,bait:catchData.baitId,depth:catchData.depth,habitat:catchData.habitat,school:catchData.schoolInfluence,cover:catchData.coverName});
         state.stats.baitCatches ||= {};state.stats.baitCatches[catchData.baitId]=(state.stats.baitCatches[catchData.baitId]||0)+1;

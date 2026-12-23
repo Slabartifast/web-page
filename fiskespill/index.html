@@ -4,11 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fjord &amp; Fritert</title>
-    <link rel="stylesheet" href="./styles.css?v=story-v14-20261223" />
+    <link rel="stylesheet" href="./styles.css?v=sound-v16-20261223" />
   </head>
   <body>
     <div class="app-shell">
       <section class="game-frame">
+        <div class="audio-toolbar" aria-label="Lydkontroller"><span id="audioToolbarStatus">Lydkulisse</span><button type="button" class="secondary-button" id="audioMuteButton" data-audio-toggle aria-label="Slå av lyd" aria-pressed="false" title="M: lyd av/på">Lyd: på</button><button type="button" class="secondary-button" id="audioSettingsButton">Volum</button></div>
         <div class="canvas-wrap">
           <canvas id="gameCanvas" width="960" height="540" aria-label="Spillflate"></canvas>
 
@@ -318,6 +319,18 @@
               <button class="nav-button" data-panel="menu" type="button">Meny</button>
             </nav>
           </div>
+          <dialog class="audio-settings-dialog" id="audioSettingsDialog" aria-labelledby="audioSettingsTitle"><form method="dialog" class="audio-settings-card">
+            <header><div><p class="phase-kicker">Fjord &amp; Fritert</p><h2 id="audioSettingsTitle">Lydinnstillinger</h2></div><button type="submit" class="secondary-button">Lukk</button></header>
+            <p>Velg balansen du liker. Lydene følger stedet ditt og det du gjør.</p>
+            <button type="button" class="secondary-button" id="audioDialogToggle" data-audio-toggle>Slå av all lyd</button>
+            <label for="audio-master">Totalvolum <output id="audio-value-master">65 %</output><input id="audio-master" data-audio-setting="master" type="range" min="0" max="100" value="65"></label>
+            <label for="audio-ambience">Naturlyder <output id="audio-value-ambience">65 %</output><input id="audio-ambience" data-audio-setting="ambience" type="range" min="0" max="100" value="65"></label>
+            <label for="audio-effects">Fisking og restaurant <output id="audio-value-effects">70 %</output><input id="audio-effects" data-audio-setting="effects" type="range" min="0" max="100" value="70"></label>
+            <label for="audio-music">Musikk <output id="audio-value-music">40 %</output><input id="audio-music" data-audio-setting="music" type="range" min="0" max="100" value="40"><small id="audioMusicNote"></small></label>
+            <p id="audioNotice" role="status"></p><button type="button" class="secondary-button hidden" id="audioRetry">Prøv lyden igjen</button>
+            <small>Valgene lagres på denne enheten. M slår all lyd av eller på.</small>
+            <details><summary>Lydkilder og lisenser</summary><div id="audioCredits"></div></details>
+          </form></dialog>
           <section class="career-ending-overlay hidden" id="careerEndingOverlay" role="dialog" aria-modal="true" aria-labelledby="careerEndingTitle">
             <article class="career-ending-card">
               <div id="careerEndingContent" class="career-ending-content" tabindex="0"></div>
@@ -368,13 +381,16 @@
     <script src="./src/residentDialogue.js?v=story-v14b-20261223"></script>
     <script src="./src/boatArtData.js?v=art-v10-20261219"></script>
     <script src="./src/boats.js?v=art-v10-20261219"></script>
-    <script src="./src/fishing.js?v=art-v10-20261219"></script>
+    <script src="./src/fishing.js?v=sound-v16-20261223"></script>
     <script src="./src/restaurant.js?v=art-v10-20261219"></script>
     <script src="./src/restaurantScene.js?v=art-v10-20261219"></script>
     <script src="./src/careerEnding.js?v=story-v14-20261223"></script>
-    <script src="./src/ui.js?v=story-v14-20261223"></script>
+    <script src="./src/audioAssets.js?v=sound-v16-20261223"></script>
+    <script src="./src/audio.js?v=sound-v16-20261223"></script>
+    <script src="./src/audioUI.js?v=sound-v16-20261223"></script>
+    <script src="./src/ui.js?v=sound-v16-20261223"></script>
     <script src="./src/saveSystem.js?v=records-v13"></script>
     <script type="module" src="./src/leaderboard.mjs?v=1"></script>
-    <script src="./src/main.js?v=story-v14-20261223"></script>
+    <script src="./src/main.js?v=sound-v16-20261223"></script>
   </body>
 </html>

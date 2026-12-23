@@ -374,6 +374,7 @@
 
     App.ensureUnlockedMaps(state);
     App.ensurePlayerOnValidGround(state);
+    if(App.audio?.settingsOpen){clearTransientInput(game);return;}
     if(!game.confirmEndDay&&App.maybeShowCareerEnding(state)){
       for(const key of ['held','pressed','released','touchHeld','touchPressed','touchReleased'])game.input[key]?.clear();
       game.input.virtualJoystick.active=false;App.saveGame(state,true);
@@ -547,7 +548,7 @@
         App.renderUI(game);
       },
       chooseRecipe(fishId, choice) {
-        if (App.setRestaurantChoice(game.state, fishId, choice)) App.saveGame(game.state, true);
+        if (App.setRestaurantChoice(game.state, fishId, choice)) {App.audio?.playEffect('plate');App.saveGame(game.state, true);}
         App.renderUI(game);
       },
       showDayReport() {
@@ -695,6 +696,7 @@
     game.lastFrameTime = timeMs;
 
     update(game, deltaSeconds);
+    game.audio?.update(game.state,game.input);
     renderGame(game, timeMs);
     if (!game.lastUiRender || timeMs - game.lastUiRender > 100) {
       App.renderUI(game);
@@ -713,6 +715,7 @@
     attachActions(game);
     App.initializeUI(game);
     installInput(game);
+    App.installAudioUI(game);
     resizeGameSurface(game);
     window.addEventListener('resize',()=>{resizeGameSurface(game);updateCamera(game);});
     updateCamera(game);
