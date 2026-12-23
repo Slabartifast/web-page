@@ -1,0 +1,36 @@
+name: Prepare fishing audio assets
+on:
+  push:
+    paths:
+      - 'fiskespill/assets/audio-sources.json'
+      - 'fiskespill/tests/prepare-audio.cjs'
+      - '.github/workflows/fishing-audio-assets.yml'
+permissions:
+  contents: read
+jobs:
+  recordings:
+    if: github.repository == 'Slabartifast/web-page'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare CC0 excerpts and the supplied soundtrack
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PUBLISH_AUDIO_BLOBS: '1'
+        run: |
+          ffmpeg -version >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          node fiskespill/tests/prepare-audio.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fishing-audio-recordings
+          path: fiskespill/assets/audio/
+          if-no-files-found: ignore

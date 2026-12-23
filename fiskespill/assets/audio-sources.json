@@ -1,0 +1,103 @@
+{
+  "license": "CC0-1.0",
+  "clips": [
+    {
+      "id": "lake",
+      "author": "TheFlyFishingFilmmaker",
+      "title": "Gentle waves on a lake",
+      "url": "https://freesound.org/people/TheFlyFishingFilmmaker/sounds/614299/",
+      "soundId": 614299,
+      "start": 5,
+      "duration": 14,
+      "loop": true
+    },
+    {
+      "id": "river",
+      "author": "cribbler",
+      "title": "Water_Loop_1.wav",
+      "url": "https://freesound.org/people/cribbler/sounds/511462/",
+      "soundId": 511462,
+      "start": 1,
+      "duration": 14,
+      "loop": true
+    },
+    {
+      "id": "sea",
+      "author": "amholma",
+      "title": "Gentle Waves - Quiet Beach",
+      "url": "https://freesound.org/people/amholma/sounds/376795/",
+      "soundId": 376795,
+      "start": 4,
+      "duration": 14,
+      "loop": true
+    },
+    {
+      "id": "birds",
+      "author": "eternalframe",
+      "title": "Birds_forest_earlyspring_Norway",
+      "url": "https://freesound.org/people/eternalframe/sounds/687148/",
+      "soundId": 687148,
+      "start": 8,
+      "duration": 18,
+      "loop": true
+    },
+    {
+      "id": "cast",
+      "author": "mwchristian95",
+      "title": "Fishing Reel Cast W/ Splash",
+      "url": "https://freesound.org/people/mwchristian95/sounds/725425/",
+      "soundId": 725425,
+      "start": 0,
+      "duration": 0.48,
+      "loop": false
+    },
+    {
+      "id": "splash",
+      "author": "ssierra1202",
+      "title": "small splash",
+      "url": "https://freesound.org/people/ssierra1202/sounds/391948/",
+      "soundId": 391948,
+      "start": 0,
+      "duration": 0.62,
+      "loop": false
+    },
+    {
+      "id": "reel",
+      "author": "Harrisando",
+      "title": "FishingReel.wav",
+      "url": "https://freesound.org/people/Harrisando/sounds/466205/",
+      "soundId": 466205,
+      "start": 0.5,
+      "duration": 2,
+      "loop": true,
+      "crossfade": 0.06
+    },
+    {
+      "id": "kitchen",
+      "author": "bsumusictech",
+      "title": "Sizzle Stir Fry.wav",
+      "url": "https://freesound.org/people/bsumusictech/sounds/82090/",
+      "soundId": 82090,
+      "start": 2,
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "plate",
+      "author": "davjanus",
+      "title": "Plates Set Down.wav",
+      "url": "https://freesound.org/people/davjanus/sounds/420440/",
+      "soundId": 420440,
+      "start": "strongest",
+      "duration": 0.9,
+      "loop": false
+    }
+  ],
+  "music": {
+    "id": "music",
+    "title": "Unhurried Tune",
+    "url": "https://suno.com/s/60TXhsjt3qnCOvhy",
+    "file": "unhurried-tune.mp3",
+    "license": "Soundtrack supplied by the game creator; separate from the CC0 effects."
+  }
+}
