@@ -243,6 +243,7 @@
       if (!button) {
         return;
       }
+      if (button.dataset.action === "audio") App.openAudioSettings(game);
       if (button.dataset.action === "ending") game.actions.reviewEnding();
       if (button.dataset.action === "save") {
         game.actions.save(false);
@@ -604,6 +605,7 @@
       <article class="menu-card"><button class="secondary-button" type="button" data-action="panel" data-panel="balance">Kopier balanselogg</button></article>
       <article class="menu-card"><button class="secondary-button" type="button" data-action="panel" data-panel="projects">Bygdeprosjekter</button><small>Utforsking, artsarkiv og bygdas framtid.</small></article>
       ${App.isCareerComplete(game.state)?'<article class="menu-card"><button class="secondary-button" type="button" data-action="ending">Se avslutningen igjen</button><small>Bygdas hilsener og karrieren ved målgang.</small></article>':''}
+      <article class="menu-card"><button class="secondary-button" type="button" data-action="audio">Lydinnstillinger</button><small>Volum for natur, fisking, restaurant og musikk. M slår all lyd av eller på.</small></article>
       <article class="menu-card"><h3>Utviklerinnstilling</h3><p>For rask testing. Kjøp og ferdighetsøkninger blir gratis.</p>
       <button class="secondary-button" type="button" data-action="dev" aria-pressed="${game.state.devFreeUpgrades}">${game.state.devFreeUpgrades ? "Gratis oppgraderinger: På" : "Gratis oppgraderinger: Av"}</button></article>
       <article class="menu-card">
@@ -647,6 +649,7 @@
     const fishing = state.fishing;
     const phase = state.phase;
     App.renderCareerEnding(game);
+    App.renderAudioUI?.(game);
 
     refs.moneyValue.textContent = App.utils.formatKr(state.money);
     refs.caughtValue.textContent = `${App.getBagWeight(state).toFixed(1)} / ${App.getBagCapacity(state)} kg`;
