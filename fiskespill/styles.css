@@ -1122,3 +1122,26 @@ button:focus-visible { outline:3px solid #29789c; outline-offset:3px; }
  .ending-letters{grid-template-columns:1fr;gap:14px;}.ending-stats{grid-template-columns:1fr 1fr;}
  .career-ending-card{border-radius:0;}.career-ending-footer{padding:12px 16px;}.career-ending-footer span{display:none;}.career-ending-footer button{width:100%;}
 }
+
+
+/* A compact, always available sound bar reserves its own space. */
+.game-frame{display:flex;flex-direction:column;}
+.canvas-wrap{flex:1 1 0;min-height:0;height:auto;}
+.audio-toolbar{flex:0 0 34px;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 6px 5px;color:#566756;font-size:.75rem;}
+.audio-toolbar span{margin-right:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:55%;}
+.audio-toolbar .secondary-button{min-height:28px;padding:3px 12px;font-size:.75rem;border-width:1px;}
+.audio-toolbar [aria-pressed=true]{background:#e4e2da;color:#666b60;}
+.audio-settings-dialog{width:min(480px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:2px solid #9aaa8e;border-radius:18px;background:#fff9ed;color:#24473d;box-shadow:0 15px 70px #15342f66;}
+.audio-settings-dialog::backdrop{background:#183b3580;}
+.audio-settings-card{padding:22px;display:flex;flex-direction:column;gap:16px;}
+.audio-settings-card header{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.audio-settings-card h2{margin:4px 0 0;}.audio-settings-card p{margin:0;line-height:1.45;}
+.audio-settings-card label{display:grid;grid-template-columns:1fr auto;gap:7px;font-weight:700;}
+.audio-settings-card input[type=range]{grid-column:1 / -1;width:100%;margin:0;min-height:30px;accent-color:#548564;}
+.audio-settings-card label small{grid-column:1 / -1;font-weight:400;}
+.audio-settings-card output{font-variant-numeric:tabular-nums;color:#566852;min-width:44px;text-align:right;}
+.audio-settings-card button{min-height:42px;}
+.audio-settings-card details{font-size:.8rem;line-height:1.5;}.audio-settings-card summary{cursor:pointer;font-weight:700;}
+.audio-settings-card ul{padding-left:18px;}.audio-settings-card a{color:#2b6556;overflow-wrap:anywhere;}
+.audio-settings-card [role=status]:empty{display:none;}
+@media(max-width:600px){.audio-toolbar{flex-basis:40px;padding:2px 8px 4px;}.audio-toolbar .secondary-button{min-height:34px;}.audio-settings-card{padding:18px;gap:13px;}}

@@ -1,0 +1,121 @@
+{
+  "license": "CC0-1.0",
+  "clips": [
+    {
+      "id": "lake",
+      "author": "TheFlyFishingFilmmaker",
+      "title": "Gentle waves on a lake",
+      "url": "https://freesound.org/people/TheFlyFishingFilmmaker/sounds/614299/",
+      "soundId": 614299,
+      "start": 5,
+      "duration": 14,
+      "loop": true,
+      "preview": "https://cdn.freesound.org/previews/614/614299_6501596-lq.mp3",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "river",
+      "author": "cribbler",
+      "title": "Water_Loop_1.wav",
+      "url": "https://freesound.org/people/cribbler/sounds/511462/",
+      "soundId": 511462,
+      "start": 1,
+      "duration": 14,
+      "loop": true,
+      "preview": "https://cdn.freesound.org/previews/511/511462_3728489-lq.mp3",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "sea",
+      "author": "amholma",
+      "title": "Gentle Waves - Quiet Beach",
+      "url": "https://freesound.org/people/amholma/sounds/376795/",
+      "soundId": 376795,
+      "start": 4,
+      "duration": 14,
+      "loop": true,
+      "preview": "https://cdn.freesound.org/previews/376/376795_6128004-lq.mp3",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "birds",
+      "author": "eternalframe",
+      "title": "Birds_forest_earlyspring_Norway",
+      "url": "https://freesound.org/people/eternalframe/sounds/687148/",
+      "soundId": 687148,
+      "start": 8,
+      "duration": 18,
+      "loop": true,
+      "preview": "https://cdn.freesound.org/previews/687/687148_2816450-lq.mp3",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cast",
+      "author": "mwchristian95",
+      "title": "Fishing Reel Cast W/ Splash",
+      "url": "https://freesound.org/people/mwchristian95/sounds/725425/",
+      "soundId": 725425,
+      "start": 0,
+      "duration": 0.48,
+      "loop": false,
+      "preview": "https://cdn.freesound.org/previews/725/725425_14375679-lq.mp3",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "splash",
+      "author": "ssierra1202",
+      "title": "small splash",
+      "url": "https://freesound.org/people/ssierra1202/sounds/391948/",
+      "soundId": 391948,
+      "start": 0,
+      "duration": 0.62,
+      "loop": false,
+      "preview": "https://cdn.freesound.org/previews/391/391948_6450069-lq.mp3",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "reel",
+      "author": "Harrisando",
+      "title": "FishingReel.wav",
+      "url": "https://freesound.org/people/Harrisando/sounds/466205/",
+      "soundId": 466205,
+      "start": 0.5,
+      "duration": 2,
+      "loop": true,
+      "crossfade": 0.06,
+      "preview": "https://cdn.freesound.org/previews/466/466205_9855691-lq.mp3",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kitchen",
+      "author": "bsumusictech",
+      "title": "Sizzle Stir Fry.wav",
+      "url": "https://freesound.org/people/bsumusictech/sounds/82090/",
+      "soundId": 82090,
+      "start": 2,
+      "duration": 8,
+      "loop": true,
+      "preview": "https://cdn.freesound.org/previews/82/82090_791247-lq.mp3",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "plate",
+      "author": "davjanus",
+      "title": "Plates Set Down.wav",
+      "url": "https://freesound.org/people/davjanus/sounds/420440/",
+      "soundId": 420440,
+      "start": "strongest",
+      "duration": 0.9,
+      "loop": false,
+      "preview": "https://cdn.freesound.org/previews/420/420440_6893939-lq.mp3",
+      "license": "CC0-1.0"
+    }
+  ],
+  "music": {
+    "id": "music",
+    "title": "Unhurried Tune",
+    "url": "https://suno.com/s/60TXhsjt3qnCOvhy",
+    "file": "unhurried-tune.mp3",
+    "license": "Soundtrack supplied by the game creator; separate from the CC0 effects."
+  }
+}
