@@ -516,6 +516,7 @@
     @media(max-width:830px){.books-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.books-layout{grid-template-columns:1fr}.books-years{position:static}.books-year-list{display:flex;flex-wrap:wrap}.books-year-list button{width:auto;gap:7px;padding:8px 10px}.books-list{grid-template-columns:1fr}}
     @media(max-width:470px){.books-stats{grid-template-columns:1fr 1fr}.books-stat{padding:13px}.books-stat strong{font-size:1.35rem}.books-toolbar select{width:100%}}
   </style>
+  <link rel="stylesheet" href="shared/site-shell.css?v=20261227" />
 </head>
 <body>
   <div class="page-shell">
@@ -528,34 +529,12 @@
         </div>
       </header>
 
-      <nav aria-label="Hovedmeny">
-        <ul class="nav-main">
-          <li><a href="#home" class="tab-link active-tab" data-tab="home">Hjemme bra</a></li>
-          <li><a href="#doktorgrad" class="tab-link" data-tab="doktorgrad">Doktorgrad</a></li>
-          <li><a href="#trening" class="tab-link" data-tab="trening">Treningsprogram</a></li>
-          <li><a href="#forskning" class="tab-link" data-tab="forskning">Forskning</a></li>
-          <li><a href="#solsystem" class="tab-link" data-tab="solsystem">Solsystemet</a></li>
-          <li><a href="#personlighet" class="tab-link" data-tab="personlighet">Personlighetstest</a></li>
-          <li><a href="#musikk" class="tab-link" data-tab="musikk">Musikk</a></li>
-          <li><a href="#oppdagelser" class="tab-link" data-tab="oppdagelser">Oppdagelser</a></li>
-          <li><a href="#boker" class="tab-link" data-tab="boker">Bøker lest</a></li>
-          <li><a href="#spotify" class="tab-link" data-tab="spotify">Spotify-topplister</a></li>
-          <li><a href="#gitar" class="tab-link" data-tab="gitar">Gitarlærern</a></li>
-          <li><a href="#sjakk" class="tab-link" data-tab="sjakk">Sjakk</a></li>
-          <li><a href="#gaming" class="tab-link" data-tab="gaming">Gaming</a></li>
-          <li><a href="#kontakt" class="tab-link" data-tab="kontakt">Kontakt</a></li>
-        </ul>
-        <ul class="nav-games" aria-label="Spill">
-          <li><a href="#heltenes-reise" class="tab-link game-nav-link journey-nav-link" data-tab="heltenes-reise">Heltenes reise</a></li>
-          <li><a href="#tower-defense" class="tab-link game-nav-link" data-tab="tower-defense">tower defense 9000</a></li>
-          <li><a href="#fiskespill" class="tab-link game-nav-link" data-tab="fiskespill">fiskespill 3000</a></li>
-          <li><a href="#sandspill" class="tab-link game-nav-link" data-tab="sandspill">Sandspill</a></li>
-          <li><a href="#orbital-frontier" class="tab-link game-nav-link" data-tab="orbital-frontier">Orbital Frontier</a></li>
-          <li><a href="#hockeykamp" class="tab-link game-nav-link" data-tab="hockeykamp">Hockeykamp</a></li>
-          <li><a href="#racingspill" class="tab-link game-nav-link" data-tab="racingspill">Fullgass 3000</a></li>
-          <li><a href="#kulebane" class="tab-link game-nav-link" data-tab="kulebane">Kulebane</a></li>
-        </ul>
-      </nav>
+      <nav class="site-nav" aria-label="Hovedmeny">
+<details class="nav-group" open><summary>Om meg</summary><ul><li><a href="#home" class="tab-link active-tab" data-tab="home">Hjemme bra</a></li><li><a href="#forskning" class="tab-link" data-tab="forskning">Forskning</a></li><li><a href="#doktorgrad" class="tab-link" data-tab="doktorgrad">Doktorgrad</a></li><li><a href="#kontakt" class="tab-link" data-tab="kontakt">Kontakt</a></li></ul></details>
+<details class="nav-group"><summary>Oppdag og lær</summary><ul><li><a href="#oppdagelser" class="tab-link" data-tab="oppdagelser">Oppdagelser</a></li><li><a href="#boker" class="tab-link" data-tab="boker">Bøker lest</a></li><li><a href="#solsystem" class="tab-link" data-tab="solsystem">Solsystemet</a></li><li><a href="#personlighet" class="tab-link" data-tab="personlighet">Personlighetstest</a></li><li><a href="#trening" class="tab-link" data-tab="trening">Treningsprogram</a></li></ul></details>
+<details class="nav-group"><summary>Musikk og spillinteresser</summary><ul><li><a href="#musikk" class="tab-link" data-tab="musikk">Musikk</a></li><li><a href="#spotify" class="tab-link" data-tab="spotify">Spotify-topplister</a></li><li><a href="#gitar" class="tab-link" data-tab="gitar">Gitarlærern</a></li><li><a href="#sjakk" class="tab-link" data-tab="sjakk">Sjakk</a></li><li><a href="#gaming" class="tab-link" data-tab="gaming">Gaming</a></li></ul></details>
+<details class="nav-group"><summary>Spill</summary><ul><li><a href="#heltenes-reise" class="tab-link" data-tab="heltenes-reise">Heltenes reise</a></li><li><a href="#tower-defense" class="tab-link" data-tab="tower-defense">tower defense 9000</a></li><li><a href="#fiskespill" class="tab-link" data-tab="fiskespill">fiskespill 3000</a></li><li><a href="#sandspill" class="tab-link" data-tab="sandspill">Sandspill</a></li><li><a href="#orbital-frontier" class="tab-link" data-tab="orbital-frontier">Orbital Frontier</a></li><li><a href="#hockeykamp" class="tab-link" data-tab="hockeykamp">Hockeykamp</a></li><li><a href="#racingspill" class="tab-link" data-tab="racingspill">Fullgass 3000</a></li><li><a href="#kulebane" class="tab-link" data-tab="kulebane">Kulebane</a></li></ul></details>
+</nav>
     </div>
 
     <main>
@@ -968,7 +947,12 @@
 
     function showTab(tabId) {
       sections.forEach(section => section.classList.toggle('active', section.id === tabId));
-      tabLinks.forEach(link => link.classList.toggle('active-tab', link.dataset.tab === tabId));
+      tabLinks.forEach(link => {
+        const active = link.dataset.tab === tabId;
+        link.classList.toggle('active-tab', active);
+        if (active) { link.setAttribute('aria-current', 'page'); link.closest('details')?.setAttribute('open', ''); }
+        else link.removeAttribute('aria-current');
+      });
       loadEmbeddedFrame(tabId);
       history.replaceState(null, '', '#' + tabId);
     }
@@ -1287,5 +1271,30 @@
 <script type="module" src="kulebane/embed.mjs?v=1"></script>
 <script type="module" src="hockeykamp/embed.mjs?v=1"></script>
 <script type="module" src="racingspill/embed.mjs?v=1"></script>
+<script>
+    (() => {
+      const sections = ['solsystem','heltenes-reise','tower-defense','fiskespill','sandspill','orbital-frontier','hockeykamp','racingspill','kulebane','sjakk','gitar'];
+      sections.forEach(id => {
+        const section = document.getElementById(id);
+        const frame = section?.querySelector('iframe');
+        if (!frame) return;
+        const bar = document.createElement('div');
+        bar.className = 'fullscreen-bar';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = '⛶ Fullskjerm';
+        button.setAttribute('aria-label', 'Åpne ' + (frame.title || id) + ' i fullskjerm');
+        button.addEventListener('click', async () => {
+          try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else if (frame.requestFullscreen) await frame.requestFullscreen();
+            else window.open(frame.dataset.src || frame.src, '_blank', 'noopener');
+          } catch (_) { window.open(frame.dataset.src || frame.src, '_blank', 'noopener'); }
+        });
+        bar.appendChild(button);
+        section.insertBefore(bar, section.firstChild);
+      });
+    })();
+  </script>
 </body>
 </html>
