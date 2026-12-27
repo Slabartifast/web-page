@@ -12,18 +12,6 @@
     "url": "https://www.nrk.no/urix/toppsaker.rss"
   },
   {
-    "id": "nrk-local",
-    "name": "NRK Vestfold og Telemark",
-    "topic": "Nært deg",
-    "url": "https://www.nrk.no/vestfoldogtelemark/toppsaker.rss"
-  },
-  {
-    "id": "nrk-norge",
-    "name": "NRK Norge",
-    "topic": "Norge",
-    "url": "https://www.nrk.no/norge/toppsaker.rss"
-  },
-  {
     "id": "guardian-united",
     "name": "The Guardian",
     "topic": "Manchester United",
@@ -34,12 +22,6 @@
     "name": "BBC Sport",
     "topic": "Fotball",
     "url": "https://feeds.bbci.co.uk/sport/football/rss.xml"
-  },
-  {
-    "id": "nrk-sport",
-    "name": "NRK Sport",
-    "topic": "Fotball",
-    "url": "https://www.nrk.no/sport/toppsaker.rss"
   },
   {
     "id": "nasa",
@@ -70,5 +52,23 @@
     "name": "Google Nyheter · psykologi",
     "topic": "Psykologi",
     "url": "https://news.google.com/rss/search?q=%22social%20psychology%22%20OR%20%22behaviour%20change%22&hl=en-GB&gl=GB&ceid=GB:en"
+  },
+  {
+    "id": "google-norge",
+    "name": "Google Nyheter · Norge",
+    "topic": "Norge",
+    "url": "https://news.google.com/rss/search?q=Norge&hl=no&gl=NO&ceid=NO:no"
+  },
+  {
+    "id": "google-lokal",
+    "name": "Google Nyheter · Vestfold",
+    "topic": "Nært deg",
+    "url": "https://news.google.com/rss/search?q=Horten%20OR%20Vestfold&hl=no&gl=NO&ceid=NO:no"
+  },
+  {
+    "id": "google-landslaget",
+    "name": "Google Nyheter · landslaget",
+    "topic": "Landslaget",
+    "url": "https://news.google.com/rss/search?q=landslaget%20fotball&hl=no&gl=NO&ceid=NO:no"
   }
 ]

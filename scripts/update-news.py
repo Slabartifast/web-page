@@ -66,10 +66,11 @@ def main():
     except (FileNotFoundError, ValueError):
         old = {}
     old_sources = {x.get("id"): x for x in old.get("sources", [])}
+    active_ids = {x["id"] for x in feeds}
     archive = {}
     for item in old.get("items", []):
         when = parse_date(item.get("published", ""))
-        if when and when >= CUTOFF and item.get("url"):
+        if when and when >= CUTOFF and item.get("url") and item.get("sourceId") in active_ids:
             archive[item["url"]] = item
     statuses, success = [], 0
     for feed in feeds:
