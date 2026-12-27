@@ -48,12 +48,6 @@
     "url": "https://www.nasa.gov/news-release/feed/"
   },
   {
-    "id": "jpl",
-    "name": "NASA JPL",
-    "topic": "Romfart og astronomi",
-    "url": "https://www.jpl.nasa.gov/feeds/news/"
-  },
-  {
     "id": "science",
     "name": "forskning.no",
     "topic": "Forskning",
