@@ -33,3 +33,33 @@ body.site-frame-open { overflow:hidden; }
 .container:is(#orbital-frontier,#racingspill,#hockeykamp,#kulebane,#sandspill,#solsystem) { background:var(--card) !important; }
 #orbital-frontier > p > a { color:var(--accent-dark) !important; }
 .game-container > h2 { color:var(--text) !important; }
+
+/* Main navigation */
+.page-shell { width:min(1600px,calc(100% - 32px)); display:grid; grid-template-columns:230px minmax(0,1fr); gap:20px; align-items:start; }
+.page-shell > main { margin:0; min-width:0; }
+.page-shell > footer { grid-column:2; max-width:none; width:100%; margin-top:0; }
+.site-sidebar { position:sticky; top:16px; min-width:0; padding:14px; border:1px solid rgba(255,255,255,.14); border-radius:20px; background:#17283a; }
+.site-nav { display:flex; flex-direction:column; gap:5px; padding:0; }
+.site-nav .nav-group, .site-nav .nav-group[open] { display:block; width:100%; }
+.site-nav summary { display:block; position:relative; width:100%; padding:13px 34px 13px 14px; border-radius:12px; text-align:left; }
+.site-nav summary::after { position:absolute; right:14px; }
+.site-nav .nav-group ul, .site-nav .nav-group[open] ul { display:flex; flex-direction:column; gap:3px; padding:7px 0 7px 12px; margin:0; }
+.site-nav li { width:100%; }
+.site-nav a { width:100%; text-align:left; border-color:transparent; background:transparent; padding:10px 12px; border-radius:10px; }
+.site-nav a.active-tab { background:#147b75; border-color:#64cfc5; }
+.site-menu-toggle { display:none; }
+.home-intro { margin:-1px 0 28px; padding:clamp(24px,4vw,40px); border-radius:20px; background:#17283a; color:#fff; }
+.home-intro p { color:#c9d7df; margin:0 0 12px; }
+.home-intro h1 { color:#fff; margin:0 0 14px; }
+.container:not(.game-container) { max-width:none; }
+@media(max-width:760px) {
+ .page-shell { display:block; width:calc(100% - 20px); }
+ .page-shell > main { margin-top:12px; }
+ .page-shell > footer { margin-top:12px; }
+ .site-sidebar { position:static; padding:10px; }
+ .site-menu-toggle { display:flex; width:100%; justify-content:space-between; align-items:center; border-radius:12px; font:inherit; font-weight:800; background:#147b75; }
+ .site-menu-toggle[aria-expanded="false"] + #site-navigation { display:none; }
+ .site-menu-toggle[aria-expanded="true"] + #site-navigation { display:block; padding-top:10px; }
+ .site-nav { display:flex; }
+ .site-nav .nav-group[open] ul { margin-top:0; }
+}

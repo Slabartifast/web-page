@@ -11,25 +11,14 @@
 </head>
 <body>
   <div class="page-shell">
-    <div class="hero">
-      <header>
-        <div>
-          <p class="eyebrow">Velkommen til internett</p>
-          <h1>en av verdens internettsider</h1>
-          <p>tull, tøys og testing.</p>
-        </div>
-      </header>
-
-      <nav class="site-nav" aria-label="Hovedmeny">
+    <aside class="site-sidebar" aria-label="Navigasjon"><button class="site-menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation">Meny <span aria-hidden="true">☰</span></button><div id="site-navigation">      <nav class="site-nav" aria-label="Hovedmeny">
 <details class="nav-group" open><summary>Om meg</summary><ul><li><a href="#home" class="tab-link active-tab" data-tab="home">Hjemme bra</a></li><li><a href="#forskning" class="tab-link" data-tab="forskning">Forskning</a></li><li><a href="#doktorgrad" class="tab-link" data-tab="doktorgrad">Doktorgrad</a></li><li><a href="#kontakt" class="tab-link" data-tab="kontakt">Kontakt</a></li></ul></details>
-<details class="nav-group"><summary>Oppdag og lær</summary><ul><li><a href="#oppdagelser" class="tab-link" data-tab="oppdagelser">Oppdagelser</a></li><li><a href="#boker" class="tab-link" data-tab="boker">Bøker lest</a></li><li><a href="#solsystem" class="tab-link" data-tab="solsystem">Solsystemet</a></li><li><a href="#personlighet" class="tab-link" data-tab="personlighet">Personlighetstest</a></li><li><a href="#trening" class="tab-link" data-tab="trening">Treningsprogram</a></li></ul></details>
+<details class="nav-group"><summary>Oppdag og lær</summary><ul><li><a href="#oppdagelser" class="tab-link" data-tab="oppdagelser">Oppdagelser</a></li><li><a href="tankeeksperimenter/">Tankeeksperimenter</a></li><li><a href="#boker" class="tab-link" data-tab="boker">Bøker lest</a></li><li><a href="#solsystem" class="tab-link" data-tab="solsystem">Solsystemet</a></li><li><a href="#personlighet" class="tab-link" data-tab="personlighet">Personlighetstest</a></li><li><a href="#trening" class="tab-link" data-tab="trening">Treningsprogram</a></li></ul></details>
 <details class="nav-group"><summary>Musikk og spillinteresser</summary><ul><li><a href="#musikk" class="tab-link" data-tab="musikk">Musikk</a></li><li><a href="#spotify" class="tab-link" data-tab="spotify">Spotify-topplister</a></li><li><a href="#gitar" class="tab-link" data-tab="gitar">Gitarlærern</a></li><li><a href="#sjakk" class="tab-link" data-tab="sjakk">Sjakk</a></li><li><a href="#gaming" class="tab-link" data-tab="gaming">Gaming</a></li></ul></details>
 <details class="nav-group"><summary>Spill</summary><ul><li><a href="#heltenes-reise" class="tab-link" data-tab="heltenes-reise">Heltenes reise</a></li><li><a href="#tower-defense" class="tab-link" data-tab="tower-defense">tower defense 9000</a></li><li><a href="#fiskespill" class="tab-link" data-tab="fiskespill">fiskespill 3000</a></li><li><a href="#sandspill" class="tab-link" data-tab="sandspill">Sandspill</a></li><li><a href="#orbital-frontier" class="tab-link" data-tab="orbital-frontier">Orbital Frontier</a></li><li><a href="#hockeykamp" class="tab-link" data-tab="hockeykamp">Hockeykamp</a></li><li><a href="#racingspill" class="tab-link" data-tab="racingspill">Fullgass 3000</a></li><li><a href="#kulebane" class="tab-link" data-tab="kulebane">Kulebane</a></li></ul></details>
-</nav>
-    </div>
-
+</nav></div></aside>
     <main>
-      <section id="home" class="container active">
+      <section id="home" class="container active"><div class="home-intro"><p>Velkommen til internett</p><h1>en av verdens internettsider</h1><p>tull, tøys og testing.</p></div>
         <div class="section-grid">
           <div>
             <h2>Om meg</h2>
@@ -764,6 +753,9 @@
 <script type="module" src="racingspill/embed.mjs?v=1"></script>
 <script>
     (() => {
+      const menuToggle = document.querySelector('.site-menu-toggle');
+      menuToggle.addEventListener('click', () => { const open = menuToggle.getAttribute('aria-expanded') !== 'true'; menuToggle.setAttribute('aria-expanded', String(open)); });
+      document.querySelectorAll('.site-nav a').forEach(link => link.addEventListener('click', () => { if (matchMedia('(max-width: 760px)').matches) menuToggle.setAttribute('aria-expanded', 'false'); }));
       const groups = [...document.querySelectorAll('.site-nav details')];
       groups.forEach(group => group.addEventListener('toggle', () => {
         if (group.open) groups.forEach(other => { if (other !== group) other.open = false; });
