@@ -1,0 +1,80 @@
+[
+  {
+    "id": "bbc-world",
+    "name": "BBC World",
+    "topic": "Verden",
+    "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+  },
+  {
+    "id": "nrk-world",
+    "name": "NRK Urix",
+    "topic": "Verden",
+    "url": "https://www.nrk.no/urix/toppsaker.rss"
+  },
+  {
+    "id": "nrk-local",
+    "name": "NRK Vestfold og Telemark",
+    "topic": "Nært deg",
+    "url": "https://www.nrk.no/vestfoldogtelemark/toppsaker.rss"
+  },
+  {
+    "id": "nrk-norge",
+    "name": "NRK Norge",
+    "topic": "Norge",
+    "url": "https://www.nrk.no/norge/toppsaker.rss"
+  },
+  {
+    "id": "guardian-united",
+    "name": "The Guardian",
+    "topic": "Manchester United",
+    "url": "https://www.theguardian.com/football/manchester-united/rss"
+  },
+  {
+    "id": "bbc-football",
+    "name": "BBC Sport",
+    "topic": "Fotball",
+    "url": "https://feeds.bbci.co.uk/sport/football/rss.xml"
+  },
+  {
+    "id": "nrk-sport",
+    "name": "NRK Sport",
+    "topic": "Fotball",
+    "url": "https://www.nrk.no/sport/toppsaker.rss"
+  },
+  {
+    "id": "nasa",
+    "name": "NASA",
+    "topic": "Romfart og astronomi",
+    "url": "https://www.nasa.gov/news-release/feed/"
+  },
+  {
+    "id": "nasa-science",
+    "name": "NASA Science",
+    "topic": "Romfart og astronomi",
+    "url": "https://science.nasa.gov/feed/"
+  },
+  {
+    "id": "science",
+    "name": "forskning.no",
+    "topic": "Forskning",
+    "url": "https://www.forskning.no/?lab_viewport=rss"
+  },
+  {
+    "id": "guardian-longread",
+    "name": "The Guardian · Long Read",
+    "topic": "Utenfor bobla",
+    "url": "https://www.theguardian.com/news/series/the-long-read/rss"
+  },
+  {
+    "id": "google-transport",
+    "name": "Google Nyheter · transport",
+    "topic": "Transport og teknologi",
+    "url": "https://news.google.com/rss/search?q=%22automated%20vehicles%22%20OR%20%22driver%20assistance%22&hl=en-GB&gl=GB&ceid=GB:en"
+  },
+  {
+    "id": "google-psych",
+    "name": "Google Nyheter · psykologi",
+    "topic": "Psykologi",
+    "url": "https://news.google.com/rss/search?q=%22social%20psychology%22%20OR%20%22behaviour%20change%22&hl=en-GB&gl=GB&ceid=GB:en"
+  }
+]

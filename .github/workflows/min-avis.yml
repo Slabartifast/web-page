@@ -1,0 +1,44 @@
+name: Oppdater Min avis
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'min-avis/**'
+      - 'scripts/update-news.py'
+      - '.github/workflows/min-avis.yml'
+  schedule:
+    - cron: '17 5 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'min-avis/feeds.json'
+      - 'scripts/update-news.py'
+      - '.github/workflows/min-avis.yml'
+permissions:
+  contents: write
+concurrency:
+  group: min-avis-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test feedleseren
+        run: python -m unittest discover -s min-avis/tests
+      - name: Hent nyheter
+        run: python scripts/update-news.py
+      - name: Lagre oppdatert utgave
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add min-avis/data.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Oppdater Min avis"
+            git pull --rebase origin main
+            git push
+          fi
