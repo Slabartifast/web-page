@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T13:19:32.163091+00:00",
+  "updated": "2026-12-27T22:17:03.841731+00:00",
   "games": [
     {
       "appid": 220200,
@@ -8,22 +8,10 @@
       "playtime_forever": 4548
     },
     {
-      "appid": 4530370,
-      "name": "Football Manager 27",
-      "playtime_2weeks": 108,
-      "playtime_forever": 3581
-    },
-    {
       "appid": 294100,
       "name": "RimWorld",
       "playtime_2weeks": 61,
       "playtime_forever": 21658
-    },
-    {
-      "appid": 1522820,
-      "name": "Orcs Must Die! 3",
-      "playtime_2weeks": 33,
-      "playtime_forever": 2177
     }
   ],
   "all_time": [
