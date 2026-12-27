@@ -1,5 +1,3453 @@
 {
-  "updatedAt": null,
-  "items": [],
-  "sources": []
+  "updatedAt": "2026-12-27T23:04:40.901398+00:00",
+  "items": [
+    {
+      "title": "– Klimaskeptikere bryr seg ikke alltid egentlig så mye om klima",
+      "url": "https://www.forskning.no/klima-klimaendringer-klimatiltak/klimaskeptikere-bryr-seg-ikke-alltid-egentlig-sa-mye-om-klima/2750464",
+      "published": "2026-12-27T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Det kan bli mulig å oppdage demens­risiko tidligere",
+      "url": "https://www.forskning.no/alzheimers-demens-forebyggende-helse/det-kan-bli-mulig-a-oppdage-demensrisiko-tidligere/2736571",
+      "published": "2026-12-27T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Watch: Match of the Day",
+      "url": "https://www.bbc.co.uk/iplayer/episode/m0035zc4?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T23:01:25+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Should Arsenal's goal have been ruled out for handball?",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cq233n1l1j0zo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T23:01:18+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Peptider er den nye kroppstrenden. Men virker de egentlig?",
+      "url": "https://www.forskning.no/peptider-slanking-trening/peptider-er-den-nye-kroppstrenden-men-virker-de-egentlig/2750313",
+      "published": "2026-12-27T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Hvor mye føler og forstår egentlig dyrene vi spiser?",
+      "url": "https://www.forskning.no/dyreverden-griser-husdyr/hvor-mye-foler-og-forstar-egentlig-dyrene-vi-spiser/2747387",
+      "published": "2026-12-27T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Gjenbruk av treverk er ikke alltid best for miljøet",
+      "url": "https://www.forskning.no/bygningsmaterialer-hus-og-hjem-klima/gjenbruk-av-treverk-er-ikke-alltid-best-for-miljoet/2750482",
+      "published": "2026-12-27T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Vindkraftverk kan bygges før retten avgjør om utbyggingen er lovlig",
+      "url": "https://www.forskning.no/juridiske-fag-menneskerettigheter-partner/vindkraftverk-kan-bygges-for-retten-avgjor-om-utbyggingen-er-lovlig/2739986",
+      "published": "2026-12-27T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Record Himalayan snow and rain raises threat of avalanches and landslides",
+      "url": "https://www.bbc.co.uk/news/articles/cq788x74yjz2o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T22:37:54+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "More than 20 killed in crush at Cameroon stadium before Tiakola concert",
+      "url": "https://www.bbc.co.uk/news/articles/cv5yye85lrrro?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T21:55:31+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Arsenal goal was handball - Frank",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cqkggnrgrx58o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T21:50:12+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Arteta unhappy with 'messy' Arsenal performance",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cx4gg49g0edyo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T21:50:09+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Disasi header earns Palace deserved draw against Arsenal",
+      "url": "https://www.bbc.co.uk/sport/football/videos/c3n0lwww9nkno?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T21:32:28+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Rashford scores stunner as Man Utd beat Forest",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cr3wg3339eeyo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T21:32:23+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Joao Pedro scores hat-trick as Chelsea win at Coventry",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cm5y1777qqrpo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T21:32:14+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "'Lethal' Joao Pedro returns in style - did Rogers predict it with FPL reveal?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cwm221j3nvvjo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T21:32:06+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "'I hate myself today' - Glasner 'upset' at Man Utd goals",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cwx225xx1xljo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T21:30:29+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "A rare win - but who rated highest for Man Utd against Nottm Forest?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cwyvv44ddpyqo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T21:30:23+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Rashford ends two-year wait for Man Utd goal - but no corner turned yet",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cqn44m149vjro?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T21:11:37+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Disasi defiant, Tzolis struggles - Palace v Arsenal ratings",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cr744enppxeeo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T21:09:17+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Serbia's student-led movement declares victory in presidential election",
+      "url": "https://www.bbc.co.uk/news/articles/cw2447qzr0vro?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T21:08:48+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Inter weigh up Donnarumma move  - Monday's gossip",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c65yyd0nne8no?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T20:48:13+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Pochettino wants Rashford to stay at Manchester United amid Bayern interest",
+      "url": "https://www.theguardian.com/football/2026/dec/27/mauricio-pochettino-marcus-rashford-manchester-united-nottingham-forest-premier-league-bayern-munich",
+      "published": "2026-12-27T20:35:27+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Freedom and desire: Pochettino instils new belief in Manchester United attack | Will Unwin",
+      "url": "https://www.theguardian.com/football/2026/dec/27/freedom-and-desire-pochettino-instills-new-belief-in-manchester-united-attack",
+      "published": "2026-12-27T19:37:18+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Pochettino 'so happy' with win over Forest",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cwr775eg352lo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T19:14:52+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Set up 'not good enough' - Glasner takes blame for Man Utd defeat",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cqg778zl7rg4o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T19:13:56+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Astronauts complete six-hour spacewalk to fix faulty pump on ISS",
+      "url": "https://www.bbc.co.uk/news/videos/cm700qxlwqylo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T19:07:14+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Manchester United 2-0 Nottingham Forest: Premier League – as it happened",
+      "url": "https://www.theguardian.com/football/live/2026/dec/27/manchester-united-v-nottingham-forest-premier-league-live",
+      "published": "2026-12-27T18:47:24+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Manchester United off bottom after Tielemans and Rashford floor Nottingham Forest",
+      "url": "https://www.theguardian.com/football/2026/dec/27/manchester-united-nottingham-forest-premier-league-match-report",
+      "published": "2026-12-27T18:40:31+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Funeral held for Hezbollah commander killed in Israeli strike",
+      "url": "https://www.bbc.co.uk/news/articles/cw5yy4l24873o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T17:51:10+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "'This is a show of defiance': Crowds gather for Hezbollah commander's funeral procession",
+      "url": "https://www.bbc.co.uk/news/videos/cmjrr8nyyrjyo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T16:40:24+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Hearts find a way amid derby bedlam as Hibs' troubles laid bare",
+      "url": "https://www.bbc.co.uk/sport/football/articles/crpddx49058zo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T16:20:12+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Historic Paris BHV department store closes after 170 years",
+      "url": "https://www.bbc.co.uk/news/articles/c60rrq5gnxpro?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T16:09:39+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Reaction as Hearts edge by Hibs in Edinburgh derby",
+      "url": "https://www.bbc.co.uk/sounds/play/p0pwb7xc?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T15:31:00+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "El Niño-linked heatwave in Bolivia kills 13, president says",
+      "url": "https://www.bbc.co.uk/news/articles/c3y0085rxvlko?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T13:34:38+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "BMW Is Making Driver Assistance Technology Even Easier To Use - Motor1.com",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5HWHV3VWlnc1Yya2ptOXRIeTBRdm04VkR0YTVGUXRQSTVoRzFhLThrWVZIbmNfNmlibTBlemFwSnFxY25QeHJTdDExZEFfWTV1cENhdS1UZ0JqUFZDN1lHUnI1U2l0elpUNW5UT1ZIemg?oc=5",
+      "published": "2026-12-27T13:27:23+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Two women killed by intercepted Houthi missile debris in Riyadh, officials say",
+      "url": "https://www.bbc.co.uk/news/articles/cmrllk3glgp1o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T12:01:12+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Beirut flights to resume after street protests stopped air travel",
+      "url": "https://www.bbc.co.uk/news/articles/c6y44ped40gzo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T09:18:03+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Scores injured as pro-Netanyahu protesters clash with Israeli police",
+      "url": "https://www.bbc.co.uk/news/articles/c50mmvep8xwzo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T09:13:58+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Chiakha ready for move amid links to Celtic - gossip",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c64gg37v8nv2o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T08:40:07+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Five WSL players we should all know about for 2027",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c3x228dq14n7o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T08:35:14+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "US ambassador says Cuba's regime is 'shaky' as military activity draws attention",
+      "url": "https://www.bbc.co.uk/news/articles/cmn44xd9ndxzo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T08:33:11+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Police use stun grenades and water cannon on Tel Aviv protesters",
+      "url": "https://www.bbc.co.uk/news/videos/cqvgge7yl0x4o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T07:58:57+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Who am I? Plus today's other quizzes",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6kggnredy42o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T06:21:42+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "APOD: 2026 December 27: Geminid Meteors over the Mangyu Waterfall",
+      "url": "https://science.nasa.gov/image-article/apod-2026-december-27-geminid-meteors-over-the-mangyu-waterfall/",
+      "published": "2026-12-27T05:05:00+00:00",
+      "source": "NASA",
+      "sourceId": "nasa",
+      "topics": [
+        "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "Is the injury time out law flawed?",
+      "url": "https://www.bbc.co.uk/sport/football/videos/c5rmmng3m09lo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T00:10:58+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Donnarumma needs to be taken out of Man City team - Rooney",
+      "url": "https://www.bbc.co.uk/sport/football/videos/ck9ddp7pgdj0o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T00:10:52+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Party people - Nigerians find ways to enjoy 'Detty December' despite economic woes",
+      "url": "https://www.bbc.co.uk/news/articles/c98rrdk7p86yo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T00:03:03+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Another 'huge mistake' - even Maresca says Donnarumma may need rest",
+      "url": "https://www.bbc.co.uk/sport/articles/cv366e94dpn1o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T23:41:23+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Watch: Korean food is disappearing across the country - the BBC cooks some to find out why",
+      "url": "https://www.bbc.co.uk/news/videos/c62kkdd52l3go?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T23:06:43+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Korean food is having a global moment - but is struggling at home",
+      "url": "https://www.bbc.co.uk/news/articles/ck987736p3v4o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T23:05:52+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "'You have to think to change something' - Maresca on Donnarumma error",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cmn55rd2pvp2o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T23:02:03+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Slik blir været i januar og februar, hvis dette værfenomenet slår til",
+      "url": "https://www.forskning.no/vaer-og-vind/slik-blir-vaeret-i-januar-og-februar-hvis-dette-vaerfenomenet-slar-til/2760048",
+      "published": "2026-12-26T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Har vi egentlig fått bedre råd? Her er årsakene til at vi får så forskjellige svar",
+      "url": "https://www.forskning.no/finans-penger-og-privatokonomi-samfunnsokonomi/har-vi-egentlig-fatt-bedre-rad-her-er-arsakene-til-at-vi-far-sa-forskjellige-svar/2741994",
+      "published": "2026-12-26T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Gud advarer mot å brenne røkelse. Men allerede for 7.000 år siden gjorde noen det i denne hula",
+      "url": "https://www.forskning.no/arkeologi-humaniora-jul/gud-advarer-mot-a-brenne-rokelse-men-allerede-for-7000-ar-siden-gjorde-noen-det-i-denne-hula/2760105",
+      "published": "2026-12-26T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Spyttprøver kan bidra til å avsløre hvem psykoterapi vil virke best for",
+      "url": "https://www.forskning.no/meninger-populaervitenskap-psykisk-helse/spyttprover-kan-bidra-til-a-avslore-hvem-psykoterapi-vil-virke-best-for/2760816",
+      "published": "2026-12-26T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Digitalisering i helsevesenet kan gi pasientene mer arbeid",
+      "url": "https://www.forskning.no/helsetjenester-kronikk-meninger/digitalisering-i-helsevesenet-kan-gi-pasientene-mer-arbeid/2757737",
+      "published": "2026-12-26T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Kan to snøfnugg være helt identiske?",
+      "url": "https://www.forskning.no/kjemi-partner-universitetet-i-oslo/kan-to-snofnugg-vaere-helt-identiske/2751534",
+      "published": "2026-12-26T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Migrene: Færre dårlige dager og mindre smerter med ny app",
+      "url": "https://www.forskning.no/app-medisin-og-helse-ntnu/migrene-faerre-darlige-dager-og-mindre-smerter-med-ny-app/2750150",
+      "published": "2026-12-26T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Trenger vi piggdekk om 15 år?",
+      "url": "https://www.forskning.no/bil-og-trafikk-nilu-nilu-norsk-institutt-for-luftforskning/trenger-vi-piggdekk-om-15-ar/2750128",
+      "published": "2026-12-26T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Doku spares Donnarumma's blushes as Man City beat Newcastle",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cke89lll3pqzo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T22:37:47+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Will Rangers motor on after contrasting Boxing Day in title race?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6700elxl58wo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T21:33:58+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Referee made 'lot of mistakes in a row' - Liverpool angry at Hull goal",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cxj00r620qvjo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T21:16:32+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Crowd crush kills 21 people waiting for food and Christmas gifts in Nigeria",
+      "url": "https://www.bbc.co.uk/news/articles/cwp883p2qeg5o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T20:45:16+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Wide open title race & Ramsey decision - Aaron McLean's EFL takeaways",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c5evvgmkw97zo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T20:32:11+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "The referee 'panicked' - Iraola critical over Hull equaliser",
+      "url": "https://www.bbc.co.uk/sport/football/videos/c3ewwx9d49nlo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T20:22:07+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Gomez unsure why he was asked to leave pitch",
+      "url": "https://www.bbc.co.uk/sport/football/videos/c6dxx90npvvdo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T20:19:36+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Rotherham apologise after music played as fan treated",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6vgg70ejvjlo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T19:27:08+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Rooney says Moyes criticism is unfair, but can he survive latest slump?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cw8rrj268mdpo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T19:22:15+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Turkey put Hamas chief under protection over Israel assassination fears, Palestinian official tells BBC",
+      "url": "https://www.bbc.co.uk/news/articles/crz99gl7dpdzo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T19:03:59+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Pochettino wants Man Utd players to ignore transfer rumours",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6800v9kz447o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T18:55:02+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Health Ministry concludes Communication for Behaviour Change initiative, highlighting importance of public health awareness - وكالة الأنباء الصحراوية",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1PNU1Db2ktZ3paSlpjTWwydGdKQmtDRnJWTlRzX09yYWZtMGo1cVkxNU1Ea19MenRlUXZBaFlUakhOdTl4Y2JQZlgzdGxUcTRRYUJ3NFEtcHBxcE9aVnc?oc=5",
+      "published": "2026-12-26T18:52:24+00:00",
+      "source": "Google Nyheter · psykologi",
+      "sourceId": "google-psych",
+      "topics": [
+        "Psykologi"
+      ]
+    },
+    {
+      "title": "Everton need to find way out of run we're in - Moyes",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cr7885g9p498o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T17:37:58+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Why are tensions high between the US and Cuba right now?",
+      "url": "https://www.bbc.co.uk/news/articles/c6vggln8l99do?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T17:10:46+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Garnacho wants to leave Villa in January - Emery",
+      "url": "https://www.bbc.co.uk/sport/football/articles/ckx22vxv7l0xo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T16:51:39+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Finland accuses Russia of new airspace violation, days after shooting down suspected missile",
+      "url": "https://www.bbc.co.uk/news/articles/cmq55l7xl5qpo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T16:48:08+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "'Absolute calamity' - where does Gruev rank in list of shocking own goals?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cmvggpk43q1vo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T16:28:27+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Unrest grows in Bangladesh border town ahead of Sheikh Hasina's planned return",
+      "url": "https://www.bbc.co.uk/news/articles/cqrkk011ggjno?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T16:14:23+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Boko Haram kills 56 Chad soldiers near Niger border, army says",
+      "url": "https://www.bbc.co.uk/news/articles/cm700e9dg8xwo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T15:19:58+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Manchester United’s tussle with Forest a ‘must-win’, says Pochettino",
+      "url": "https://www.theguardian.com/football/2026/dec/26/manchester-united-forest-must-win-pochettino-premier-league",
+      "published": "2026-12-26T15:14:46+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "The reasons behind Liverpool's curious running stats",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cx8ddj6vj82no?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T06:25:23+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "APOD: 2026 December 26 – Starry Night by Jean-François Millet",
+      "url": "https://science.nasa.gov/image-article/apod-2026-december-26-starry-night-by-jean-francois-millet/",
+      "published": "2026-12-26T05:05:00+00:00",
+      "source": "NASA",
+      "sourceId": "nasa",
+      "topics": [
+        "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "Cockroaches, memes and cricket: What got India talking in 2026",
+      "url": "https://www.bbc.co.uk/news/articles/c6x22n1gle1do?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-26T02:46:24+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Overgangsalder: Tilskudd av hormoner kan hindre snorking og gi bedre søvn",
+      "url": "https://www.forskning.no/aldring-hormoner-kvinnehelse/overgangsalder-tilskudd-av-hormoner-kan-hindre-snorking-og-gi-bedre-sovn/2750450",
+      "published": "2026-12-25T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Ny soppart funnet på Helgeland, dukket også opp i USA",
+      "url": "https://www.forskning.no/biologisk-mangfold-nibio-nye-arter/ny-soppart-funnet-pa-helgeland-dukket-ogsa-opp-i-usa/2750393",
+      "published": "2026-12-25T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Derfor har det blitt lettere å oppdage Alzheimer i 2026",
+      "url": "https://www.forskning.no/alzheimer-demens-forebyggende-helse/derfor-har-det-blitt-lettere-a-oppdage-alzheimer-i-2026/2757713",
+      "published": "2026-12-25T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Allerede som barn har noen et forsprang til sjefsjobbene",
+      "url": "https://www.forskning.no/allerede-som-barn-har-noen-et-forsprang-til-sjefsjobbene/2755604",
+      "published": "2026-12-25T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Det vil koste oss dyrt å ikke forstå utviklingen av byene våre",
+      "url": "https://www.forskning.no/arkitektur-by-debattinnlegg/vi-ma-forske-mer-pa-byen-alle-de-store-universitetene-burde-komme-pa-banen/2755908",
+      "published": "2026-12-25T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "FIFA-leger sjekket hjerneskader i populær julefilm. Nå har de et råd til framtidas tyver",
+      "url": "https://www.forskning.no/film-hjernen/fifa-leger-sjekket-hjerneskader-i-populaer-julefilm-na-har-de-et-rad-til-framtidas-tyver/2759016",
+      "published": "2026-12-25T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Reinsdyrets DNA: Slik har forskerne fått tak i genene til Rudolf",
+      "url": "https://www.forskning.no/dna-dyreverden-jul/reinsdyrets-dna-slik-har-forskerne-fatt-tak-i-genene-til-rudolf/2759005",
+      "published": "2026-12-25T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Da brua ble forsinket, sto hele veiprosjektet i fare. Så la de formalitetene til side",
+      "url": "https://www.forskning.no/arbeid-ledelse-og-organisasjon-partner/da-brua-ble-forsinket-sto-hele-veiprosjektet-i-fare-sa-la-de-formalitetene-til-side/2750544",
+      "published": "2026-12-25T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Manchester United are in a tough spot in battle against drop – but history shows it is not over yet",
+      "url": "https://www.theguardian.com/football/2026/dec/25/manchester-united-bottom-at-christmas-relegation-data-statistics",
+      "published": "2026-12-25T17:00:00+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "66 goals in 10 games - the most remarkable day in English football history?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cm4gny51z92yo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-25T12:02:24+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "‘That’s why we’re everyone’s second team’: Premier League fans assess the season so far",
+      "url": "https://www.theguardian.com/football/2026/dec/25/thats-why-were-everyones-second-team-premier-league-fans-assess-the-season-so-far",
+      "published": "2026-12-25T08:00:48+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Kurt Lewin | Field Theory, Gestalt Psychology, Group Dynamics - Britannica",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBaQVY1TUNTT3dKanlWQUlyWW5lTWE4R1RkTTI2ajAxYkQtdXpRQ1E2bm9YcTBtTVRYNDQ3TV9GQmp5NkVCeVl3bk11SVFwYzN1aVlyUThJN2dVSUU?oc=5",
+      "published": "2026-12-25T08:00:00+00:00",
+      "source": "Google Nyheter · psykologi",
+      "sourceId": "google-psych",
+      "topics": [
+        "Psykologi"
+      ]
+    },
+    {
+      "title": "APOD: 2026 December 25 – Star Forming Region S106: The Celestial Snow Angel",
+      "url": "https://science.nasa.gov/image-article/apod-2026-december-25-star-forming-region-s106-the-celestial-snow-angel/",
+      "published": "2026-12-25T05:05:00+00:00",
+      "source": "NASA",
+      "sourceId": "nasa",
+      "topics": [
+        "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "Best of 2026: ‘Lawrence is karma’: the gangster who became an icon of Modi’s India – podcast",
+      "url": "https://www.theguardian.com/news/audio/2026/dec/25/best-of-2026-lawrence-is-karma-the-gangster-who-became-an-icon-of-modis-india-podcast",
+      "published": "2026-12-25T05:00:43+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "BYD to hold vehicle intelligence event on December 27, teasing city-driving upgrade - CnEVPost",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQNlc1UENEa3diWlBnbHVOVDBtTHFER1ZnRzBmcThCelV5NnJhS28zdS1ORk9hak1UMVRDM1QxM0xvRURzeFhIM0hRc0FRZkhoWE9RdjEyNlNXS0pVUlRmU2RfNkF0WlJCOFhpTzhiVTVROHRjQTRJRFd3cWg1c0trMw?oc=5",
+      "published": "2026-12-25T02:39:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "The Nairobi roundabout home to 50 churches",
+      "url": "https://www.bbc.co.uk/news/articles/crq88298l0nlo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-25T00:09:13+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Who will be football's winners and losers in 2027? BBC Sport predictions",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6pqr0xz1zzeo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-24T23:02:45+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Pinnekjøttets historie: – Vi snakker ikke nødvendigvis om kulinariske høydepunkter. Dette var en overlevelsesstrategi",
+      "url": "https://www.forskning.no/historie-humaniora-jul/pinnekjottets-historie-vi-snakker-ikke-nodvendigvis-om-kulinariske-hoydepunkter-dette-var-en-overlevelsesstrategi/2760039",
+      "published": "2026-12-24T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Derfor var mormoren til Jesus så viktig i Norge",
+      "url": "https://www.forskning.no/historie-kristendom-religion/derfor-var-mormoren-til-jesus-sa-viktig-i-norge/2755131",
+      "published": "2026-12-24T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Fredrik fant urgammel egyptisk magi i arkeologisk søppel",
+      "url": "https://www.forskning.no/arkeologi-egypt-videnskabdk/fredrik-fant-urgammel-egyptisk-magi-i-arkeologisk-soppel/2751764",
+      "published": "2026-12-24T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Klarer du forskning.nos julequiz?",
+      "url": "https://www.forskning.no/helse-kultur-miljo/klarer-du-forskningnos-julequiz/2757068",
+      "published": "2026-12-24T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Hvis generativ KI er kreativ, har den det fra oss",
+      "url": "https://www.forskning.no/kreativitet-kronikk-kunstig-intelligens/hvis-generativ-ki-er-kreativ-har-den-det-fra-oss/2760207",
+      "published": "2026-12-24T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Hva var det med musikkåret 1966?",
+      "url": "https://www.forskning.no/kronikk-kulturhistorie-meninger/hva-var-det-med-musikkaret-1966/2748787",
+      "published": "2026-12-24T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Det er ikkje lenger Vesten som dominerer kristendommen",
+      "url": "https://www.forskning.no/historie-kristendom-partner/det-er-ikkje-lenger-vesten-som-dominerer-kristendommen/2754519",
+      "published": "2026-12-24T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Hva får fremmede til å satse penger på deg? Det er ikke alltid vitnemålet",
+      "url": "https://www.forskning.no/kommunikasjon-nord-universitet-naeringsliv/hva-far-fremmede-til-a-satse-penger-pa-deg-det-er-ikke-alltid-vitnemalet/2750514",
+      "published": "2026-12-24T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Slik påvirket covid-perioden barn og unges mentale helse",
+      "url": "https://www.forskning.no/adhd-barn-og-ungdom-covid19/slik-pavirket-covid-perioden-barn-og-unges-mentale-helse/2747074",
+      "published": "2026-12-24T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Trygg og etisk bruk av kunstig intelligens i forskning: Vi må se til CERN",
+      "url": "https://www.forskning.no/cern-eu-forskningsformidling/trygg-og-etisk-bruk-av-kunstig-intelligens-i-forskning-vi-ma-se-til-cern/2746584",
+      "published": "2026-12-24T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Tesla Approved to Test Driver-Assistance System on Taiwan Roads - International Business Times",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1mSmViQjlGNmVkZW55U3YyS0x4eGZObjdoa185a2NRYVF3SzlfbXc5Qk5WWlRQVmVuWEx1UEtJV05Ici1tR1F3WV9lOWtxNFNmUFU0THlyVGZ3NzFrSGlZLUhrWQ?oc=5",
+      "published": "2026-12-24T22:28:35+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Manchester United can look to rivals Forest for a sane recruitment strategy",
+      "url": "https://www.theguardian.com/football/2026/dec/24/manchester-united-nottingham-forest-premier-league-recruitment-strategy",
+      "published": "2026-12-24T18:00:30+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "From toilets to behaviour change: How Swachh Bharat is transforming rural sanitation - DD News",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNWkNNcDhJNmNfQlVEbWtsOVY0ZHNfN0FqV2FublVFRFZBeEFNLVNkNWlNVUxCRVBQb1FGREx0dW5lbS1TWUd3aldJYW1BUklCR01VanVMTnptYlVjYXAyaVVadXJNVkh5Q0NYb3JUZUs2NzlRNk5pbTkyMGRQTmVodF94M0IydWxqQ2tQV3NxSzI5WWItSW5XQW9EQmVGYU5wYW96ckdsWHV6WWlXMkE?oc=5",
+      "published": "2026-12-24T10:49:44+00:00",
+      "source": "Google Nyheter · psykologi",
+      "sourceId": "google-psych",
+      "topics": [
+        "Psykologi"
+      ]
+    },
+    {
+      "title": "NASA’s Hubble Telescope Spots Host Star Stripping Planet’s Atmosphere",
+      "url": "https://science.nasa.gov/missions/hubble/nasas-hubble-telescope-spots-host-star-stripping-planets-atmosphere/",
+      "published": "2026-12-24T10:00:00+00:00",
+      "source": "NASA",
+      "sourceId": "nasa",
+      "topics": [
+        "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "Chasing Messi and solving No 9 issue - inside Raphinha's brilliant season",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cmdxx9xkz5d9o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-24T07:57:18+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Video: Automated vehicles – how a car can self-park - Vancouver Sun",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPZUctdjN5cURWYWNwZURXdXkzVGFVTGMtVFdGMkNCMWhFTVRGTlBBZllNZFBmbWZxZlFTNy14dVFyVmlYdURHaGpIbk0tQmFQcHh2T3JWcFFWeWFaSWxZeXNSaERUcWF0UXhKWDZETGp1YXFIR2VraFNMVDZycHJVYnJiSk9JUQ?oc=5",
+      "published": "2026-12-24T05:26:43+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "APOD: 2026 December 24 – A Christmas Tree Star Cluster in X-Rays",
+      "url": "https://science.nasa.gov/image-article/apod-2026-december-24-a-christmas-tree-star-cluster-in-x-rays/",
+      "published": "2026-12-24T05:05:00+00:00",
+      "source": "NASA",
+      "sourceId": "nasa",
+      "topics": [
+        "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "The best of the long read in 2026",
+      "url": "https://www.theguardian.com/news/2026/dec/24/the-best-of-the-long-read-in-2026",
+      "published": "2026-12-24T05:00:52+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "Var Jesus politisk flyktning eller bare på ufrivillig reise?",
+      "url": "https://www.forskning.no/historie-jul-kristendom/var-jesus-politisk-flyktning-eller-bare-pa-ufrivillig-reise/2754467",
+      "published": "2026-12-23T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "En viktig gjenstand måtte inn på kjøkkenet før ribba kunne bli typisk norsk julemat",
+      "url": "https://www.forskning.no/historie-humaniora-jul/en-viktig-gjenstand-matte-inn-pa-kjokkenet-for-ribba-kunne-bli-typisk-norsk-julemat/2757397",
+      "published": "2026-12-23T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Så mye bedre gikk det med menn som fikk statiner",
+      "url": "https://www.forskning.no/hjerteinfarkt-hjertet-medisin-og-helse/sa-mye-bedre-gikk-det-med-menn-som-fikk-statiner/2758765",
+      "published": "2026-12-23T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Forskere har laget verdens minste «juletre» av ett molekyl",
+      "url": "https://www.forskning.no/jul-kjemi-videnskabdk/forskere-har-laget-verdens-minste-juletre-av-ett-molekyl/2757469",
+      "published": "2026-12-23T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Det er mye god helse i julemat",
+      "url": "https://www.forskning.no/ernaering-helse-jul/det-er-mye-god-helse-i-julemat/2760867",
+      "published": "2026-12-23T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Smørkrisa: Hva skjedde da Norge gikk tom for smør til jul?",
+      "url": "https://www.forskning.no/jul-kultur-marked/smorkrisa-hva-skjedde-da-norge-gikk-tom-for-smor-til-jul/2758843",
+      "published": "2026-12-23T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Flyvende reinsdyr? Hvor i alle dager kommer idéen fra?",
+      "url": "https://www.forskning.no/jul-kulturhistorie-partner/flyvende-reinsdyr-hvor-i-alle-dager-kommer-ideen-fra/2758977",
+      "published": "2026-12-23T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Reven rasker ikke alltid over isen",
+      "url": "https://www.forskning.no/biologi-dyreverden-norsk-institutt-for-naturforskning/reven-rasker-ikke-alltid-over-isen/2750498",
+      "published": "2026-12-23T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Curiosity Blog, Sols 5111-5124: Rover-Joyed This Holiday Season on Mars",
+      "url": "https://science.nasa.gov/blog/curiosity-blog-sols-5111-5124-rover-joyed-this-holiday-season-on-mars/",
+      "published": "2026-12-23T22:42:08+00:00",
+      "source": "NASA",
+      "sourceId": "nasa",
+      "topics": [
+        "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "Tesla faces lawsuit over fatal crash involving driver-assistance technology - AOL.co.uk",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNdk9Id3J2SnVhT0l3dVB4ejdRQmVsN21CbDZOeE1qb050dEtTcFhxLTBMTHh3Tngtbmc3UTlzU01RaW05NjgteG9HR19kaTJsLWttTGplWktTRFJLa2Z0QURfS256ZzI3WEdrMG1kYlQxNS1pMVVOeWR4aW5qcFZDbW1R?oc=5",
+      "published": "2026-12-23T22:14:59+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Tesla faces lawsuit over fatal crash involving driver-assistance technology - The Hill",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNeDF5NEtLRzkyNFRwbHlSU3lwTkxCNmU4SHpDbHdLZ29oUlRGX0RkRzBZNXoxN21OWTNNaDVTcmUyUGdoWmpZREduUFlFMHIzeGVQd3Q5TFdpcWFhT1VjNW5RZEIzVFNSaFVYd3pOSjZxbktSdkZTbE4yZzhsRGVOekl1SkF2NVkwV3fSAY8BQVVfeXFMUHNoTWp0VXBCT0V2cWNqeTVqRnNUZEZON3RHMjZEWl9henYwX21sSENuTVh4QmxqcV82OXhjaWM0OExWeV95SnZZamx3Vi11Rjk2a0pXeHNmMjBITUllUXU4OF8tLU1KQTVScFFOZjFXX29ubXd4Sk1iOUZnN3RBcDM0NmJ1VEdCV1BrVjBlWmc?oc=5",
+      "published": "2026-12-23T21:25:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Who is in Ballon d'Or contention at halfway point?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6x2w93xw0lro?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-23T17:45:27+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Tesla sued over fatal 2025 crash tied to driver-assistance technology - CTV News",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPSU9LNnBGTlBPRnZNaFlYa0gybk03dU5kTWdnYnlNekRRLWZBUWZOY0dZVzh0V0JqNHJ5QjBwXzQ5cE45NWJNU2JmUG1qSmszMldVT1diOXJrQzVHcjhTdlc3S2dodkFfVmxSTGRCMGx3MW1FRnY4NmxEdmNmamJ6X3JBTThUUFFkc090OEY3NTV4Nll4bnc0RDFQSUJqUTg5Y0xPU0N5b2RxNE9sYklj?oc=5",
+      "published": "2026-12-23T17:11:37+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "NASA’s MoonFall Lunar Drones Taking Shape at JPL",
+      "url": "https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/",
+      "published": "2026-12-23T17:00:09+00:00",
+      "source": "NASA",
+      "sourceId": "nasa",
+      "topics": [
+        "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "Tesla sued over fatal 2025 crash tied to driver-assistance technology - TradingView",
+      "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQQ1ZLR2szSi1vOEZ4R1lNa1VaTWhhdmoyM2dQS2lUbUx4N0UtVmZLemRfUWFDVUxEWUJlTWpCeUJVUTB4VjFJdDAweHoxTVd0clRreHZsd3RuVGpHVDVPaG9VY3dBcGhUaVFxVUxKdy1kZXpvbDFSaGVVdU0zR3NKTXBSS043V3F0TFN2UjVXVU9WX0c0T3AzWVlWd0t0ck95czdXZHI3dkhmTzlRLXg3X3ZybmpYM0VVNl9lWW9qMy1iOWxNVm1fMnFmNHBoUXdhZWt5Y0ln?oc=5",
+      "published": "2026-12-23T16:59:21+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "NASA’s Curiosity Mars Rover Becomes Longest-Operating Surface Mission",
+      "url": "https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/",
+      "published": "2026-12-23T16:02:41+00:00",
+      "source": "NASA",
+      "sourceId": "nasa",
+      "topics": [
+        "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "Tesla sued over fatal 2025 Illinois crash linked to Autopilot, Reuters reports - CEO Economy",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPc25NY0FkaUlaZl9YWmNZLVVRNVdhNFVuNW0wX0YxMW51ekFuc01Ma2FNbWFzdnBkUFBrb2EzVTJSMEsxemNlclBqZHRFYnliclNfYW0wWjYxNHFUTVFPc1FhdVlTT0VKU2lIb3VrLVhOVFRVSkdNUmJiRGotLXBTRThUSExsSlo0WVMyZ3FISGstSWQxN0VpVi1lUmkwUXlBdmc?oc=5",
+      "published": "2026-12-23T15:57:35+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Christmas in Low Earth Orbit",
+      "url": "https://www.nasa.gov/image-article/christmas-in-low-earth-orbit/",
+      "published": "2026-12-23T15:53:02+00:00",
+      "source": "NASA",
+      "sourceId": "nasa",
+      "topics": [
+        "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "Germany approves Tesla’s Driver Assistance System - electrive.com",
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQMG5qNmE3OVVzTElaazlpeURtSjhLSHFOR3pHbzdibkVHQkJmdTlqSm1ZRXk1aVFiLUVna2JQSTlZaDZzNHdBbzE4S3lhdXJDOG1nRHIzelZiZHBJeEN6aV9GZ0EyUk5YbGUwakU3bnhJUXUyTEZ6NG5GM0lkSzBEYjNPRV9WSG9DRVp0NXFGTQ?oc=5",
+      "published": "2026-12-23T13:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Manchester United’s Senne Lammens says Forest game is ‘most important of our lives’",
+      "url": "https://www.theguardian.com/football/2026/dec/23/manchester-united-nottingham-forest-game-most-important-of-our-lives-senne-lammens-pochettino",
+      "published": "2026-12-23T12:13:29+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Forskning.nos podcast: Hva skjer når eldrebølgen kommer?",
+      "url": "https://www.forskning.no/forskning-no-podcast-forskningspodden-podcast/forskningnos-podcast-hva-skjer-nar-eldrebolgen-kommer/2758933",
+      "published": "2026-12-23T11:16:38+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Four Behaviour Change Lessons from a Year of Industry Debate' — LBB - LBB - Little Black Book",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOSGo1VlRRZXVUdEQyZFdzcEF5X3luWWJsQUhYUjRLR09TOU8zbWVKVEZvNGNWQ1NSRjEtd0hXV2xzaW5ZMFRSaVAzQTlYQm1IVEdaZ0VwSjFCN3YzNnFUTGNvU211WUhSRGNBc2Z5M3ZHaHBSRFRGSC1rSXhMMGJmZ1l4WmhPRUZkamFKZ0owOF8?oc=5",
+      "published": "2026-12-23T11:01:03+00:00",
+      "source": "Google Nyheter · psykologi",
+      "sourceId": "google-psych",
+      "topics": [
+        "Psykologi"
+      ]
+    },
+    {
+      "title": "Tesla Faces Lawsuit Over 2025 Illinois Car Crash Involving Alleged Driver Assistance Failure - marketscreener.com",
+      "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNSmk3ck1HRlozc29sa0xueURfcFQ3UlFJWFI1aTFkSjhrQ0hDVkhlclRHVGI1VU5JMDNXT0tRdW1RZmh3b1JJX0hsSzd0TklQLTVjNE8xR1oySmQ5Zjh5QWNiODYzUk5rTFJRaGtfVGs0V0YwaG5SLWFqMVZIem5mYVEycUNJS1hUSGtLbVNYeS1pT0dKVUxOdjFHR0RvcGt6ZDBjQ1ZQemdneGN1TkxxaHZmUF9mZFhjV1NkclMtb2NNcFJseDlxbFdDaUw4OU1YV3pWT28xUS1vay1OT3c?oc=5",
+      "published": "2026-12-23T10:20:21+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "The lost art of nicknames, and why Brazilians are dropping them",
+      "url": "https://www.bbc.co.uk/sport/football/articles/ck987n03gqyvo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-23T07:20:22+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "APOD: 2026 December 23 – The Missing Corpse in SNR G156.2+5.7",
+      "url": "https://science.nasa.gov/image-article/apod-2026-december-23-the-missing-corpse-in-snr-g156-25-7/",
+      "published": "2026-12-23T05:05:00+00:00",
+      "source": "NASA",
+      "sourceId": "nasa",
+      "topics": [
+        "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "Amanda (28) trosser advarslene – vil erstatte blodstikk med denne brikken",
+      "url": "https://www.nrk.no/sport/trening_-amanda-froynes-_28_-trosser-advarslene-_-vil-erstatte-blodstikk-med-denne-brikken-1.18088911",
+      "published": "2026-12-23T04:29:21+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Trump møtte Israels nye statsminister: Varsler støtte til ny Gaza-offensiv",
+      "url": "https://www.nrk.no/artikkel/trump-tok-imot-israels-nye-statsminister-opp-til-han-hva-som-skjer-med-hamas-1536818",
+      "published": "2026-12-23T04:18:48+00:00",
+      "source": "NRK Urix",
+      "sourceId": "nrk-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Clint Eastwood (96) er død",
+      "url": "https://www.nrk.no/artikkel/clint-eastwood-96-er-dod-1536819",
+      "published": "2026-12-23T04:17:56+00:00",
+      "source": "NRK Urix",
+      "sourceId": "nrk-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Tesla (TSLA.US) Sued Over Fatal Crash Involving Driver Assistance System - AASTOCKS.com",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPQTJDZ2t3b2t2V0taNXhXdlRlbU50eW9qYTZyVnVJcUxvSFBLXzIyQml1X2htSDRHRUJzU1NYZlQ5NFRLNFY0dUFCS3lrbTJkQUV2RE1JWUpHZ09jRmN2QXFLOGVfaENTdE5oWWZvWnltZnRKWXFkT0JUMFhwQ21HazVCQnEwa0diNUtaTUVKVkFvbFlrX2VWdGluaHFKRkFoUUE?oc=5",
+      "published": "2026-12-23T03:26:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Tesla sued over fatal 2025 crash tied to driver-assistance technology - CNA",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPVzgxLVBaM2w4RmdicHBLS2RhZjBaTllZWktXanpvUVRHUzVoWk1XVFBKMTR4UjFzWkpJZkVXZHNpTE5tdlFpbDR6SExrWng4TW9mYjNzQjVIbFdJbkJzOGdIU1JubHl6TXZqRkhfUWdMNGZINmpKTWRuaTRraGk0SF9PVnVUTDV1cm42djlSbkFVZDdtMUhJZV9FWElQLUZWSUJxZmJGT3FXSHEyVlFOY2tiTjhyQQ?oc=5",
+      "published": "2026-12-23T02:19:43+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Tesla sued over fatal 2025 crash tied to driver-assistance technology - Yahoo News Singapore",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9HS0xJU1ZPOGNwMHA4eGUtY2ZyRTRQNTBRZ0R0VndidGNhSE1GaTIwOVRSR2xISlFXRlNrWWEtMUdiUzNOb0FnaHB5RXhlbXBRVWJrenlwazlzX3A0OTlQTGEzdkRXOWRjdU1Qa2IxTU13S1ZmY0E?oc=5",
+      "published": "2026-12-23T02:19:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Ruiz leaves Brighton after only four months",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cw8ddj7810j0o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-23T00:14:21+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Lutefisk er kanskje julematens mest ekstreme kjemiske eksperiment",
+      "url": "https://www.forskning.no/jul-kjemi-kultur/lutefisk-er-kanskje-julematens-mest-ekstreme-kjemiske-eksperiment/2758363",
+      "published": "2026-12-22T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Lær av Forsvaret: Slik kan du takle familien i jula",
+      "url": "https://www.forskning.no/forsvaret-forsvarets-forskningsinstitutt-partner/laer-av-forsvaret-slik-kan-du-takle-familien-i-jula/2757658",
+      "published": "2026-12-22T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "– Hold julegavene unna barnas soverom",
+      "url": "https://www.forskning.no/barn-jul-miljogifter/hold-julegavene-unna-barnas-soverom/2757442",
+      "published": "2026-12-22T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "På julaften blir det super-supermåne",
+      "url": "https://www.forskning.no/manen/pa-julaften-blir-det-super-supermane/2760216",
+      "published": "2026-12-22T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "5 myter om de vise menn: De var verken tre eller konger",
+      "url": "https://www.forskning.no/historie-kristendom-religion/fem-myter-om-de-vise-menn-de-var-verken-tre-eller-konger/2750578",
+      "published": "2026-12-22T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Er plastforskerne hyklere?",
+      "url": "https://www.forskning.no/forurensning-kronikk-meninger/er-plastforskerne-hyklere/2757562",
+      "published": "2026-12-22T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "En forsker la ut på leting og fant nye og eldre spor etter lutefisken",
+      "url": "https://www.forskning.no/humaniora-jul-mat/en-forsker-la-ut-pa-leting-og-fant-nye-og-eldre-spor-etter-lutefisken/2759069",
+      "published": "2026-12-22T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Askeladden kan lære oss noe viktig om KI og kreativitet",
+      "url": "https://www.forskning.no/kreativitet-kronikk-meninger/derfor-er-askeladden-mer-kreativ-enn-en-sprakmodell/2757024",
+      "published": "2026-12-22T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Nye funn om matallergi hos barn",
+      "url": "https://www.forskning.no/allergi-barn-mat-og-helse/nye-funn-om-matallergi-hos-barn/2758575",
+      "published": "2026-12-22T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Tesla's Level 2+ driver assistance approved in Switzerland - Digital Watch Observatory",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE80NWxDV2Z6a2gzeU85QUp5a29MVEF3ZXJOb2kxcUxieXJGN1BmaGNFOHBrRk9MbEh4SkFLbmpkVU5qM3dGVGtfUFY2S2pOQjhwc1Jtb2VPOWd1d3FWMUhoVENoSGlUakg4TlZSMEEwQ0s0SW1LdHQ2Zg?oc=5",
+      "published": "2026-12-22T20:34:16+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Kerr to rejoin Chelsea - just six months after leaving",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c63rrl4p4zlyo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-22T19:28:20+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Spain's Supreme Court upholds Luis Rubiales conviction over World Cup kiss",
+      "url": "https://www.bbc.co.uk/news/articles/ck799nqplw8eo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-22T16:41:08+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "XPeng P7 wins Nanning driver-assistance contest with upgraded VLA 2.0 - Moomoo",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQdkdRX1NMRGE4WmJoNTluaEk5OWcxMk9ldTJBSENKdmNuZ21vZFRiOHNaSFJrMkFEbUk5VlBqZWM1MHBYV1FYa0lwUTVoY2hyX2MzQ2xGdUFuWWw1cnQ3WHA0Y1pxT1RQVzlhMWpiRzdUUGlMYkwtc1NVbFk5eXpSYTZIekxLVm4zcUJVNUZGMnlUQl9qYzNGVlRoWXpOZzVJTWt6S3hmVUJDdmNrWDd1TEk5bFpPRFRBTUdF?oc=5",
+      "published": "2026-12-22T16:13:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "It's four years since a winter World Cup in Qatar - what will Saudi Arabia be like?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cq1md4r181pvo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-22T15:33:06+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Scotland forward Davidson to join Tottenham",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c9333v514ynyo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-22T14:43:21+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Å se livet fra sidelinjen: slik erfarer gravide bekkenleddsmerter",
+      "url": "https://www.forskning.no/blogg-elib/a-se-livet-fra-sidelinjen-slik-erfarer-gravide-bekkenleddsmerter/2759538",
+      "published": "2026-12-22T10:30:17+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Which Premier League players are close to yellow-card suspensions?",
+      "url": "https://www.bbc.co.uk/sport/articles/cr3wj7wg35pxo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-22T09:54:29+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Tesla receives Swiss approval for driver-assistance systems - SWI swissinfo.ch",
+      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPWVFOTkUxd0JXTHFfSkpBTGZuSV9pUkp5azlrYlROSEoxV1VPQVRSb3g2TmdCUGg4ZWJqRUVGNVdKdlFxem4xVHE2cERZVzJrZ2FYYU9YVUoydFpJa0RnWVJSRkx6S09wb1ZrSGVVQ05fOTJPVjhFLTNfR0xFbEhkdlp6ZHBUektEU3FfUVgxZEFOSUUwTU5JRnNEOGFuaGxQazhDTGZXSlU?oc=5",
+      "published": "2026-12-22T08:48:27+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Tesla Receives Swiss Approval For Driver-Assistance Systems - Mena FN",
+      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPMjJlYy1Db3BhdWN4UmNKZUJ1b293MXhhMFp4d0d5eHI5ajBtX2Y2di1pd1JKcDhvX0NCeWJZZHVZMDMxSVFwcTE1cUotZmtqSm9WdFFzQTN3UVUySENDa1UxSERjRTAtbXRHNEM1aERmWmNuWXhQVzM3V0oyX0dONlVVMWlXSElvS0htdFlZc3k0d3c?oc=5",
+      "published": "2026-12-22T07:10:18+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "The WhatsApp trap: have hundreds of young people accused of blasphemy in Pakistan been framed?",
+      "url": "https://www.theguardian.com/news/2026/dec/22/the-whatsapp-trap-have-hundreds-of-young-people-accused-of-blasphemy-in-pakistan-been-framed",
+      "published": "2026-12-22T05:00:54+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "Voksne bør delta i barns frilek",
+      "url": "https://www.forskning.no/kronikk-kultur-lek/voksne-bor-delta-i-barns-frilek/2759238",
+      "published": "2026-12-21T23:08:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Hvor seriøst er egentlig forholdet ditt?",
+      "url": "https://www.forskning.no/kjaerlighet-ntnu-partner/hvor-seriost-er-egentlig-forholdet-ditt/2752015",
+      "published": "2026-12-21T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Tusen år gammelt mysterium: – Et av verdens flotteste funn",
+      "url": "https://www.forskning.no/arkeologi-kina-religion/tusen-ar-gammelt-mysterium-et-av-verdens-flotteste-funn/2756853",
+      "published": "2026-12-21T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Ny behandling mot Parkinsons sykdom er under utvikling",
+      "url": "https://www.forskning.no/hjernen-parkinson-stamceller/ny-behandling-mot-parkinsons-sykdom-er-under-utvikling/2756809",
+      "published": "2026-12-21T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Stamceller mot Parkinson er godkjent i Japan: Dette bør du vite",
+      "url": "https://www.forskning.no/kronikk-medisinske-metoder-meninger/stamceller-mot-parkinson-er-godkjent-i-japan-dette-bor-du-vite/2755506",
+      "published": "2026-12-21T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Vil du unngå jule­krangelen? Lykke­forskeren har fem råd",
+      "url": "https://www.forskning.no/jul-lykke/vil-du-unnga-julekrangelen-lykkeforskeren-har-fem-rad/2756030",
+      "published": "2026-12-21T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Langvarig ustabilt humør hos foreldre: Det har noe å si for de minste barna",
+      "url": "https://www.forskning.no/depresjon-fodsel-partner/langvarig-ustabilt-humor-hos-foreldre-det-har-noe-a-si-for-de-minste-barna/2753210",
+      "published": "2026-12-21T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Forskeren undersøkte hvem som hadde størst påvirkning på folks kristne tro. Svarene overrasket ham",
+      "url": "https://www.forskning.no/partner-religion-vid-vitenskapelige-hogskole/forskeren-undersokte-hvem-som-hadde-storst-pavirkning-pa-folks-kristne-tro-svarene-overrasket-ham/2751970",
+      "published": "2026-12-21T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Jenter sin aktivitet faller kraftig i tenårene",
+      "url": "https://www.forskning.no/barn-og-ungdom-fysisk-aktivitet-kjonn-og-samfunn/jenter-sin-aktivitet-faller-kraftig-i-tenarene/2746612",
+      "published": "2026-12-21T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Famous fans celebrate 50 years of Aardman's animation magic",
+      "url": "https://www.bbc.co.uk/iplayer/episode/m0033hjn?at_mid=lFkHAWY4c2&at_campaign=Cracking_Job_Gromit_Aardman_at_50&at_medium=display_ad&at_campaign_type=owned&at_nation=NET&at_audience_id=SS&at_product=iplayer&at_brand=m0033hjn&at_ptr_name=bbc&at_ptr_type=media&at_format=image&at_objective=consumption&at_link_title=Cracking_Job_Gromit_Aardman_at_50&at_bbc_team=BBC",
+      "published": "2026-12-21T22:01:00+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Manchester United, take heart: the teams bottom on Christmas Day who beat the drop",
+      "url": "https://www.theguardian.com/football/2026/dec/21/manchester-united-christmas-day-bottom-relegation-west-brom-sunderland-leicester-wolves-premier-league",
+      "published": "2026-12-21T19:15:27+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Ollie Watkins deals fresh blow to Manchester United as he rules out Premier League return",
+      "url": "https://www.theguardian.com/football/2026/dec/21/ollie-watkins-manchester-united-target-al-hilal-january-transfer-window",
+      "published": "2026-12-21T19:10:44+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Manchester United and the reality of being bottom at Christmas",
+      "url": "https://www.theguardian.com/sport/2026/dec/21/manchester-united-bottom-premier-league-christmas",
+      "published": "2026-12-21T16:15:39+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Manchester United’s bottom place misery echoes relegation season of 1936-37",
+      "url": "https://www.theguardian.com/football/2026/dec/21/manchester-united-bottom-place-misery-echoes-relegation-season-1936-37",
+      "published": "2026-12-21T15:20:21+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Tesla Gets the Green Light for Driver Assistance System in Switzerland - blue News",
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNYWFMR2pkWmQxT0JKRU84VTBBZDVSYzNXNXoyXzBrMGJIZUZRSVAtZXR5aEw0dThWNDlpQnotVlh1dkRLR1VNZWNaNGFrTHZnRnB0QjllQlRyTnhWUHNMYWJWNk84cWdpdDRCaVRmNi1Kbk1pcWhpTjRCVlpWV3ZqR1JvbnlCcEd3WVNteXBXOGtNSEVLeUZOb2FaM3VmUG5tYVVkT21PYWhBQmZPbFViT1Zn?oc=5",
+      "published": "2026-12-21T12:14:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Hvorfor utnytter vi ikke innlandsfisken mer?",
+      "url": "https://www.forskning.no/blogg-ferskvannsbloggen/da-fisken-kom-til-fiskeren-fiskevandringer-som-grunnlag-for-innlandsfiskerier-i-norge/2758659",
+      "published": "2026-12-21T10:39:53+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Premier League: 10 talking points from the weekend’s action",
+      "url": "https://www.theguardian.com/football/2026/dec/21/premier-league-10-talking-points-from-the-weekend-action",
+      "published": "2026-12-21T06:00:30+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Best of 2026: The girl in the box: the mysterious crime that shocked Germany – podcast",
+      "url": "https://www.theguardian.com/news/audio/2026/dec/21/best-of-2026-the-girl-in-the-box-the-mysterious-that-shocked-germany-podcast",
+      "published": "2026-12-21T05:00:25+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "Dyremodeller kan gi ny kunnskap om overgangs­alderen",
+      "url": "https://www.forskning.no/dyreforsok-forskning-kronikk/dyremodeller-kan-gi-ny-kunnskap-om-overgangsalderen/2758011",
+      "published": "2026-12-20T23:08:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Ny studie om cannabis blant skole­ungdom: Dette overrasket oss, skriver forskere",
+      "url": "https://www.forskning.no/cannabis-kronikk-kultur/ny-studie-om-cannabis-blant-skoleungdom-det-var-overraskende/2757889",
+      "published": "2026-12-20T23:05:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Vi har tatt grundig feil om eldrebølgen, mener norske forskere",
+      "url": "https://www.forskning.no/demografi-helsetjenester-samfunn/norske-forskere-mener-vi-har-tatt-grundig-feil-om-eldrebolgen/2755962",
+      "published": "2026-12-20T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Utdødd kjempe­elefant avslører noe nytt om forfedrene våre",
+      "url": "https://www.forskning.no/evolusjon-paleontologi-videnskabdk/utdodd-kjempeelefant-avslorer-noe-nytt-om-forfedrene-vare/2756059",
+      "published": "2026-12-20T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Så de vise menn virkelig en stjerne?",
+      "url": "https://www.forskning.no/stjerner-universet/sa-de-vise-menn-virkelig-en-stjerne/2755781",
+      "published": "2026-12-20T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Nye kart over sjøbunnen kan redusere konfliktnivået i saker om utbygging",
+      "url": "https://www.forskning.no/havet-kart-marin-teknologi/nye-kart-over-sjobunnen-kan-redusere-konfliktnivaet-i-saker-om-utbygging/2752098",
+      "published": "2026-12-20T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Ingen eier verdensrommet – så hvem skal sette grenser for hva stormakter og store selskaper kan gjøre der?",
+      "url": "https://www.forskning.no/internasjonalt-samarbeid-juridiske-fag-partner/ingen-eier-verdensrommet-sa-hvem-skal-sette-grenser-for-hva-stormakter-og-store-selskaper-kan-gjore-der/2750111",
+      "published": "2026-12-20T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "7 grep for mer naturvennlig hyttebygging",
+      "url": "https://www.forskning.no/fritid-land-og-regioner-natur/7-grep-for-mer-naturvennlig-hyttebygging/2750061",
+      "published": "2026-12-20T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Puster vi inn asbest når vi går ute? Forskere har undersøkt lufta flere steder i Norge",
+      "url": "https://www.forskning.no/luftforurensning-miljo-partner/puster-vi-inn-asbest-nar-vi-gar-ute-forskere-har-undersokt-lufta-flere-steder-i-norge/2745395",
+      "published": "2026-12-20T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Stranger things: welcome to the upside down where Arsenal stumble and Maguire is majestic | Barney Ronay",
+      "url": "https://www.theguardian.com/football/2026/dec/20/mikel-arteta-mauricio-pochettino-arsenal-manchester-united-premier-league",
+      "published": "2026-12-20T22:10:03+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "‘It won’t happen to Manchester United’: Fernandes confident drop can be avoided",
+      "url": "https://www.theguardian.com/football/2026/dec/20/manchester-united-bruno-fernandes-mauricio-pochettino-arsenal-premier-league",
+      "published": "2026-12-20T20:50:02+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Arsenal 3-2 Manchester United: Premier League – as it happened",
+      "url": "https://www.theguardian.com/football/live/2026/dec/20/arsenal-v-manchester-united-premier-league-live-score-updates",
+      "published": "2026-12-20T19:30:37+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Manchester United bottom of Premier League at Christmas after Arsenal resist barrage",
+      "url": "https://www.theguardian.com/football/2026/dec/20/arsenal-manchester-united-premier-league-match-report",
+      "published": "2026-12-20T18:46:41+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Spurs make WSL strides as Man Utd seek forward power",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cm7003e48ed6o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-20T18:12:52+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "De mest sårbare elevene er blitt usynlige",
+      "url": "https://www.forskning.no/debattinnlegg-meninger-skole/de-mest-sarbare-elevene-er-blitt-usynlige/2757986",
+      "published": "2026-12-19T23:05:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Den første svibelen blomstret i Norge i 1597. – Oppsiktsvekkende tidlig, ifølge forsker",
+      "url": "https://www.forskning.no/botanikk-historie/den-forste-svibelen-blomstret-i-norge-i-1597-oppsiktsvekkende-tidlig-ifolge-forsker/2756792",
+      "published": "2026-12-19T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Ny forskning på barn med peanøttallergi gir håp",
+      "url": "https://www.forskning.no/allergi-mat/ny-forskning-pa-barn-med-peanottallergi-gir-hap/2754078",
+      "published": "2026-12-19T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Regjeringen tvinger ukrainerne til sjansespill",
+      "url": "https://www.forskning.no/flyktninger-kronikk-meninger/regjeringen-tvinger-ukrainerne-til-sjansespill/2757673",
+      "published": "2026-12-19T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Overraskende funn om selvstendig næringsdrivende og kreft",
+      "url": "https://www.forskning.no/arbeid-kreft-partner/overraskende-funn-om-selvstendig-naeringsdrivende-og-kreft/2746524",
+      "published": "2026-12-19T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "For første gang i Norge har forskere kartlagt hvilke plager personer med tinnitus har",
+      "url": "https://www.forskning.no/kjonnsforskjeller-i-helse-partner-psykisk-helse/for-forste-gang-i-norge-har-forskere-kartlagt-hvilke-plager-personer-med-tinnitus-har/2746504",
+      "published": "2026-12-19T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Pizza-throwing rivalry has gone cold but Arteta’s revival offers Pochettino hope | Jonathan Wilson",
+      "url": "https://www.theguardian.com/football/2026/dec/19/pizza-throwing-rivalry-arsenal-manchester-united-mikel-arteta-mauricio-pochettino",
+      "published": "2026-12-19T20:00:45+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Laksen fortjener bedre – både i oppdrett og i forskning",
+      "url": "https://www.forskning.no/debattinnlegg-forskning-helse/laksen-fortjener-bedre-bade-i-oppdrett-og-i-forskning/2758035",
+      "published": "2026-12-19T00:45:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Kan rakfisk virkelig være sunn, slik som den lukter?",
+      "url": "https://www.forskning.no/historie-humaniora-jul/kan-rakfisk-virkelig-vaere-sunn-slik-som-den-lukter/2757689",
+      "published": "2026-12-18T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Særlig én ingrediens spilte en viktig rolle i julebaksten under krigen",
+      "url": "https://www.forskning.no/jul-krig-meninger/kjerringrad-og-krisebakst-da-julebaksten-krevde-ekstra-oppfinnsomhet/2756984",
+      "published": "2026-12-18T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Folk i Nord-Norge kan ha vært først med dette",
+      "url": "https://www.forskning.no/arkeologi-bat-marin-teknologi/arets-ord-har-en-lang-historie-folk-i-nord-norge-kan-ha-vaert-forst-til-a-ro-i-skandinavia/2756557",
+      "published": "2026-12-18T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Premier League news: Pochettino denies United must spend big and backs Rashford",
+      "url": "https://www.theguardian.com/football/2026/dec/18/premier-league-news-manchester-united-city",
+      "published": "2026-12-18T22:42:02+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "GAO Report On Automated Vehicles Finds DOT Needs Roadmap - Legal 500",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOZnpGMnM3VlVoRHQ2ejJPcjRoOThtQmFpRnRhUl8zLWVjZ2g2dkh1RktKbTA4TWNERjJhMTVaRFF4bW1Hb05CcVRUQmhZdXFNTlhwejhnaVFjX0tYQkY3RVhsaERhWWdManZIdjJqaGF2WUgyeDVNSm5COC12LThTei1YTFlrdWJFZkxNOENEaXVlVWdxRXVYVzNBUHFyNjB4MExjNHJoanBxRHZKY3JaME1LWG84elh4clUw?oc=5",
+      "published": "2026-12-18T19:19:35+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Hands Off No More: Incident Reporting Of Highly Automated Vehicles To DOT - Legal 500",
+      "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOcU1JRHdDWVJRME1HZ0x0MGdhdUd4M0FNV3dZYllLWmNlajVSZ0NjTDlIN1dQdnNTOU5TNExUNnRHal82d25iT3JXY1lGV2hOTEh6c0NEQ2lKTGN0Q1J3eEhwMGkybzJnb2FLNXF4bkJBVG5PbVpNRmhYdGpiMzllUExTTFV3MWFmbmpqckRFNG9wYklYLTNweDg1OUZYdkM1LUFTZDM1d0VmZlpuVGktX1VXZUR0cldpMUpzT2lyZ2RUR05fNElodnQ4ZGlqOEU?oc=5",
+      "published": "2026-12-18T18:53:09+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "City Transportation Officials Weigh-In On Automated Vehicles - Legal 500",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPMkVLN3pTR1FKNGkxSkR6WXFkRzl5RFJiejNqc3Bfekd0Sy1tLXJETDFYZUFIc2VkdVRwbkg4MlBZQTZLU1loZFhoekpBVUEzZmpOS0xEMV9DWE42YUtfVzRlZ1lyU0VPejdVLTVvVEZnVEEtbkRrc1hiWkdCanVGcWdpcDc2ME1aSjROX0Z4THZkUkw1c3Z4TDBEVjVHN05PelB1b2hGSXRIRklqYkQ0LXV0Zk5lSEMwX2VGV2dPZw?oc=5",
+      "published": "2026-12-18T18:28:31+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Bare to land i Europa hadde høyere forbruk per innbygger enn Norge i fjor",
+      "url": "https://www.forskning.no/ntb-penger-og-privatokonomi-okonomi/bare-to-land-i-europa-hadde-hoyere-forbruk-per-innbygger-enn-norge-i-fjor/2757177",
+      "published": "2026-12-18T10:00:41+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "From ‘I’ to “We”: A smarter approach to public policy and behaviour change - Open Access Government",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOSXVsb3doLWVRSmJISk9DTnR2STRiU1RFTG9uUkZtdWFhNzJvZ3Y3SkF2cFJ1RnhvdDdmeWZtSW9zV295eGJGRWt4a1Z2UzZjMlZic1Q1Si1MMVRMdU14TTRtRnJlbjhFZFptc003bVFOR1RUajZyUlF6Z1FfM3NNbXdqNXZVVUo5Mm5sYm1ueEtWVXpSckJtXzNONkxjd3FVVTdoV3NUc0R3YUdNaVRyeUIxTGw?oc=5",
+      "published": "2026-12-18T10:00:25+00:00",
+      "source": "Google Nyheter · psykologi",
+      "sourceId": "google-psych",
+      "topics": [
+        "Psykologi"
+      ]
+    },
+    {
+      "title": "SSB: Disse julegavene kjøper vi fra utlandet i år",
+      "url": "https://www.forskning.no/forbruk-ntb-okonomi/ssb-om-juleimporten-brettspill-i-vinden-ski-pa-vei-nedover/2757514",
+      "published": "2026-12-18T09:59:15+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Best of 2026: ‘The devil’s child’: the rise and fall of the only female yakuza – podcast",
+      "url": "https://www.theguardian.com/news/audio/2026/dec/18/best-of-2026-the-devils-child-the-rise-and-fall-of-the-only-female-yakuza-podcast",
+      "published": "2026-12-18T05:00:01+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "Temporal shifts in human perception of automated vehicles - Nature",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9BbHJjTWozaVVQcm5kS1ZOYTFTYXhobDdlb2pSRDJSSjFIVzByNnpreDZkTFNNeU1pcV91cnU2T3F1ekZiblBOOEtWSWpicmc5MW5HaGJ4Wk0wUGtleEhF?oc=5",
+      "published": "2026-12-18T01:43:10+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "The European Commission Launches A Public Consultation On Connected And Automated Vehicles - Legal 500",
+      "url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxQMUZ2U2Vza1l4NTFnUDA3aDNrQjZ1b2lNUndwMzZBckFmbllCcThOaFg2Zlk2M0c5djlBQ3ZwUk1QRXJwZzRLdmR5R1dNNjJSQ3AzeVdMQ2taWWloOTdEcm96bnY1c0k4MHRXSGNnc3ZMNzFsY0xKU203SlowNW1yeDZIc2FHcHZJcnhkTkdJejlRZEhFc0RNeGFQTEU4X0M0aU50TmhzcGc4dDlHMHlaSUtsYzN0WVFvYTBNMUZvZGhSYzlHUm1TVDZ4bzFyLVk5U3RyUHlHZDNZdzFOZzl4QklFYjA2N1R2M3VoTUFfdWxJSlh5NWlLMmJSV3M?oc=5",
+      "published": "2026-12-18T00:14:14+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Kollaps i hav­strømmene – vil det kunne sende oss inn i en ny istid?",
+      "url": "https://www.forskning.no/havet-klima-miljo/kollaps-i-havstrommene-vil-ikke-sende-oss-inn-i-en-ny-istid-enna/2755749",
+      "published": "2026-12-17T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Store klumper i bakken i Amazonas viser seg å være flere hundre år gamle brød",
+      "url": "https://www.forskning.no/arkeologi-mat-regnskog/store-klumper-i-bakken-i-amazonas-viser-seg-a-vaere-flere-hundre-ar-gamle-brod/2755029",
+      "published": "2026-12-17T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Klarer du ukens forsknings­quiz?",
+      "url": "https://www.forskning.no/helse-kultur-miljo/klarer-du-ukens-forskningsquiz/2756832",
+      "published": "2026-12-17T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Gravid gjest i jula? Dette kan du servere",
+      "url": "https://www.forskning.no/graviditet-jul-mat/gravid-gjest-i-jula-hva-kan-du-servere/2755824",
+      "published": "2026-12-17T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Smartklokka di ser deg. Gjør det noe?",
+      "url": "https://www.forskning.no/helse-kronikk-meninger/smartklokka-di-ser-deg-gjor-det-noe/2756719",
+      "published": "2026-12-17T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Automated Vehicles: Setting the Safety Foundations - The Parliamentary Advisory Council for Transport Safety",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQV2pzZFYteVBrMzBXNWJiRjlCWVNpblBvRmJKN0dvT2JCdkNkU0tKUjI5d0lhQWlhZHZRQ25fc0xqa0RGMURaTkVJaVdjWGtHM3M4YTFmTGxFTEMzVGlhSExYTS11Y29PYlV2TmFoYTI3MTRFb1M3WEJrc1NEd0pGRUZBTQ?oc=5",
+      "published": "2026-12-17T13:36:17+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "forskning.nos podcast: Derfor kan du få blackout når du drikker",
+      "url": "https://www.forskning.no/forskning-no-podcast-forskningspodden-podcast/forskningnos-podcast-derfor-kan-du-fa-blackout-nar-du-drikker/2755659",
+      "published": "2026-12-17T11:43:04+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Forskere varsler store skader på verdens korallrev",
+      "url": "https://www.forskning.no/havet-klima-ntb/forskere-varsler-store-skader-pa-verdens-korallrev/2756693",
+      "published": "2026-12-17T10:41:22+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Hvor varm vil kloden bli, egentlig?",
+      "url": "https://www.forskning.no/terje-wahls-blogg/hvor-varm-vil-kloden-bli-egentlig/2756125",
+      "published": "2026-12-17T08:49:07+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Toxic fumes, trespassers and 100lb fish: the strange final days of the UK’s last coal plant",
+      "url": "https://www.theguardian.com/news/2026/dec/17/toxic-fumes-trespassers-and-100lb-fish-the-strange-final-days-of-the-uks-last-coal-plant",
+      "published": "2026-12-17T05:00:06+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "Trump legg ned veto mot ny Epstein-lov",
+      "url": "https://www.nrk.no/artikkel/trump-legger-ned-veto-mot-ny-epstein-lov-1536279",
+      "published": "2026-12-17T04:58:32+00:00",
+      "source": "NRK Urix",
+      "sourceId": "nrk-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "EU-lederne slår ring om Zelenskyj etter Trumps kritikk",
+      "url": "https://www.nrk.no/artikkel/europa-slar-ring-om-zelenskyj-etter-trumps-kritikk-1536277",
+      "published": "2026-12-17T04:20:58+00:00",
+      "source": "NRK Urix",
+      "sourceId": "nrk-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Milepæl i verdens­rommet: Forskere fant nye ingredienser til liv",
+      "url": "https://www.forskning.no/kjemi-universet/milepael-i-verdensrommet-forskere-fant-nye-ingredienser-til-liv/2754219",
+      "published": "2026-12-16T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Demens: – Når symptomene først kommer, utvikler de seg raskere hos kvinner",
+      "url": "https://www.forskning.no/kilden/demens-nar-symptomene-forst-kommer-utvikler-de-seg-raskere-hos-kvinner/2755157",
+      "published": "2026-12-16T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Hesten bruker fise-gass som drivstoff",
+      "url": "https://www.forskning.no/dyreverden/hesten-bruker-fise-gass-som-drivstoff/2754201",
+      "published": "2026-12-16T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Én essayoppgave kan gi en tilfeldig karakter, selv når sensorene er enige",
+      "url": "https://www.forskning.no/debattinnlegg-eksamen-kunnskap/en-essayoppgave-kan-gi-en-tilfeldig-karakter-selv-nar-sensorene-er-enige/2756132",
+      "published": "2026-12-16T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Tekstsamfunnet forvitrer, og jeg er redd",
+      "url": "https://www.forskning.no/debattinnlegg-kunstig-intelligens-meninger/tekstsamfunnet-forvitrer-og-jeg-er-redd/2756042",
+      "published": "2026-12-16T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Automated Vehicles: NHTSA Has Spoken - Legal 500",
+      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPS2NWMmVPNXhpamh5YTBneVFlZ3JpXzRkTm40ZUhXQ2hEaTRKaHhkd0Y2MDBHQm1WeHRUeml4RkUySF85b1FJZkpwc1hieHVVZWVBaE41YktRcngtclJpbGhyTmozYVZJTldRYUtncE9ZSjBUNVBwYUZlbUFyazMtZThMY01vZ0lHUU95TS1GTlM1b3cyQjhVM3h2Q3dvZw?oc=5",
+      "published": "2026-12-16T11:44:06+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Narsissist og psykopat er ikke beskrivelser av hva mennesker er",
+      "url": "https://www.forskning.no/psykisk-helse-og-rus/diagnoser-narsissistene-kommer-hva-skjera/2754895",
+      "published": "2026-12-16T11:34:31+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Dobbelt så mye til kvinnehelse-forskning",
+      "url": "https://www.forskning.no/kvinnehelse-ntb/100-millioner-til-forskning-pa-kvinnehelse/2755548",
+      "published": "2026-12-16T09:04:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Forventer influensa­topp før jul",
+      "url": "https://www.forskning.no/influensa-ntb/fhi-forventer-influensatopp-for-jul/2755517",
+      "published": "2026-12-16T08:59:40+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Automated Vehicles Act 2024 — What It Means For The Logistics Sector - Legal 500",
+      "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNVGRTMHB6Q0JKbXZnXzV1eXA5ZWZfYXpmcXkxLVNjQ1lsUEdwU0VIYllNUHBqdnZ2a25NYUQxQk9sbXEtUWJGaURncHBLRVUyMkJHOF9SVFhpLUpRaUVQUWNuZFY4TGhURHYxdno2RWtWeDZfVGlnRkh5MWNwdmtPVXVFUVpHZEtkQ0tyWE5ZZDk0U2M5QzJMbW9fZzZocGQybjR4LWgzenViR01Fb01ZM0drbkF3czZlbV9RQzZDYkE2eUlnWHRVcQ?oc=5",
+      "published": "2026-12-16T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Best of 2026: The queen of crime-solving – podcast",
+      "url": "https://www.theguardian.com/news/audio/2026/dec/16/best-of-2026-the-queen-of-crime-solving-podcast",
+      "published": "2026-12-16T05:00:30+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "Avis: Nvidia-sjefen innrømmet utroskap med flere utenlandske kvinner",
+      "url": "https://www.nrk.no/artikkel/avis-nvidia-sjefen-innrommet-utroskap-med-flere-utenlandske-kvinner-1536148",
+      "published": "2026-12-16T01:16:40+00:00",
+      "source": "NRK Urix",
+      "sourceId": "nrk-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Denne øgla hjelper planter på en litt spesiell måte",
+      "url": "https://www.forskning.no/dyreverden-planteverden/denne-ogla-hjelper-planter-pa-en-litt-spesiell-mate/2753347",
+      "published": "2026-12-15T23:03:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Her er forskernes beste råd om julegaver til barn",
+      "url": "https://www.forskning.no/barn-og-ungdom-jul-psykologi/for-du-kjoper-julegaver-til-barn-her-er-forskernes-beste-rad/2754237",
+      "published": "2026-12-15T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Stor norsk studie har undersøkt NAD mot Parkinsons sykdom. Nå er resultatet klart",
+      "url": "https://www.forskning.no/hjernen-medisiner-parkinson/stor-norsk-studie-har-undersokt-nad-mot-parkinsons-sykdom-na-er-resultatet-klart/2751383",
+      "published": "2026-12-15T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Gasgoo Daily: CaoCao Tests Robotaxis in Abu Dhabi; NIO ES9 Gets L3 Test Permits; BYD's Driver-Assistance Fleet Tops 4.41 Million - Gasgoo",
+      "url": "https://news.google.com/rss/articles/CBMikwJBVV95cUxOV0RBdWczU25pX2ZIejItU1VMTngzS2cyRkhEYTRCNDVhbE1JS1Y1WmRfUzRERWhNX1ZJTkJVNTlpVjVraHRwZDIwYWpPRE9jRmJJaHN6Z1FQVjFlQksxb3Y3Q24wMEVTb3BaekZuUHhlUEltRGRFZU10N2pQTGNFX0JtWU1BT05qUG1MOXpfMEZnWmt3QS1BM1ZSWG1sSXFEX2thdFh4T1R2UVk4MV9oTWNIVzE4RWthUUVGZnBFcEdIMmQyYmdIYVRyX0FfRGZBNHFSZ2pmMWV5c19xc0RTUFlrTzVmcDdzRVczX0FPWFgxajh1dThsZTZYUlExWnM3SW1fLThTSHhnR1dqSmFsX0N2dw?oc=5",
+      "published": "2026-12-15T15:05:53+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Valeo and Wayve to Develop Point-to-Point Driver Assistance & Parking Software - Future Transport-News",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOOU1UOGxjQTNHM0VQMkhBaUprcmFVUHYzcXJ1Z25LWnZCUk1kOEdTRURmYWRFY1B6dTJnOGg5QlB1Q25qbDRrRmVMc1B2NUFVbmVLMG5HZjJGVWEwZTFHOGlQdW1PeVZZYXF0Q0JPY25CVzNXcXVYUjFIY216SldWa19keDMtQkk0NXoxckZJcmxVQmxDN2RiOVdTNlZYZ1dUeHNQU3dsN0V1VDc2NDQ4?oc=5",
+      "published": "2026-12-15T13:07:52+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Tesla Driver Assistance Gets the Green Light in Europe—With a More Honest Name - WIRED",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNSEtabHZMdUxpZXFyNTlYZXAxT0t6OUI2VnF3UjZxSHdad1JTelNRcl9YdG1yeDJWVHB5M0tYbldWdEoxdG8wZ2pYYlNyRmhrT19RbVJQZFg2Q2tzdlJOaGZGQWc4RHZaOFAtQW5wWTRUNVdSc2hWeWRSUGF5ajNEcU1TQ0FPcjgtVl9WZG1SYnhTQ2xvcXdwNmYxVHVZZGtNc05GMG40T3VWWW8?oc=5",
+      "published": "2026-12-15T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Tesla Will Be Allowed to Launch Its Driver Assistance System Throughout the EU. What Does This Mean for Its Stock? - Oninvest",
+      "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPQUxKWDZtWXlDREVCd29HbzM1X0huUjlJRGI2T1dKSF9aT3B0WUR0a0lsNkV0b2ExQ3Q3SUx2Yy1PdXBHY29RenA0dW5BSGxpMFc5Z2pHMmdhLThPTm5qSWY3elUwVmp0ZllFV0tmV09LV3Rjb05xeGQzbGx4MXl2eHlhbi1OTjc4MnNQNjRjNGV5bHViMTFremtKU1BtdGVWVF96aHFFb0E1RUhnaEVqak1zLWFIVWRKcFFEc21oemlfamZnanJEdTYzbEF6SWh1d1hRbEJRY2VyenU3?oc=5",
+      "published": "2026-12-15T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Tesla receives EU approval for its driver assistance system - what this means - Українські Національні Новини (УНН)",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOWm1UQzJkQWdfbmxHWWRqWlVQOEpBQWdmOC1MSU0xNjMxRWJBU2c0QnNjWEdfbm1OU1IwX0J6enpIdTZIUWRXYVVvWmJUVGVRZ0lpQk1KQldPS09Sb3Rubm9lUkNpSW9hVng1Zk9KSjdsNUczc20xMW0wOGV5dEZDTjR3YXJPOVVKVzRjY0dpVzlMUDN5VnFPM0d3Ni1YY1HSAZ4BQVVfeXFMT0E5b1JpZmtSOUpmNjd2SGJ6RjNIM0NZQVJfenI3NnU2d1hnZGQxR0cya2Q2MF9INlM1T2l4UHZ2VnB4THdJdDNWMDhTNldSUzd5UHVYUDZ1am83R2JlZHdkb1RXTWRSVTNmeWZlLVBQdnRveGhGamNja3hqdkxFcjdzOGw0dmdWUE0yaWtTY3d2eE1CMWJZYU4yMFhFNVE?oc=5",
+      "published": "2026-12-15T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Tesla Wins EU Approval for Driver-Assistance Software, Drops China From FSD Subscription List - BigGo Finance",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9aMHltOTBad3lReVNqalJ0WEZvX0luMGFKS2o4NnhOV3lVV3V3MkNBOHJlbWYyZVN4U3BGRW9iU1haV1IwMHRfbFFCTU9OOGd3UmEyQ1BwdzRIeWo0LTFXUzJlLV8ycWc1dXo0ckp5cmVHNzQzLVE?oc=5",
+      "published": "2026-12-15T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "De norske stjernene reagerer: – Alt annet enn optimalt",
+      "url": "https://www.nrk.no/artikkel/de-norske-stjernene-reagerer-alt-annet-enn-optimalt-1536006",
+      "published": "2026-12-15T05:13:16+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Summer at grief camp: could 140 bereaved kids help me to finally process my father’s death?",
+      "url": "https://www.theguardian.com/news/2026/dec/15/summer-at-grief-camp-could-140-bereaved-kids-help-me-to-finally-process-my-fathers-death",
+      "published": "2026-12-15T05:00:11+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "Tech-topper, Støre og verdensledere på middag hos Trump",
+      "url": "https://www.nrk.no/artikkel/tech-topper-store-og-verdensledere-pa-middag-hos-trump-1536012",
+      "published": "2026-12-15T04:47:40+00:00",
+      "source": "NRK Urix",
+      "sourceId": "nrk-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Disse mennene er pappaer i praksis, men barnløse på papiret",
+      "url": "https://www.forskning.no/barn-familie-fertilitet/disse-mennene-er-pappaer-i-praksis-men-barnlose-pa-papiret/2747639",
+      "published": "2026-12-14T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Kan bjørnedyr klare seg på Mars? Forskere har testet det ut",
+      "url": "https://www.forskning.no/mikrobiologi-universet/bjornedyr-vs-planeten-mars-hvem-vinner/2752427",
+      "published": "2026-12-14T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "3 måter urfolks kunnskap har hjulpet oss på",
+      "url": "https://www.forskning.no/helse-urfolk-videnskabdk/3-mater-urfolks-kunnskap-har-hjulpet-oss-pa/2748427",
+      "published": "2026-12-14T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Bak de fleste legemidler ligger det grunnforskning som er hedret med Nobelpriser i kjemi",
+      "url": "https://www.forskning.no/meninger-populaervitenskap/bak-de-fleste-legemidler-ligger-det-grunnforskning-som-er-hedret-med-nobelpriser-i-kjemi/2754006",
+      "published": "2026-12-14T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Research and policymakers join forces on automated vehicles in the Netherlands - Eindhoven University of Technology",
+      "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNUU5BbU80ZkJXR1dFN1VGbGRBOGY0UTRhdHdXSmlUVUZPdkVpZ3dCS0p2emR3Z2VTOVpSNVU0RTljdjRUSEdWRVpYWmxIY2d1aVE1U2lPOHo0VXFBNFVrWlk5S0VYVmotM3VLYUhkNDNFVTZzLTEwLTdTRDNCaUJYLXcwc1ZrNFV5cEJualEwMFZobEFvTlZaeDgtME9PSGNFdVZ6ZldZR0xTREZQMUUzWjlBSmR4MVJLVENuTWVSRzZGZjFQdm4zR1NxYy13aXltdXdPRElMU3g?oc=5",
+      "published": "2026-12-14T20:51:22+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Får kritikk etter semifinalebillett: – Må opp noen hakk",
+      "url": "https://www.nrk.no/artikkel/norge-er-klar-for-semifinale-far-likevel-kritikk-1535986",
+      "published": "2026-12-14T17:34:57+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "– Eg prøvde å utføre eit overgrep, men klarte ikkje å gjere det",
+      "url": "https://www.nrk.no/trondelag/tiltalt-for-valdtekt-av-eige-barn_-_-eg-provde-a-utfore-eit-overgrep_-men-klarte-ikkje-a-gjere-det-1.18096648",
+      "published": "2026-12-14T16:03:28+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Emmanuel Acho notices Patrick Mahomes’ behaviour change with Tom Brady analogy - Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNZDc3blgyUU5xNUJselVQb3JQZTQzdnM1eDhTM1FuRXlCMnV5YlNEd1RzaGo0RkZVYk9GQWdWUGJhTGhMd1A3aTRVYTVPb2UxYXlKVFZBYklaRzNibXU3bDlrZlRhdWp3NUNBYVFXRXVoWVZYVmFlUFJDTVJOb256ajRJY0pwcG1DaFhmaTR3?oc=5",
+      "published": "2026-12-14T10:38:09+00:00",
+      "source": "Google Nyheter · psykologi",
+      "sourceId": "google-psych",
+      "topics": [
+        "Psykologi"
+      ]
+    },
+    {
+      "title": "Automated Vehicles: Setting the Safety Foundations - The Parliamentary Advisory Council for Transport Safety",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOQi1nRmNTamZzb3dFOWlncFY2TmVPZ1I5RmZBVWhjdXB2X2tmOWJFVkFyZVg0MVhiekJPbEk4RV81dkMyRWRSZXZuN1k1bXBmRmFCcjVBOWxKOTdOd0RkUmZIZmxmWFBoc19rbDlueXh1a2V5elZJYjBSZG5Ob00zSTNnRGw0NUZzVkE?oc=5",
+      "published": "2026-12-14T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "EU countries back Tesla’s driver-assistance system - Paperjam.lu",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOTEIxN0ZjVE54Z1dDQU1fZmQ4TkwyWGl6YmNhbzYzU2xSYUNmQ3B1MlVzSXhTVG5GYzd4TkRsblNuMTZZTGRMb3BmbGFwMG9mdXJzWUJuWmZJTW1DODBkbUh1WlVBSlBwOEplcE4wbU56b1pOQlFFWm05UGwydVFTMnZVTmNDWDA?oc=5",
+      "published": "2026-12-14T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Vant kunstnerpris: – Jeg er både rørt og stolt",
+      "url": "https://www.nrk.no/sorlandet/vant-kunstnerpris_-_-jeg-er-bade-rort-og-stolt-1.18095506",
+      "published": "2026-12-14T07:29:00+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Solbergs Anaheim med seier i Canada",
+      "url": "https://www.nrk.no/sport/solbergs-anaheim-med-seier-i-canada-1.18096633",
+      "published": "2026-12-14T05:14:43+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "The rest is chat: how we became obsessed with watching people talk – podcast",
+      "url": "https://www.theguardian.com/news/audio/2026/dec/14/the-rest-is-chat-how-we-became-obsessed-with-watching-people-talk-podcast",
+      "published": "2026-12-14T05:00:25+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "Gjorde lokaltoget til juletog: – Stinn brakke med én gang",
+      "url": "https://www.nrk.no/sorlandet/gjorde-lokaltoget-til-juletog_-_-stinn-brakke-med-en-gang-1.18096288",
+      "published": "2026-12-14T04:14:03+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "KI på norsk: Dette kan vi lære av USA",
+      "url": "https://www.forskning.no/data-kronikk-meninger/ki-pa-norsk-dette-kan-vi-laere-av-usa/2753450",
+      "published": "2026-12-13T23:04:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Mystisk funn i kinesisk grotte: Forskere kan ha funnet ukjent menneskeart",
+      "url": "https://www.forskning.no/evolusjon/mystisk-funn-i-kinesisk-grotte-forskere-kan-ha-funnet-ukjent-menneskeart/2751567",
+      "published": "2026-12-13T23:03:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Forskere sjekket tann­implantater etter 40 år. Dette fant de",
+      "url": "https://www.forskning.no/tannhelse-teknologi-tenner/forskere-sjekket-tannimplantater-etter-40-ar-dette-fant-de/2747364",
+      "published": "2026-12-13T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Vil du sette deg inn i en bil uten sjåfør der det sitter en fremmed mann fra før?",
+      "url": "https://www.forskning.no/psykologi-roboter-samferdsel/vil-du-sette-deg-inn-i-en-bil-uten-sjafor-der-det-sitter-en-fremmed-mann-fra-for/2748751",
+      "published": "2026-12-13T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Slik reagerte paven på at norske barn ble døpt i øl",
+      "url": "https://www.forskning.no/historie-kristendom-religion/paven-godtok-ikke-at-norske-barn-ble-dopt-i-ol/2752127",
+      "published": "2026-12-13T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Norsk profil tok sin første verdenscupseier: – Jeg er tom for ord",
+      "url": "https://www.nrk.no/sport/norsk-profil-tok-sin-forste-verdenscupseier_-_-jeg-er-tom-for-ord-1.18096599",
+      "published": "2026-12-13T21:33:40+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Unggutt med marerittkamp for United: – Fryktelig å se på",
+      "url": "https://www.nrk.no/sport/unggutt-med-marerittkamp-for-united_-_-fryktelig-a-se-pa-1.18096595",
+      "published": "2026-12-13T20:53:24+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Tvilling­søsteren døde brått – da ble en gnist tent i Petter (23)",
+      "url": "https://www.nrk.no/sport/tvillingsosteren-til-petter-saltvik-dode-bratt-_-da-ble-en-gnist-tent-i-petter-1.18078161",
+      "published": "2026-12-13T19:50:53+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Vickhoff Lie yppet seg – sterk femteplass i Beaver Creek",
+      "url": "https://www.nrk.no/sport/vickhoff-lie-yppet-seg-_-sterk-femteplass-i-beaver-creek-1.18096555",
+      "published": "2026-12-13T19:39:58+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Tapte i sesong­avslutnin­gen: – Vi må jobbe godt gjennom vinteren",
+      "url": "https://www.nrk.no/sorlandet/tapte-i-sesongavslutningen_-_-vi-ma-jobbe-godt-gjennom-vinteren-1.18096584",
+      "published": "2026-12-13T19:05:55+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Kristiansund berga plassen – HamKam må spele kvalik",
+      "url": "https://www.nrk.no/artikkel/kristiansund-berga-plassen-hamkam-ma-spele-kvalik-1535711",
+      "published": "2026-12-13T18:05:25+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Bodø/Glimt seriemestre igjen: – Tidenes sesong",
+      "url": "https://www.nrk.no/sport/eliteserien-2026_-bodo_glimt-seriemestre-igjen-1.18096510",
+      "published": "2026-12-13T17:55:39+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Nedtur for Lindvik – offer for vinden i Tyskland",
+      "url": "https://www.nrk.no/sport/nedtur-for-lindvik-_-offer-for-vinden-i-tyskland-1.18096537",
+      "published": "2026-12-13T16:46:27+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Norsk VM-sensasjon – skrev historie",
+      "url": "https://www.nrk.no/sport/-norsk-vm-sensasjon-_-skrev-historie--1.18096518",
+      "published": "2026-12-13T16:35:47+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Vonn operert for hudkreft: – 2027 må begynne så fort som mulig",
+      "url": "https://www.nrk.no/sport/vonn-operert-for-hudkreft_-_-2027-ma-begynne-sa-fort-som-mulig-1.18096536",
+      "published": "2026-12-13T16:09:31+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Ødegaard-show i viktig Arsenal-seier: – Helt sykt at han er norsk",
+      "url": "https://www.nrk.no/sport/odegaard-show-i-viktig-arsenal-seier-1.18096526",
+      "published": "2026-12-13T15:52:51+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Ingrid (10) kjørt ned på skoleveien: – Blitt reddere i trafikken",
+      "url": "https://www.nrk.no/sorlandet/flere-skades-i-trafikken-_-men-faerre-mister-livet-1.18089720",
+      "published": "2026-12-13T15:23:48+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Norsk stjerneparet deler gladnyhet",
+      "url": "https://www.nrk.no/sport/norsk-stjerneparet-deler-gladnyhet--1.18096506",
+      "published": "2026-12-13T15:19:08+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Med brannen i «Trondheims storstue» er store arrangement i trøbbel",
+      "url": "https://www.nrk.no/trondelag/med-brannen-i-_trondheims-storstue_-er-store-arrangement-i-trobbel-1.18096163",
+      "published": "2026-12-13T14:43:02+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Martin Uldal vant i Frankrike",
+      "url": "https://www.nrk.no/sorlandet/martin-uldal-vant-i-frankrike-1.18096504",
+      "published": "2026-12-13T14:40:38+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Bård Finne ferdig i Brann – takkes av før serieavslutningen",
+      "url": "https://www.nrk.no/sport/bard-finne-ferdig-i-brann-_-takkes-av-for-serieavslutningen-1.18096474",
+      "published": "2026-12-13T14:35:15+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Norsk dobbeltseier på fellesstarten – knekte stavene i feiringen",
+      "url": "https://www.nrk.no/sport/norsk-dobbeltseier-pa-fellesstarten-_-knekte-stavene-i-feiringen-1.18096469",
+      "published": "2026-12-13T14:20:11+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Lucas Pinheiro Braathen vant slalåmen i Val d'Isère – andre seier for helgen",
+      "url": "https://www.nrk.no/sport/lucas-pinheiro-braathen-vant-slalamen-i-val-d_isere-_-andre-seier-for-helgen-1.18096452",
+      "published": "2026-12-13T12:51:51+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Kirkeeide sekunder unna kjempetabbe: – Vet ikke hva som hadde skjedd om jeg hadde skutt",
+      "url": "https://www.nrk.no/sport/kirkeeide-sekunder-unna-kjempetabbe_-_-vet-ikke-hva-som-hadde-skjedd-om-jeg-hadde-skutt-1.18096467",
+      "published": "2026-12-13T11:47:42+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Lynrask scoring av Brandsegg-Nygård da Red Wings tapte på straffer",
+      "url": "https://www.nrk.no/sport/lynrask-scoring-av-brandsegg-nygard-da-red-wings-tapte-pa-straffer-1.18096436",
+      "published": "2026-12-13T08:05:36+00:00",
+      "source": "NRK Sport",
+      "sourceId": "nrk-sport",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Norges eldste is forsvinner",
+      "url": "https://www.forskning.no/isbre-klima-kronikk/norges-eldste-is-forsvinner/2753360",
+      "published": "2026-12-12T23:04:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Slik henger depresjon sammen med døgnrytme",
+      "url": "https://www.forskning.no/psykiske-lidelser-psykologi-sovn/en-av-fire-depresjoner-var-knyttet-til-feil-dognrytme/2752631",
+      "published": "2026-12-12T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Jesus ler i eldgamle skrifter. Det gjør han ikke i Bibelen",
+      "url": "https://www.forskning.no/historie-kristendom-religion/jesus-ler-i-eldgamle-skrifter-det-gjor-han-ikke-i-bibelen/2749064",
+      "published": "2026-12-12T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Det har skjedd noe med norske råkjørere",
+      "url": "https://www.forskning.no/bil-og-trafikk-samferdsel/nordmenns-grove-fartsoverskridelser-er-halvert-pa-seks-ar/2751352",
+      "published": "2026-12-12T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Forsket på klimaskeptikere: – Ofte handler det om identitet",
+      "url": "https://www.nrk.no/sorlandet/forsket-pa-klimaskeptikere-i-tre-ar-_-ser-pa-klimabevegelsen-som-feminin-1.18095951",
+      "published": "2026-12-12T14:47:37+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Funn av død sild: Vil verne fjordene mot sildefiske",
+      "url": "https://www.nrk.no/tromsogfinnmark/slar-alarm-etter-funn-av-dod-sild-_-vil-verne-fjordene-mot-sildefiske-1.18094562",
+      "published": "2026-12-12T08:32:53+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Kommune gir innbyggerne penger: - Alle kan søke",
+      "url": "https://www.nrk.no/sorlandet/innbyggerne-i-sirdal-far-5000-kroner-hver-1.18095510",
+      "published": "2026-12-12T08:00:14+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Flere tusen nordmenn får ukentlig blackout, ifølge tall fra FHI. Årsaken kan ligge i genene",
+      "url": "https://www.forskning.no/alkohol-og-narkotika-hjernen-psykologi/flere-tusen-nordmenn-far-ukentlig-blackout-ifolge-tall-fra-fhi-arsaken-kan-ligge-i-genene/2744579",
+      "published": "2026-12-11T23:02:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "‘The numbers are very stark’: This primary school is the heart of a Welsh village. Can it be saved? – podcast",
+      "url": "https://www.theguardian.com/news/audio/2026/dec/11/the-numbers-are-very-stark-this-primary-school-is-the-heart-of-a-welsh-village-can-it-be-saved-podcast",
+      "published": "2026-12-11T05:00:49+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "Innfører nye regler etter veisjef-avgang",
+      "url": "https://www.nrk.no/sorlandet/agder-fylkeskommune-far-nytt-regelverk-for-habilitet-1.18095503",
+      "published": "2026-12-11T04:20:34+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Klarer du ukens forskningsquiz?",
+      "url": "https://www.forskning.no/helse-kultur-miljo/klarer-du-ukens-forskningsquiz/2752389",
+      "published": "2026-12-10T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Kontroll på brannen i Trondheim spektrum",
+      "url": "https://www.nrk.no/trondelag/melding-om-brann-i-trondheim-spektrum-1.18095768",
+      "published": "2026-12-10T19:11:00+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Who is close to a yellow-card suspension in Champions League?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c54g1vpypgw3o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-10T08:28:00+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Jaecoo 5 crushes Chinese rivals in tests of crucial driver assistance tech - Auto Express",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPU0x4UEZIS3ZxYWstMnV3SzFwaEZodjcyQ0dlYWxnSm84UUJxQzZuVkw3LXhoRm5OVm5Tdm9EQWlWcmc2eVBLYXVTRW9ITTZlZUc4LXNWbnBqWjM3Umo2SHlOVFJ5eGVweWlVdWtQbDVVOHRPeTdkU1NJSWc2V1FaM080TWtDV0hfbEVJOUFiSHRDWllpQ25uOHhJYXM3R2RWYTJ0V2dCT2FDWFZDdHg4?oc=5",
+      "published": "2026-12-10T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Valeo and Wayve collaborate on driver assistance and parking software - Just Auto",
+      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOTGgzTVJnWTBVbWYtbDVXRTJ0MVJXTFcwY2U1dEwwSkJTQUo3QmpmVnNWSGhNUE9mY05tcnBhbGZMRHYwMlhiSzRaTlNBdUpQRk5ibnctUjEyT3dGSVJhc3FQV3RDaGc1N1JUalNLN0pKc3ZXNGxCQjZSdzdLY3V1U1MtQW8?oc=5",
+      "published": "2026-12-10T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Valeo and Wayve Partner on Mass-Production AI Driver Assistance Combining Driving and Parking - finance.biggo.com",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE83Y0lveHRRLVhHV2EyVWVnVjVJN0V5QnhLMzJfci1iM2g1R0otd25VblZDUTI1bFdvckZXMEtWbEdjT3ZocVJXSGZhZVBsX2ExaWpMWlJncnhHWHQxOENPc2poNFU1OXIzbVdOWlFQNHJYZjdxNXc?oc=5",
+      "published": "2026-12-10T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Brann i bil på E18 i Arendal",
+      "url": "https://www.nrk.no/sorlandet/brann-i-bil---stenger-e18-1.18095443",
+      "published": "2026-12-10T07:41:17+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "The first time I was told to take off my headscarf, I saw how people feel about Muslim women",
+      "url": "https://www.theguardian.com/news/2026/dec/10/the-first-time-i-was-told-to-take-off-my-headscarf-i-saw-how-people-feel-about-muslim-women",
+      "published": "2026-12-10T05:00:19+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "Lå ubrukt i årevis – nå skal villsau-ulla varme folk",
+      "url": "https://www.nrk.no/mr/tingvoll-ull-lager-egen-smola-genser-for-a-gi-ull-av-villsau-mer-verdi-1.18094586",
+      "published": "2026-12-10T04:46:49+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "10 år etter kommunekampen: Agnes (93) er glad for at de står på egne ben",
+      "url": "https://www.nrk.no/trondelag/10-ar-etter-kommunekampen_-agnes-_93_-er-glad-for-at-de-star-pa-egne-ben-1.18092203",
+      "published": "2026-12-09T15:09:20+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Valeo, Wayve Partner On Production-Ready Driver Assistance Software - TradingView",
+      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOTFVTS2gxVHZybkR4MEhDRFhILURKSEdMR1NqMm5PT0E4RExlOXRLQ2Y1cU5sZXlGUG12WFlJX1RGYWRoT3EybUdjYU1xeHpaV3ZrTEZBOFJXUHZkLWwxR3NVRUJqY2tZNGdBZkxWQkNEaFM5Q3VURy1RUTlsVjVJRGlwNW91b24teUsyUnU1emJpbXFxcElsRDZ3dEpIc0RnVDNIWWo1ZmRqUHpOT0NUcGdFWTRnU1dfYXRjXzBWZk40Tmc0d0RybUlvSWNPbkhyc0E?oc=5",
+      "published": "2026-12-09T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Rivian To Reportedly Roll Out Driver-Assistance Technology — Unveils D2 Robotaxi Prototype For Uber’s Network - Yahoo Finance",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQdWNEYzZrV2tOcUd6TGxFZ2VlYXFINmtpMGplcEVxVldUenJ0QjRGRGtqNGhBc2RJS09GcWh4aTdEci13RGQ3Yk5Ldy1PTTRyeU1VVWhvZFVJX3RiVE5kTHBFMTA3WGFRcXdyd0dUZ3BVXzZPVWdEcExNM0NMQzBMb05tLTRiYWE4V2c3NUhhMmpUbTNnUTlINUFnLXNkXzRyQkNrQXJ5aw?oc=5",
+      "published": "2026-12-09T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "AIM-N Project Advances Nutrition and Behaviour Change Training for Rural Communities – My SIG Services Portal - Solomon Islands Government Portal",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNeFhYOTcxZDItSFExblZaNDhjX1lhWUxwdTBDN2d6bUZCc08xZ2x3UkM3MENxbVpDSnZieWdUY0hrTkdkM2QzTTBwSnludGdyLUdGdXBiSnhCUW1jTERWWHhMZ1ZBZlZkZmFuYzJheWxkVm1zOXJsSnlOYnJfMlNQMzJFb1FRLTNkZ0xsVDhJVjljamRraWdUZTFrVjM4eC1QRHp3RXVocTA2Q2pGLWc?oc=5",
+      "published": "2026-12-09T08:00:00+00:00",
+      "source": "Google Nyheter · psykologi",
+      "sourceId": "google-psych",
+      "topics": [
+        "Psykologi"
+      ]
+    },
+    {
+      "title": "Haaland, Womanizer og «6-7»: Slik søkte Norge i år",
+      "url": "https://www.nrk.no/sorlandet/disse-sokene-pa-google-okte-mest-i-2026-1.18094671",
+      "published": "2026-12-09T05:59:40+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "From the archive: The backlash: how slavery research came under fire – podcast",
+      "url": "https://www.theguardian.com/news/audio/2026/dec/09/from-the-archive-the-backlash-how-slavery-research-came-under-fire-podcast",
+      "published": "2026-12-09T05:00:02+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "Autonomous Vehicles and Advanced Driver Assistance Systems: NHTSA Safety Regulation - Foley & Lardner LLP",
+      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNcWJUM1hZYWZUN0RDcEZCa3habUN4MXdmbl9kM1hjME8tdVZuaFZEbkxMRzYtWHc0NGZNc0Z6RkhRTHJZU0tZbjdlcUlKRlJXZ3FvMTZaSkV3c3M1UkpxVTY5b1JiSFg2aUFRQjA1YlFOcW9aSENRaDB5TjdpV2lKU2VOQUFWQXJiMng5bkJoQ1VGcW42SjdmbHNSQ3VuUWVJNFJHcHpDMHNTdzdIWm9PUVpWN1JtTkVMRUxja2FOaHBQNVpYYU83aGZhaTlZM3pI?oc=5",
+      "published": "2026-12-08T17:39:49+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Åtvarar før opning av ny E6: – For all del, ikkje snu",
+      "url": "https://www.nrk.no/trondelag/nye-veier-atvarar-for-opning-av-ny-e6-mellom-soknedal-og-berkak-i-trondel_-_-for-all-del_-ikkje-snu-1.18094916",
+      "published": "2026-12-08T17:35:23+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Why is Crystal Palace v Man United at 7pm on Sunday?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cr868d3qvw5xo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-08T16:52:06+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Manager ins and outs - 2026-27",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cd94713djgyo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-08T16:07:51+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "When is the Women's World Cup draw and how does it work?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cvglrd20x96go?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-08T11:33:47+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Chinese EV Makers Eye New Revenue Stream From Paid Driver-Assistance Features - Yicai Global",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPUW1ZdHFYMnpJN3BPM2ZKb0RrZHBoWU5nR291QjBxNmhWUUxQUVJwOGhuUGlCMzljY2xjUlFnbVpYTjhWM0dVXzFiN2dmc1RLZkNKZWtDSGwzdUxsVnktZlE0MGFMZTU1TFdYQjR4Vzh6em5udzhORVdRQWRweXNRZDQ5TWJzYno0ajN1YWFmcktCTEZ6YU8zSk1xQXVhZlV6NDhXbGVn?oc=5",
+      "published": "2026-12-08T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Level 2++ Driver Assistance: China and U.S. Lead as Subscription Models Take Hold, Raising Questions of Liability - BigGo Finance",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBWWXNTNVk3bDdNdnJtRlJ4d3FRV0VUdGkxNkRkeHhiSlc3QWFpSDRfMWlGUUxBWks1d3NZYlFTRHZPLTJmMzZyVWVQeHVBTGNEbk5hek9yNVJZWHFzV25fM2Y1SnZQSHVrX2sxRVd3YWdzZF8xc2c?oc=5",
+      "published": "2026-12-08T08:00:00+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "What are OnlyFans creators really selling?",
+      "url": "https://www.theguardian.com/news/2026/dec/08/what-are-onlyfans-creators-really-selling",
+      "published": "2026-12-08T05:00:50+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "– Eg trur ikkje vi forstår kor skremmande det faktisk var",
+      "url": "https://www.nrk.no/sorlandet/arkivets-minnekammer-skal-laera-elevar-om-barn-i-krig-1.18092808",
+      "published": "2026-12-08T04:19:49+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "To personer skadet i sprengningsulykke",
+      "url": "https://www.nrk.no/sorlandet/sprengningsulykke-i-vennesla-1.18094410",
+      "published": "2026-12-07T14:38:43+00:00",
+      "source": "NRK Norge",
+      "sourceId": "nrk-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Til deg som lurer: Iskanten er ikke et sted",
+      "url": "https://www.forskning.no/kronikk-meninger-miljo/til-deg-som-lurer-iskanten-er-ikke-et-sted/2750294",
+      "published": "2026-12-07T13:26:37+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Nothing but highlights: is Power Slap the sport we deserve? – podcast",
+      "url": "https://www.theguardian.com/news/audio/2026/dec/07/nothing-but-highlights-is-power-slap-the-sport-we-deserve-podcast",
+      "published": "2026-12-07T05:00:14+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "bbc-world",
+      "name": "BBC World",
+      "topic": "Verden",
+      "ok": true,
+      "checkedAt": "2026-12-27T23:04:40.901398+00:00",
+      "lastSuccess": "2026-12-27T23:04:40.901398+00:00"
+    },
+    {
+      "id": "nrk-world",
+      "name": "NRK Urix",
+      "topic": "Verden",
+      "ok": true,
+      "checkedAt": "2026-12-27T23:04:40.901398+00:00",
+      "lastSuccess": "2026-12-27T23:04:40.901398+00:00"
+    },
+    {
+      "id": "nrk-local",
+      "name": "NRK Vestfold og Telemark",
+      "topic": "Nært deg",
+      "ok": true,
+      "checkedAt": "2026-12-27T23:04:40.901398+00:00",
+      "lastSuccess": "2026-12-27T23:04:40.901398+00:00"
+    },
+    {
+      "id": "nrk-norge",
+      "name": "NRK Norge",
+      "topic": "Norge",
+      "ok": true,
+      "checkedAt": "2026-12-27T23:04:40.901398+00:00",
+      "lastSuccess": "2026-12-27T23:04:40.901398+00:00"
+    },
+    {
+      "id": "guardian-united",
+      "name": "The Guardian",
+      "topic": "Manchester United",
+      "ok": true,
+      "checkedAt": "2026-12-27T23:04:40.901398+00:00",
+      "lastSuccess": "2026-12-27T23:04:40.901398+00:00"
+    },
+    {
+      "id": "bbc-football",
+      "name": "BBC Sport",
+      "topic": "Fotball",
+      "ok": true,
+      "checkedAt": "2026-12-27T23:04:40.901398+00:00",
+      "lastSuccess": "2026-12-27T23:04:40.901398+00:00"
+    },
+    {
+      "id": "nrk-sport",
+      "name": "NRK Sport",
+      "topic": "Fotball",
+      "ok": true,
+      "checkedAt": "2026-12-27T23:04:40.901398+00:00",
+      "lastSuccess": "2026-12-27T23:04:40.901398+00:00"
+    },
+    {
+      "id": "nasa",
+      "name": "NASA",
+      "topic": "Romfart og astronomi",
+      "ok": true,
+      "checkedAt": "2026-12-27T23:04:40.901398+00:00",
+      "lastSuccess": "2026-12-27T23:04:40.901398+00:00"
+    },
+    {
+      "id": "science",
+      "name": "forskning.no",
+      "topic": "Forskning",
+      "ok": true,
+      "checkedAt": "2026-12-27T23:04:40.901398+00:00",
+      "lastSuccess": "2026-12-27T23:04:40.901398+00:00"
+    },
+    {
+      "id": "guardian-longread",
+      "name": "The Guardian · Long Read",
+      "topic": "Utenfor bobla",
+      "ok": true,
+      "checkedAt": "2026-12-27T23:04:40.901398+00:00",
+      "lastSuccess": "2026-12-27T23:04:40.901398+00:00"
+    },
+    {
+      "id": "google-transport",
+      "name": "Google Nyheter · transport",
+      "topic": "Transport og teknologi",
+      "ok": true,
+      "checkedAt": "2026-12-27T23:04:40.901398+00:00",
+      "lastSuccess": "2026-12-27T23:04:40.901398+00:00"
+    },
+    {
+      "id": "google-psych",
+      "name": "Google Nyheter · psykologi",
+      "topic": "Psykologi",
+      "ok": true,
+      "checkedAt": "2026-12-27T23:04:40.901398+00:00",
+      "lastSuccess": "2026-12-27T23:04:40.901398+00:00"
+    }
+  ]
 }
