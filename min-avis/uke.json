@@ -1,25 +1,40 @@
 {
-  "createdAt": "2026-12-28T17:33:00Z",
+  "createdAt": "2026-12-28T17:49:00.194Z",
   "items": [
     {
       "topic": "Verden",
       "title": "USA har angrepet mål på Cuba",
-      "summary": "USA opplyser at angrepet var rettet mot et militært verft i Havana. Amerikanske myndigheter hevder at Cuba hadde et våpenprogram som truet USA; Cuba avviser dette. AP skriver at USA ikke har lagt fram dokumentasjon for påstanden.",
+      "summary": "USA gjennomførte luftangrep mot militære mål i Havana. USA sier målet var et påstått drone- og missilprogram, mens Cuba fordømmer angrepet som et brudd på folkeretten. Hvor stor trussel anleggene utgjorde, er omstridt.",
       "sources": [
-        {
-          "name": "Associated Press",
-          "url": "https://apnews.com/article/31f06da8fbbb543007301cf1b18bf8d1"
-        },
         {
           "name": "The Guardian",
           "url": "https://www.theguardian.com/world/2026/dec/28/cuba-attack-trump-administration"
+        },
+        {
+          "name": "Le Monde",
+          "url": "https://www.lemonde.fr/en/international/article/2026/12/28/us-bombs-cuba-in-first-american-offensive-since-1961_6814579_4.html"
+        }
+      ]
+    },
+    {
+      "topic": "Verden",
+      "title": "Nye angrep mot Ukraina etter jul",
+      "summary": "Russiske angrep fortsatte etter julevåpenhvilen og rammet blant annet Kyiv, rapporterer Reuters og AP. Ifølge ukrainske myndigheter ble mennesker drept og strømforsyningen rammet; nye midlertidige kamppauser er planlagt rundt nyttår.",
+      "sources": [
+        {
+          "name": "Associated Press",
+          "url": "https://apnews.com/article/russia-ukraine-war-attacks-truce-3b830643ac825f3c5fafdb6bae79fd01"
+        },
+        {
+          "name": "Reuters",
+          "url": "https://www.internazionale.it/ultime-notizie-reuters/2026/12/28/russian-drone-strikes-on-ukrainian-capital-kyiv-kill-one-injure-six-mayor-says"
         }
       ]
     },
     {
       "topic": "Manchester United",
       "title": "Viktig seier og Rashford-mål",
-      "summary": "United slo Nottingham Forest 2–0 og løftet seg ut av nedrykksplass. Marcus Rashford scoret sitt første United-mål siden 2024; manager Mauricio Pochettino har sagt at han ønsker å beholde ham.",
+      "summary": "United slo Nottingham Forest 2–0 og løftet seg ut av nedrykksplass. Marcus Rashford scoret sitt første United-mål siden 2024, og manager Mauricio Pochettino sier at han ønsker å beholde ham.",
       "sources": [
         {
           "name": "Sky Sports",
@@ -32,9 +47,24 @@
       ]
     },
     {
+      "topic": "Norsk fotball",
+      "title": "Landslaget nominert til Idrettsgallaen",
+      "summary": "Herrelandslaget er nominert både til årets lag og årets navn. Ståle Solbakken er nominert til årets trener, mens Erling Braut Haaland og Martin Ødegaard er kandidater til årets mannlige utøver. Prisene deles ut 9. januar.",
+      "sources": [
+        {
+          "name": "Norges Fotballforbund",
+          "url": "https://www.fotball.no/tema/nff-nyheter/2026/mange-nominerte-til-idrettsgallaen/"
+        },
+        {
+          "name": "Norges idrettsforbund",
+          "url": "https://www.idrettsforbundet.no/nyheter/2026/nominerte-til-idrettsgalla-2027/"
+        }
+      ]
+    },
+    {
       "topic": "Romfart og astronomi",
       "title": "Hubble ser atmosfære trekkes mot en stjerne",
-      "summary": "Observasjoner av planeten DS Tuc A b tyder på at atmosfæren både forsvinner fra planeten og ledes mot vertsstjernen langs magnetfeltet. NASA beskriver dette som et eksempel på hvordan stjerners magnetfelt kan påvirke unge planeter.",
+      "summary": "Observasjoner av planeten DS Tucanae A b tyder på at gass fra atmosfæren trekkes mot vertsstjernen. Forskerne mener gassen trolig følger stjernens magnetfeltlinjer, ifølge en studie publisert i Nature Astronomy.",
       "sources": [
         {
           "name": "NASA",
@@ -42,7 +72,7 @@
         },
         {
           "name": "ESA/Hubble",
-          "url": "https://esahubble.org/news/viewall/"
+          "url": "https://esahubble.org/news/heic2615/"
         }
       ]
     },
@@ -52,7 +82,7 @@
       "summary": "En forsker intervjuet 50 personer over tre år og fulgte fem nærmere i deres sosiale miljø. Hun beskriver hvordan skepsisen hos noen hang sammen med bredere bekymringer om samfunnsutvikling og politikk; studien kan ikke si hvor utbredt dette er.",
       "sources": [
         {
-          "name": "forskning.no",
+          "name": "forskning.no / Universitetet i Agder",
           "url": "https://www.forskning.no/klima-klimaendringer-klimatiltak/klimaskeptikere-bryr-seg-ikke-alltid-egentlig-sa-mye-om-klima/2750464"
         }
       ]
