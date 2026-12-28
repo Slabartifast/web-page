@@ -1,0 +1,61 @@
+{
+  "createdAt": "2026-12-28T17:33:00Z",
+  "items": [
+    {
+      "topic": "Verden",
+      "title": "USA har angrepet mål på Cuba",
+      "summary": "USA opplyser at angrepet var rettet mot et militært verft i Havana. Amerikanske myndigheter hevder at Cuba hadde et våpenprogram som truet USA; Cuba avviser dette. AP skriver at USA ikke har lagt fram dokumentasjon for påstanden.",
+      "sources": [
+        {
+          "name": "Associated Press",
+          "url": "https://apnews.com/article/31f06da8fbbb543007301cf1b18bf8d1"
+        },
+        {
+          "name": "The Guardian",
+          "url": "https://www.theguardian.com/world/2026/dec/28/cuba-attack-trump-administration"
+        }
+      ]
+    },
+    {
+      "topic": "Manchester United",
+      "title": "Viktig seier og Rashford-mål",
+      "summary": "United slo Nottingham Forest 2–0 og løftet seg ut av nedrykksplass. Marcus Rashford scoret sitt første United-mål siden 2024; manager Mauricio Pochettino har sagt at han ønsker å beholde ham.",
+      "sources": [
+        {
+          "name": "Sky Sports",
+          "url": "https://www.skysports.com/football/man-utd-vs-n-forest/report/559611"
+        },
+        {
+          "name": "The Guardian",
+          "url": "https://www.theguardian.com/football/2026/dec/27/mauricio-pochettino-marcus-rashford-manchester-united-nottingham-forest-premier-league-bayern-munich"
+        }
+      ]
+    },
+    {
+      "topic": "Romfart og astronomi",
+      "title": "Hubble ser atmosfære trekkes mot en stjerne",
+      "summary": "Observasjoner av planeten DS Tuc A b tyder på at atmosfæren både forsvinner fra planeten og ledes mot vertsstjernen langs magnetfeltet. NASA beskriver dette som et eksempel på hvordan stjerners magnetfelt kan påvirke unge planeter.",
+      "sources": [
+        {
+          "name": "NASA",
+          "url": "https://science.nasa.gov/missions/hubble/nasas-hubble-telescope-spots-host-star-stripping-planets-atmosphere/"
+        },
+        {
+          "name": "ESA/Hubble",
+          "url": "https://esahubble.org/news/viewall/"
+        }
+      ]
+    },
+    {
+      "topic": "Forskning og samfunn",
+      "title": "Klimaskepsis kan handle om mer enn klima",
+      "summary": "En forsker intervjuet 50 personer over tre år og fulgte fem nærmere i deres sosiale miljø. Hun beskriver hvordan skepsisen hos noen hang sammen med bredere bekymringer om samfunnsutvikling og politikk; studien kan ikke si hvor utbredt dette er.",
+      "sources": [
+        {
+          "name": "forskning.no",
+          "url": "https://www.forskning.no/klima-klimaendringer-klimatiltak/klimaskeptikere-bryr-seg-ikke-alltid-egentlig-sa-mye-om-klima/2750464"
+        }
+      ]
+    }
+  ]
+}
