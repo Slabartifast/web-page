@@ -1,6 +1,826 @@
 {
-  "updatedAt": "2026-12-27T23:07:59.817746+00:00",
+  "updatedAt": "2026-12-28T14:10:02.825563+00:00",
   "items": [
+    {
+      "title": "Why has the US struck Cuba and what do we know so far?",
+      "url": "https://www.bbc.co.uk/news/articles/ckz66p2x3lzeo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T14:00:17+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "The Wire, sesong 6 - Aftenposten",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1VNTFDcVZPN3RiSXJGdVo2djdsa3IwQVdpM2g4aEcyWm82Q0FPUGJXV3lFT3IzUkxhYjlvNmdkcng3OWJEWE93OWVnRVg1cjlnSTY2aG5vNVp4TDlMRE5EeGlWR0Vjc280YTFpUFI5UGw1Sy1LR2QzM25tbnk?oc=5",
+      "published": "2026-12-28T13:27:29+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Etter nattens USA-angrep: – Katastrofe for Norge - TV 2",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPRUR3RFF3bnU2enZ3eDlYNnAzM2h1dC14eXZQTVp5cElxSWY4emdhMmdpRVQ0bEFDbkVnR09XT3Q1cjlkdnM2VlphMEQ1UFZWRWNoa1JydjBrRVBhV0RSOXZWWlJxTXY2Zl9jOEN0eTRDaHo1NEVBX0s2Wkx3ZjFYa3A4VzNMZHNkY1E?oc=5",
+      "published": "2026-12-28T13:26:11+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Alarmen bør gå i Norden etter Cuba-angrepet - Nettavisen",
+      "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQQVBPUDd1OGdCNkN0ZUxMYjI1bDFmd2hfY3JOTnVYcldSaUFYSk5JMXB6cjZnWWhTNVBLZVU0NGxPUkFEVldlSlZQNEJPU1dxb0J6M3pvUWU3R0hTQWJzeUlod0pUMWI0NW5zNGx4QVBNRXJrRGtmVy1RS2VIZmtrcXNKNy12Q0xmQ3Yyd1liX0djcVQ2eDA4NjRiT1ZDNUJlVDhsa1pkMW5fdDRScnB1OVZHdzhTcDgzODZOY29SUlgtRmltR0E?oc=5",
+      "published": "2026-12-28T13:25:17+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Cubanere i Norge: – Håper ikke menneskeliv går tapt - NRK",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOQ3M4ckNiSXVyb2tCOVk3eHJJSUJKM19NcEhKOVhiQm51OXZSb3NwbzhEWjNmLUNXcEVRcFdpZ0xkem5VcU10ekhQY1FFbFlOUENwdTFhTTlveTR5OUh4VVRON19GSVB1TzQyQTdnU1BQQXNhWEd1cmdFWEFiQUxrcnUzZ1lrZXVSWXFCTw?oc=5",
+      "published": "2026-12-28T12:54:49+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Fyrverkeri, Forbud | Mange vil ha forbud: – Utrolig gledelige tall - Sandefjords Blad",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE0yOTFCSS1PZGducjhSTGo5aFJ2RUV0MjZnOEpmQS1Zc3pCUkowRmFSRmpRdDFxRFE3SDhKZkE2aVltMWxqWm5ZZlE2U01oX2JXX29rUDZ1V1VCbjNwd3RqdW5xbHU0eHM0VzZSVDlfOWxJODVBS29QdUNkU2lkbVU?oc=5",
+      "published": "2026-12-28T12:53:30+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
+      ]
+    },
+    {
+      "title": "Cubas ambassade i Norge: – Feigt angrep - TV 2",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOUkF3MlAzbGlXU2NfNVl2Yzh5R1d0c0ZPeENhYVNadlpPRDVjcFV4QlZON1lsNUM0b3R3TFBKNXZQQktTd3ZNRHFLbEtnTUNvcldSLTdlSnp5SHM4NkFqWHdVa1ZJVHdzUGMwVjlSNkVzaGd3TnM4UXNBX0phdHduX1JlZGRzQkpCczNPLU9lMVh4VjJscThqMXItZW85anJLTEdrc0NkYlB5ejdINFVBZGFRdm55Zw?oc=5",
+      "published": "2026-12-28T12:46:55+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Ber regjeringen svare: – Må fordømme USAs angrep - Nettavisen",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPdzNUWEZXczBaLW5PWi0wT0paMEVNa2QtNnNYVHhMY0dLaDFESWg1TFh3VnFVVFBoaTl0Z0p5cC1Nd3FtanZhdjlQcW9YZmRQd2tlT0RCaGhYUnp1Ml9sbFhPdllrY0hIMmo0OXNIcDJOUkNrQ3VoTk5tY2VjLTI4MGR1cEt5UEpxOWFQY0FGSE9vWnRtMWlvQ3dUb0tZU29aZ3hOb3E1dm5TalZTdmc?oc=5",
+      "published": "2026-12-28T12:33:20+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Norsk-cubaner om USA-angrepet: –⁠ Var på tide - VG",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPUzdsLUlDZjRDX0E0S3I3MUxibVlYdWhlOTd5NHJKTzVFbDllcE9iTVZaQnhGMzVseUVQMk5WMC05ZHhFLUFrRnZWTTRac0dnb3ZnYm5mbVl6bXpTOXZ5RzJub0trVW04bXpsbjFYZTREU19JaVdjS1JjdjExQzZSMFl3?oc=5",
+      "published": "2026-12-28T12:22:47+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "'Everyone woke up': Witnesses in Havana say they saw drones and felt explosions",
+      "url": "https://www.bbc.co.uk/news/videos/c6evvem420gro?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T12:07:00+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Dansk ekspert: – Det rystet, ikke bare Norge, men hele verden - Nettavisen",
+      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQZUVhcW9pZDBzRDN4amFJeG5hbzBfVFF0bEs3cldPS2F4dldUUFB6bVJJdUVCQkQtSUFnVWxHWlBTWUVTdWt5SmtWWW1pSENyZlRlaUttai1zSTEtN1BqV18zd0t1NFoxcVdqS2EwMkxLY2NKUkgyaUplRmVUb2Y1QUtKNE9FNm1SOHNCUEJ3T01sdlIwc0hONFQ3UmpqOTVOWmFVajA4TVMyN1EyWVM5RU55N3JZdkNwWlk5dXR3?oc=5",
+      "published": "2026-12-28T12:04:48+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Horten, Borre | Nå kan den historiske eiendommen bli delt i tre - Tønsbergs Blad",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNTm1VR1ZRVGU0dGMzUWJYOHFRQ2NUZUZia2Eyb0ZfMUl6OU9sU0h5TkRSV0VjS1M4QjVzejRZbjVmaEw5WEZNVXRjdllWR0NLWHpFQXBOVVFPLXFGVEt4dU5WQ0JJSVVHVGczSWVaRms2c21kcTduSXRsR3FyS0llQzhqWnFsM28?oc=5",
+      "published": "2026-12-28T12:04:21+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
+      ]
+    },
+    {
+      "title": "McNulty's Premier League half-term report: How have teams fared so far?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c64gg9rz24pxo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T12:02:20+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Rashford raising United from the depths would be a fine redemption arc",
+      "url": "https://www.theguardian.com/football/2026/dec/28/marcus-rashford-manchester-united-redemption-arc",
+      "published": "2026-12-28T12:00:20+00:00",
+      "source": "The Guardian",
+      "sourceId": "guardian-united",
+      "topics": [
+        "Manchester United"
+      ]
+    },
+    {
+      "title": "Vannvittig røre - altaposten.no",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE04Y2lJUV9YNGNOQzBKaGxlblREOGJMVlh2VXNxTFJrX2tEQmxST0ZqeWVORVRvZ2h4cEJGSnlURnJVQXVSd0wwVTFhOS1lbHFNS0xXRWJCckliV2tLWTFFV1dORWZBUWV0aHdyZA?oc=5",
+      "published": "2026-12-28T12:00:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Store mengder forskning utilgjengelig etter sikkerhets­hendelse: – Urovekkende",
+      "url": "https://www.forskning.no/ntb-om-forskning/store-mengder-forskning-utilgjengelig-etter-sikkerhetshendelse-urovekkende/2762120",
+      "published": "2026-12-28T11:47:13+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Svensk forsker: Kina og Russland kan utnytte USAs angrep",
+      "url": "https://www.forskning.no/krig-ntb-usa/svensk-forsker-kina-og-russland-kan-utnytte-usas-angrep/2762090",
+      "published": "2026-12-28T11:21:33+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Norske organisasjoner bekymret for forverret situasjon på Cuba - Aftenposten",
+      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPMkJ2djhZSGVfTWRvbThIWmlHVkZ3S1lPajZqVm15d19hcUlnbkp2MW11VGdJOS1QNGFsM01fU3BmZ0w5UUJyX0J1di1objVQb3F4eVpOSHBCUzJHSzBpUlpKYTEzOTJYQ0owT1FTbWpQQ1FTMXF0Y3ZZc3QtVVMtNUpfcGxXemRzQTBfSno2U0tqMFpnX3VrZVFoSEtpN2JBRHdXcU5GLUdUZw?oc=5",
+      "published": "2026-12-28T11:16:20+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Ousted PM Sheikh Hasina vows to try again after failed attempt to return to Bangladesh",
+      "url": "https://www.bbc.co.uk/news/articles/cm755z9y31plo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T10:58:53+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "From the sublime to the ridiculous - the A to Z of Scottish football in 2026",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cwd00z9jnz8lo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T10:48:42+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Statskog plantet rekordmange trær i Norge - Agder Press",
+      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFAwenBLNEdhd05PMldRcDNTWnJ3aWNHTmR6SVVKWHA3YTFXdkNhYTNLanExYlpJaDQ2Tkl3MDZQWDJWa1I5Rm9zazRhejEtNU41ZS0xZ1lJQmlYbkNDUVcwTGxHZFdVM05pRmloSEpkWlBkY0lTdk5n?oc=5",
+      "published": "2026-12-28T10:26:13+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Halvparten vil forby privat fyrverkeri - Nationen",
+      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQcVVka3ZLZUptbVVZelNUcHRCR01lNC0yRzFEYjE3RWl5b0FTcHZmWDk1ekpXVkx3bE40N0hqMkdlZS12VWZXdEVub3ZmVU9IbUVQellZaS1IbGdwYXhrUTBOT0hkTkZCTkJNUVJyM2ZPSU10M0xacURXQ0lXQ3ZnaWRPdVI?oc=5",
+      "published": "2026-12-28T10:19:27+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Vil ikke delta på Andøya-møte - vol.no",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBicWJiaDFrMGJHNjJFUE1kX1ZhRnhEWTRxQXpzU3ViSVNSZWlwTGRycTRRYVVFYlAxVC1MR1IwalFqYjFKSE44cGtpb196RUlsdnc0ZWN3WWliTWNkNHJCWHp6c28yNnBJZmdXOWZHV0R5bWpkZGFzY3loVnBBTm8?oc=5",
+      "published": "2026-12-28T10:10:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Aibel styrker samarbeidet i Nord-Norge – rekordleveranser til oljenæringen - Radio Haugaland",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPWVc4bFRVTlRaMTh1QWR2UDBham85RkVDc1pyZGJETHN2enZ1NEJqdWE5T1VTNUwzUDBoTm9DYkZpTm8wd0lmdGt2a05nZlpZZUpUN1pMWjQ2Nk9OaU1RLXZhU01IWXNnbVpBdzJsSUpkamgya3FpeHB1dmhZZ3JsRi11eVBvbzZ0dnVDNGlZRXFnM1Y0c2tZ?oc=5",
+      "published": "2026-12-28T10:06:41+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Fjernsynet inntar stuene - Dagsavisen",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1WVldOSDFudzRRNEozbkpRVHZtT0dXeFR5eDN6RXlIWUNBS25ib1VCUlVzWEJJZGxyNEJnakVTVkNOMGNELWdVMlJScFdNSG5sOEJsdlJpRlJFQ3FIdXRpQkRhMHVPOTVkWlptMmotTF9FWWhFWWc?oc=5",
+      "published": "2026-12-28T10:04:38+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "(+) Sparebanken Norge har delt ut hundrevis av kroner i haust - suldalsposten",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNWFBiQ2pzbmhsTklqaXg3WGNnZVc3cEJEQm9pSjJNZFk1dVIzZjRlMWNGS1pSUE5OMFhEZnJDWWF4cUxEU3RKOERXSWxXX0FzU0U4NXg1SWNPQ3pNTmJPcTBkZzlGbjJ2bVpxYzRUbmNocGZvcUY2a2ZZcUVJUl94dU1pX0dTYktRQ25zUk4weE5ZR1hvb0Y0LXI4RDdKSDBzQmZv?oc=5",
+      "published": "2026-12-28T10:01:57+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Tesla sued over fatal crash tied to driver-assistance technology - Maryland Daily Record",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOaWdDWm5nM2E4cWxKdC01UE9ZOVNWMWxZOXkxeUQ5ZlBSMXVtSzRXQlMzMXdrUl9ScjBJUUplWF9lc2JkemMzTE1CU1ZuQXBrVURETkY3WmtJa2hCSkN1ZGY1MllQUVM3UHoyR2JHQXlOX3hId1g1dmJpRkpfR21JQUZ2WE01Y3ZjNTh3X3owOWJtY19LSFNZdm1qVlZWQW5IY0lvX3J3?oc=5",
+      "published": "2026-12-28T10:01:13+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Styringsrenten opp til 4,5 prosent, Norgespris må bestilles på nytt innen 20. januar - Moja Norwegia",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPZFM4ajlPRHpZWFZKYW8xX3lXdXd1bHhGTFRINmlhSWdxU2x4elJRenI3cm1hZ3hmdUJNSEFpcU9aUFFLaHhkWFFIQ0l1TVZzMEJKMV9QRVFFeHZFSHpHTElHb0J2ZS0wemNYRHNxVHBFQzRYWXdTNEpvNWdlbi1NQ0RVOUl1VHUzcUVDVmMyNHNDVEgzMFpfRFc1aFN2eHlFN2hJQnNLYVZVNEVHdHM4c084Qmx0bS1oWnF1bkhHa2o?oc=5",
+      "published": "2026-12-28T10:00:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Kraftig uvær i Sør-Norge: –⁠ Kan bli kolonnekjøring på kort varsel - VG",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQTktLZlFGdU9yRkN5Ym1yVFc1cU5rQk84NXBFc3JrUXhUTUdxeWVaeUhGa1lQWVpTTThqc2F0aThUYjdITlQ4TUtwMFpTTWNpMWZRemJBTHJ5MWt4ODByeFowOFZOazcxUDJ4UHRuejUwdHZtWnhLdlRON0Foc3NsOFhfZWlWVXZTYnhRTmVxbGNHeDhTeXNvZUZpQS1wLVpOZk40?oc=5",
+      "published": "2026-12-28T09:57:06+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Kraftig uvær i Sør-Norge: –⁠ Kan bli kolonnekjøring på kort varsel - VG",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOQ01sMy1EcWtqbWhHNWh5M1JORHUwbU5xcUZ2STRYZ0lOQkJYSGdsVW55bFlUczljMlBha0hucjlKVDFmRDhVNk1tdUp0c2JXRlprM1l3dVE5Z2pyOEhnNnpScEFiSmNqZ2dyR0lzc1N4d0RRano2Y3JQaXVfOEtMbmtHaXNIcWNtQmw0d0xkRm0zd01tT0NFRFF0ZkVmTFpINS1uY1BIMmZtLUI5dTRXMjFlalhGQk0?oc=5",
+      "published": "2026-12-28T09:57:06+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Kraftig uvær i Sør-Norge: – Kan bli kolonnekjøring på kort varsel - Aftenposten",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQM0hoX3V3RU9aSDAzME9qV3pGSUhzRmFibEstaWFBblhTckhjUTVSYy1FNEhDRXNGQnRXcTROaFIzU0NvS0Z6UzktNWlaYXBybGViYWt1WlB0RVRhdC1DeEctcEdENjFhME5Mdnh4ZDVwbl9HVFg1d1Yxcl9oeHBlNDNGSmp1UjhLYlgwbVBjM0xENmcyQ05CYjlqVFJkUHdwdUdlVDJKWUlSUW1k?oc=5",
+      "published": "2026-12-28T09:53:58+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Vedum vil ha vinter-OL – nevner Narvik som en av flere aktuelle byer - NRK",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOTS1HVlVLMkhLWFpQZWQxbFVJdHZQellsay1nV3ljcVA5VC1KYms5ZU80SzZ3VUt2Vnh2QnlEb3ViUVEyYWhoUHJKX19LQ3J4Zy1reUJ0SzRLQ0FQZDFnZmpHQ3NDb3lBbW0yQlNhWDFOc0IxYklnampZWXNFN1EwR3NMd0pGNzhPNnlFbWZqSXNxRFlZVzFnekJoX3ZBQ3dmRWp1OQ?oc=5",
+      "published": "2026-12-28T09:53:38+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Ut mot norsk feriekultur: - De ler av oss - Børsen.no",
+      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNeXdveFZzN2VET2cyN2k3WFVUZkJ4QnZjSEM1aTZBdlI1SjNTR056V2RESl9vNUhlbV9KeHBiLWNSalFZUFRNcUtjaTZTUm16WGlKTzJETkkyOWNMdGl0ZzdPcm1nRFpMUWQ1dXZ3YW1UV0o4Uk8weXdMZU42TUZ6WTgyNk9Sd3pNZXpr?oc=5",
+      "published": "2026-12-28T09:50:44+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Knuser bilrekord: Aldri før er det registrert flere nye biler i Norge - Finansavisen",
+      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNSE5NVVBUNi1OU3ZaRGJuNElLTTg3UjJEZDJpSE05dHhvNnluYk1RM0FhSDBSYnZ5NlVaTHhYYkViamNYYlRuLW1MdU5sR2VhOHBCSlBqUkd5M29Fakx3eTByV1d5ekxQVDZiZ1J6eFNnTWVUVURScFU5d3VyWDRCWm9aUnpCemxBZXJvdm1CdlFyaU90Q2dKS2I4VVdiS3pHUnZSREF1RTVxRjNCZlZ6MUxORloyOHZWbndsWER3?oc=5",
+      "published": "2026-12-28T09:47:40+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "'Kuhn among Celtic wing targets' - gossip",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cq144nv5y74ko?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T09:40:40+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Lyngdal vil ha Tripic på landslaget - Stavanger Aftenblad",
+      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPWldvZGNQdEVjb1JxWExYal9xcmZ5NFRqVnEyeWdqSUQwcUhveXNUbTB1MURNQW5sRUtKejdzc2N1dmNYem9JcUd3QVlHeDVLQkgtQVh6SUgxY3B2a3BCSklKWUxBUmxWbS1KVlh3V2NfaWYzZFNyQ1c0a0ZtZHlEQUhWZkE?oc=5",
+      "published": "2026-12-28T09:40:38+00:00",
+      "source": "Google Nyheter · landslaget",
+      "sourceId": "google-landslaget",
+      "topics": [
+        "Landslaget"
+      ]
+    },
+    {
+      "title": "Frank Gardner: Cuba strike 'hasn't come out of nowhere'",
+      "url": "https://www.bbc.co.uk/news/videos/cm0llzyw4p6wo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T09:35:35+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Moxnes om USAs Cuba-angrep: – Norge må fordømme angrepet - TV 2",
+      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOYTlqZ0FWM1kyVGxpSzFnWk1fX09EY2szMXlzelNFeGhzZTd5eFJyemhJZHllUDV3UzZYWUV1MnpzS3Z1eHFJRllWMUJnaWEwSXhoMGJFODhoZXNoMzZZOWh0MTd6eXJzcHpmbE92YkZXSkRfYXZzSklpanBUZXBPcDN5SmFINnVFLWVtU2p0TGMyVjZnY25hZDlnb0V3UWFDQ1lBeTV5UkxoeG1oOVhNZUhGSjg4Vzk2Um5nLTdn?oc=5",
+      "published": "2026-12-28T09:20:06+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Fredriksen takker for seg: – En av de beste supporterkulturene i Norge - Fredrikstad Fotballklubb",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNbHB2R2JTUFZwYlJBQ25KcjRzd0M2VS1LUWdfWUl3TEtpVDR5VW1OVnE1QU1lZW5qN1JFQjRjWXdJaGEzd2pQbjVLMVp2VDNQTk1VUjJ2ck4zVHRlcEk4TGRJQnJUTmpzdDNxQ1E4ZlpQZ09fc0JNUFZGNWcwU0EtcHdYTlF0eXkweENUeGo2am9YNHhHdUYzWkE1UnpTS3pOVGZXU01aMA?oc=5",
+      "published": "2026-12-28T09:03:12+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Ny årsrekord for personbiler i Norge - Bil24",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1OY3g0S1FER3JzQVQyQ0NlN3o4dEhERHNIajVJeDE5ejNCbmlveUdDLW1mYjNJZmQxdjNSOEZDQVdwV1RCQ01Id3FTbHlFOVpXMzUtN1BSMkpnRlBpUW5fajVGREs?oc=5",
+      "published": "2026-12-28T08:47:53+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "'Player farming' and loyalty bonuses - inside football's loan market",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6gmr3140r9zo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T08:46:22+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Rekordår for Eurojackpot - Norsk Tipping",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNSTU2YVJ6OWdJNE0zWjAwbEZpWjd0TC1VdEFPX0lYVTViTmlYMDlmX1dJWnFpcjgwaFVWaXFFOElRYnBMaHp3b01pazJEQmgyaWdhMHBFZFQzN3BEc3NOVjRkU1ZnZ2praGRDWXBSSkZOa25IeUNOTTVDYXlVZnFIM2s1UWNCUVQ5QWczU1ZNdlFEaG1ZbDVoOUlueUZKVm45SWFVcDB0QnRaT2hONWtKZg?oc=5",
+      "published": "2026-12-28T08:42:42+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Disse feiret 2. juledag på Artilleriverkstedet - Gjengangeren",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOR1c4clQ1SHFKV0pKb1RuYlpsdXN5ZVlhV2RMM0o1eTlvaC03NllldGU2VGZBMTVlYW1uNWtFZmFJYlpYY0FyQ0N1X1dPY1pSSEtPeTFkcmNiVkozbllhdXB0TVlMbTYwZTVVbWNmQlRaSGM2LUU0Vi05UTlxZm00N081RXltOW5tVEdZd0dyVkk?oc=5",
+      "published": "2026-12-28T08:39:02+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
+      ]
+    },
+    {
+      "title": "Trump says he will not sign bill that puts tight limits on AI chip exports",
+      "url": "https://www.bbc.co.uk/news/articles/cr4ggw79p2qvo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T08:29:23+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Norge blant de beste i Europa på helsetjenester - Helse Nord RHF",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPbVVKN3dkVWdqRWRUUDZEeG1zN3o5NkJFXzBsOTRfLS10c3hiRkdnSkZOXzVwWjBZeEFYV2pkdzhXQXRocDVGeDNWWVB6MFJkYzNOM2JIM01YVTNrbGM1dWNEUFZhYkRKZUlnbldHZkhvWThwTmFDQ3pIUGdOV1RTeFBJSUR1MEZEMmtFVlhUTGw?oc=5",
+      "published": "2026-12-28T08:29:11+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "«Danskebåten» innstiller avganger i sterk vind - Aftenposten",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQWFd5Q1AtQ0hYOUphbmI1eVNRTVFXdGFrX2ZXZl95TE56VTRINHVXV1p3UEk5ZGN1a1VkQm9VY2gyTlIzb01leEp3TEUyY0ZHRDdiYlpRQVA3VTRLN3l6emlobW9hTGRGVGdfbU1JSXRDdlJoRVE2NlBHX0JfYWNYbm9NT3BtNElVcGp5aXphSUY?oc=5",
+      "published": "2026-12-28T08:27:32+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Personlig økonomi, Horten | Dette tjente kommunetoppene i fjor - Gjengangeren",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQbUVYbVduQmFZa0NBcnFhV3B3RkYtNExFRjRpTjBPMDNqbG00czFkaDhRWnU2XzQ5d2JOdUVVbjdaZnFleGdYcnl5UEVYS3V2RVdVOVh5WndSZXlxRVoxNnp1MkF4WjNxdDlDT2QtTHVvR0hWYkJCSTlENkhaU0lDQlJ3?oc=5",
+      "published": "2026-12-28T08:24:01+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
+      ]
+    },
+    {
+      "title": "Norsk forsker: – Nå snakkes det om at Cuba er en nasjonal sikkerhetstrussel",
+      "url": "https://www.forskning.no/krig-ntb-usa/forsker-na-snakkes-det-om-at-cuba-er-en-nasjonal-sikkerhetstrussel/2762047",
+      "published": "2026-12-28T08:21:24+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Nord-Norge kan miste nesten 10 000 unge voksne – forskere vil endre gründerstøtten - NTB Kommunikasjon",
+      "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxOOHlfcVowSnpoLWZkOGhhZ2tnT3VMa2hkVGs0S0ZuMlpkNVlvdS1HbzBCdGZ4RHZ6b1k0cWoyLVAyWFowTTBjeW1BOURnUDBVWHpGdE9oeEduWXRTcklSbXRPcjlkLUFxdnhGOXJzbFdtNTZLMmN0b0ZRMHg0YU5iR09VSHlqNU0wei1WSl95M1NSelk5SEMySFA3Ukk4cWttU1pBRXNndFV5YlRDRHI3YUlHZkZEc1NWU05BeVNCMmhOdk1KSjVIcmJzeHF0TW55ZWp2S3ZVc1BxWmFFWmthVzR4amZLV01iOUFZbWhmRlo4ZlU?oc=5",
+      "published": "2026-12-28T08:15:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Hit vil nordmenn helst dra på tur - adressa.no",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQcUpHSE1Pb1VkcU8yeExSb1Fvdy1RY1lOR0pxZUllN2xLTDBYSmJSN3VySzJ6S05xVDlRd0YyVWNCMHBHQmZrMlJBdjFBdHJfZEN3cWowX1oxRXZiYTAydWNvQ1pnT0ZyS0tUNUM2VW1BeU9rb0JGQXhINVNTRlFpSHRB?oc=5",
+      "published": "2026-12-28T08:12:32+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Utslippene til turister i Norge går ned - Nilu",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5PZUpyUXFMRzN0UDJ6N09oc1VycDlLNXpfQ1pySUp2azlNRWRPX0JzMm9wZjZ1VmFSWFgwQmhZY090V01VbG12ejhyXzk0OWpDLWFwdzhxSXhnVUdRRG1IZFhlUXp0RE1XSllJQ3hKSmxvUQ?oc=5",
+      "published": "2026-12-28T08:07:56+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "(+) Hvor lenge skal Norge finansiere en krig uten en tydelig plan for fred? - Dagen",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNekxRc0s5N0o4akp2d2lNQlNjXzZMNTYyeldYRWY4M09Oa2RoMmUxd096OWxYanNjaUdWUUd5SXNwanNQVUFodUhnSnZkS1ppNjNVMW5WaG1wbUFhM3hfQXBXRGtXRWpMTEZyS1pwQjFDZE8tMktpbzNmU0JzZTUzOG1pbmFhTHlNVUt3Q2ZCYkNvX256d1hTSnJjamNrNUJQVVVfWTJLczgxSHk1?oc=5",
+      "published": "2026-12-28T08:00:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Hittil har 27 mistet livet i branner i Norge - Agder Press",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5QanZ4S2VoNFNYYmZ4MHp2cWZvWFZDcHdkSjhXajJrR285bmpKbFQ0TmVGTHM5cHU2U3RYdWtJamhJa2FlNjRsVmtUZ25jRzh3cFRtVXJzdDlsUDZHQkhBdmhZbFBCN0pKMDNCZmF4UFJPbHNUeGh3Z3Zn?oc=5",
+      "published": "2026-12-28T07:40:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Japan executes man who stabbed 19 people in a care home",
+      "url": "https://www.bbc.co.uk/news/articles/cv5yyewknr3go?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T07:15:27+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Saltnes: – Jesus forandret julefeiringen hjemme - Visjon Norge",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQblJrcnREUHRfV3dpTGhFNUdJbEQyZlFNc1hOM0I2Q0hmWlpNN1RHc0d0WHo1TEtWazR5MkJlOExaY3ViZnZlSzFfYV9TMGNtQW9XdDdzV3d2QXRNVnpUOERSOFJLdkFVRkxvRWFCaUNEakNiMG80WUZBLUF1a2RxWXY2RGtLckVsSVVlVw?oc=5",
+      "published": "2026-12-28T07:07:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "1.4.6 Utfordringer i nordområdene - Stortinget",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQZUtvS2pnMHhhVDZOV3RBTWhaTDhYRkJfQkxpdFdyV2pCR1pOVlVLcEVNWmU4YnJQNTBSWUttQ2Nld2xPMXdVZ28zYWFXWHNsRFUzcHVEbkJxXzljQUV4UUF0WG85a1NoUmNKQW16TFBWTTNJcXN5MVF0a0doNWEzRHJFVENUZWlyQ3Jmem5UQlR3c3k3RE5IclVqYlVFY0xpRXRQNlJVWU9XaVplZXo5dF9kT1NIdHljYWQxcnhLZw?oc=5",
+      "published": "2026-12-28T07:05:12+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Mandag er det endelig V75 Julebonanza i Norge - Nettavisen",
+      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQNUR6ZlhQc0hMRWFvYkwyWVNpNjJJc1RYd0ZCM2F0aWZCOGFjSzlSYjJDa21aQ28xS2poVTlhdExnd2ZSUE5vZkdYM1FtTzhNN0R0dUJvM2ZTVjY2WmJndXRONU0xdXVHS0lQYnd5TThNTmNuNFlxM1pjZ3k3RlBMNjBhWkh6TkwxUUJVMFVEbzBENG42SUE?oc=5",
+      "published": "2026-12-28T06:44:07+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Her er \"hotspotene\" for makrellstørje i Norge - Havforskningsinstituttet",
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPNWlmYWxLT0VZOEdXNEFCdF9YMXZMN1dJVTJaT1dGQU1hWVBiWV93UWRjelgtUXFGLWM3LUFNSlNPdl9GSkxjcnlNaWVGTkFHVm5qUzZRSzhINEhCLVJLdGdmU0I0WUJEd3pEX1Z5V09fdFRUXzF5N1g3Q1hvdlBGVUd4M2w5bFU3UGh2Uk51WQ?oc=5",
+      "published": "2026-12-28T06:39:16+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Landslagsbørsen 2026: – Tok hele USA med storm - TV 2",
+      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQMFdsc2sxanhaY1RNaFQzY1hFbHM4M0Y5aGpNSFlGRlNVby1HejNTZDNyQldyTG5FRWttTnAwNmVmdjJuTjFBR1hvSm4zTUFFNzJKZjJFb19fam5ra3hRd0NuaTU0akgtb0dFWDFUNGNJMXVWZTRUeERfc25tQlRPbHNPOHM?oc=5",
+      "published": "2026-12-28T06:38:49+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Who am I? Plus today's other quizzes",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cjg44z9q4qw5o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T06:38:24+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Lege rystes av trenden i Norge: – Har blitt ille - Nettavisen",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNdHNOcVJqODl0Z21aZUR5eXhRMVBpZmc3RGN5VHJwamYwU1p0ZDV4RjVRam5PYTVsUUw0Q21HWmcxc1FTZUhxTU5XNHV4OWFzbS0yVlhPYTlzNDMxcUlRUTUyWTdpZUlENkJNbEgxT1d4eWZzbDk0RUM0QmVVYmZwRWpmdzNDajNMZVRxNDlVVkNBRThiZG9N?oc=5",
+      "published": "2026-12-28T06:31:32+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "– Noe av det mest ekstreme - TV 2",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1qOE54dGxhWVljUzNnMEYycHd5ZkVIeFprOFI0a05raXpiLVpJZW1jdU9jeFRrR0pURGNobHFyZklxdHhzejRYWlhWSWJqV1Zackk3NmplaGprXzVmRE1rWmJLME5VMGRRS0ZkaFNB?oc=5",
+      "published": "2026-12-28T06:24:24+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "'Totally obsessed' Fabregas tipped for top as coach",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cmrrr0zeq18eo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T06:16:24+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Vedum ber regjeringen åpne for vinter-OL - rbnett.no",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQdVh5aGMwM1oxdE1PS2p5RDRNX2F1cDUxcnVQcnNqcU90eS1Jb0gxaXctODR1em9mLWp6cWVkODdKbW5ZX1FPM1VzV2VjZ1NFaE9sMGtCbzRoNEhRMTZLMUhKclNBaXZkVGR6RWFzaU9NVFQzMjIxZ2NCRGpyamVNNE9uOFhFWGhNUUFjWDFrZ3p4dkdFaVNBV1dB?oc=5",
+      "published": "2026-12-28T06:12:22+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Mizunoligaen, kvinner: ToppVolley Norge - Koll, IL - Volleyball - TV 2 Play",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNclRpZEc3RGJPUWtBREhzSHVQVE04aXhLV3RERlpPbm5RTUVONU5lY2NYRVNodEJEM3M2ZEhETC1VeGZzX014dG5FVFBMNkN3STl5THVySlYtWklPRDVmSnFHRVNxdnhVbi1wamhBdlF4bkl5TU1fczEwQmhDbHh1bEdwRHpHb3lDX0ZmZnRPb1NtQ0U3Qk1kZEZEZXpoYnRISmVGeUJ0NlRPS19NcDl1eA?oc=5",
+      "published": "2026-12-28T06:09:54+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Kan ramme Norge: - Alvorlige konsekvenser - Dagbladet",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQLUdHdDBmYjJBbTNvVFdseEdETGFKdC0zY0g4ZWZ0T295NnEzdzNHREdXTXR3TWFfLXd0ejViTWZQSUtjeVFoVDhfTTNrTVJDX09xdzNFLUNBX2pwcUhmYVVPUmpXZU5ndkdPVHVBLTFuZ3gwWXctLTdKbVZrTlBLTW5lMjlfTDA?oc=5",
+      "published": "2026-12-28T05:43:54+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "APOD: 2026 December 28 – Moon Corona, Halo, and Arcs over Manitoba",
+      "url": "https://science.nasa.gov/image-article/apod-2026-december-28-moon-corona-halo-and-arcs-over-manitoba/",
+      "published": "2026-12-28T05:05:00+00:00",
+      "source": "NASA",
+      "sourceId": "nasa",
+      "topics": [
+        "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "(+) Innovasjon Norge ser ikke utsikter til økt gründerstøtte - SHIFTER",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPQ183bVNKdjFpUm9DbkxJUTlSaWNZLW5NUl9SUWJOeURfMHJSbVNlRkFqMUp1NHAyTHh1NE9WR25aaVVtNzE4Mk5lQVdQclBoby1rS0pMbE5yZ2RIejZydHJrYTRkbW0taHpDYWFMUU16ZnNxMzFJVTRwMlNFSGJLOGRJcU9XVlNyZHhwTHFyNnhtclJfdHh4c2FEQQ?oc=5",
+      "published": "2026-12-28T05:05:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Counting Down to 2027: Four",
+      "url": "https://science.nasa.gov/earth/earth-observatory/counting-down-to-2027-four/",
+      "published": "2026-12-28T05:01:00+00:00",
+      "source": "NASA",
+      "sourceId": "nasa",
+      "topics": [
+        "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "Best of 2026: The selling of the Krays: how two mediocre criminals created their own legend – podcast",
+      "url": "https://www.theguardian.com/news/audio/2026/dec/28/best-of-2026-the-selling-of-the-krays-how-two-mediocre-criminals-created-their-own-legend-podcast",
+      "published": "2026-12-28T05:00:11+00:00",
+      "source": "The Guardian · Long Read",
+      "sourceId": "guardian-longread",
+      "topics": [
+        "Utenfor bobla"
+      ]
+    },
+    {
+      "title": "Singapore becomes first country to charge Megaspeed in Nvidia chip scandal",
+      "url": "https://www.bbc.co.uk/news/articles/c6wyy9080x2mo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T03:37:58+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Serbia's student-led movement declares victory in presidential election",
+      "url": "https://www.bbc.co.uk/news/articles/cw2447qzr0vro?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T03:10:33+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Organisers detained after 21 die at Tiakola concert crush in Cameroon",
+      "url": "https://www.bbc.co.uk/news/articles/c3n0019vj08do?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T01:13:42+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Football Daily",
+      "url": "https://www.bbc.co.uk/sounds/play/p0pwc3dz?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-28T00:34:00+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Roing, først i Nord-Norge? - Radio Nordkapp",
+      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE92NHRsTkRkMDdPNHB3NXpNeThSUkxYSG5TZE4xYnhUcU5nR0RVMzhMcGNWUzFfLXRiaGZzYzQwcjdFZ1FPY1NJNlVKYnVmV1ZHYkFUQjQwS2ROS0pGMTRwaFhSbzBTb3VkMENYT19sSE1HQ2hBcDlN?oc=5",
+      "published": "2026-12-28T00:30:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "BMW Is Making Driver Assistance Technology Even Easier To Use - Motor1.com",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5HWHV3VWlnc1Yya2ptOXRIeTBRdm04VkR0YTVGUXRQSTVoRzFhLThrWVZIbmNfNmlibTBlemFwSnFxY25QeHJTdDExZEFfWTV1cENhdS1UZ0JqUFZDN1lHUnI1U2l0elpUNW5UT1ZIemg?oc=5",
+      "published": "2026-12-28T00:02:40+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
+      "title": "Norge brukte 144 dager på å ta affære: – Må ta sterkere styring - Klassekampen",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOTllDVEFDY2JHeUJvcjdJNDhnZWNsZmhCbmp0bFJIQ3JOYklUSy0xTUNJeXZlNHU3RW5fMTYxTnYzRFlrUzVSbmwxUXFkYVE3bVpxRkFXdGhFQkpBUkxRdXdqSFc3WlN2alI0MTZORjc1bDB5eWF2ZVpOTGxlUm14ai1n?oc=5",
+      "published": "2026-12-28T00:01:22+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
+      "title": "Who has made Troy's Premier League team of the week?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c9kggrzydz8ko?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T23:56:04+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Two wins and no clean sheets in nine - Arsenal keep giving other clubs hope",
+      "url": "https://www.bbc.co.uk/sport/football/articles/ck86634eg437o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T23:21:56+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "How Rashford gave Man Utd something different in number nine role",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cmn00ygz8y07o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T23:21:05+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
+      "title": "Zelensky hails strike on Russia using only Ukrainian ballistic and cruise missiles",
+      "url": "https://www.bbc.co.uk/news/articles/cx2447z85m8do?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-27T23:05:52+00:00",
+      "source": "BBC World",
+      "sourceId": "bbc-world",
+      "topics": [
+        "Verden"
+      ]
+    },
+    {
+      "title": "Folk i Vaksdal på Norge Rundt: Då hornblåsarane kom til Vaksdal - Vaksdalposten",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPNHBoSU0zYU5LTEhibDd5SGY1QUk5MU5YaG1XeWFjQ2FJRS1nYVpzLXZyc1pJU0x6OUVjRm9LdkdLN2o4U01WYzVuYmtpZ2FQam5VT2oyMlEzMXFlT0dteVZDcm10SzZtMFhFb1VUQVFnZ2V5U1V6dVUyWWVTaWk0S0pMcUl2SzRLakNNLWlpdE5STHd2TUFNMngtYw?oc=5",
+      "published": "2026-12-27T23:05:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
     {
       "title": "– Klimaskeptikere bryr seg ikke alltid egentlig så mye om klima",
       "url": "https://www.forskning.no/klima-klimaendringer-klimatiltak/klimaskeptikere-bryr-seg-ikke-alltid-egentlig-sa-mye-om-klima/2750464",
@@ -52,7 +872,7 @@
       ]
     },
     {
-      "title": "Peptider er den nye kroppstrenden. Men virker de egentlig?",
+      "title": "Peptider er den nye kropps­trenden. Men virker de egentlig?",
       "url": "https://www.forskning.no/peptider-slanking-trening/peptider-er-den-nye-kroppstrenden-men-virker-de-egentlig/2750313",
       "published": "2026-12-27T23:01:00+00:00",
       "source": "forskning.no",
@@ -62,7 +882,7 @@
       ]
     },
     {
-      "title": "Hvor mye føler og forstår egentlig dyrene vi spiser?",
+      "title": "Hvor mye føler og forstår dyrene vi spiser?",
       "url": "https://www.forskning.no/dyreverden-griser-husdyr/hvor-mye-foler-og-forstar-egentlig-dyrene-vi-spiser/2747387",
       "published": "2026-12-27T23:01:00+00:00",
       "source": "forskning.no",
@@ -89,6 +909,36 @@
       "sourceId": "science",
       "topics": [
         "Forskning"
+      ]
+    },
+    {
+      "title": "Stort kreft-gjennom­brudd i 2026: – Noe vi vil snakke om i årene som kommer",
+      "url": "https://www.forskning.no/kreft-medisiner/stort-kreft-gjennombrudd-i-2026-noe-vi-vil-snakke-om-i-arene-som-kommer/2760253",
+      "published": "2026-12-27T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Staten mangler fortsatt en tydelig definisjon på integrering",
+      "url": "https://www.forskning.no/integrering-kronikk-kultur/staten-mangler-fortsatt-en-tydelig-definisjon-pa-integrering/2758968",
+      "published": "2026-12-27T23:01:00+00:00",
+      "source": "forskning.no",
+      "sourceId": "science",
+      "topics": [
+        "Forskning"
+      ]
+    },
+    {
+      "title": "Junior-VM Ishockey: Sveits - Norge - VGTV",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5oMTJkR3JZUmVjbHh6ZXVlMDY5V1lISWpOb1BoeHVzY2NJRkk0SFNqTkZJOThNb3NEaVZKSno4TVk5MUhTRDF4bmV5d2VMbTlRX2pVLQ?oc=5",
+      "published": "2026-12-27T23:00:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
       ]
     },
     {
@@ -129,6 +979,16 @@
       "sourceId": "bbc-football",
       "topics": [
         "Fotball"
+      ]
+    },
+    {
+      "title": "Distriktsnyheter Vestfold og Telemark - NRK TV",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPekVGdTlKdDRmQ0p4ekpwWFd4Z01zQzNKOEtHczJ3dDlDcUowQ01wM2ZBNDZ0aGlPclZLT3JzZEZINlpGLXVfRFZKVkJoM1FlUWtvTHV6MVNlTmFjUjhodHRsU3FaOHJiYXdsMEpFckVmYm9lVWIzTXFOX2N6cG43TnNQMzU5UQ?oc=5",
+      "published": "2026-12-27T21:43:05+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
       ]
     },
     {
@@ -209,16 +1069,6 @@
       "sourceId": "bbc-football",
       "topics": [
         "Fotball"
-      ]
-    },
-    {
-      "title": "Serbia's student-led movement declares victory in presidential election",
-      "url": "https://www.bbc.co.uk/news/articles/cw2447qzr0vro?at_medium=RSS&at_campaign=rss",
-      "published": "2026-12-27T21:08:48+00:00",
-      "source": "BBC World",
-      "sourceId": "bbc-world",
-      "topics": [
-        "Verden"
       ]
     },
     {
@@ -582,23 +1432,13 @@
       ]
     },
     {
-      "title": "BMW Is Making Driver Assistance Technology Even Easier To Use - Motor1.com",
-      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5HWHV3VWlnc1Yya2ptOXRIeTBRdm04VkR0YTVGUXRQSTVoRzFhLThrWVZIbmNfNmlibTBlemFwSnFxY25QeHJTdDExZEFfWTV1cENhdS1UZ0JqUFZDN1lHUnI1U2l0elpUNW5UT1ZIemg?oc=5",
-      "published": "2026-12-27T13:27:23+00:00",
-      "source": "Google Nyheter · transport",
-      "sourceId": "google-transport",
-      "topics": [
-        "Transport og teknologi"
-      ]
-    },
-    {
       "title": "VM-feberen samlet Norge: – Det var til kongen vi gikk - ABC Nyheter",
       "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNOVNsWG5QOHJaeTRVNHc3QWxxbjh1SlVLekN6ZDlnTmd6WWRRMFQ3TXBFNUN0azVwSy1qdDZMNTgxbHVzMHI2V21oT2lEZmtfYUhOMVNZOU9jYlZ5R25UbS1VdUhCY3M1YVNUM1dDeFMzY1hjSjdLbTh2T1hlTWstTWdBekJfS2lTMUpQckRySXNoQ3lZT3RR?oc=5",
       "published": "2026-12-27T12:38:29+00:00",
-      "source": "Google Nyheter · Norge",
-      "sourceId": "google-norge",
+      "source": "Google Nyheter · landslaget",
+      "sourceId": "google-landslaget",
       "topics": [
-        "Norge"
+        "Landslaget"
       ]
     },
     {
@@ -752,6 +1592,16 @@
       ]
     },
     {
+      "title": "3. divisjon Menn avdeling 01: Falk Horten - Urædd - TV 2 Play",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNT01xUWQ0NG4xM0ZSV2J0d0ZUX2FFbTN4WEdrZlpySzRhWUdxX2Y2UzJIYW5wYlNCUk1aZ3lvZ1QzOUo1NDg3ckZlTU93QkdIbkN5TnJuTk1GbUpzM2ktNFBLYjBXdkxueWMzdUJUVGxhUHJhcVhOMUJhOVN6MlRFT05HeS03S21NUl83MExPcDB2eTFTeU9WRFVpVHRDdmlvUnc?oc=5",
+      "published": "2026-12-27T07:54:44+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
+      ]
+    },
+    {
       "title": "Lervik mener Russland blir stadig farligere: – Vi må være forberedt - forsvaretsforum",
       "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNRjRMS3ROUVRRSEwzME1QdHZLb3A3aXFmejF4VGtkZ001X3plSmltUXJSVnVCaTkwbGpGRkUxUVlPYkV0YWlNSEVlWlFWbVFRQmtrNWlkR0cyeXhsZ2RSX3hvOWptR2pUZ3J1aEZnTElDd0RpNE4zZmxZWUNhSGRmM1JseUlYcWE5eW1GckEyZW9GSlJ6aEVURVUxZ2JrN3lsd21DeVpkZEFKWDNvVVN2N05hS2tXU28tdlJoS3dqTm5MMlgyVkZOWjRGbmRhdw?oc=5",
       "published": "2026-12-27T07:25:50+00:00",
@@ -819,6 +1669,16 @@
       "sourceId": "nasa",
       "topics": [
         "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "Var forberedt på å miste faren, men ikke på det som kom etterpå - Aftenposten",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOd1NmOXRpS2FHZVRxdUVkQmYzOXN6TGluMU5jQ0ZaOUZpaHczajFJQU4zbU1kU1dRV1hnVkpncmxobVM1aUs3MFE1TXZ5VUhhU0h2N1lkNzJFbndrWXFZaktab25oUXJGWjQ1LWpRYUd2cWVsX2FjOXd3bF9TaHFJaGNEdVJMQQ?oc=5",
+      "published": "2026-12-27T04:48:51+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
       ]
     },
     {
@@ -1174,7 +2034,7 @@
     {
       "title": "Hun ble den første kvinnen i Norge med egen arkitektpraksis. Bli med inn i Oslo-hjemmene hun formet - VårtOslo",
       "url": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxNLUJIUDhDMXZjT3pKaklCaG02aTJFRmhWNlRnaHpCWEd5cE1pWXB5SklhOW43RENIbFliNjE0MlZqUVB0WjgwNElvVjRLUkY0S3RrZ044YTh2cnpQNzhYM3NvTXcyazlYeTRTdW4zNmMzRnJ2UHRocnRQb1g5aTN2V0ZKaTdac3lLb3VGU2wySUZYOVJLSTR4d3pPSzJJbkJDSjc1Y0xGc0FXWkNXcVYtUGFxYnBLSUZlaWVJQWNYcDFqNllRYzlXVlBlZGpycHZ1ZFZJWTgwMWFUNWlhYzlXbk1zcnQ0R2VFSTdyV3ZoX0dpcmF3TmZ6SQ?oc=5",
-      "published": "2026-12-26T18:36:33+00:00",
+      "published": "2026-12-26T18:31:34+00:00",
       "source": "Google Nyheter · Norge",
       "sourceId": "google-norge",
       "topics": [
@@ -1322,6 +2182,16 @@
       ]
     },
     {
+      "title": "Kaldere vær i vente – kan bli snø på nyttårsaften - Aftenposten",
+      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOMDFPYUZTQWNOdGhYc2J5WktYQkU4c3ItYkZHMU9feEFnYWRfMkVTdXc5QWZRRnlVOFhzQzBqZWZWdUlvTFpiUlVHdlhGMkJ5a1c3ZlJXWWpncjdKeFN2T3FhcUp6cGdnT2pnc1pMb2FaUEZ0SHVCS1kwU0FqSzBxX3dWQ3BzdURnSlVaRkdTdVhpMlNTREpkbw?oc=5",
+      "published": "2026-12-26T12:38:13+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
       "title": "Norges 50 beste fotballspillere - Dagbladet",
       "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5wZ0Z0Q2xJUzl6eGZJMDNQOE1SX195UUlMOVg2bzd6VTZKQnE1QnMxUjZrRHdQUlZpZHEtRmZwVk5oaW54RkNWVURJWlhSMW1WWEZLNTVBQkpjakRaMFpwbzY4TWkwNS1Ka3hTbEpJWnRXZzNzbmlrLVdVcw?oc=5",
       "published": "2026-12-26T08:37:58+00:00",
@@ -1329,16 +2199,6 @@
       "sourceId": "google-landslaget",
       "topics": [
         "Landslaget"
-      ]
-    },
-    {
-      "title": "Var forberedt på å miste faren, men ikke på det som kom etterpå - Aftenposten",
-      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOd1NmOXRpS2FHZVRxdUVkQmYzOXN6TGluMU5jQ0ZaOUZpaHczajFJQU4zbU1kU1dRV1hnVkpncmxobVM1aUs3MFE1TXZ5VUhhU0h2N1lkNzJFbndrWXFZaktab25oUXJGWjQ1LWpRYUd2cWVsX2FjOXd3bF9TaHFJaGNEdVJMQQ?oc=5",
-      "published": "2026-12-26T08:00:00+00:00",
-      "source": "Google Nyheter · Norge",
-      "sourceId": "google-norge",
-      "topics": [
-        "Norge"
       ]
     },
     {
@@ -1522,6 +2382,16 @@
       ]
     },
     {
+      "title": "Drama i forkant av Australian Open - Tennis Norge",
+      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBGZVc1djhCNDVzTEE1S3RPa21oOENiZ3NRd0RQdVlhYXpvd1JJZWF5ZDNaeW9aTXY5eGFPOTc1bXliS2FSNG40eFl4V3FVLWFoamZqTWFDV0k1UE5tWVVaMHdZakcxOU5SRHZVcEI5V0tXNEo1VGdV?oc=5",
+      "published": "2026-12-25T21:07:35+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
       "title": "Norge Rundt 2010: Ottadalen Mølle - fjuken.no",
       "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9KcjBIWHdKZFhKSkQ2VTVKS1M2WUloTS1WcHB0SWlaeHc3blk4bHlFek9VY1F3T3pVVjNZN19zYnpoZlpsU2pibXFNOTdLZWlZOVV1bVNHbDZxX1JzNlFRS1NTOUlpS0otUWFTY09IVVp6RFVnaWxEVi1NOFBDQQ?oc=5",
       "published": "2026-12-25T20:00:00+00:00",
@@ -1569,6 +2439,16 @@
       "sourceId": "google-norge",
       "topics": [
         "Norge"
+      ]
+    },
+    {
+      "title": "Ulykker og hendelser, Sykehuset i Vestfold | Advarer pasienter etter dataangrep - Tønsbergs Blad",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1PbWFtNzJRM2xsc0QtY3FXTHA4Wlk3ZlBsNEJRczdoUktxWDBYXzM0bkNmeWpYSU5qTExURklPOUhfZmQwbHZMaWU0aENhZE1zb2RhaDJRb3ZRVjBQTEFZNUZhb2wtQ3ZEZDRZb1RPLTByNkpHVFE?oc=5",
+      "published": "2026-12-25T18:15:24+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
       ]
     },
     {
@@ -1922,6 +2802,16 @@
       ]
     },
     {
+      "title": "Ny butikk, hakeslepp for politikerne og ny restaurant: Disse sakene engasjerte mest i februar - Gjengangeren",
+      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNb1FEWVBqTUFGUW8zV3ZYSnVEa0QxMFJMZUNXN2hOT0ZSbjctUDU1c1dpallHR2ZVb1RfWlhfMklLa1djSlBQMHFoajM2VktDb1A3SDNHZDlPeFJVdk1tbXEtTHFibTVNeEZwa2hBcXh1TXBQTnlWTUc1eXpqNGlOMC1rYTlGVFZzZENiRWk5YW9lNTVrakd2aWdFREV5MlVmakxJeW5LVmY1Z0RKM0tHandSeVkwREctaXpNRGprWnhyeTluZnAxekhIeW1KUQ?oc=5",
+      "published": "2026-12-24T17:00:00+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
+      ]
+    },
+    {
       "title": "Norge Rundt sine Holtålen-besøk: Bygde­originalene, natur­fotografen, ski­senteret og den siste gruva - Fjell-Ljom",
       "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxQZGtKckF0R0hyT01DcW5CcFlyWURhMENXdzNzVnMtcHRLdVNBUThsNGk1RVVFNllPR0wwMVpuQlotS3k3cmRYNkRRc2JMeWxRSDZPQ25FREtQZkJwS1hvMWZ4VDg3UXhBcEttUG0talhpcXRra0M3aG55bEJCcndOZF9FOG43Zkp4bGNMRkFacmJVY0RUV3l3QnhZdjVVb0JaODVLTDQxWXV5ZFVaZzgyMHU1UFZOX3VHRDFVYnNpYm5GTGY0cmZVTy1fUTJoVmE5dXVldzdLYkxpMFM1ZWlmeEJFeExacjlzN0RxcVJYMFZaaU4tRW5MNFFzQ1JoQQ?oc=5",
       "published": "2026-12-24T15:00:00+00:00",
@@ -1945,6 +2835,16 @@
       "title": "Erik Solér er død - Aftenposten",
       "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5feWg4UFU0aEdjazNqLXdKV20zUjdEU0JvQjFBQ2NhQjd3Rkh1Z2pYcGNma0h2d2lYSXFVNHY4Y3RsRVBEWnNiQ0R6YmpaLU44NF9HanRrSVB4R1duOTF1T3FDdVJfNHpmcll3cw?oc=5",
       "published": "2026-12-24T13:05:59+00:00",
+      "source": "Google Nyheter · landslaget",
+      "sourceId": "google-landslaget",
+      "topics": [
+        "Landslaget"
+      ]
+    },
+    {
+      "title": "Fotball-Norge sørger etter bortgangen til Erik Solér - Nettavisen",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQbUJ3QjVqVmJ1WGdkaWx5R2xUNC1jRWZOTHd1aW1XRDBYT0FibW5wYjl4bVpzRkowTV9DNTNrNzRBQXNzNGhtQnBwVnd0UlZybTRnc3djX2hKdVFfM1VuaWh5eF9LbzdUUl9qR2F3YWIwYXljVmxJOHdCMi1xdGNDXzA2Y1A5RUJreVg0eU0waTIxajU2Yy1QNlItN0MxSGoz?oc=5",
+      "published": "2026-12-24T12:49:59+00:00",
       "source": "Google Nyheter · landslaget",
       "sourceId": "google-landslaget",
       "topics": [
@@ -1999,6 +2899,16 @@
       "sourceId": "nasa",
       "topics": [
         "Romfart og astronomi"
+      ]
+    },
+    {
+      "title": "Caroline (36) tjente best av alle meklerne i Horten: – Jeg jobber døgnet rundt og strekker meg for å gjøre det lille ekstra - Gjengangeren",
+      "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxOYk1SUkpSQkVTcWctRThPal9ZamlGVjlNeXQ0Zy1IbWh0UzNJMjkzRUhkdWYwYW9ET09KLXlpWkxQenBFZHdPQzlCbTEyRHE3bmNaQkN5WFJFUll3ejNKZS11cW8xZEZQTDc0QTRRYTlZbzJPVFJGWDZxU1ZaNE00LTJVYTJlUEtFZF9kX3N0QV9odWMyN2wwVDBaZzkyZDdBWllLOEIwRy1zdUhEWDJ0eXdCSkI1c294UDRsN2RJa0VPWTMxRmtJR0h6dG54TGU5TGpTVmpvRUdFUHdhWERINmgtaXVDRHA1Wmw5aFN4aGZ1dw?oc=5",
+      "published": "2026-12-24T10:00:00+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
       ]
     },
     {
@@ -2352,6 +3262,16 @@
       ]
     },
     {
+      "title": "Tesla sued over fatal 2025 crash tied to driver-assistance technology - Reuters",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPRlVRZkR0RnAwU0FheHZZRVM5ZVJtdE1OQkthbW14LXNnOG9RVXhuYlBFdkFHa1JIblBvSkFySjJjMGotUDZDVVR1TEJfbDZ4WjBhTGp6WDBrSFZnZkU4ZFhTS3Y3b1loWmNVRXVvLUFrdzUzc2EzTXpDZ2FWaVdFWWViTnBQa0RPQThGSEN2eEdUdXI1RWllU0Q5Q1NOZmY3WkZ6cmNRUERTd2wwUmZQMlVKX1F0NXhETkRV?oc=5",
+      "published": "2026-12-23T14:29:54+00:00",
+      "source": "Google Nyheter · transport",
+      "sourceId": "google-transport",
+      "topics": [
+        "Transport og teknologi"
+      ]
+    },
+    {
       "title": "Moldova og Norge styrker kreftomsorgen gjennom EUnetCCC - Oslo Universitetssykehus",
       "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxObHc3NGRHVVFVejYyVjRncXYyYk9nTU8tU1VxWmlmaTZ3bjdfRFdOVHFHa2huT0tKYjNoMVJhOFVPZFFaaXkxajVLZXNFdjQ4OTlrTS1sMXFuem9GZmI2TTRyU3ZSQ2FCbnhmdWpzbERDLVlYcC1kNG1MWGNBOE5FakFKM25RNWl2ZGRGbTBwLVlqMVMyOG1KRmlad0MxcVRBYzNmaUR4Vm94YVpwSGlQdTNLWUxqd3VobHVOSTFScw?oc=5",
       "published": "2026-12-23T13:35:22+00:00",
@@ -2432,6 +3352,16 @@
       ]
     },
     {
+      "title": "Arbeidsliv, Horten | Her kan de ansatte ta tidlig juleferie – med lønn - Gjengangeren",
+      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQakVfOGoweFNRNFFncTRMc202RGlGOE5kTXZjZVUxNmFEc1BDdDJ6eFBJYWJybVJkeEROLUdOTXo4M3dFRURQdjRJN0V6SjZsdlB3NlZGb3BnMW1sTnd0S0d4S09sV3VaT3FBN2JNS2swMWFNYml2ZVJSY0EwTmV4dWJIdUNkX2M5V1QzSXJHV1NNdVE?oc=5",
+      "published": "2026-12-23T10:00:00+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
+      ]
+    },
+    {
       "title": "Rekordsvakt nyboligsalg i Midt-Norge - mn24.no",
       "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE14bGNKNFJfcWZJUHJmVkRxM0dZcHhKTHN6c1R4UktNREV0RV91ejZJd21xa3BQd1JRQ2RxMEZRN19FMUFXODkyYk5hdVlMaXNza3hPMS1vd1cyRmF1RVZpeTZPSG5jNTBNV2lNRGJqRDVXRmJYd214bTlxbUY1Zw?oc=5",
       "published": "2026-12-23T09:36:46+00:00",
@@ -2439,6 +3369,16 @@
       "sourceId": "google-norge",
       "topics": [
         "Norge"
+      ]
+    },
+    {
+      "title": "Debatt, Landbruk | Sandtrøen, du er den ansvarlige - Østlands-Posten",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5ubTAtb2pFdXUydDgzZFJwLTMtWjdqeTJ3UG9DMVpGdWN2WmJib2tlN2pscF9fU3hSQUpGVlI5OVhtQXNMREFmVjlqajJvUXZ4Ung4REpLNmdHbGFGNk04MG9GbkdSRktZMWV2TWdzNA?oc=5",
+      "published": "2026-12-23T09:30:08+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
       ]
     },
     {
@@ -2722,6 +3662,16 @@
       ]
     },
     {
+      "title": "Dette er nominasjonene til Idrettsgallaen 2027 - VG",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQVnh3b2lyQ0ZieHFOYl9fT1Z0elBXVlRXOTh3ODh4eDh3ZS1GbXlnbGxRa1dTd0lTQVc5TmlJQm95Y0ZhQUJmSHd0VEsxbXJ1QTByZE1QUllfWDIyS0VyTlJnaEVXSmp2ZURrV25sRkpnNTZVZlpmLVc1TDZFV2ZwTkdNeGRrdw?oc=5",
+      "published": "2026-12-22T13:36:44+00:00",
+      "source": "Google Nyheter · landslaget",
+      "sourceId": "google-landslaget",
+      "topics": [
+        "Landslaget"
+      ]
+    },
+    {
       "title": "Siw er øverste politisjef i Vestfold. Her forklarer hun hvorfor tyver slipper unna selv om politiet vet hvem de er - Gjengangeren",
       "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPRlpjVURDNlNYdWItR0RvSDRCNzlEMnpMRlU3Qjd1alBRc2dWQTFzSndLeE1YLURRemlrLVFZZ2RKMTJMSng0MUswWThUX25LeWFKVFZZWHkwRm1jejZEaVIyQUZJMllUNFlFQkhHY2tyTnZ2NGZ6d05pX2ZEcFI3ajQ2MzlKQ2R1eTE4NFNWcG1KOGNIU2RuX210WnJCQUtXQW42clN6S3RJaUlwVjVJNllqc1VnMmZSUDc5UHo5aDEzZmRORm9wdWk3RGdQeUM3c2xMc0MtRGxmc25GbjFQX1ZvUkh4VENwNUNJ?oc=5",
       "published": "2026-12-22T12:41:33+00:00",
@@ -2732,9 +3682,9 @@
       ]
     },
     {
-      "title": "Dette er nominasjonene til Idrettsgallaen 2027 - VG",
-      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQVnh3b2lyQ0ZieHFOYl9fT1Z0elBXVlRXOTh3ODh4eDh3ZS1GbXlnbGxRa1dTd0lTQVc5TmlJQm95Y0ZhQUJmSHd0VEsxbXJ1QTByZE1QUllfWDIyS0VyTlJnaEVXSmp2ZURrV25sRkpnNTZVZlpmLVc1TDZFV2ZwTkdNeGRrdw?oc=5",
-      "published": "2026-12-22T12:40:22+00:00",
+      "title": "Herrelandslaget i fotball nominert til fire priser på Idrettsgallaen - Nettavisen",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOMjlfTGRiWlYyRHRIWGY1cE1hcjBodmdna1ZwNXR4Z1daRUtCODA5STNKSk9wQ2RaS3A3Y0hDbUE0ZFNKN1RQUGFxMnJ1YUdLUFFJZ04wc2lMOGRtMk95SGl3MWdTZWc2OWU2Vk4xWE9sWk9hT3drQ0dTeFE3THZEZE9FaEg4TXFUOWFELWNKdVM4WUg0OGpLQnFuNWRPTHJ5eTFMcXN0eXRtR0pFemllOThROTBYUQ?oc=5",
+      "published": "2026-12-22T12:37:52+00:00",
       "source": "Google Nyheter · landslaget",
       "sourceId": "google-landslaget",
       "topics": [
@@ -2742,9 +3692,9 @@
       ]
     },
     {
-      "title": "Herrelandslaget i fotball nominert til fire priser på Idrettsgallaen - Nettavisen",
-      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOMjlfTGRiWlYyRHRIWGY1cE1hcjBodmdna1ZwNXR4Z1daRUtCODA5STNKSk9wQ2RaS3A3Y0hDbUE0ZFNKN1RQUGFxMnJ1YUdLUFFJZ04wc2lMOGRtMk95SGl3MWdTZWc2OWU2Vk4xWE9sWk9hT3drQ0dTeFE3THZEZE9FaEg4TXFUOWFELWNKdVM4WUg0OGpLQnFuNWRPTHJ5eTFMcXN0eXRtR0pFemllOThROTBYUQ?oc=5",
-      "published": "2026-12-22T12:37:52+00:00",
+      "title": "Etter VM-eufori og OL-rekord: Disse kan vinne priser på idrettsgallaen - fvn.no",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQX2ttWlEyb0lob1MyY3YyZzlfMVltMWZfQ2FpaUJPWUJ0dllPN2RjWURVSTN0YUxsZTJEV2s3M19YdFFvd015enNwbVZfcTZqM3diRW50RERBT2tRdFpPZllBSHhqcjh2SWNoRmNabUV6RTFsZ1JzR3JhZkdSSkxYM1ZTWnRMRVNYV0VvbUtsQ3NYaTItUG0zMlIxYTJrUGFzcG5STVZn?oc=5",
+      "published": "2026-12-22T12:36:17+00:00",
       "source": "Google Nyheter · landslaget",
       "sourceId": "google-landslaget",
       "topics": [
@@ -3015,10 +3965,10 @@
       "title": "VM-eventyret som samlet Norge - TV 2 Play",
       "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1kYmk5YVc0YWZTWEdMUnVaQlFtcExlOXZ1bFNYWWFhQkUxQ092V1lISk5ydUd3TjN3YTJfTm1YWVNjUF9uY1RwTmpiZm03SUMtTjJPTTVjc3FPcHRibmZOYzlySS0wY0l0RmR0WHJGYUh2RVlT?oc=5",
       "published": "2026-12-21T18:51:34+00:00",
-      "source": "Google Nyheter · landslaget",
-      "sourceId": "google-landslaget",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
       "topics": [
-        "Landslaget"
+        "Norge"
       ]
     },
     {
@@ -3099,6 +4049,16 @@
       "sourceId": "google-norge",
       "topics": [
         "Norge"
+      ]
+    },
+    {
+      "title": "Duran lashes in 13th goal in 18 games for Celtic",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cjzxx61670dxo?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-21T07:11:48+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
       ]
     },
     {
@@ -3242,6 +4202,16 @@
       ]
     },
     {
+      "title": "Almada scores delicate chip in River Plate's Champions Trophy win",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cwddd7zqdjl3o?at_medium=RSS&at_campaign=rss",
+      "published": "2026-12-20T22:06:06+00:00",
+      "source": "BBC Sport",
+      "sourceId": "bbc-football",
+      "topics": [
+        "Fotball"
+      ]
+    },
+    {
       "title": "‘It won’t happen to Manchester United’: Fernandes confident drop can be avoided",
       "url": "https://www.theguardian.com/football/2026/dec/20/manchester-united-bruno-fernandes-mauricio-pochettino-arsenal-premier-league",
       "published": "2026-12-20T20:50:02+00:00",
@@ -3302,13 +4272,33 @@
       ]
     },
     {
+      "title": "Mann i 40-årene nektet å høre på vekterne – politiet måtte komme - Tønsbergs Blad",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNdC1ILU1LaGs4cUZscDVCSGJVSjJ0S244N3otLW1HYU5VQlU2Q1FHeVBZcHhFRUVnRTkwbWVHeGZoRHpXWVQ5RFprUVp3eER6RTBpQkV6bHlSUkQ3Q041dlZBaFRONkVKOUxKRjhEUExNTmZIOVFoVzlVMkg1OW9kWmM5b3lmNTlNVVhEYzJpdWJldHM0ZnhMVUNzUQ?oc=5",
+      "published": "2026-12-20T12:23:16+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
+      ]
+    },
+    {
       "title": "Norge har lagt inn protest etter bronsefinalen: – Vi føler at vi har en god sak - NRK",
       "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNRWtfUGlyNTRsUUdwSHRjLWd1VnNFbC1la2pmSkgwWDlCeENmLVRrd0Fzbmp2WjRONHBQSl81bi1mRkQ1S2x1TG9uQ2d3bndwVVFqcGRtUTNmOTBuZF9pbXlqR2gySUZtTlNucGxueVFicFFjcmlMYjhQZWtjV1dlRjFzM3ZoajRJZ0Nqd1g4MV9wckdjdElqUVQwOGtmR3d5MmVpcUN2LWdyMUFGelRTdDBB?oc=5",
-      "published": "2026-12-20T16:15:48+00:00",
+      "published": "2026-12-20T08:00:00+00:00",
       "source": "Google Nyheter · Norge",
       "sourceId": "google-norge",
       "topics": [
         "Norge"
+      ]
+    },
+    {
+      "title": "Tide Buss AS, Vestfold fylkeskommune | Milliardavtalen avslører: Risikerer saftig regning - Øyene",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNV2M4TjdvUUFGdjR4SFRhZWpxY09LRlFxa1FwcllVWlBMRjVYTkk0UFVwd04yUnY3Z2h4eDFyOHJKRjVCWHFjdFgwaXdfb01Vc3V0Y2RQdW05elowNHhBZmNHa1ZkMDlaZndwQVVCVmhfX0RzZzFlUEVzRWR6WTVERUpGRldnOG9scXpuUGFn?oc=5",
+      "published": "2026-12-20T08:00:00+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
       ]
     },
     {
@@ -3384,7 +4374,17 @@
     {
       "title": "Horten, Kultur | Glem Kurt Nilsen og Sølvguttene – i Horten har vi Stella! - Gjengangeren",
       "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPRTFyZ29ZOHN3UjA1NTRKTmhfM0EzTGtiaTFnbVZ6d2Y5bkY0SXVFcFg5N0FHeWI3RFVwb1VYcE9KQ1dvYVhkQmphcjNFaWROMlZUcURqZXJ3dlgyT19ReGdWanR6VDk2aGtrTkNBVUtQSEJZSUN1MC1CZFp6UHdQMEc2M1RBVUJPVjZQcE5PaThkXzBERS0xRmxxNnI?oc=5",
-      "published": "2026-12-19T19:00:00+00:00",
+      "published": "2026-12-19T08:00:00+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
+      ]
+    },
+    {
+      "title": "Færder, Psykisk helse | Tjømlingen Emil er bekymret: –196 selvmord i Vestfold er mye - Øyene",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQTTJ2OWQzZXFtY29NbHp1bU5ta24tSUxsU2dUYUh2T1pTYmd0RWlGblk3M3FHWkxCck1Nc0c2QmdhYWhoN0NRUjJxYVlPZ1Zrb0J5aWhkZnpFMGxBX2JHMjlmU0d6VzVpLWt2dHRXekFOeG9SRURpakNLR3hFV09WTDMwSnJmWXA4UTlQUzVQR0NMU2dXTmh2ZUhfc3Q4V1lLeWMzR3dEbHgwaC1uZVZNbEMwZw?oc=5",
+      "published": "2026-12-19T06:34:36+00:00",
       "source": "Google Nyheter · Vestfold",
       "sourceId": "google-lokal",
       "topics": [
@@ -3685,6 +4685,16 @@
       "title": "Julebordkontroller i Vestfold, Buskerud og Telemark: Fant feil hos 22 av 28 serveringssteder - NTB Kommunikasjon",
       "url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxQbUxqbldOMzZjR0l2ZUxtbTN6UTNlZGI5VXBCYWQ4VFFIMm9ySFVkdm1FUVQxWGVwczBuMVBfdmw5YVkxUHBsWEd1VlVrRlQwZWIxc1FSSGx1VzBjNUJfMkJONXUyWDRLWlhiWk1BNHFJVGFIVUJLR3ZfWkZuNEFWRFBRd3NtTHZyZUtGdnpwUndSdlh6WW5vTzlGVWpXcnBkN085Z2wyaWRLS1I3Qk1xR0NXNW1BbmU3cVo4V3cyRDBZUTFnQjE1ZFJfWnM0ODRnR0ZNT3pxSEx5TXVqM2VwVVZ6ZERlbThseFZQVlNSalNJd1lybGRaN25XaFBXcTQ?oc=5",
       "published": "2026-12-17T08:22:23+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
+      ]
+    },
+    {
+      "title": "3.div herrer SØBR: Pors Innebandy - Horten Dragons - TV 2 Play",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQOHRwTHFyMzlLUmdOeXlYeFZxdlE5Ym1TSzc2VklBaG54OWxPLWNjbUtMRGNOcTJ6TE1zakpuUFJOanhhT0UxaTJyWUZvRWU2WVFPU09JeW9Lc0p3RWZHYXU2NnRQZ2Jqc0IxWi1TbXFleW1tSnVEVWNleGgyTkk1My1iUQ?oc=5",
+      "published": "2026-12-17T06:02:48+00:00",
       "source": "Google Nyheter · Vestfold",
       "sourceId": "google-lokal",
       "topics": [
@@ -4002,6 +5012,16 @@
       ]
     },
     {
+      "title": "2. divisjon, menn: Sandnes - Falk Horten - TV 2 Play",
+      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQaXJyUXoxcU5wcGxsNmZEcHRhWjU3T1lJTjVneks1U0tPNkZwdTNVYkRreVhIN0k1Znlicld1MF9Edi0wWG8yOUhmU1Zkb21KRmhKeEM1WThwbVVTZ0ZUQ0lqdk9ORktydHlNeWFhVmc3Nnd2blhUTWJSWHVNckpHelhiNTFCQklCV3ZwVzAtTDJEZS04cnpzY1VsYzNRb1BJSF9menl0aTVZRjR2WldSbDZId2ZvVkotZ0ZLeXB3?oc=5",
+      "published": "2026-12-14T21:07:05+00:00",
+      "source": "Google Nyheter · Vestfold",
+      "sourceId": "google-lokal",
+      "topics": [
+        "Nært deg"
+      ]
+    },
+    {
       "title": "Research and policymakers join forces on automated vehicles in the Netherlands - Eindhoven University of Technology",
       "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNUU5BbU80ZkJXR1dFN1VGbGRBOGY0UTRhdHdXSmlUVUZPdkVpZ3dCS0p2emR3Z2VTOVpSNVU0RTljdjRUSEdWRVpYWmxIY2d1aVE1U2lPOHo0VXFBNFVrWlk5S0VYVmotM3VLYUhkNDNFVTZzLTEwLTdTRDNCaUJYLXcwc1ZrNFV5cEJualEwMFZobEFvTlZaeDgtME9PSGNFdVZ6ZldZR0xTREZQMUUzWjlBSmR4MVJLVENuTWVSRzZGZjFQdm4zR1NxYy13aXltdXdPRElMU3g?oc=5",
       "published": "2026-12-14T20:51:22+00:00",
@@ -4109,6 +5129,16 @@
       "sourceId": "google-lokal",
       "topics": [
         "Nært deg"
+      ]
+    },
+    {
+      "title": "Strømeksport, Strøm | Britene overrasket: Norge struper strømmen - Nationen",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQR2JMd0tmMUdkWDRScVFwemd2WmR3aUpLZkx1TUFOOXcwMEc0cG1OWUxwOVRKbmlVZ21uRVJDRm5mNzBORi11SDhLS3BwazBDR3ZnN1BmR0pUTXdYTG1RYVpqUXROcHJSeGk1ZVdrT0RQMGh3dVhqYXlJaTgtUW1STUlQZG5IZ2s?oc=5",
+      "published": "2026-12-13T08:00:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
       ]
     },
     {
@@ -4282,6 +5312,16 @@
       ]
     },
     {
+      "title": "Danmark nærmer seg Norge: Over 90 prosent elbiler for første gang - OFV, Opplysningsrådet for veitrafikken",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPbU1TSTBucWNFM3JGSmpsR3NRU1BRRGMtNm1qaEJtbElSSnpvSE9fS284SXRvbnlaOC1ZenZRU3h4eUdvbnQxMnFuTGtWWVd4YktTLVRNWWtURFFHaUdtNlpmc3pnQi1fSU1VWTVVbnhWdEFSd0lXUmdBMk5BSmk1bGFCdzI5bmphbFNveUU3dHNzQQ?oc=5",
+      "published": "2026-12-10T08:00:00+00:00",
+      "source": "Google Nyheter · Norge",
+      "sourceId": "google-norge",
+      "topics": [
+        "Norge"
+      ]
+    },
+    {
       "title": "The first time I was told to take off my headscarf, I saw how people feel about Muslim women",
       "url": "https://www.theguardian.com/news/2026/dec/10/the-first-time-i-was-told-to-take-off-my-headscarf-i-saw-how-people-feel-about-muslim-women",
       "published": "2026-12-10T05:00:19+00:00",
@@ -4312,7 +5352,7 @@
       ]
     },
     {
-      "title": "AIM-N Project Advances Nutrition and Behaviour Change Training for Rural Communities – My SIG Services Portal - Solomon Islands Government Portal",
+      "title": "AIM-N Project Advances Nutrition and Behaviour Change Training for Rural Communities - Solomon Islands Government Portal",
       "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNeFhYOTcxZDItSFExblZaNDhjX1lhWUxwdTBDN2d6bUZCc08xZ2x3UkM3MENxbVpDSnZieWdUY0hrTkdkM2QzTTBwSnludGdyLUdGdXBiSnhCUW1jTERWWHhMZ1ZBZlZkZmFuYzJheWxkVm1zOXJsSnlOYnJfMlNQMzJFb1FRLTNkZ0xsVDhJVjljamRraWdUZTFrVjM4eC1QRHp3RXVocTA2Q2pGLWc?oc=5",
       "published": "2026-12-09T08:00:00+00:00",
       "source": "Google Nyheter · psykologi",
@@ -4384,7 +5424,7 @@
     {
       "title": "Nimlas kjøper Vestfold Klima og Ventilasjon i Sandefjord - Nemitek",
       "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxObkZtdkJlTTczRy1EbGNOUlZ6NzFLeDR4b3g0QmhPSlRsaHdzRmFiamM5dlVjN0oybUJBcmxiT0VKQTJGNmRBT0pFcDZaWjR2QmFHdkt6R1E4OHFjRTN1cUVhUDhpemhXUHkxbFZqUVB2eEJnS0hIXzlmTmdtQUZ1VU9LOWpCdTFPRXd3ZXBTdDFvNTZacGlTLTFjVEtrdkdaX1oxTXM3OGhJNDRBSjVHYU5WTHpIT0Q5?oc=5",
-      "published": "2026-12-08T09:02:08+00:00",
+      "published": "2026-12-08T08:00:00+00:00",
       "source": "Google Nyheter · Vestfold",
       "sourceId": "google-lokal",
       "topics": [
@@ -4440,66 +5480,6 @@
       "topics": [
         "Utenfor bobla"
       ]
-    },
-    {
-      "title": "Til deg som lurer: Iskanten er ikke et sted",
-      "url": "https://www.forskning.no/kronikk-meninger-miljo/til-deg-som-lurer-iskanten-er-ikke-et-sted/2750294",
-      "published": "2026-12-07T13:26:37+00:00",
-      "source": "forskning.no",
-      "sourceId": "science",
-      "topics": [
-        "Forskning"
-      ]
-    },
-    {
-      "title": "Kraftige reaksjoner på iskant-avtale: – Svekker Norges omdømme - NRK",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQdmwxa1lQS0ZXbVkyb0dTMkUxZThXUldHd3ZoVGstZ1l5bkN4bm9Lb2UzUmNTZXpadXpNSzNpOVZhYkMzdF9EWEVpbEYwai1OWGFwZzl2ZVlFeG1tOGJpSFhVUjZJOEVjVkFPeHp2ZFZIUms1R1RsVl9mZ3QzblpJVU9keHRDbkhhREVSdGpBbzRRbGpxVFZGaTV3Zw?oc=5",
-      "published": "2026-12-07T08:00:00+00:00",
-      "source": "Google Nyheter · Norge",
-      "sourceId": "google-norge",
-      "topics": [
-        "Norge"
-      ]
-    },
-    {
-      "title": "Er også vi i Norge «Made in Europe»? - Dagsavisen",
-      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQSlUtaGh1Z3NiS3lhaDJyQUFwOG1LMWEwSHVJSk0tWUJVbUh5Tk15em9rZ3NWc1RWeW81T0FxS1U2X3pXNDJlRklYQnpqcUl0NC1LcnliZGVBRG1KdkJPY203azhjdG5hZEZ1U2p2MTZlMFBVOERCVXluLUMyR2hXWlR6X3c?oc=5",
-      "published": "2026-12-07T08:00:00+00:00",
-      "source": "Google Nyheter · Norge",
-      "sourceId": "google-norge",
-      "topics": [
-        "Norge"
-      ]
-    },
-    {
-      "title": "Åge Aleksandersen og Bjørn Eidsvåg til Oslofjordkonserten - Horten kommune",
-      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOZlYzZzJXWW9GYTZVZ3FNazFuS085Z0pjaWxwdEx2clVRM2k2VXlQV0xSOGQ3Q1dMZFp6ZG1qUjZlb3FuMklEZ0lQa2Ewc1BEVTc2RE5lZGJhWXItM3E1Wmh3NzlQckJlbm9VZ1lEMC1TaGY2N3h5UjJkQ3JSYkZSc09EaFd3RDhjUGF6MTZpNHc4T3oyRkZUSzlSUFNLQkNISGZYODBaalZMR2cxcW50ZXJJMHhvSWtadWV5aFRGd0hORGdJN200?oc=5",
-      "published": "2026-12-07T08:00:00+00:00",
-      "source": "Google Nyheter · Vestfold",
-      "sourceId": "google-lokal",
-      "topics": [
-        "Nært deg"
-      ]
-    },
-    {
-      "title": "Trafikk, Horten | Ferjegigant slår alarm om Horten-Moss: – Det vil være umulig - Gjengangeren",
-      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOMU5jTm03YmtYT1Vna1R1VlNsckdDUXRWSW1fc0FuS1JQVTZ5bE5fZ1pFYTNCdWJSR19scnh3TmVNTWpuVGROQUQ0ZDNZVzFCaHRvaUpJNV9rREVWWHBWaUs0SUhWN1phTGJnVkE3a0huLTBjOG42V2JKc0pDS1lIblFkT1VITnl4TXpPX0h4RkUzbXdkRXU3ZDRJdFZZS1hy?oc=5",
-      "published": "2026-12-07T08:00:00+00:00",
-      "source": "Google Nyheter · Vestfold",
-      "sourceId": "google-lokal",
-      "topics": [
-        "Nært deg"
-      ]
-    },
-    {
-      "title": "Nothing but highlights: is Power Slap the sport we deserve? – podcast",
-      "url": "https://www.theguardian.com/news/audio/2026/dec/07/nothing-but-highlights-is-power-slap-the-sport-we-deserve-podcast",
-      "published": "2026-12-07T05:00:14+00:00",
-      "source": "The Guardian · Long Read",
-      "sourceId": "guardian-longread",
-      "topics": [
-        "Utenfor bobla"
-      ]
     }
   ],
   "sources": [
@@ -4508,96 +5488,96 @@
       "name": "BBC World",
       "topic": "Verden",
       "ok": true,
-      "checkedAt": "2026-12-27T23:07:59.817746+00:00",
-      "lastSuccess": "2026-12-27T23:07:59.817746+00:00"
+      "checkedAt": "2026-12-28T14:10:02.825563+00:00",
+      "lastSuccess": "2026-12-28T14:10:02.825563+00:00"
     },
     {
       "id": "nrk-world",
       "name": "NRK Urix",
       "topic": "Verden",
       "ok": true,
-      "checkedAt": "2026-12-27T23:07:59.817746+00:00",
-      "lastSuccess": "2026-12-27T23:07:59.817746+00:00"
+      "checkedAt": "2026-12-28T14:10:02.825563+00:00",
+      "lastSuccess": "2026-12-28T14:10:02.825563+00:00"
     },
     {
       "id": "guardian-united",
       "name": "The Guardian",
       "topic": "Manchester United",
       "ok": true,
-      "checkedAt": "2026-12-27T23:07:59.817746+00:00",
-      "lastSuccess": "2026-12-27T23:07:59.817746+00:00"
+      "checkedAt": "2026-12-28T14:10:02.825563+00:00",
+      "lastSuccess": "2026-12-28T14:10:02.825563+00:00"
     },
     {
       "id": "bbc-football",
       "name": "BBC Sport",
       "topic": "Fotball",
       "ok": true,
-      "checkedAt": "2026-12-27T23:07:59.817746+00:00",
-      "lastSuccess": "2026-12-27T23:07:59.817746+00:00"
+      "checkedAt": "2026-12-28T14:10:02.825563+00:00",
+      "lastSuccess": "2026-12-28T14:10:02.825563+00:00"
     },
     {
       "id": "nasa",
       "name": "NASA",
       "topic": "Romfart og astronomi",
       "ok": true,
-      "checkedAt": "2026-12-27T23:07:59.817746+00:00",
-      "lastSuccess": "2026-12-27T23:07:59.817746+00:00"
+      "checkedAt": "2026-12-28T14:10:02.825563+00:00",
+      "lastSuccess": "2026-12-28T14:10:02.825563+00:00"
     },
     {
       "id": "science",
       "name": "forskning.no",
       "topic": "Forskning",
       "ok": true,
-      "checkedAt": "2026-12-27T23:07:59.817746+00:00",
-      "lastSuccess": "2026-12-27T23:07:59.817746+00:00"
+      "checkedAt": "2026-12-28T14:10:02.825563+00:00",
+      "lastSuccess": "2026-12-28T14:10:02.825563+00:00"
     },
     {
       "id": "guardian-longread",
       "name": "The Guardian · Long Read",
       "topic": "Utenfor bobla",
       "ok": true,
-      "checkedAt": "2026-12-27T23:07:59.817746+00:00",
-      "lastSuccess": "2026-12-27T23:07:59.817746+00:00"
+      "checkedAt": "2026-12-28T14:10:02.825563+00:00",
+      "lastSuccess": "2026-12-28T14:10:02.825563+00:00"
     },
     {
       "id": "google-transport",
       "name": "Google Nyheter · transport",
       "topic": "Transport og teknologi",
       "ok": true,
-      "checkedAt": "2026-12-27T23:07:59.817746+00:00",
-      "lastSuccess": "2026-12-27T23:07:59.817746+00:00"
+      "checkedAt": "2026-12-28T14:10:02.825563+00:00",
+      "lastSuccess": "2026-12-28T14:10:02.825563+00:00"
     },
     {
       "id": "google-psych",
       "name": "Google Nyheter · psykologi",
       "topic": "Psykologi",
       "ok": true,
-      "checkedAt": "2026-12-27T23:07:59.817746+00:00",
-      "lastSuccess": "2026-12-27T23:07:59.817746+00:00"
+      "checkedAt": "2026-12-28T14:10:02.825563+00:00",
+      "lastSuccess": "2026-12-28T14:10:02.825563+00:00"
     },
     {
       "id": "google-norge",
       "name": "Google Nyheter · Norge",
       "topic": "Norge",
       "ok": true,
-      "checkedAt": "2026-12-27T23:07:59.817746+00:00",
-      "lastSuccess": "2026-12-27T23:07:59.817746+00:00"
+      "checkedAt": "2026-12-28T14:10:02.825563+00:00",
+      "lastSuccess": "2026-12-28T14:10:02.825563+00:00"
     },
     {
       "id": "google-lokal",
       "name": "Google Nyheter · Vestfold",
       "topic": "Nært deg",
       "ok": true,
-      "checkedAt": "2026-12-27T23:07:59.817746+00:00",
-      "lastSuccess": "2026-12-27T23:07:59.817746+00:00"
+      "checkedAt": "2026-12-28T14:10:02.825563+00:00",
+      "lastSuccess": "2026-12-28T14:10:02.825563+00:00"
     },
     {
       "id": "google-landslaget",
       "name": "Google Nyheter · landslaget",
       "topic": "Landslaget",
       "ok": true,
-      "checkedAt": "2026-12-27T23:07:59.817746+00:00",
-      "lastSuccess": "2026-12-27T23:07:59.817746+00:00"
+      "checkedAt": "2026-12-28T14:10:02.825563+00:00",
+      "lastSuccess": "2026-12-28T14:10:02.825563+00:00"
     }
   ]
 }
