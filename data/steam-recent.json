@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-28T22:29:32.133512+00:00",
+  "updated": "2026-12-29T07:09:22.098146+00:00",
   "games": [
     {
       "appid": 220200,
       "name": "Kerbal Space Program",
-      "playtime_2weeks": 643,
-      "playtime_forever": 4698
+      "playtime_2weeks": 736,
+      "playtime_forever": 4791
     },
     {
       "appid": 294100,
